@@ -9,9 +9,10 @@ on:
 permissions:
   contents: read
 
+# One publication at a time. A run that has started finishes; of those waiting, the newest wins.
 concurrency:
   group: site
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -32,7 +33,9 @@ jobs:
         with:
           path: web/dist
 
+  # Only main is published. A manual run on another branch builds and stops there.
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
