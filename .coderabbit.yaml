@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-GB
+reviews:
+  profile: assertive
+  poem: false
+  in_progress_fortune: false
+  # Result files and lock files are written by scripts and tools; a review of them tells nothing.
+  path_filters:
+    - "!results/**"
+    - "!uv.lock"
+    - "!web/package-lock.json"
