@@ -211,3 +211,56 @@ each, so the last point is an observation and the exam has to repeat it. The sha
 construction. A designer that sets single vertices can build steps the size of a grid cell, which this
 family cannot, and the jagged shape of entry 8 came from exactly such a designer. Whether the judge can be
 beaten that way is the question of the open challenge.
+
+## 11. Answers are attacked before designers arrive
+
+The exam reads text that models and strangers write. The code that reads it was therefore given
+generated answers before the first board was published: `tests/test_fuzz.py` with Hypothesis for the
+judge, `web/tests/lattice.test.ts` with fast-check for the browser. Each test states a rule in words,
+for example "an outline is read exactly when every point is a list of two JSON numbers that a float can
+hold", and checks the code against the rule and not against itself.
+
+Four of the eight properties on the judge's side failed on the first run. The answers behind the
+failures, measured against the code before and after:
+
+| Answer | Before | Now |
+|---|---|---|
+| A point written as an object, `{"x": 0, "y": 1}` | KeyError: the attempt was booked as a failure of the endpoint | refused, costs no run |
+| An integer of 400 digits as a coordinate | OverflowError: the exam run stopped | refused |
+| `true` and `false` as coordinates | read as 1 and 0 | refused |
+| Numbers in quotes, `["0", "1"]` | read as numbers | refused |
+| A point written as a string of two digits, `"10"` | read as the point (1, 0) | refused |
+| Three numbers per point | the third dropped without a word | refused |
+| Braces nested 8,000 deep (80,000 characters) | refused after 3.0 s | refused after 0.2 s |
+| Braces nested 32,000 deep | RecursionError: the exam run stopped | refused after 0.2 s |
+
+What was chosen:
+
+- **One rule for a point.** A list of two JSON numbers that a float can hold. `geometry.is_point` is the
+  only place that says so, and the parser and the rule check both ask it. Reading leniently (numbers in
+  quotes, a third coordinate dropped) had helped no designer: all 277 answers recorded in the first
+  sitting are read exactly as before. It only left open what the exam accepts.
+- **Only the last 20,000 characters of an answer are read.** Designers put prose around their JSON, so
+  the parser tries every opening brace as the start of the answer, and a hostile answer costs time with
+  the square of its length. The limit caps that at under a second for the worst answer found, the four
+  characters `{"":` repeated (0.7 to 0.9 s on a laptop). The longest real answer so far had 3,683
+  characters, and an outline of 64 points needs about 3,000.
+- **Warnings count.** The generated outlines raised two overflow warnings from numpy in the geometry, for
+  edges that are level to within about 1e-306. Both were followed by hand: the positions concerned are
+  thrown out by the test next to the division, so the masks were right. The code now says so where it
+  happens, and the fuzz tests treat any numpy warning as a failure.
+- **Fuzzing runs twice.** On every pull request with the same generated answers each time, so a red
+  check comes from the change under review. Once a week (`.github/workflows/fuzz.yml`) with new ones:
+  10,000 per property on the judge's side and 5,000 per property in the browser.
+
+After the fixes, 70,040 generated answers and outlines went through the judge's side and 15,000 outlines
+through the browser's rasteriser on a laptop without a failure. The browser side had none to begin with.
+Two of the tests work out "inside" a second way, as left of every edge of a convex outline, and agree
+with both rasterisers on every cell whose centre is not on an edge. Moving the edge test by 0.02
+diameters in either rasteriser makes its test fail.
+
+What this does not cover: the solver only ever gets outlines the rules allow, and what it makes of them
+is tested for form (a mask that still holds the cargo, a wall distance on every link into the body and
+on no other), not for physics. An allowed outline with a score it has not earned is a break-in and not a
+bug, and there is an issue form for it. And generated answers are not a proof. The rules hold for the
+answers that were tried.

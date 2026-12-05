@@ -1,7 +1,7 @@
 """Shapes on the lattice: validity checks, the solid mask and the wall position along every boundary link."""
 from __future__ import annotations
 
-import math
+import sys
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -25,13 +25,20 @@ EDGE_SLACK = 1e-9
 AREA_STEP = 0.01
 
 
+def is_point(value: object) -> bool:
+    """A list of two numbers that a float can hold. A truth value is not a number here, although Python
+    counts it as an integer. The comparison turns away NaN, the infinities and integers of hundreds of
+    digits without converting anything, so nothing can overflow."""
+    return isinstance(value, list) and len(value) == 2 and all(
+        isinstance(v, (int, float)) and not isinstance(v, bool) and abs(v) <= sys.float_info.max for v in value)
+
+
 def check(task: Task, points: object) -> str | None:
     """Return an error text, or None if the polygon is allowed in this task."""
     if not isinstance(points, list) or not 3 <= len(points) <= task.max_vertices:
         return f"give 3 to {task.max_vertices} points"
     for p in points:
-        numbers = isinstance(p, list) and len(p) == 2 and all(isinstance(v, (int, float)) for v in p)
-        if not (numbers and all(math.isfinite(v) for v in p)):
+        if not is_point(p):
             return "each point must be [x, y] with finite numbers"
         if not (task.x_min <= p[0] <= task.x_max and abs(p[1]) <= task.y_max):
             return f"points must stay inside x {task.x_min}..{task.x_max}, y -{task.y_max}..{task.y_max}"
@@ -66,9 +73,13 @@ def inside(task: Task, points: Polygon | None, px: np.ndarray, py: np.ndarray) -
     solid = np.zeros(px.shape, dtype=bool)
     if points is not None:
         # Even-odd rule: a centre is inside when a ray to the right crosses an odd number of edges.
-        for (x1, y1), (x2, y2) in zip(points, points[1:] + points[:1], strict=True):
-            if y1 != y2:
-                solid ^= ((y1 > py) != (y2 > py)) & (px < x1 + (py - y1) * (x2 - x1) / (y2 - y1))
+        # An edge that rises by less than about 1e-306 overflows the division for positions far above or
+        # below it. Those fail the first test anyway. Between the two ends of an edge the quotient is at
+        # most as large as the edge is long.
+        with np.errstate(over="ignore"):
+            for (x1, y1), (x2, y2) in zip(points, points[1:] + points[:1], strict=True):
+                if y1 != y2:
+                    solid ^= ((y1 > py) != (y2 > py)) & (px < x1 + (py - y1) * (x2 - x1) / (y2 - y1))
     for cx, cy, diameter in task.cargos:
         solid |= (px - cx) ** 2 + (py - cy) ** 2 < 0.25 * diameter * diameter
     return solid
@@ -99,7 +110,9 @@ def wall_distances(
         px, py, dx, dy = x[cols], y[rows], CX[d] / n, CY[d] / n
         # A fluid centre lies outside every part of the body, so the nearest crossing of any outline is the wall.
         hit = np.full(px.shape, np.inf)
-        with np.errstate(divide="ignore", invalid="ignore"):
+        # A link parallel to an edge divides by zero, one that is parallel to within about 1e-306 overflows.
+        # Both end as "no crossing with this edge"; a link left without any crossing gets the halfway wall.
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
             for cx, cy, diameter in task.cargos:
                 ox, oy = px - cx, py - cy
                 b = ox * dx + oy * dy

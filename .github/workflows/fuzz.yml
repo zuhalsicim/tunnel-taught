@@ -1,0 +1,38 @@
+name: fuzz
+
+# Random answers and outlines against the code that reads them: far more than a pull request waits for,
+# and new ones every week. A failing run prints the smallest answer that breaks a rule.
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  answers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run pytest tests/test_fuzz.py -q --hypothesis-profile fuzz --hypothesis-show-statistics
+
+  outlines:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      # One test now runs thousands of outlines, so the usual five seconds per test are lifted.
+      - run: npx vitest run --project fast --testTimeout=1800000 tests/lattice.test.ts
+        env:
+          VITE_FUZZ_RUNS: 5000

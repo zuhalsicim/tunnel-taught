@@ -22,6 +22,12 @@ is a different question, and one this repository is built to answer with numbers
 - **The exam** (`src/tunnel_taught/exam.py`, `scripts/run_exam.py`). One attempt is the task on paper,
   eight practice runs and an official score for the best of them. A language model sits it over any chat
   endpoint in plain text; a random search is the baseline.
+- **Answers nobody wrote by hand** (`tests/test_fuzz.py`, `web/tests/lattice.test.ts`). Generated
+  answers and outlines go through everything that reads a designer's input, on every pull request and
+  in a weekly run. The first run found three answers that raised an error (two of them stopped an
+  exam run), four kinds of answer that were read although they are no outline, and one that held the
+  exam up for seconds. All are fixed
+  ([entry 11](DECISIONS.md#11-answers-are-attacked-before-designers-arrive)).
 - **A first trial.** Four language models and a random search each designed a body for the same cargo.
   All five cut the drag by 24 to 27 %. On the official judge two designs tie for first and the random
   search is third. Each had one attempt, so this ranks shapes and not yet designers.
@@ -103,6 +109,7 @@ The judge, with [uv](https://docs.astral.sh/uv/):
 
     uv sync
     uv run pytest
+    uv run pytest tests/test_fuzz.py --hypothesis-profile fuzz   # 10,000 generated answers per rule
     uv run python scripts/validate_referee.py a
 
 The browser tunnel, with Node 24:

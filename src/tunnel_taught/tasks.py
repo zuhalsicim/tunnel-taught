@@ -13,6 +13,10 @@ import numpy as np
 from . import geometry
 
 ANSWER_FORMAT = '{"points": [[x, y], [x, y], ...]}'
+# How much of an answer is read, counted from its end. Every opening brace is tried as the start of the
+# answer, so a hostile answer of nested braces costs time with the square of its length. The worst one found
+# takes under a second at this limit. The longest of the 277 answers in the first sitting had 3,683 characters.
+ANSWER_CHARACTERS = 20_000
 
 
 @dataclass(frozen=True)
@@ -81,20 +85,18 @@ def read_answer(text: str) -> list[list[float]] | None:
     """Pull the outline out of a designer's reply. None if there is no usable one.
 
     Models wrap answers in prose or code fences, so the last JSON object that has "points" is taken.
+    It counts only if every point is a list of two JSON numbers that a float can hold.
     """
+    text = text[-ANSWER_CHARACTERS:]
     decoder = json.JSONDecoder()
     found = None
     for start in (i for i, ch in enumerate(text) if ch == "{"):
         try:
-            value, _ = decoder.raw_decode(text[start:])
-        except json.JSONDecodeError:
+            value, _ = decoder.raw_decode(text, start)
+        except (json.JSONDecodeError, RecursionError):  # not JSON, or nested deeper than Python follows
             continue
         if isinstance(value, dict) and isinstance(value.get("points"), list):
             found = value["points"]
-    if found is None:
+    if found is None or not all(map(geometry.is_point, found)):
         return None
-    try:
-        points = [[float(p[0]), float(p[1])] for p in found]
-    except (TypeError, ValueError, IndexError):
-        return None
-    return points if all(math.isfinite(v) for p in points for v in p) else None
+    return [[float(x), float(y)] for x, y in found]
