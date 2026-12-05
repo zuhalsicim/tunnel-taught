@@ -106,11 +106,12 @@ def test_an_allowed_outline_gives_a_body_with_the_cargo_in_it_and_a_wall_on_ever
 @st.composite
 def convex_outlines(draw):
     """Corners on an ellipse, in order: a convex outline whose inside can be worked out a second way."""
-    angles = sorted(draw(st.lists(st.floats(0.0, 2.0 * math.pi, exclude_max=True), min_size=3, max_size=12,
-                                  unique_by=lambda angle: round(angle, 2))))
+    # Whole tenths of a degree: two corners are then never the same point, so no edge has length zero.
+    tenths = sorted(draw(st.lists(st.integers(0, 3599), min_size=3, max_size=12, unique=True)))
     cx, cy = draw(st.floats(-1.0, 6.0)), draw(st.floats(-0.8, 0.8))
     a, b = draw(st.floats(0.2, 2.0)), draw(st.floats(0.2, 1.0))
-    return [[cx + a * math.cos(angle), cy + b * math.sin(angle)] for angle in angles]
+    return [[cx + a * math.cos(math.radians(tenth / 10)), cy + b * math.sin(math.radians(tenth / 10))]
+            for tenth in tenths]
 
 
 def side(points, px, py):

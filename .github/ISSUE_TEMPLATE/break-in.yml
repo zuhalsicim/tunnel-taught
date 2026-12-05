@@ -13,9 +13,9 @@ body:
     id: outline
     attributes:
       label: The outline
-      description: As the exam reads it.
+      description: The list of points, as it is passed to the judge.
       render: json
-      placeholder: '{"points": [[-1.0, 0.1], [0.1, 0.45], [4.0, 0.0], [0.1, -0.45]]}'
+      placeholder: "[[-1.0, 0.1], [0.1, 0.45], [4.0, 0.0], [0.1, -0.45]]"
     validations:
       required: true
   - type: textarea
