@@ -99,9 +99,16 @@ if __name__ == "__main__":
                 result = {"ok": False, "error": f"{type(error).__name__}: {error}"}
             print(json.dumps({"designer": args.designer, "task": number, "attempt": attempt,
                               "seconds": round(time.perf_counter() - start, 1), **result}), flush=True)
-            if desk and "turns" in result:
-                outcome = (f"Official drag {result['drag']:.4f}. The bare cargo has {result['bare_drag']:.4f}."
-                           if result["ok"] else "No valid outline, so there is no score.")
-                designers.lay(desk / "result.txt", f"{result['turns'][-1]['feedback']}\n{outcome}\n")
-            elif desk:  # nobody should go on waiting at a desk whose attempt is over
-                designers.lay(desk / "result.txt", f"The attempt ended early and has no score. {result['error']}\n")
+            if desk:
+                if "turns" in result:
+                    outcome = (f"Official drag {result['drag']:.4f}. The bare cargo has {result['bare_drag']:.4f}."
+                               if result["ok"] else "No valid outline, so there is no score.")
+                    last = f"{result['turns'][-1]['feedback']}\n{outcome}\n"
+                else:  # nobody should go on waiting at a desk whose attempt is over
+                    last = f"The attempt ended early and has no score. {result['error']}\n"
+                try:
+                    designers.lay(desk / "result.txt", last)
+                except OSError as error:
+                    # The line above is the record. A desk in disorder must not stop the next attempt.
+                    print(f"{label}: result.txt was not written. {type(error).__name__}: {error}",
+                          file=sys.stderr, flush=True)

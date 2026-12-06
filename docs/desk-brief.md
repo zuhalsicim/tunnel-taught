@@ -57,7 +57,10 @@ into the public record of the attempt; under such a name it now goes on waiting.
 the 20,000 characters the exam looks at, the end is read. And an attempt that ends early leaves a
 `result.txt` that says so, so nobody waits at a dead desk. Such an attempt has a line with the reason and
 no score, and the board counts it as lost. None of this makes the desk a sandbox: whoever sits at it works
-on the machine of whoever runs the exam.
+on the machine of whoever runs the exam. Two things stay open. Whoever can swap the folder itself for a link
+can make the exam create its next question somewhere else, though not overwrite anything there. And a
+contestant can hold the exam up for as long as they like, most simply by not answering: there is no
+deadline, and the board shows the minutes.
 
 What the brief cannot enforce: that the agent keeps to the rules of conduct. What can be checked
 afterwards is how many shell commands it ran. Eight answers need at least nine, one to read the paper
