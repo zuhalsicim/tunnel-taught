@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { TUNNEL } from "../src/tunnel/config.ts";
-import { latticeOf, rasterise } from "../src/tunnel/lattice.ts";
+import { latticeOf, rasterise, wallLinks } from "../src/tunnel/lattice.ts";
 import type { Outline, Point } from "../src/tunnel/types.ts";
 
 // A pull request is checked with the same outlines every time, so a red check comes from the change
@@ -70,6 +70,59 @@ describe("the solid mask", () => {
         }
         // A centre on an edge may fall either way.
         if (nearest > 1e-9 && (solid[i * ny + j] === 1) !== (leftOfAll || cargo[i * ny + j] === 1)) return false;
+      }
+      return true;
+    }));
+  });
+});
+
+const CX = [0, 1, 0, -1, 0, 1, -1, -1, 1], CY = [0, 0, 1, 0, -1, 1, 1, -1, -1];
+const OPPOSITE = [0, 3, 4, 1, 2, 7, 8, 5, 6];
+
+function links(outline: Outline | null): { solid: Uint8Array; walls: Uint16Array } {
+  const solid = mask(outline), walls = new Uint16Array(nx * ny).fill(FORGOTTEN);
+  wallLinks(TUNNEL, outline, solid, walls, (i, j) => i * ny + j);
+  return { solid, walls };
+}
+
+describe("the links that end at a wall", () => {
+  it("are the links into a solid cell, for the bare cargo", () => {
+    const { solid, walls } = links(null);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      for (let d = 1; d < 9; d++) {
+        const ni = i + CX[d], inside = ni >= 0 && ni < nx;
+        const intoBody = !solid[i * ny + j] && inside && solid[ni * ny + (j + CY[d] + ny) % ny] === 1;
+        expect((walls[i * ny + j] >> d & 1) === 1).toBe(intoBody);
+      }
+    }
+  });
+
+  it("close a tail that is thinner than a cell", () => {
+    // A needle behind the cargo, 0.02 thick at its root: no cell fits into it.
+    const { solid, walls } = links([[0.6, 0.01], [3, 0], [0.6, -0.01]]);
+    const below = 0.5 * ny - 1, above = 0.5 * ny;   // the two rows next to the centreline
+    for (let i = 0; i < nx; i++) {
+      const x = (i + 0.5) / TUNNEL.n - TUNNEL.centre;
+      if (x < 0.65 || x > 2.95) continue;
+      expect(solid[i * ny + below] + solid[i * ny + above]).toBe(0);
+      expect(walls[i * ny + below] >> 2 & 1).toBe(1);   // the link north
+      expect(walls[i * ny + above] >> 4 & 1).toBe(1);   // the link south
+    }
+  });
+
+  it("are cut for both cells of a link or for neither, and never start in a solid cell", () => {
+    fc.assert(fc.property(fc.array(inBox, { minLength: 3, maxLength: 64 }), (outline) => {
+      const { solid, walls } = links(outline);
+      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+        const k = i * ny + j;
+        if (solid[k]) { if (walls[k] !== 0) return false; continue; }
+        for (let d = 1; d < 9; d++) {
+          const ni = i + CX[d];
+          if (ni < 0 || ni >= nx) { if (walls[k] >> d & 1) return false; continue; }
+          const neighbour = ni * ny + (j + CY[d] + ny) % ny;
+          if (solid[neighbour]) { if (!(walls[k] >> d & 1)) return false; continue; }
+          if ((walls[k] >> d & 1) !== (walls[neighbour] >> OPPOSITE[d] & 1)) return false;
+        }
       }
       return true;
     }));

@@ -1,7 +1,7 @@
 // 2D lattice Boltzmann tunnel in plain numbers (D2Q9, two relaxation times, halfway bounce-back,
 // Zou-He inlet and outlet, periodic top and bottom). Same settings and same order of steps as the
 // practice judge in Python, so a shape gets the same drag here.
-import { latticeOf, rasterise } from "./lattice.ts";
+import { latticeOf, rasterise, wallLinks } from "./lattice.ts";
 import { scoreRun } from "./score.ts";
 import type { Health, Outline, Score, Tunnel, TunnelConfig } from "./types.ts";
 
@@ -27,7 +27,7 @@ const W0 = 4 / 9, W1 = 1 / 9, W5 = 1 / 36;
 const FRAME_BUDGET_MEASURING = 13, FRAME_BUDGET_IDLE = 4;
 
 export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
-  const { nx, ny, omegaEven, omegaOdd, forceToCoefficient } = latticeOf(config);
+  const { nx, ny, omegaEven: ratesEven, omegaOdd: ratesOdd, forceToCoefficient } = latticeOf(config);
   const cells = nx * ny, U = config.u;
   const steps = Math.floor(config.flowThroughs * nx / U);
 
@@ -37,11 +37,15 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
   const f0 = field(), f1 = field(), f2 = field(), f3 = field(), f4 = field(), f5 = field(), f6 = field(), f7 = field(), f8 = field();
   const g0 = field(), g1 = field(), g2 = field(), g3 = field(), g4 = field(), g5 = field(), g6 = field(), g7 = field(), g8 = field();
   const solid = new Uint8Array(cells);
+  // Per cell, the links that end at a wall, one bit per direction (see `wallLinks`).
+  const walls = new Uint16Array(cells);
+  const EAST = 1 << 1, NORTH = 1 << 2, WEST = 1 << 3, SOUTH = 1 << 4, NE = 1 << 5, NW = 1 << 6, SW = 1 << 7, SE = 1 << 8;
   const drag = new Float64Array(steps), lift = new Float64Array(steps);
   let t = 0, blownUp = false;
 
   function setShape(outline: Outline | null): void {
     rasterise(config, outline, solid, (i, j) => i * ny + j);
+    wallLinks(config, outline, solid, walls, (i, j) => i * ny + j);
     reset();
   }
 
@@ -72,6 +76,7 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
     // Collide. The even and odd parts of each opposite pair relax at different rates.
     for (let k = 0; k < cells; k++) {
       if (solid[k]) continue;
+      const column = (k / ny) | 0, omegaEven = ratesEven[column], omegaOdd = ratesOdd[column];
       const a0 = f0[k], a1 = f1[k], a2 = f2[k], a3 = f3[k], a4 = f4[k], a5 = f5[k], a6 = f6[k], a7 = f7[k], a8 = f8[k];
       const rho = a0 + a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8;
       const ux = (a1 - a3 + a5 - a6 - a7 + a8) / rho, uy = (a2 - a4 + a5 + a6 - a7 - a8) / rho;
@@ -91,8 +96,8 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
       g6[k] = a6 - dEven - dOdd; g8[k] = a8 - dEven + dOdd;
     }
 
-    // Stream: every population is pulled from the cell it left. Where that cell is solid, the
-    // opposite population of this cell comes back instead, and twice its momentum goes to the body.
+    // Stream: every population is pulled from the cell it left. Where a wall ends the link to that
+    // cell, the opposite population of this cell comes back instead, and twice its momentum goes to the body.
     let fx = 0, fy = 0;
     const last = nx - 1;
     for (let i = 0; i < nx; i++) {
@@ -101,19 +106,20 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
         const k = i * ny + j;
         if (solid[k]) continue;
         const below = j === 0 ? ny - 1 : j - 1, above = j === ny - 1 ? 0 : j + 1;
-        let s: number, v: number;
+        const wall = walls[k];
+        let v: number;
         f0[k] = g0[k];
-        s = i * ny + below; if (solid[s]) { v = g4[k]; f2[k] = v; fy -= 2 * v; } else f2[k] = g2[s];
-        s = i * ny + above; if (solid[s]) { v = g2[k]; f4[k] = v; fy += 2 * v; } else f4[k] = g4[s];
+        if (wall & SOUTH) { v = g4[k]; f2[k] = v; fy -= 2 * v; } else f2[k] = g2[i * ny + below];
+        if (wall & NORTH) { v = g2[k]; f4[k] = v; fy += 2 * v; } else f4[k] = g4[i * ny + above];
         if (west) {
-          s = k - ny; if (solid[s]) { v = g3[k]; f1[k] = v; fx -= 2 * v; } else f1[k] = g1[s];
-          s = (i - 1) * ny + below; if (solid[s]) { v = g7[k]; f5[k] = v; fx -= 2 * v; fy -= 2 * v; } else f5[k] = g5[s];
-          s = (i - 1) * ny + above; if (solid[s]) { v = g6[k]; f8[k] = v; fx -= 2 * v; fy += 2 * v; } else f8[k] = g8[s];
+          if (wall & WEST) { v = g3[k]; f1[k] = v; fx -= 2 * v; } else f1[k] = g1[k - ny];
+          if (wall & SW) { v = g7[k]; f5[k] = v; fx -= 2 * v; fy -= 2 * v; } else f5[k] = g5[(i - 1) * ny + below];
+          if (wall & NW) { v = g6[k]; f8[k] = v; fx -= 2 * v; fy += 2 * v; } else f8[k] = g8[(i - 1) * ny + above];
         } else { f1[k] = g1[k]; f5[k] = g5[k]; f8[k] = g8[k]; }   // placeholders: the inlet rule below sets them
         if (east) {
-          s = k + ny; if (solid[s]) { v = g1[k]; f3[k] = v; fx += 2 * v; } else f3[k] = g3[s];
-          s = (i + 1) * ny + below; if (solid[s]) { v = g8[k]; f6[k] = v; fx += 2 * v; fy -= 2 * v; } else f6[k] = g6[s];
-          s = (i + 1) * ny + above; if (solid[s]) { v = g5[k]; f7[k] = v; fx += 2 * v; fy += 2 * v; } else f7[k] = g7[s];
+          if (wall & EAST) { v = g1[k]; f3[k] = v; fx += 2 * v; } else f3[k] = g3[k + ny];
+          if (wall & SE) { v = g8[k]; f6[k] = v; fx += 2 * v; fy -= 2 * v; } else f6[k] = g6[(i + 1) * ny + below];
+          if (wall & NE) { v = g5[k]; f7[k] = v; fx += 2 * v; fy += 2 * v; } else f7[k] = g7[(i + 1) * ny + above];
         } else { f3[k] = g3[k]; f6[k] = g6[k]; f7[k] = g7[k]; }   // placeholders: the outlet rule below sets them
       }
     }

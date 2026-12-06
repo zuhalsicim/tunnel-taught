@@ -55,6 +55,12 @@ lies in the fluid, and interpolates the returning population accordingly (Bouzid
 2001). The drag then changes smoothly when the shape changes smoothly. The rule needs a grid that resolves
 the shape: at 12 cells per diameter it is no more reliable than the staircase (entry 8 of the decisions).
 
+A part of the body can be thinner than a cell: the end of a long tail, a fin. Then no cell centre lies
+inside it, and a rule that only asks which cells are solid sees air where the body is. How much of a thin
+tail it sees depends on where the body sits on the grid. So the tunnel also asks of every link between two
+fluid cells whether the outline crosses it. Such a link ends at a wall from both sides, and the thin part
+is a thin plate at every position (entry 16 of the decisions).
+
 ## Wind in, wind out
 
 At the inlet the velocity is fixed to the wind speed and at the outlet the density is fixed to one, both by
@@ -62,6 +68,16 @@ the rule of Zou and He (1997), which fills in the unknown populations from the k
 are periodic. The tunnel is therefore one of an endless stack of identical tunnels, 10 cargo diameters
 apart. The neighbours squeeze the flow a little and raise the drag compared with open air. Every designer
 faces the same tunnel, so the comparison is fair, but the numbers are tunnel numbers, not open-air ones.
+
+A fixed density at the outlet lets nothing through that disagrees with it. A tunnel with a fixed velocity
+at one end and a fixed pressure at the other is also a pipe closed at one end and open at the other, and a
+sound wave in it comes back after four tunnel lengths. In the first sitting the runs that failed nearly
+all failed at the outlet first, and the drag of one large body swung with exactly that period and grew.
+So over the last 3 cargo diameters before the outlet the air thickens: the viscosity rises with the square
+of the way into that stretch, until the Reynolds number is 4 at the outlet where it is 100 in the tunnel.
+What is left of a vortex after that stretch is too weak to start anything. For a slender body the stretch
+changes the drag by less than half a percent. What it does for tall bodies, and where it stops helping,
+is entry 16 of the decisions.
 
 For the check against the published benchmark the tunnel has a second mode, a channel: solid walls at top
 and bottom and a parabolic wind profile at the inlet (entry 3 of the decisions).
@@ -77,7 +93,11 @@ and no pressure is integrated over the staircase, which keeps the force accurate
 - Grid: n cells per cargo diameter. The tunnel is 20 diameters long and 10 high, the cargo sits 5 from the inlet.
 - Start: uniform wind plus a fixed side wind of 1 % (entry 5 of the decisions).
 - Length: 8 flow-throughs, that is 8 times the time the wind needs to cross the tunnel.
-- Score: mean drag coefficient over the second half, over whole shedding periods.
+- A run can fail. For some tall bodies the flow becomes unstable on this grid, and the run gives no drag
+  ("the flow became unstable for this shape"). In the exam that still costs a run.
+- Score: mean drag coefficient over the second half, over whole shedding periods. A period begins where
+  the lift crosses its mean upwards, which happens between two steps; the mean runs from the first such
+  point to the last, and the part steps at both ends count by their share (entry 16 of the decisions).
 
 ## Two judges
 
@@ -91,6 +111,11 @@ The official judge runs the shape at four positions, each shifted by a fraction 
 diameter with curved walls. The score is the mean of the four, and the spread between them is reported with
 it. Two shapes whose scores are closer than their spreads are tied. The measurements behind these settings
 are entry 8 of the decisions.
+
+The four runs can also disagree outright. One body of the first sitting, as high as the whole build box,
+read 42.9, 9.0, 40.0 and 44.3 at the four positions. A mean of such numbers measures nothing. So the
+official judge gives a score only where the spread is at most 5 % of the mean. Otherwise it gives no drag,
+says that the grid positions disagree about the shape, and reports the four numbers (entry 16).
 
 ## How far the numbers can be trusted
 

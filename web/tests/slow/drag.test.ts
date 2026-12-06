@@ -19,11 +19,11 @@ function measureDrag(outline: Outline | null): number {
 }
 
 describe("drag measured by the processor tunnel", () => {
-  it("is 1.558 for the bare cargo", () => {
-    expect(Math.abs(measureDrag(null) - 1.558)).toBeLessThan(0.001);
+  it("is 1.5513 for the bare cargo", () => {
+    expect(Math.abs(measureDrag(null) - 1.5513)).toBeLessThan(0.001);
   });
 
-  it("is 1.1584 for the nose and tail", () => {
-    expect(Math.abs(measureDrag(NOSE_TAIL) - 1.1584)).toBeLessThan(0.001);
+  it("is 1.1516 for the nose and tail", () => {
+    expect(Math.abs(measureDrag(NOSE_TAIL) - 1.1516)).toBeLessThan(0.001);
   });
 });

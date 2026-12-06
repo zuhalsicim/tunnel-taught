@@ -29,7 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from run_exam import exam_tasks  # noqa: E402
 
-from tunnel_taught import exam  # noqa: E402
+from tunnel_taught import exam, judge  # noqa: E402
 from tunnel_taught.tasks import Task  # noqa: E402
 
 
@@ -48,6 +48,12 @@ if __name__ == "__main__":
     lines = [json.loads(line) for line in args.attempts.read_text(encoding="utf-8").splitlines() if line.strip()]
     tasks = exam_tasks(1 + max((line["task"] for line in lines), default=0))  # an empty file is no error
     whole = [line for line in lines if "turns" in line]
+    # Two judges tell a designer different drags for the same outline, so the replay would turn every such
+    # attempt away for a reason that is not its own. Lines without the entry were sat under judge 1.
+    elsewhen = sum(line.get("sat", {}).get("judge", 1) != judge.VERSION for line in whole)
+    if elsewhen:
+        sys.exit(f"{elsewhen} of these attempts were sat under another judge than this one, judge {judge.VERSION}. "
+                 "Score them at the commit their lines name under sat.")
     with ProcessPoolExecutor() as pool:
         replays = iter(list(pool.map(confirm, [tasks[line["task"]] for line in whole], whole)))
     for line in lines:

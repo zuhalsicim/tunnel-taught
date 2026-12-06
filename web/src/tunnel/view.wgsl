@@ -1,5 +1,5 @@
 // Draws the flow with one triangle that covers the canvas: spin or speed, the body on top.
-struct Params { nx: u32, ny: u32, u: f32, omP: f32, omM: f32, mode: f32, cells: f32, p2: f32 };
+struct Params { nx: u32, ny: u32, u: f32, omP: f32, omM: f32, mode: f32, cells: f32, p2: f32, damping: f32, thicker: f32 };
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(1) var<storage, read> src: array<f32>;
 @group(0) @binding(2) var<storage, read> solid: array<u32>;
@@ -13,7 +13,7 @@ fn vel(ci: i32, cj: i32) -> vec3<f32> {                   // velocity of one cel
   let nx = i32(P.nx); let ny = i32(P.ny);
   let i = clamp(ci, 0, nx - 1); let j = ((cj % ny) + ny) % ny;
   let k = u32(j * nx + i); let n = P.nx * P.ny;
-  if (solid[k] != 0u) { return vec3<f32>(0.0, 0.0, 1.0); }
+  if ((solid[k] & 1u) != 0u) { return vec3<f32>(0.0, 0.0, 1.0); }
   let a1 = src[n + k]; let a2 = src[2u * n + k]; let a3 = src[3u * n + k]; let a4 = src[4u * n + k];
   let a5 = src[5u * n + k]; let a6 = src[6u * n + k]; let a7 = src[7u * n + k]; let a8 = src[8u * n + k];
   let rho = 1.0 + src[k] + a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8;

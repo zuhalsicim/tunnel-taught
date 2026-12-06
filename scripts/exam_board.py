@@ -5,6 +5,9 @@
 
 An attempt that the endpoint broke off, before the first answer or in the middle, is no attempt. Those are
 counted as lost.
+An attempt that an earlier judge scored counts with what today's judge says about its outline: the line of
+scripts/rescore_exam.py in results/exam_rescored.jsonl. Without such a line it stays off the board, and
+the script says which attempts are waiting.
 "minutes" is the median time of an attempt by the clock: the designer's thinking and the tunnel runs together.
 """
 import argparse
@@ -15,7 +18,9 @@ from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from tunnel_taught import exam  # noqa: E402
+from tunnel_taught import exam, judge  # noqa: E402
+
+OLD_SCORE = ("drag", "spread", "bare_drag")
 
 
 def table(rows: list[dict]) -> str:
@@ -39,10 +44,20 @@ if __name__ == "__main__":
     parser.add_argument("--task", type=int, default=0, help="number of the task, as run_exam.py counts them")
     parser.add_argument("--table", action="store_true", help="print the Markdown table instead of JSON")
     args = parser.parse_args()
+    again = {(line["designer"], line["task"], line["attempt"]): line for line in map(
+        json.loads, (ROOT / "results/exam_rescored.jsonl").read_text(encoding="utf-8").splitlines())}
     attempts, lost = {}, {}
     for file in sorted((ROOT / "results/exam").glob("*.jsonl")):
         records = [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines()]
         records = [record for record in records if record["task"] == args.task]
+        for k, record in enumerate(records):
+            if record.get("ok") and record.get("judge", 1) != judge.VERSION:
+                measured = again.get((record["designer"], record["task"], record["attempt"]))
+                if measured is None or measured["judge"] != judge.VERSION:
+                    sys.exit(f"{file.stem}, attempt {record['attempt']}: not measured by judge {judge.VERSION} yet. "
+                             "Run scripts/rescore_exam.py first.")
+                # What the earlier judge said about the outline goes: a line without a score must not keep one.
+                records[k] = {name: value for name, value in record.items() if name not in OLD_SCORE} | measured
         if records:
             attempts[file.stem] = [record for record in records if "turns" in record]
             lost[file.stem] = len(records) - len(attempts[file.stem])
@@ -58,4 +73,5 @@ if __name__ == "__main__":
         # With four, 1.184453 became 1.1845 and then 1.185.
         rows = [{key: round(value, 6) if isinstance(value, float) else value for key, value in row.items()}
                 for row in rows]
-        print(json.dumps({"task": args.task, "runs_per_attempt": exam.BUDGET, "board": rows}, indent=1))
+        print(json.dumps({"task": args.task, "judge": judge.VERSION, "runs_per_attempt": exam.BUDGET,
+                          "board": rows}, indent=1))

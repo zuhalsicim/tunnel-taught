@@ -1,6 +1,6 @@
 // Sums the force along each grid row, so that one small buffer is read back per block of
 // steps instead of the whole grid.
-struct Params { nx: u32, ny: u32, u: f32, omP: f32, omM: f32, p0: f32, p1: f32, p2: f32 };
+struct Params { nx: u32, ny: u32, u: f32, omP: f32, omM: f32, p0: f32, p1: f32, p2: f32, damping: f32, thicker: f32 };
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(1) var<storage, read> force: array<vec2<f32>>;
 @group(0) @binding(2) var<storage, read_write> rows: array<vec2<f32>>;

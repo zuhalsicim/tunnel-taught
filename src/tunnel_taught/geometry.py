@@ -95,24 +95,43 @@ def neighbour(mask: np.ndarray, d: int) -> np.ndarray:
     return out
 
 
+def crossings(
+    px: np.ndarray, py: np.ndarray, dx: float, dy: float, ax: np.ndarray, ay: np.ndarray, ex: np.ndarray, ey: np.ndarray
+) -> np.ndarray:
+    """t[link, edge]: where the link p + t d crosses the edge a + s e, as a fraction of the link, solved with
+    cross products for all links and edges at once; infinite where they do not cross."""
+    # A link parallel to an edge divides by zero, one that is parallel to within about 1e-306 overflows.
+    # Both end as "no crossing with this edge".
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+        wx, wy = ax - px[:, None], ay - py[:, None]
+        den = dx * ey - dy * ex
+        t = (wx * ey - wy * ex) / den
+        s = (wx * dy - wy * dx) / den
+        on_both = (t >= -EDGE_SLACK) & (t <= 1.0 + EDGE_SLACK) & (s >= -EDGE_SLACK) & (s <= 1.0 + EDGE_SLACK)
+    return np.where(on_both, t, np.inf)
+
+
 def wall_distances(
     task: Task, points: Polygon | None, n: int, solid: np.ndarray, offset: Offset = (0.0, 0.0)
 ) -> np.ndarray:
     """q[d - 1, row, column]: the fraction of the link from a fluid cell in direction d that lies in front of
-    the wall, in (0, 1]; 0 where the link ends in fluid. The wall is the true outline, not the staircase."""
+    the wall, in (0, 1]; 0 where the link is free. The wall is the true outline, not the staircase.
+
+    A link between two fluid cells that crosses the outline is cut by it as well. So a part of the body that
+    is thinner than a cell is a thin plate at every grid position, and not a gap wherever no cell centre
+    happens to lie in it (entry 16 of DECISIONS.md)."""
     x, y = cell_centres(task, n, offset)
     corners = np.asarray(points, dtype=float) if points is not None else np.empty((0, 2))
     ax, ay = corners[:, 0], corners[:, 1]
     ex, ey = np.roll(ax, -1) - ax, np.roll(ay, -1) - ay
+    fluid = ~solid
     q = np.zeros((8, *solid.shape))
     for d in range(1, 9):
-        rows, cols = np.nonzero(~solid & neighbour(solid, d))
+        rows, cols = np.nonzero(fluid & neighbour(solid, d))
         px, py, dx, dy = x[cols], y[rows], CX[d] / n, CY[d] / n
         # A fluid centre lies outside every part of the body, so the nearest crossing of any outline is the wall.
-        hit = np.full(px.shape, np.inf)
-        # A link parallel to an edge divides by zero, one that is parallel to within about 1e-306 overflows.
-        # Both end as "no crossing with this edge"; a link left without any crossing gets the halfway wall.
-        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+        hit = crossings(px, py, dx, dy, ax, ay, ex, ey).min(axis=1, initial=np.inf)
+        with np.errstate(divide="ignore", invalid="ignore"):
             for cx, cy, diameter in task.cargos:
                 ox, oy = px - cx, py - cy
                 b = ox * dx + oy * dy
@@ -121,16 +140,31 @@ def wall_distances(
                 # Entry root of the quadratic in the form that does not subtract nearly equal numbers.
                 t = c / (np.sqrt(np.maximum(disc, 0.0)) - b)
                 hit = np.where((disc >= 0.0) & (t >= 0.0) & (t <= 1.0), np.minimum(hit, t), hit)
-            # Link p + t d against edge a + s e, solved with cross products for all links and edges at once.
-            wx, wy = ax - px[:, None], ay - py[:, None]
-            den = dx * ey - dy * ex
-            t = (wx * ey - wy * ex) / den
-            s = (wx * dy - wy * dx) / den
-            on_both = (t >= -EDGE_SLACK) & (t <= 1.0 + EDGE_SLACK) & (s >= -EDGE_SLACK) & (s <= 1.0 + EDGE_SLACK)
-            hit = np.minimum(hit, np.where(on_both, t, np.inf).min(axis=1, initial=np.inf))
         # A link that finds no crossing gets the halfway wall: it grazed the outline within rounding, or it
         # ends in the wall row of a channel, where halfway is exact.
         q[d - 1, rows, cols] = np.where(np.isfinite(hit), np.clip(hit, Q_MIN, 1.0), 0.5)
+    if len(corners):
+        # Only a link that starts within one cell of the outline's box can cross the outline. The cargo
+        # circles are not tested. On the first task no link between two fluid cells passes through the
+        # cargo at any grid position the judges use. On a drawn task such a link can graze a circle, a few
+        # hundredths of a cell deep, and it stays open (entry 16 of DECISIONS.md, under what is not settled).
+        near = np.zeros(solid.shape, dtype=bool)
+        near[np.ix_((y >= ay.min() - 1.0 / n) & (y <= ay.max() + 1.0 / n),
+                    (x >= ax.min() - 1.0 / n) & (x <= ax.max() + 1.0 / n))] = True
+        # One direction of each opposite pair: a link is cut for both of its cells or for neither. The
+        # first crossing is the wall for the cell the link starts at, the last one for the cell it ends at.
+        for d in (1, 2, 5, 6):
+            rows, cols = np.nonzero(fluid & near & neighbour(fluid, d))
+            t = crossings(x[cols], y[rows], CX[d] / n, CY[d] / n, ax, ay, ex, ey)
+            # A crossing at an end of the link is a cell centre that lies on the outline. It cuts nothing:
+            # counted, it would wall that cell in on every side, and a single cell shut off from the flow
+            # pushes on the body with whatever momentum it started with.
+            t[(t <= EDGE_SLACK) | (t >= 1.0 - EDGE_SLACK)] = np.inf
+            cut = np.isfinite(t).any(axis=1)
+            rows, cols, t = rows[cut], cols[cut], t[cut]
+            q[d - 1, rows, cols] = np.clip(t.min(axis=1), Q_MIN, 1.0)
+            last = np.where(np.isfinite(t), t, -np.inf).max(axis=1)
+            q[OPP[d] - 1, (rows + CY[d]) % solid.shape[0], cols + CX[d]] = np.clip(1.0 - last, Q_MIN, 1.0)
     return q
 
 

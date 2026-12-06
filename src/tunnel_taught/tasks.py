@@ -31,6 +31,8 @@ class Task:
     reynolds: float = 100.0
     wind_speed: float = 0.06  # lattice units; low, so the air stays nearly incompressible
     flow_throughs: float = 8.0
+    # Length of the stretch before the outlet in which the air thickens (entry 16 of DECISIONS.md); 0 for none.
+    damping_length: float = 3.0
     x_min: float = -3.0  # build box: polygon points must stay inside
     x_max: float = 9.0
     y_max: float = 2.0

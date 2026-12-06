@@ -111,7 +111,7 @@ function report(): void {
   const score = tunnel.score();
   progressBar.style.width = (100 * Math.min(1, tunnel.time() / tunnel.steps)).toFixed(1) + "%";
   if (tunnel.health() === "unstable") {
-    statusLine.textContent = "The flow blew up for this shape. Try a smoother one.";
+    statusLine.textContent = "The flow became unstable for this shape. That happens to tall ones; try a lower one.";
     return;
   }
   if (!score) {

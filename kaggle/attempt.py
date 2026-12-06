@@ -18,7 +18,7 @@ import warp as wp
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
-from tunnel_taught import exam  # noqa: E402
+from tunnel_taught import exam, judge  # noqa: E402
 from tunnel_taught.tasks import Task  # noqa: E402
 
 wp.config.log_level = wp.LOG_WARNING  # the line of the attempt is all this script prints
@@ -62,6 +62,7 @@ def attempt(llm, number: int) -> dict:
                        "unfinished": [asdict(turn) for turn in turns]}
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, check=True, capture_output=True, text=True)
     sat = {"where": "Kaggle Benchmarks", "device": DEVICE, "model": llm.model, "commit": commit.stdout.strip(),
+           "judge": judge.VERSION,
            "thinking_seconds": round(thinking, 1), "input_tokens": chat.usage.input_tokens,
            "output_tokens": chat.usage.output_tokens, "nanodollars": chat.usage.total_cost_nanodollars,
            "python": platform.python_version(), "numpy": np.__version__, "warp": wp.__version__}

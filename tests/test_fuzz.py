@@ -111,8 +111,13 @@ def test_an_allowed_outline_gives_a_body_with_the_cargo_in_it_and_a_wall_on_ever
     assert (solid | ~geometry.rasterise(TASK, None, cells)).all()  # nothing takes the cargo away
     q = geometry.wall_distances(TASK, points, cells, solid)
     assert np.isfinite(q).all() and (q >= 0.0).all() and (q <= 1.0).all()
-    cut = np.stack([~solid & geometry.neighbour(solid, d) for d in range(1, 9)])
-    assert ((q > 0.0) == cut).all()  # a wall distance on every link into the body, and on no other
+    assert not (q > 0.0)[:, solid].any()  # a solid cell has no links
+    for d in range(1, 9):
+        assert (q[d - 1] > 0.0)[~solid & geometry.neighbour(solid, d)].all()  # a wall on every link into the body
+        # A link between two fluid cells is cut by the outline for both of them or for neither.
+        between_fluid = ~solid & geometry.neighbour(~solid, d)
+        from_there = geometry.neighbour(q[geometry.OPP[d] - 1] > 0.0, d)
+        assert ((q[d - 1] > 0.0) == from_there)[between_fluid].all()
 
 
 @st.composite

@@ -3,7 +3,7 @@
 A designer is anything that answers the paper with an outline: a language model behind an API, an optimiser,
 a person. All of them go through `sit`, so nobody gets more runs or more information than anybody else.
 An attempt has two halves, `practise` and `score`. They may run on two machines, and then `replay` stands
-between them. The rules are entries 9 and 15 of DECISIONS.md."""
+between them. The rules are entries 9, 15 and 16 of DECISIONS.md."""
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from functools import cache
@@ -38,6 +38,7 @@ def paper(task: Task, budget: int = BUDGET) -> str:
         tasks.describe(task),
         f"You have {budget} tunnel runs. After each answer you are told the drag of that outline.",
         "An answer that breaks a rule is refused and costs no run.",
+        "A run in which the flow becomes unstable gives no drag and still costs a run.",
         "Your outline with the lowest drag counts. A finer tunnel measures it again for the final score.",
     ])
 
@@ -46,6 +47,8 @@ def feedback(result: dict | None, runs_left: int) -> str:
     """What a designer is told after an answer."""
     if result is None:
         return f"No outline found. Answer with JSON only, in this form: {tasks.ANSWER_FORMAT}. Runs left: {runs_left}."
+    if result.get("unstable"):
+        return f"No drag: {result['error']}. That cost a run. Runs left: {runs_left}."
     if not result["ok"]:
         return f"Refused: {result['error']} That cost no run. Runs left: {runs_left}."
     return (f"Drag {result['drag']:.4f}, area {result['area']:.3f}, length {result['length']:.2f}. "
@@ -55,7 +58,18 @@ def feedback(result: dict | None, runs_left: int) -> str:
 @cache
 def bare_cargo(task: Task, device: str | None, cells: int) -> float:
     """Official drag of the cargo alone: the number every design of this task is compared with."""
-    return judge.official(task, [None], device, cells)[0]["drag"]
+    bare = judge.official(task, [None], device, cells)[0]
+    if not bare["ok"]:
+        # Nobody can be scored on such a task. That is a fault of the task and not of an attempt, so it
+        # ends the run and no attempt is booked as lost for it.
+        raise RuntimeError(f"the official judge gives the bare cargo of this task no drag: {bare['error']}")
+    return bare["drag"]
+
+
+def went_through_the_tunnel(result: dict | None) -> bool:
+    """Whether an answer used a run. A run that became unstable did: its outline broke no rule of the paper,
+    and while such answers were free, a designer could send any number of them (entry 16)."""
+    return bool(result and (result["ok"] or result.get("unstable")))
 
 
 def practise(
@@ -65,8 +79,8 @@ def practise(
     device: str | None = None,
     turns: list[Turn] | None = None,
 ) -> dict:
-    """The first half of an attempt. The designer answers until its runs are used up; refused answers are
-    free, but there are at most twice as many answers as runs.
+    """The first half of an attempt. The designer answers until its runs are used up; answers that are
+    refused before the tunnel are free, but there are at most twice as many answers as runs.
 
     `turns` is an empty list of the caller's to gather the turns in. If the designer fails in the middle,
     `practise` ends with its error and that list still holds what was answered until then."""
@@ -79,7 +93,7 @@ def practise(
         reply = designer(task, text, turns)
         points = tasks.read_answer(reply)
         result = judge.practice(task, [points], device)[0] if points is not None else None
-        runs += bool(result and result["ok"])
+        runs += went_through_the_tunnel(result)
         turns.append(Turn(reply, points, result, feedback(result, budget - runs)))
     return {"runs": runs, "answers": len(turns), "turns": [asdict(turn) for turn in turns]}
 
@@ -90,12 +104,16 @@ def score(
     """The second half: the best practice run of `practise` is scored by the official judge."""
     counted = [turn for turn in practised["turns"] if turn["result"] and turn["result"]["ok"]]
     if not counted:
-        return {"ok": False, "error": "no valid outline", **practised}
+        return {"ok": False, "error": "no valid outline", "judge": judge.VERSION, **practised}
     best = min(counted, key=lambda turn: turn["result"]["drag"])
     official = judge.official(task, [best["points"]], device, official_cells)[0]
-    return {"ok": True, "points": best["points"], "practice_drag": best["result"]["drag"],
-            "drag": official["drag"], "spread": official["spread"],
-            "bare_drag": bare_cargo(task, device, official_cells), **practised}
+    kept = {"points": best["points"], "practice_drag": best["result"]["drag"]}
+    if not official["ok"]:
+        # The finer tunnel can lose a flow that the practice run got through, and its grid positions can
+        # disagree about a body. Then the attempt has no score, and its line keeps what the judge said.
+        return {**official, **kept, "judge": judge.VERSION, **practised}
+    return {"ok": True, **kept, "drag": official["drag"], "spread": official["spread"],
+            "bare_drag": bare_cargo(task, device, official_cells), "judge": judge.VERSION, **practised}
 
 
 def sit(
@@ -157,9 +175,9 @@ def board(attempts: dict[str, list[dict]]) -> list[dict]:
     `saved` is the share of the bare cargo's drag a design removed, negative for a design that made things
     worse. `first_run` and `best_run` are practice drags: of the first answer that counted, made before any
     drag had come back, and of the best answer of the attempt. The gap between them is what the runs were worth to the
-    designer, or for a blind search plain luck. `refused` is the number of answers per attempt that got no
-    run: no outline, a broken rule, or a practice run that became unstable. Designers without a scored
-    attempt come last."""
+    designer, or for a blind search plain luck. `refused` is the number of answers per attempt that cost no
+    run: no outline or a broken rule, and under judge 1 also a practice run that became unstable. Designers
+    without a scored attempt come last."""
     rows = []
     for name, records in attempts.items():
         scored = [record for record in records if record["ok"]]

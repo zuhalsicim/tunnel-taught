@@ -3,7 +3,9 @@
 // and the designers did not all have the same n, so the page shows a typical attempt and not the best one.
 // The outlines come from the attempt files, the order of the designers from the board that
 // scripts/exam_board.py made of the same files, and the bare cargo from the referee's own run.
-// usage: node scripts/exam-data.mjs <folder with the attempt files> <exam_board.json> <trial_official.json>
+// An attempt that an earlier judge scored is shown with what today's judge says about its outline: its
+// line in the file of scripts/rescore_exam.py, the same line the board counts.
+// usage: node scripts/exam-data.mjs <folder with the attempt files> <exam_rescored.jsonl> <exam_board.json> <trial_official.json>
 import fs from "node:fs";
 import path from "node:path";
 
@@ -28,6 +30,10 @@ const NAMES = {
   "claude-opus-5-5-kaggle": "Claude Opus 5.5 (Kaggle)",
   "gemini-4-argon-kaggle": "Gemini 4 Argon (Kaggle)",
   "grok-4.7-kaggle": "Grok 4.7 (Kaggle)",
+  "claude-haiku-5-5-kaggle": "Claude Haiku 5.5 (Kaggle)",
+  "claude-sonnet-5-5-kaggle": "Claude Sonnet 5.5 (Kaggle)",
+  "gemini-4-hydrogen-kaggle": "Gemini 4 Hydrogen (Kaggle)",
+  "gemini-4-neon-kaggle": "Gemini 4 Neon (Kaggle)",
   "mistral-small-3.1": "Mistral Small 3.1",
   "llama-4-scout": "Llama 4 Scout",
   "llama-3.3-70b": "Llama 3.3 70B",
@@ -35,13 +41,13 @@ const NAMES = {
 };
 
 // Drag of the cargo alone in the quick tunnel. tests/slow checks that the page's solver agrees.
-const BARE_CARGO_DRAG = 1.558;
+const BARE_CARGO_DRAG = 1.5513;
 
-const note = (judge, runs) => "First sitting of the exam, 5 and 6 December 2026. An attempt is " + runs + " tunnel runs, and its best run is scored officially. Each row is the middle attempt of a designer: as many of its attempts were better as were worse, and with an even number it is the worse of the two in the middle. \"Best of n\" is its best official drag and the number of its attempts, those without a score included. Blind search draws every shape by chance. Reynolds number 100. \"Here\" is the quick tunnel of this page: 12 cells per cargo diameter and one position of the body on the grid. \"Official\" is the referee: " + judge.cells + " cells per diameter, curved walls, the mean of " + judge.positions.length + " positions on the grid, and after the ± sign half the spread between them. This is one task with five attempts or fewer per model, so it is not a ranking of models.";
+const note = (judge, runs) => "First sitting of the exam, 5 and 6 December 2026. An attempt is " + runs + " tunnel runs, and its best run is scored officially. The sitting found four weak spots in the judge itself; they are closed, and both drags of a row are what the judge of today measures for the outline of that sitting. Each row is the middle attempt of a designer: as many of its attempts were better as were worse, and with an even number it is the worse of the two in the middle. \"Best of n\" is its best official drag and the number of its attempts, those without a score included. Blind search draws every shape by chance. Reynolds number 100. \"Here\" is the quick tunnel of this page: 12 cells per cargo diameter and one position of the body on the grid. \"Official\" is the referee: " + judge.cells + " cells per diameter, curved walls, the mean of " + judge.positions.length + " positions on the grid, and after the ± sign half the spread between them. This is one task with five attempts or fewer per model, so it is not a ranking of models.";
 
-const [attemptsDir, boardFile, officialFile] = process.argv.slice(2);
-if (!attemptsDir || !boardFile || !officialFile) {
-  console.error("usage: node scripts/exam-data.mjs <folder with the attempt files> <exam_board.json> <trial_official.json>");
+const [attemptsDir, rescoredFile, boardFile, officialFile] = process.argv.slice(2);
+if (!attemptsDir || !rescoredFile || !boardFile || !officialFile) {
+  console.error("usage: node scripts/exam-data.mjs <folder with the attempt files> <exam_rescored.jsonl> <exam_board.json> <trial_official.json>");
   process.exit(1);
 }
 
@@ -50,12 +56,31 @@ const readJson = file => JSON.parse(fs.readFileSync(file, "utf8"));
 // from there (1.184453 became 1.1845 and then 1.185).
 const round = value => Math.round(value * 1e6) / 1e6;
 
-/** Every line a designer's file holds for the task, the attempts that never reached it included. */
+const linesOf = file => fs.readFileSync(file, "utf8").split("\n").filter(line => line.trim()).map(line => JSON.parse(line));
+const keyOf = record => [record.designer, record.task, record.attempt].join(" ");
+const measuredAgain = new Map(linesOf(rescoredFile).map(line => [keyOf(line), line]));
+
+const board = readJson(boardFile);
+
+/**
+ * Every line a designer's file holds for the task, the attempts that never reached it included. An attempt
+ * that an earlier judge scored carries what the board's judge measured for its outline, as on the board
+ * itself. Without that measurement there is no page.
+ */
 function recordsOf(id, task) {
-  return fs.readFileSync(path.join(attemptsDir, id + ".jsonl"), "utf8").split("\n")
-    .filter(line => line.trim())
-    .map(line => JSON.parse(line))
-    .filter(record => record.task === task);
+  return linesOf(path.join(attemptsDir, id + ".jsonl"))
+    .filter(record => record.task === task)
+    .map(record => {
+      if (!record.ok || (record.judge ?? 1) === board.judge) return record;
+      const again = measuredAgain.get(keyOf(record));
+      if (again?.judge !== board.judge) {
+        throw new Error(id + ", attempt " + record.attempt + ": not measured by judge " + board.judge
+          + " yet. Run scripts/rescore_exam.py and write the board again.");
+      }
+      // What the earlier judge said about the outline goes: a line without a score must not keep one.
+      const { drag, spread, bare_drag, ...kept } = record;
+      return { ...kept, ...again };
+    });
 }
 
 /** The attempts that reached a designer, best first: the scored ones by official drag, then those without a score. */
@@ -65,7 +90,6 @@ function attemptsOf(id, task) {
   return [...scored, ...reached.filter(attempt => !attempt.ok)];
 }
 
-const board = readJson(boardFile);
 const referee = readJson(officialFile);
 const cargo = referee.entries.cargo;
 
@@ -95,8 +119,11 @@ for (const row of board.board) {
   if (!NAMES[row.designer]) throw new Error("no name on the page for " + row.designer);
   const middle = attempts[Math.floor(attempts.length / 2)];
   if (!middle.ok) throw new Error(row.designer + ": its middle attempt has no score, and the page cannot show that.");
+  // The page's tunnel is the practice judge of today. An outline measured again has that judge's drag.
+  const quick = "practice_again" in middle ? middle.practice_again : middle.practice_drag;
+  if (quick === null) throw new Error(row.designer + ": the quick tunnel does not finish its middle outline, and the page cannot show that.");
   entries.push({
-    id: row.designer, name: NAMES[row.designer], drag: round(middle.practice_drag),
+    id: row.designer, name: NAMES[row.designer], drag: round(quick),
     official: { drag: round(middle.drag), spread: round(middle.spread) },
     repeats: { attempts: attempts.length, best: round(scored[0].drag) }, points: middle.points,
   });

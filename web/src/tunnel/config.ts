@@ -9,6 +9,7 @@ export const TUNNEL: TunnelConfig = {
   re: 100,
   u: 0.06,
   flowThroughs: 8,
+  dampingLength: 3,
   xMin: -3,
   xMax: 9,
   yMax: 2,

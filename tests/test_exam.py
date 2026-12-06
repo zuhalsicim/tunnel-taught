@@ -1,6 +1,7 @@
 """The exam: runs are counted, refused answers are free, the best practice run gets the official score."""
 import io
 import json
+import math
 import os
 import threading
 from pathlib import Path
@@ -14,6 +15,13 @@ SMALL = Task(length=8.0, height=4.0, inlet_distance=2.0, flow_throughs=0.4)
 KITE = [[-1.0, 0.1], [0.1, 0.45], [2.0, 0.0], [0.1, -0.45]]
 BLUNT = [[-0.6, 0.0], [0.0, 0.6], [0.6, 0.0], [0.0, -0.6]]
 OUTSIDE = [[-1.0, 0.1], [0.1, 0.45], [20.0, 0.0], [0.1, -0.45]]
+
+
+@pytest.fixture(autouse=True)
+def any_spread(monkeypatch):
+    """The tunnel of these tests is short and coarse, and its grid positions lie further apart than the
+    official judge accepts for a score. These tests are about the exam around the judge."""
+    monkeypatch.setattr(judge, "AGREEMENT", math.inf)
 
 
 def scripted(replies: list[str]) -> exam.Designer:
@@ -38,6 +46,36 @@ def test_refused_answers_are_free_and_the_best_practice_run_is_scored_officially
     assert result["points"] == {"blunt": BLUNT, "kite": KITE}[best] and result["practice_drag"] == drags[best]
     official = judge.official(SMALL, [result["points"], None], device="cpu", cells=8)
     assert result["drag"] == official[0]["drag"] and result["bare_drag"] == official[1]["drag"]
+
+
+def test_an_unstable_run_costs_a_run_and_an_attempt_of_them_has_no_score():
+    storm = Task(length=8.0, height=4.0, inlet_distance=2.0, flow_throughs=4.0, wind_speed=0.4, reynolds=1e6)
+    result = exam.sit(storm, scripted([answer(OUTSIDE), answer(KITE)]), budget=2, device="cpu", official_cells=8)
+    assert result["runs"] == 2 and result["answers"] == 3
+    assert [turn["feedback"].split(". ")[-2:] for turn in result["turns"][1:]] == [
+        ["That cost a run", "Runs left: 1."], ["That cost a run", "Runs left: 0."]]
+    assert all(turn["result"]["unstable"] and turn["feedback"].startswith("No drag: ") for turn in result["turns"][1:])
+    assert not result["ok"] and result["error"] == "no valid outline"
+
+
+@pytest.mark.parametrize("lost", [
+    {"ok": False, "unstable": True, "error": "the flow became unstable for this shape"},
+    {"ok": False, "error": "the grid positions disagree about this shape", "drag_by_position": [9.0, 42.9, 40.0, 44.3]},
+])
+def test_an_attempt_that_the_official_judge_gives_no_drag_has_no_score_and_keeps_its_outline(monkeypatch, lost):
+    practised = exam.practise(SMALL, scripted([answer(KITE)]), budget=1, device="cpu")
+    monkeypatch.setattr(judge, "official", lambda *args, **kwargs: [lost])
+    result = exam.score(SMALL, practised, device="cpu", official_cells=8)
+    assert not result["ok"] and "drag" not in result and lost.items() <= result.items()
+    assert result["points"] == KITE and result["judge"] == judge.VERSION and result["runs"] == 1
+
+
+def test_a_task_whose_bare_cargo_gets_no_drag_stops_the_run_and_says_why(monkeypatch):
+    disagree = {"ok": False, "error": "the grid positions disagree about this shape"}
+    monkeypatch.setattr(judge, "official", lambda *args, **kwargs: [disagree])
+    unseen = Task(length=8.0, height=4.0, inlet_distance=2.0, flow_throughs=0.3)  # the answer is remembered per task
+    with pytest.raises(RuntimeError, match="bare cargo.*grid positions disagree"):
+        exam.bare_cargo(unseen, "cpu", 8)
 
 
 def test_an_attempt_that_breaks_off_leaves_its_answers_with_the_caller():
@@ -92,6 +130,7 @@ def test_a_designer_that_never_answers_properly_is_stopped():
 def test_the_paper_states_the_rules_of_the_exam():
     text = exam.paper(Task(), budget=5)
     assert tasks.describe(Task()) in text and "5 tunnel runs" in text and "costs no run" in text
+    assert "unstable gives no drag and still costs a run" in text
 
 
 def test_random_search_draws_valid_outlines_and_repeats_for_a_seed():

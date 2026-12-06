@@ -111,7 +111,7 @@ if __name__ == "__main__":
             if desk:
                 if "turns" in result:
                     outcome = (f"Official drag {result['drag']:.4f}. The bare cargo has {result['bare_drag']:.4f}."
-                               if result["ok"] else "No valid outline, so there is no score.")
+                               if result["ok"] else f"No score: {result['error']}.")
                     last = f"{result['turns'][-1]['feedback']}\n{outcome}\n"
                 else:  # nobody should go on waiting at a desk whose attempt is over
                     last = f"The attempt ended early and has no score. {result['error']}\n"

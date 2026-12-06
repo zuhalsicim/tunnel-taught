@@ -19,6 +19,8 @@ export interface TunnelConfig {
   u: number;
   /** Length of a measurement: how many times the wind crosses the tunnel. */
   flowThroughs: number;
+  /** Length of the stretch before the outlet in which the air thickens, in cargo diameters. */
+  dampingLength: number;
   /** The build box an outline has to stay inside: xMin to xMax, and yMax either side of the axis. */
   xMin: number;
   xMax: number;

@@ -1,0 +1,13 @@
+{
+ "id": "zuhalsicim/tunnel-taught-studies",
+ "title": "tunnel-taught-studies",
+ "code_file": "studies.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": "true",
+ "enable_gpu": "true",
+ "enable_internet": "true",
+ "dataset_sources": [],
+ "competition_sources": [],
+ "kernel_sources": []
+}

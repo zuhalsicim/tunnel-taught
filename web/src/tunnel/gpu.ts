@@ -2,7 +2,7 @@
 // One GPU step is "stream, boundary rules, collide" in a single pass (step.wgsl). Forces are summed
 // per row on the GPU (reduce.wgsl) and read back once per block of steps, so the drag is known
 // per block, not per step.
-import { latticeOf, rasterise } from "./lattice.ts";
+import { latticeOf, rasterise, wallLinks } from "./lattice.ts";
 import reduceShader from "./reduce.wgsl?raw";
 import { scoreRun } from "./score.ts";
 import stepShader from "./step.wgsl?raw";
@@ -43,7 +43,7 @@ function buildTunnel(
   context: GPUCanvasContext,
   format: GPUTextureFormat,
 ): GpuTunnel {
-  const { nx, ny, omegaEven, omegaOdd, forceToCoefficient } = latticeOf(config);
+  const { nx, ny, omegaEven, omegaOdd, dampingCells, thicker, forceToCoefficient } = latticeOf(config);
   const cells = nx * ny, U = config.u;
   // Steps per force read-back. Even, so that every block ends with the state back in the first buffer.
   const block = Math.max(8, 2 * Math.round(config.n * 4 / 3));
@@ -57,20 +57,23 @@ function buildTunnel(
   const solidBuffer = device.createBuffer({ size: WORD * cells, usage: STORAGE | COPY_DST });
   const forceBuffer = device.createBuffer({ size: 2 * WORD * cells, usage: STORAGE | COPY_DST });
   const rowsBuffer = device.createBuffer({ size: ROW_BYTES, usage: STORAGE | COPY_SRC });
-  const paramsBuffer = device.createBuffer({ size: 32, usage: UNIFORM | COPY_DST });
+  const paramsBuffer = device.createBuffer({ size: 40, usage: UNIFORM | COPY_DST });
 
   // The `Params` struct of the shaders: the grid size as two integers, then as floats the wind
-  // speed, the two relaxation rates, the view mode (1 for speed) and the cells per cargo diameter.
-  const params = new ArrayBuffer(32);
+  // speed, the two relaxation rates at the inlet, the view mode (1 for speed), the cells per cargo
+  // diameter, an unused word, the cells of the damping stretch and how much thicker the air gets there.
+  const params = new ArrayBuffer(40);
   const paramInts = new Uint32Array(params), paramFloats = new Float32Array(params);
   function writeParams(showSpeed: boolean): void {
     paramInts[0] = nx;
     paramInts[1] = ny;
     paramFloats[2] = U;
-    paramFloats[3] = omegaEven;
-    paramFloats[4] = omegaOdd;
+    paramFloats[3] = omegaEven[0];
+    paramFloats[4] = omegaOdd[0];
     paramFloats[5] = showSpeed ? 1 : 0;
     paramFloats[6] = config.n;
+    paramFloats[8] = dampingCells;
+    paramFloats[9] = thicker;
     device.queue.writeBuffer(paramsBuffer, 0, params);
   }
   writeParams(false);
@@ -118,7 +121,9 @@ function buildTunnel(
     ],
   });
 
+  // What the shaders read per cell: bit 0 says solid, bits 1 to 8 are the links that end at a wall.
   const solid = new Uint32Array(cells);
+  const walls = new Uint16Array(cells);
   const drag = new Float64Array(blocks), lift = new Float64Array(blocks);
   // `run` counts restarts, so that a read-back from before a restart can be told apart and dropped.
   let queued = 0, recorded = 0, run = 0, blownUp = false, lost = false;
@@ -126,6 +131,8 @@ function buildTunnel(
 
   function setShape(outline: Outline | null): void {
     rasterise(config, outline, solid, (i, j) => j * nx + i);
+    wallLinks(config, outline, solid, walls, (i, j) => j * nx + i);
+    for (let k = 0; k < cells; k++) solid[k] |= walls[k];
     device.queue.writeBuffer(solidBuffer, 0, solid);
     reset();
   }

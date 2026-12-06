@@ -5,34 +5,50 @@ import type { Score } from "./types.ts";
  * `recorded` of `total` samples have been written so far.
  */
 export function scoreRun(drag: Float64Array, lift: Float64Array, recorded: number, total: number): Score | null {
-  let from = Math.floor(0.5 * total), to = recorded;
-  if (to - from < 2) return null;
+  const half = Math.floor(0.5 * total);
+  if (recorded - half < 2) return null;
 
   let mean = 0;
-  for (let i = from; i < to; i++) mean += lift[i];
-  mean /= to - from;
+  for (let i = half; i < recorded; i++) mean += lift[i];
+  mean /= recorded - half;
 
-  // Each upward zero crossing of the lift starts a new shedding period.
-  let low = Infinity, high = -Infinity;
-  const crossings: number[] = [];
-  for (let i = from; i < to; i++) {
+  // Each upward crossing of the lift through its mean starts a new shedding period. It happens between
+  // two samples, and the time is read off the straight line between them: with whole samples the
+  // mean jumped by a sample's worth of drag whenever a crossing moved across one.
+  let low = Infinity, high = -Infinity, crossings = 0, first = 0, last = 0;
+  for (let i = half; i < recorded; i++) {
     const c = lift[i] - mean;
     if (c < low) low = c;
     if (c > high) high = c;
-    if (i + 1 < to && c < 0 && lift[i + 1] - mean >= 0) crossings.push(i);
+    if (i + 1 < recorded && c < 0 && lift[i + 1] - mean >= 0) {
+      last = i + c / (lift[i] - lift[i + 1]);
+      if (crossings++ === 0) first = last;
+    }
   }
   const swing = (high - low) / 2;
   // Cutting at whole periods keeps a half-finished one from tilting the mean.
   // A swing below 0.01 is ripple, not shedding, and has no periods to cut at.
-  if (crossings.length > 3 && swing > 0.01) {
-    from = crossings[0];
-    to = crossings[crossings.length - 1];
-  }
+  const shedding = crossings > 3 && swing > 0.01;
+  const from = shedding ? first : half, to = shedding ? last : recorded - 1;
+  return {
+    drag: meanBetween(drag, from, to), liftMean: meanBetween(lift, from, to), liftSwing: swing,
+    done: recorded >= total,
+  };
+}
 
-  let dragSum = 0, liftSum = 0;
-  for (let i = from; i < to; i++) {
-    dragSum += drag[i];
-    liftSum += lift[i];
+/** Mean of a recorded history between two times in samples, along straight lines from sample to sample. */
+function meanBetween(history: Float64Array, from: number, to: number): number {
+  const at = (time: number) => {
+    const i = Math.floor(time), part = time - i;
+    // A whole sample is read alone. The one after it may not be recorded yet, and the arrays are reused
+    // from run to run: what an unstable run left there is not a number.
+    return part === 0 ? history[i] : history[i] + part * (history[i + 1] - history[i]);
+  };
+  let area = 0, before = from;
+  for (let next = Math.floor(from) + 1; before < to; next++) {
+    const after = Math.min(next, to);
+    area += 0.5 * (at(before) + at(after)) * (after - before);
+    before = after;
   }
-  return { drag: dragSum / (to - from), liftMean: liftSum / (to - from), liftSwing: swing, done: recorded >= total };
+  return area / (to - from);
 }

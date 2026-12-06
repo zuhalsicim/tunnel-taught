@@ -12,6 +12,7 @@ import json
 import math
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -26,8 +27,12 @@ from tunnel_taught.tunnel import Task, coefficients, simulate  # noqa: E402
 wp.config.log_level = wp.LOG_WARNING  # keeps the output to the JSON lines
 TASK = Task()
 GPU = "cuda:0" if wp.is_cuda_available() else None
-# Drag at 12 cells per diameter from the reference solver (numba, double precision, staircase walls).
+# Drag at 12 cells per diameter from the reference solver (numba, double precision, staircase walls). That
+# solver has no damping stretch before its outlet, so the check against it runs without one. It also knows
+# solid cells only: the tips of the nose and the tail, which are thinner than a cell, are walls here and air
+# there. That is the 0.06 % by which the second shape differs.
 REFERENCE = {"cargo": 1.558, "nose_tail": 1.1584}
+PLAIN = replace(TASK, damping_length=0.0)
 
 
 def nose_tail(nose: float, tail: float, k: int = 20) -> list[list[float]]:
@@ -43,12 +48,12 @@ def nose_tail(nose: float, tail: float, k: int = 20) -> list[list[float]]:
 SHAPES = {"cargo": None, "nose_tail": nose_tail(1.2, 4.0)}
 
 
-def drags(shapes: list, n: int, walls: str, device: str | None = GPU) -> list[float]:
-    return [round(result["drag"], 4) for result in simulate(TASK, shapes, n=n, walls=walls, device=device)]
+def drags(shapes: list, n: int, walls: str, task: Task = TASK) -> list[float]:
+    return [round(result["drag"], 4) for result in simulate(task, shapes, n=n, walls=walls, device=GPU)]
 
 
 def check_a() -> dict:
-    found = dict(zip(SHAPES, drags(list(SHAPES.values()), 12, "staircase"), strict=True))
+    found = dict(zip(SHAPES, drags(list(SHAPES.values()), 12, "staircase", PLAIN), strict=True))
     worst = max(abs(found[name] / REFERENCE[name] - 1.0) for name in SHAPES)
     return {"check": "a staircase against reference", "n": 12, "drag": found, "reference": REFERENCE,
             "worst_deviation_percent": round(100.0 * worst, 3), "within_0.3_percent": worst < 0.003}

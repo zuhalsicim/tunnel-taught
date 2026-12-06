@@ -40,6 +40,8 @@ FORCE_SCALE = wp.constant(wp.float64(2.0**FORCE_BITS))
 FORCE_LIMIT = wp.constant(Real(1.0))
 # Steps recorded into one replayable graph, so Python is not in the loop for every step.
 BLOCK = 200
+# The Reynolds number the air has at the outlet, at the end of the damping stretch.
+DAMPING_REYNOLDS = 4.0
 
 
 @wp.kernel(enable_backward=False)  # no gradients are needed, so no adjoint code is generated
@@ -48,8 +50,8 @@ def step(
     kind: wp.array3d[wp.uint8],
     wall: wp.array4d[Real],
     inlet: wp.array[Real],
-    om_p: Real,
-    om_m: Real,
+    rate_even: wp.array[Real],
+    rate_odd: wp.array[Real],
     t: int,
     wall_row: int,
     dst: wp.array4d[Real],
@@ -111,6 +113,8 @@ def step(
     ux = (h[1] - h[3] + h[5] - h[6] - h[7] + h[8]) / rho
     uy = (h[2] - h[4] + h[5] + h[6] - h[7] - h[8]) / rho
     usq = Real(1.5) * (ux * ux + uy * uy)
+    om_p = rate_even[i]
+    om_m = rate_odd[i]
     dst[b, 0, j, i] = h[0] - om_p * (h[0] - W[0] * (drho - rho * usq))
     for p in range(4):
         # Two relaxation times: the even and the odd part of an opposite pair relax at different rates.
@@ -136,12 +140,29 @@ def lattice(task: Task, shape: Polygon | None, n: int, walls: str, offset: Offse
     if walls == "staircase":
         q[q > 0.0] = 0.5
     for d in range(1, 9):
-        # Below 1/2 the wall rule reads the cell one link further from the wall; where that cell is solid
-        # or outside the tunnel, the link falls back to halfway bounce-back.
-        no_cell_behind = ~geometry.neighbour(~solid, geometry.OPP[d])
+        # Below 1/2 the wall rule reads the cell one link further from the wall; where that cell is solid,
+        # outside the tunnel or behind a wall of its own, the link falls back to halfway bounce-back.
+        no_cell_behind = ~geometry.neighbour(~solid, geometry.OPP[d]) | (q[geometry.OPP[d] - 1] > 0.0)
         q[d - 1][(q[d - 1] > 0.0) & (q[d - 1] < 0.5) & no_cell_behind] = 0.5
     kind = np.where(solid, SOLID, np.where(q.any(axis=0), NEAR_WALL, FLUID))
     return kind, q
+
+
+def relaxation_rates(task: Task, n: int) -> tuple[np.ndarray, np.ndarray]:
+    """The rates of the even and the odd parts, per column. Over the last `damping_length` before the outlet
+    the viscosity rises with the square of the way into that stretch, until the Reynolds number is
+    DAMPING_REYNOLDS at the outlet. The outlet fixes the pressure, and a wake that arrives there with its
+    vortices at full strength made runs of tall bodies fail; the thick air wears the vortices down first
+    (entry 16 of DECISIONS.md)."""
+    nx = round(task.length * n)
+    way_in = np.zeros(nx)
+    if task.damping_length:
+        way_in = np.clip((np.arange(nx) + 0.5 - nx) / (task.damping_length * n) + 1.0, 0.0, 1.0)
+    thicker = 1.0 + (max(task.reynolds / DAMPING_REYNOLDS, 1.0) - 1.0) * way_in**2
+    tau_p = 3.0 * task.wind_speed * n / task.reynolds * thicker + 0.5
+    # Magic parameter 3/16: the halfway wall then sits exactly halfway, whatever the viscosity.
+    tau_m = 0.5 + (3.0 / 16.0) / (tau_p - 0.5)
+    return 1.0 / tau_p, 1.0 / tau_m
 
 
 def coefficients(
@@ -159,10 +180,7 @@ def coefficients(
     kind, q = map(np.stack, zip(*(lattice(task, shape, n, walls, offset) for shape in shapes), strict=True))
     batch, ny, nx = kind.shape
     u = task.wind_speed
-    viscosity = u * n / task.reynolds
-    tau_p = 3.0 * viscosity + 0.5
-    # Magic parameter 3/16: the halfway wall then sits exactly halfway, whatever the viscosity.
-    tau_m = 0.5 + (3.0 / 16.0) / (tau_p - 0.5)
+    rate_even, rate_odd = relaxation_rates(task, n)
     # The wind at the inlet, per row: uniform in the open tunnel, a parabola between the walls of a channel.
     y = geometry.cell_centres(task, n, offset)[1]
     wind = 1.5 * u * np.clip(1.0 - (2.0 * y / task.height) ** 2, 0.0, None) if task.channel else np.full(ny, u)
@@ -179,6 +197,7 @@ def coefficients(
     with wp.ScopedDevice(device):
         src = wp.array(np.ascontiguousarray(np.broadcast_to(start, (batch, *start.shape))), dtype=Real)
         inlet = wp.array(wind, dtype=Real)
+        rates = [wp.array(rate, dtype=Real) for rate in (rate_even, rate_odd)]
         dst = wp.zeros_like(src)
         kind_on_device = wp.array(kind, dtype=wp.uint8)
         wall = wp.array(q, dtype=Real)
@@ -190,7 +209,7 @@ def coefficients(
                 wp.launch(
                     step,
                     dim=kind.shape,
-                    inputs=[src, kind_on_device, wall, inlet, 1.0 / tau_p, 1.0 / tau_m, t, wall_row],
+                    inputs=[src, kind_on_device, wall, inlet, *rates, t, wall_row],
                     outputs=[dst, force, unstable],
                 )
                 src, dst = dst, src
@@ -206,23 +225,36 @@ def coefficients(
     return history[:, :, 0], history[:, :, 1], stable
 
 
-def window(cl: np.ndarray) -> tuple[int, int, float]:
-    """The steps a run is averaged over, first and one past the last, and half the swing of the lift there:
-    the second half of the run, cut to whole shedding periods when the wake sheds."""
-    start, stop = len(cl) // 2, len(cl)
-    swing_signal = cl[start:] - cl[start:].mean()
-    swing = float(swing_signal.max() - swing_signal.min()) / 2.0
-    upward = np.nonzero((swing_signal[:-1] < 0) & (swing_signal[1:] >= 0))[0]
+def window(cl: np.ndarray) -> tuple[float, float, float]:
+    """The stretch of a run that is averaged, as two times in steps, and half the swing of the lift there:
+    the second half of the run, cut to whole shedding periods when the wake sheds.
+
+    A period begins where the lift crosses its mean upwards. That happens between two steps, and the time
+    is read off the straight line between them. With ends on whole steps the mean jumped by a step's worth
+    of drag whenever a crossing moved across a step (entry 16 of DECISIONS.md)."""
+    half = len(cl) // 2
+    start, stop = float(half), float(len(cl) - 1)
+    signal = cl[half:] - cl[half:].mean()
+    swing = float(signal.max() - signal.min()) / 2.0
+    upward = np.nonzero((signal[:-1] < 0) & (signal[1:] >= 0))[0]
     if len(upward) > 3 and swing > 0.01:
         # Whole periods, so the result does not depend on where the run stops.
-        start, stop = start + int(upward[0]), start + int(upward[-1])
+        start, stop = (float(half + k + signal[k] / (signal[k] - signal[k + 1])) for k in (upward[0], upward[-1]))
     return start, stop, swing
+
+
+def mean_between(history: np.ndarray, start: float, stop: float) -> float:
+    """Mean of a recorded history between two times in steps, along straight lines from step to step."""
+    if stop <= start:  # a run of one or two steps has no stretch to average over
+        return float(np.interp(start, np.arange(len(history)), history))
+    times = np.concatenate(([start], np.arange(math.ceil(start), math.floor(stop) + 1), [stop]))
+    return float(np.trapezoid(np.interp(times, np.arange(len(history)), history), times) / (stop - start))
 
 
 def score(cd: np.ndarray, cl: np.ndarray) -> dict:
     """Mean drag over the second half of a run, over whole shedding periods when the wake sheds."""
     start, stop, swing = window(cl)
-    return {"drag": float(cd[start:stop].mean()), "lift_mean": float(cl[start:stop].mean()), "lift_swing": swing}
+    return {"drag": mean_between(cd, start, stop), "lift_mean": mean_between(cl, start, stop), "lift_swing": swing}
 
 
 def simulate(
@@ -243,7 +275,7 @@ def simulate(
         cd, cl, stable = coefficients(task, valid, n, walls, device, offset)
         for k, shape in enumerate(valid):
             if not stable[k]:
-                results.append({"ok": False, "error": "the flow became unstable for this shape"})
+                results.append({"ok": False, "unstable": True, "error": "the flow became unstable for this shape"})
                 continue
             results.append({"ok": True, **score(cd[:, k], cl[:, k]), "area": geometry.body_area(task, shape),
                             "length": geometry.body_length(task, shape), "n": n, "walls": walls})

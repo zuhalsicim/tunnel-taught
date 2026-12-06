@@ -21,7 +21,8 @@ draw a body and read its drag a few seconds later.
   fallback that needs no graphics card. Draw a shape and get its drag in a few seconds.
 - **Two judges** (`src/tunnel_taught/judge.py`). One run depends a little on where the body sits on
   the grid. The practice judge is one quick run. The official judge is the mean over four grid
-  positions on a finer grid with curved walls, and it comes with its spread.
+  positions on a finer grid with curved walls, and it comes with its spread. Where the four differ by
+  more than 5 % of their mean it gives no score and says so.
 - **The exam** (`src/tunnel_taught/exam.py`, `scripts/run_exam.py`). One attempt is the task on paper,
   eight practice runs and an official score for the best of them. There are three ways in: a language
   model over any chat endpoint in plain text, a person or an agent through question and answer files
@@ -68,6 +69,8 @@ shrinks with the square of the wind speed; `DECISIONS.md`, entry 3, has the whol
     uv run python scripts/validate_referee.py d f         # speed and the recorded scores, on whichever card runs it
     uv run python scripts/judge_study.py                  # grid positions, grids and wall rules
     uv run python scripts/device_study.py                 # a processor and a card on the same three outlines
+    uv run python scripts/damping_study.py                # tall bodies in six tunnels, with and without the damping stretch
+    uv run python scripts/rescore_exam.py                 # every scored outline of the sitting under the judge of today
     uv run python scripts/score_trial.py                  # the first trial under the official judge
     uv run python scripts/winners_curse.py search > results/winners_curse_search.jsonl   # 2,048 practice runs
     uv run python scripts/winners_curse.py rescore < results/winners_curse_search.jsonl > results/winners_curse.json

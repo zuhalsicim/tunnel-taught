@@ -1,9 +1,15 @@
-"""Where do a processor and a graphics card part on an outline: in the flow, or in the steps the mean is
+"""Where do a processor and a graphics card part on an outline: in the flow, or in the stretch the mean is
 taken over? Three outlines of one attempt sat on Kaggle are run again on both devices in the practice
 judge's settings. Each device's drag history is then averaged over each device's window, which tells the
-two causes apart. One JSON line per outline (DECISIONS.md, entry 15).
+two causes apart. One JSON line per outline.
 
-  python scripts/device_study.py > results/device_study.jsonl
+  python scripts/device_study.py >> results/device_study.jsonl
+
+The lines without "judge" in that file are the first judge's. Its window ended on whole steps, and on the
+seventh answer the two devices put its end one step apart: 0.00006 in the drag from flows that agreed to a
+ten-millionth (DECISIONS.md, entry 15). The window now ends between two steps (entry 16), and the lines
+this script adds are the check on that. The flows are not the same as then: the second judge also sees the
+parts of these outlines that are thinner than a cell, and its tunnel has a damping stretch.
 """
 import json
 import sys
@@ -20,8 +26,8 @@ from tunnel_taught.tasks import Task  # noqa: E402
 wp.config.log_level = wp.LOG_WARNING
 DEVICES = ("cuda", "cpu")
 ATTEMPT = "results/exam/gemma-4-31b-kaggle.jsonl"
-# In the sitting the devices differed by 0.00006 on the seventh answer and by 0.000007 on the third. The
-# first is one of the 22 runs of that sitting on which they agreed to the sixth decimal.
+# Under the first judge the devices differed by 0.00006 on the seventh answer and by 0.000007 on the third.
+# The first is one of the 22 runs of that sitting on which they agreed to the sixth decimal.
 ANSWERS = (1, 3, 7)
 
 
@@ -32,28 +38,16 @@ if __name__ == "__main__":
             for device in DEVICES}
     for k, answer in enumerate(ANSWERS):
         drag = {device: runs[device][0][:, k] for device in DEVICES}
-        lift = {device: runs[device][1][:, k] for device in DEVICES}
-        steps = {device: tunnel.window(lift[device])[:2] for device in DEVICES}
+        times = {device: tunnel.window(runs[device][1][:, k])[:2] for device in DEVICES}
         half = len(drag["cpu"]) // 2
-        first, last = sorted(steps[device][1] for device in DEVICES)
-        inside = drag["cpu"][slice(*steps["cpu"])]
         print(json.dumps({
-            "designer": line["designer"], "answer": answer,
-            "told_on_kaggle": line["turns"][answer - 1]["result"]["drag"],
-            "window": steps,
+            "designer": line["designer"], "answer": answer, "judge": judge.VERSION,
+            "window": times,
             # [history][window]: the drag history of one device, averaged over the window of the other.
             "mean_of_history_over_window": {
-                history: {over: float(drag[history][slice(*steps[over])].mean()) for over in DEVICES}
+                history: {over: tunnel.mean_between(drag[history], *times[over]) for over in DEVICES}
                 for history in DEVICES
             },
             "second_half_mean": {device: float(drag[device][half:].mean()) for device in DEVICES},
             "largest_step_difference_in_second_half": float(np.abs(drag["cuda"] - drag["cpu"])[half:].max()),
-            "drag_in_window_smallest_largest": [float(inside.min()), float(inside.max())],
-            # Where the windows end at different steps: the drag of the steps only one of them holds, and
-            # the lift at the later end, measured from its mean over the second half. Its sign decides
-            # whether the last upward crossing has happened yet.
-            "drag_of_steps_between_the_ends": drag["cpu"][first:last].tolist(),
-            "lift_from_its_mean_at_the_later_end": {
-                device: float(lift[device][last] - lift[device][half:].mean()) for device in DEVICES
-            } if last < len(lift["cpu"]) else None,
         }), flush=True)
