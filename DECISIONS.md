@@ -938,13 +938,20 @@ lie on each other. The paper says so in one more line ("No two edges of it may l
 part of the body needs a thickness."), and an answer that breaks it is refused with the two edges named
 and costs no run.
 
-"On each other" is two numbers. Two edges that run closer than a billionth of a cargo diameter to each
-other (`geometry.CLOSE`) for more than a thousandth (`geometry.ALONG`) are refused. The first is far below
-anything a designer writes on purpose and above the slack of the link test on every grid in use. The
-second is there because two edges that meet in a corner are that close next to the corner, over `CLOSE`
-divided by the sine of the angle; a thousandth lets every corner wider than a millionth of a radian pass.
-A spike without thickness that is shorter than a thousandth passes too. It is a fortieth of a cell of
-the official grid.
+"On each other" is two numbers. Two edges lie on each other where they run closer than a billionth of a
+cargo diameter (`geometry.CLOSE`), and an outline may lie on itself over a thousandth of a diameter in
+all (`geometry.ALONG`), added up over every pair of its edges. The first is far below anything a
+designer writes on purpose and above the slack of the link test on every grid in use. The second is
+there because two edges that meet in a corner are that close next to the corner, over `CLOSE` divided
+by the sine of the angle; a thousandth lets an outline pass whose 64 corners are each a ten-thousandth
+of a radian wide. Spikes without thickness pass too while they are shorter than a thousandth together.
+That is a fortieth of a cell of the official grid.
+
+The first version of the rule looked at one pair of edges at a time. The review of the pull request
+drew a plate that it let through: 0.028 long, walked out and back in 31 steps of 0.0009, so that no two
+of its edges share a thousandth. With the lengths added up that plate is refused, and of the answers of
+the first sitting the same 41 as before and no other
+(`test_an_outline_whose_edges_lie_on_each_other_is_refused_before_the_tunnel` holds the plate).
 
 What is allowed has a thickness everywhere, and the judge sees it at every position: the same plate with
 a thickness of a hundred-millionth adds between 280 and 300 wall link ends at each of the four
@@ -1183,6 +1190,6 @@ second is the practice judge of today on the same outline.
   outlines among the 66 are measured alike at all four positions, 0.6 to 0.9 % apart.
 - Three things about walls are open, the first of them in #19. The cargo's circles are not tested
   against links between two fluid cells. A link that only touches a corner of the outline between its
-  ends counts as crossed, and with the corner a millionth of a diameter further it does not. A spike
-  without thickness that is shorter than a thousandth of a diameter passes the new rule.
+  ends counts as crossed, and with the corner a millionth of a diameter further it does not. Spikes
+  without thickness that are shorter than a thousandth of a diameter together pass the new rule.
 - At 12 cells a small change of a thin tail now moves the drag less smoothly than before (check c above).

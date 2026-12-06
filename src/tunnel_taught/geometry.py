@@ -23,10 +23,11 @@ Q_MIN = 1e-6
 EDGE_SLACK = 1e-9
 # Spacing of the sample points that measure the area of a body, in cargo diameters.
 AREA_STEP = 0.01
-# Two edges that run closer than CLOSE to each other for more than ALONG lie on each other, in cargo
-# diameters. CLOSE is far below anything a designer writes on purpose and far above EDGE_SLACK on every grid
-# in use. Two edges that meet in a corner are that close next to the corner, over CLOSE divided by the sine
-# of the angle; ALONG lets every corner wider than a millionth of a radian pass.
+# An outline lies on itself where two of its edges run closer than CLOSE to each other, and it may do so over
+# ALONG in all, both in cargo diameters. CLOSE is far below anything a designer writes on purpose and far
+# above EDGE_SLACK on every grid in use. Two edges that meet in a corner are that close next to the corner,
+# over CLOSE divided by the sine of the angle; ALONG lets an outline pass whose 64 corners are each a
+# ten-thousandth of a radian wide.
 CLOSE = 1e-9
 ALONG = 1e-3
 
@@ -60,12 +61,17 @@ def check(task: Task, points: object) -> str | None:
 
 
 def edges_on_each_other(points: Polygon) -> tuple[int, int] | None:
-    """The first two edges that lie on each other, each named by the point it starts at, or None.
+    """Two edges that lie on each other, each named by the point it starts at; None for an outline that
+    lies on itself over no more than ALONG in all.
 
     Where two edges coincide the body has no thickness: the even-odd rule finds no inside on either side.
     A grid whose cell centres lie on that line cannot see such a plate, because a crossing at the end of a
     link cuts nothing, and a grid beside it can (entry 16 of DECISIONS.md). So the outline is turned away
-    before it reaches a grid."""
+    before it reaches a grid.
+
+    The length is added up over all pairs of edges. A plate walked out and back in steps that are each
+    shorter than ALONG is then refused like one walked in a single step. The pair that is named is the
+    first that is over ALONG by itself, and where no pair is, the one with the longest stretch in common."""
     a = np.asarray(points, dtype=float)
     edge = np.roll(a, -1, axis=0) - a
     length = np.hypot(edge[:, 0], edge[:, 1])
@@ -91,8 +97,14 @@ def edges_on_each_other(points: Polygon) -> tuple[int, int] | None:
         ends = [along[0] + part * (along[1] - along[0]) for part in (first, last)]
         shared = np.minimum(np.maximum(*ends), length[:, None]) - np.maximum(np.minimum(*ends), 0.0)
     np.fill_diagonal(shared, 0.0)
-    found = np.argwhere(shared > ALONG)
-    return (int(found[0, 0]), int(found[0, 1])) if len(found) else None
+    # Two edges with nothing in common come out negative, and an edge without length as NaN.
+    shared = np.where(shared > 0.0, shared, 0.0)
+    # Every pair is in the sum twice, once with each of its edges as the ruler.
+    if 0.5 * shared.sum() <= ALONG:
+        return None
+    alone = np.argwhere(shared > ALONG)
+    first = alone[0] if len(alone) else np.unravel_index(np.argmax(shared), shared.shape)
+    return int(first[0]), int(first[1])
 
 
 def cell_centres(task: Task, n: int, offset: Offset = (0.0, 0.0)) -> tuple[np.ndarray, np.ndarray]:

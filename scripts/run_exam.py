@@ -21,7 +21,7 @@ import numpy as np
 import warp as wp
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from tunnel_taught import designers, exam, tasks  # noqa: E402
+from tunnel_taught import designers, exam, judge, tasks  # noqa: E402
 from tunnel_taught.tasks import Task  # noqa: E402
 
 wp.config.log_level = wp.LOG_WARNING
@@ -91,6 +91,9 @@ if __name__ == "__main__":
     if not args.desk and args.designer not in ("random-search", *HOSTED):
         parser.error(f"no designer called {args.designer}")
     for number, task in enumerate(exam_tasks(args.tasks)):
+        # Before anybody sits: a task whose bare cargo the official judge gives no drag ends the run here,
+        # and not after a designer has used its runs or a desk has been laid out. `score` reads the same number.
+        exam.bare_cargo(task, None, judge.OFFICIAL_CELLS)
         for attempt in range(args.first, args.first + args.attempts):
             label = f"{args.designer}, task {number}, attempt {attempt}"
             # A task of its own folder: the answers to one task must never be read as answers to the next.

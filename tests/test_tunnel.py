@@ -172,11 +172,19 @@ def test_a_cell_centre_on_the_outline_is_not_walled_in():
     assert ((q > 0.0).sum(axis=0) < 7).all()
 
 
+# A plate walked out and back in 31 steps of 0.0009, as the review of the rule's first version drew it.
+STEPS = [[1.0 + 0.0009 * step, 0.0] for step in range(32)]
+SHORT_STEPS = STEPS + STEPS[-2:0:-1]
+
+
 @pytest.mark.parametrize("points", [
     [[1.0, 0.0], [3.0, 0.0], [2.0, 0.0]],  # the plate of issue 19: three points on one line
     [[0.5, 0.5], [2.0, 0.0], [3.0, 0.0], [2.0, 0.0], [0.5, -0.5]],  # a body with a spike, out and back
     [[1.0, 0.0], [3.0, 0.0], [3.0, 5e-10], [1.0, 5e-10]],  # a sliver thinner than a billionth
     [[-3.0, 0.0], [0.0, 0.5], [5.0, 0.0], [0.0, 0.5]],  # a line walked out and back
+    SHORT_STEPS,  # a plate of 0.028, no two edges of which share more than ALONG
+    # Two spikes of 0.0006: each is under ALONG, and together they are over it.
+    [[0.5, 0.5], [2.0, 0.0], [2.0006, 0.0], [2.0, 0.0], [0.5, -0.5], [0.0, 0.0], [-0.0006, 0.0], [0.0, 0.0]],
 ])
 def test_an_outline_whose_edges_lie_on_each_other_is_refused_before_the_tunnel(points):
     assert "needs a thickness" in geometry.check(Task(), points)
