@@ -15,7 +15,7 @@ and in a browser tab on WebGPU.
 Three results. First, a coarse judge can be beaten by the grid: at 12 cells per cargo diameter the same
 body reads up to 10 % apart depending only on where it sits, so the official judge averages four grid
 positions on a grid twice as fine. Second, an optimiser that searched the practice judge for 2,048 runs
-did not exploit it: under the second judge its winners score 1.1 to 1.2 % lower officially than in
+showed no clear sign of exploiting it: under the second judge its winners score 1.1 to 1.2 % lower officially than in
 practice, and 48 shapes drawn blind score 1.5 % lower; the first judge gave the same picture. Third, the
 655 answers of the sitting found four weak spots in the judge itself, and the review of their fix a fifth. Each was opened as a public issue with its evidence and closed by a
 second judge, and every scored outline was measured again.
@@ -74,8 +74,9 @@ tries drawn blind.
 | 48 drawn blind | | 1.097 to 1.582 | -1.5 % on average, standard deviation 0.6 |
 
 A search that fits the grid would produce winners that look better in practice than they are, compared
-with shapes nobody selected. That did not happen: the practice judge reads every shape a little high,
-selected or not, and both judges put the blind shapes in nearly the same order (rank correlation 0.987).
+with shapes nobody selected. The gap between winners and blind shapes is 0.3 to 0.4 points and lies
+that way, but it is inside the scatter of single shapes: the practice judge reads every shape a little
+high, selected or not, and both judges put the blind shapes in nearly the same order (rank correlation 0.987).
 The first version of the judge gave the same picture (winners 1.3 to 1.6 % lower, blind 1.8 %, rank
 correlation 0.988). The search passed the two best designs of the first trial, made with eight practice
 runs each, somewhere between 512 and 1,024 runs.
