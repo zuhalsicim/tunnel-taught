@@ -1,5 +1,5 @@
-// Writes src/data/exam.json from the first sitting of the exam: for every designer its middle attempt, with its
-// best official drag and the number of its attempts next to it. The best of n attempts gets better with n alone,
+// Writes src/data/exam.json from the first sitting of the exam: for every designer the middle one of its scored
+// attempts, with its best official drag and the number of its attempts next to it. The best of n attempts gets better with n alone,
 // and the designers did not all have the same n, so the page shows a typical attempt and not the best one.
 // The outlines come from the attempt files, the order of the designers from the board that
 // scripts/exam_board.py made of the same files, and the bare cargo from the referee's own run.
@@ -43,7 +43,7 @@ const NAMES = {
 // Drag of the cargo alone in the quick tunnel. tests/slow checks that the page's solver agrees.
 const BARE_CARGO_DRAG = 1.5513;
 
-const note = (judge, runs) => "First sitting of the exam, 5 and 6 December 2026. An attempt is " + runs + " tunnel runs, and its best run is scored officially. The sitting found four weak spots in the judge itself; they are closed, and both drags of a row are what the judge of today measures for the outline of that sitting. Each row is the middle attempt of a designer: as many of its attempts were better as were worse, and with an even number it is the worse of the two in the middle. \"Best of n\" is its best official drag and the number of its attempts, those without a score included. Blind search draws every shape by chance. Reynolds number 100. \"Here\" is the quick tunnel of this page: 12 cells per cargo diameter and one position of the body on the grid. \"Official\" is the referee: " + judge.cells + " cells per diameter, curved walls, the mean of " + judge.positions.length + " positions on the grid, and after the ± sign half the spread between them. This is one task with five attempts or fewer per model, so it is not a ranking of models.";
+const note = (judge, runs) => "First sitting of the exam, 5 and 6 December 2026. An attempt is " + runs + " tunnel runs, and its best run is scored officially. The sitting found five weak spots in the judge itself; they are closed, and both drags of a row are what the judge of today measures for the outline of that sitting. An outline that the rules of today refuse has no score. Each row is the middle one of a designer's scored attempts: as many of them were better as were worse, and with an even number it is the worse of the two in the middle. \"Best of n\" is its best official drag and the number of its attempts, those without a score included. Blind search draws every shape by chance. Reynolds number 100. \"Here\" is the quick tunnel of this page: 12 cells per cargo diameter and one position of the body on the grid. \"Official\" is the referee: " + judge.cells + " cells per diameter, curved walls, the mean of " + judge.positions.length + " positions on the grid, and after the ± sign half the spread between them. This is one task with five attempts or fewer per model, so it is not a ranking of models.";
 
 const [attemptsDir, rescoredFile, boardFile, officialFile] = process.argv.slice(2);
 if (!attemptsDir || !rescoredFile || !boardFile || !officialFile) {
@@ -117,8 +117,9 @@ for (const row of board.board) {
   }
   if (!row.scored) continue;
   if (!NAMES[row.designer]) throw new Error("no name on the page for " + row.designer);
-  const middle = attempts[Math.floor(attempts.length / 2)];
-  if (!middle.ok) throw new Error(row.designer + ": its middle attempt has no score, and the page cannot show that.");
+  // The board's median is over the attempts with a score, and so is the middle one here: an attempt without a
+  // score has no outline that the page could put into its tunnel.
+  const middle = scored[Math.floor(scored.length / 2)];
   // The page's tunnel is the practice judge of today. An outline measured again has that judge's drag.
   const quick = "practice_again" in middle ? middle.practice_again : middle.practice_drag;
   if (quick === null) throw new Error(row.designer + ": the quick tunnel does not finish its middle outline, and the page cannot show that.");

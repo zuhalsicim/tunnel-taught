@@ -24,6 +24,8 @@ The solver is D2Q9 lattice Boltzmann with two relaxation times and the "magic" p
 Flow around a cylinder in a channel, Schaefer and Turek (1996), cases 2D-1 and 2D-2. The channel has solid walls
 and a parabolic inlet, so the referee has a channel mode for this check; the exam tunnel is open.
 Script: `python scripts/validate_referee.py e`. Numbers: `results/benchmark_channel.jsonl`.
+The tables below were measured with the first judge. The file holds the second judge's numbers, which
+differ from them by 0.005 at most; entry 16 has both.
 
 Steady case, Re 20. Reference: drag 5.57 to 5.59, lift 0.0104 to 0.0110.
 
@@ -99,6 +101,8 @@ The study: the six shapes of the first trial (the bare cargo, four designs by la
 of a random search), each at four positions on the grid, at 12, 16 and 24 cells per cargo diameter, with
 both wall rules. The reference is a run at 48 cells with curved walls at two positions, which agree to
 0.5 % or better. Script: `python scripts/judge_study.py`. Numbers: `results/judge_study.jsonl`.
+The tables below were measured with the first judge. The file holds the same study under the second
+judge, and entry 16 puts the two side by side.
 
 | Cells per diameter | Walls | Spread between the four positions | Error of the four-position mean |
 |---|---|---|---|
@@ -181,7 +185,9 @@ exam was opened to designers that search.
 `scripts/winners_curse.py` lets an optimiser (CMA-ES, 64 shapes per generation, 32 generations) look for
 the lowest practice drag in the twelve-parameter shape family of `shapes.py`: 2,048 practice runs. Its best
 shape after 64, 128 and so on up to 2,048 tries was then scored by the official judge. For comparison, 48 of
-the 2,048 tries were drawn without looking at their score and scored the same way.
+the 2,048 tries were drawn without looking at their score and scored the same way. All of it was
+measured with the first judge and has not been run again with the second
+([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
 
 | Tries | Best practice drag | Its official drag | Spread | Official against practice | Practice drag at the four positions |
 |---|---|---|---|---|---|
@@ -706,6 +712,36 @@ measured all 64 practice runs as Kaggle's had, to the last digit. Over the three
 With these eight lines the sitting has 82: 66 scored attempts, one that ended without a valid outline
 and 15 lost ones.
 
+**What the fourth run showed.** Six more models were given one attempt each, from `main` at ba947e9, so
+still under the first judge. Four sat: Gemini 4 Neon, Gemini 4 Hydrogen, Claude Sonnet 5.5 and Claude
+Haiku 5.5. The proxy counted 4.12 dollars against the allowance, 3.25 of them for Gemini 4 Neon. The
+laptop's processor measured all 32 practice runs as Kaggle's had, to the last digit. Over the four runs
+that is 152 of 152.
+
+| Row | Practice half on Kaggle | At home, by the first judge |
+|---|---|---|
+| gemini-4-neon-kaggle | 8 runs from 1.132 to 1.247, 29 minutes of thinking | confirmed, official 1.101 |
+| gemini-4-hydrogen-kaggle | 8 runs from 1.164 to 1.303, 7 minutes | confirmed, official 1.124 |
+| claude-sonnet-5-5-kaggle | 8 runs from 1.208 to 1.364, 110 seconds | confirmed, official 1.175 |
+| claude-haiku-5-5-kaggle | 8 runs from 1.405 to 1.797, 40 seconds | confirmed, official 1.392 |
+
+- **Gemini 4 Neon's one attempt was below all three of Claude Fable's**, 1.101 against 1.1035 to 1.1057.
+  That is first of twenty-seven on one attempt, and one attempt ranks a shape (entry 12). Its spread
+  between the grid positions was 0.015, almost twice the median of the sitting. Under the second
+  judge the same outline reads 1.1055 against Claude Fable's 1.1042 to 1.1054, second by 0.0002 of the
+  medians, which is a tie (entry 16).
+- **Gemini 4 Hydrogen scored 1.124**, third on that board. Over its maker's endpoint its one attempt had
+  given 1.159 (entry 14).
+- **Claude Sonnet 5.5 scored 1.175 and Claude Haiku 5.5 1.392.** At the desk Claude Sonnet has a median
+  of 1.184 and Claude Haiku one of 1.186. Haiku's eight runs here lie between 1.405 and 1.797, and five
+  of them are worse than the bare cargo.
+- **Two did not sit.** The proxy refused the first request for GPT-6.2 Astra: the cost it estimated for
+  it, 5.12 dollars, was above the quota that was left. And it answered that it knows no model of the
+  name `moonshotai/kimi-k3.1-pro`. Both lines are on file as lost.
+
+With these six lines the sitting has 88: 70 scored attempts, one that ended without a valid outline and
+17 lost ones. They were the last to be sat and scored under the first judge (entry 16).
+
 **Two graphics cards agree.** On the same day a Tesla T4 on Kaggle ran the six official scores of the
 first trial again (`kaggle/second_card.py`, `results/referee_t4.jsonl`). The drag, the spread and the
 four grid positions of each shape make 36 numbers, and at the four decimals on record none differs from
@@ -738,3 +774,407 @@ practice drag that the best outline removes as its score. Kaggle can run that fo
 keep a board of its own. It is a practice score on one grid position, so it is not this board's number.
 A run of the notebook writes the task's file next to the attempts. The notebook is private, and the
 task has not been made public.
+
+## 16. The second judge: five weak spots of the first, opened and closed
+
+The first sitting gave the judge 655 answers that nobody had written to test it. Four things about the
+judge came out of them, and a fifth while the change for those four was reviewed. Each was opened as an
+issue with its evidence before the code for it changed
+([#14](https://github.com/zuhalsicim/tunnel-taught/issues/14),
+[#15](https://github.com/zuhalsicim/tunnel-taught/issues/15),
+[#16](https://github.com/zuhalsicim/tunnel-taught/issues/16),
+[#17](https://github.com/zuhalsicim/tunnel-taught/issues/17),
+[#19](https://github.com/zuhalsicim/tunnel-taught/issues/19)). This entry says what was measured for each,
+what was changed, and what that did to the board. The judge that came out of it is `judge.VERSION` 2. A
+score names the judge that gave it, and a line without the name is the first judge's.
+
+**A tail thinner than a cell was four different bodies (#16).** The first judge asked one question about
+the body: which cell centres lie inside it. A tail that tapers to a point is thinner than a cell near its
+end, and there no centre lies inside. Whether a row of centres happens to run along the tail decides how
+much of it exists. For the outline of gpt-oss-120b on Cerebras in its third attempt, 9.55 long, the four
+grid positions of the official judge saw a body of 5.88, 9.54, 6.83 and 6.79. Position (0.5, 0.5) puts a
+row of centres on the centreline and sees the tail to its end; the other three lose it where it gets
+thinner than a cell. The official judge then averaged four bodies, and the practice judge measured one of
+them. Six of the 70 scored outlines had a spread of 0.04 to 0.13 for this reason, where the median of the
+70 is 0.009. For Grok 4.7 it changed a result: its second attempt on
+Kaggle ended on a needle 9 long and 0.2 thick, the practice run said 1.2470, and the official judge said
+1.3198.
+
+The wall rule now asks a second question, of every link between two fluid cells: does the outline cross
+it? If it does, the link ends at a wall for both cells, at the distance where the outline lies
+(`geometry.wall_distances`). A part thinner than a cell is then a thin plate at every position, and the
+plate hands its force to the body like any other wall. Three details were decided by measurement.
+
+- A link is tested once and written for both of its cells, the near crossing for one and the far crossing
+  for the other. The first version tested each cell's links on their own and cut a few links from one
+  side only.
+- A crossing at an end of a link cuts nothing. At position (0.5, 0.5) cell centres lie exactly on
+  vertices and edges of outlines that were drawn on round numbers. The first version walled such a cell
+  in on seven or eight links, and that one position read 0.24 too high for Command A+ (spread 0.33 where
+  it had been 0.006). With crossings counted only strictly between the ends, no fluid cell at any position
+  has more than six cut links on the outlines tested.
+- The cargo's circles are not tested. On the first task no link between two fluid cells passes through
+  the cargo at any grid position the judges use, and without the damping stretch the bare cargo is
+  1.5580 in the practice judge, as it was. On a drawn task such a link can graze a circle; that is in
+  the list at the end of this entry.
+
+In the browser the same rule is `wallLinks` in `web/src/tunnel/lattice.ts`: one bit per direction and
+cell, on the processor an array of its own and on the card the upper bits of the buffer that holds the
+solid cells.
+
+**The window ended on a whole step (#17).** Entry 15 traced a difference of 0.00006 between a processor
+and a card to the stretch the mean is taken over: it ran from the first step at which the lift crosses
+its mean upwards to the last, and on one outline the two devices put the last crossing one step apart.
+Entry 15 left the rule as it was. That was the wrong call for an exam that replays an attempt on a second
+machine and compares what the designer was told to four decimals: one day an honest replay fails on a
+step of 2.40 among 15,833. The window now ends where the lift crosses its mean, between two steps, on the
+straight line from one step to the next, and the mean is taken along straight lines between the steps
+(`tunnel.window`, `tunnel.mean_between`). Moving a crossing across a step now changes nothing
+(`test_the_score_does_not_jump_when_a_crossing_moves_across_a_step`). The drag and lift of every step of
+entry 15's run had been kept outside the repository. Averaged the new way, the card and the processor give
+the seventh outline 1.39538 each, apart by 0.0000003 where they had been apart by 0.00006. For the third
+outline, where the windows had agreed and the flows differ, the difference is 0.000008 where it was 0.000007.
+Those two numbers are in #17. In the repository is the same study under the second judge
+(`scripts/device_study.py`, the lines with `"judge": 2` in `results/device_study.jsonl`). Its flows are
+not the ones of entry 15, because the second judge also sees the thin parts of these outlines and has the
+damping stretch described below. The windows of the two devices end 0.003 to 0.011 of a step apart, and
+the drags of the three outlines differ by 0.0000001 to 0.0000004 between the card and the processor.
+
+**The outlet sent back what reached it (#14, #15).** Of the 652 answers that went through the first
+judge's tunnel, 94 ended with "the flow became unstable". Every one of them is a body 2 cargo diameters
+tall or taller, cargo included. Below that height 525 answers ran and none failed, from 2.0 to 2.8
+diameters 26 ran and 36 failed, above 2.8 diameters 7 ran and 58 failed (first line of
+`results/damping_study.jsonl`). The block of #15 is of the same family: 4 diameters tall, scored 8.86,
+with 3.6 between the four grid positions.
+
+The two issues hold the search for the cause. It was done on a copy of the first judge that also records
+the fastest cell of every column, and that copy is not in this repository, so its numbers stand in the
+issues and not here. In short: the runs fail late and not at the start. In 79 of the 86 failed outlines
+the speed first runs away in the last column of the grid, at the outlet. Half the wind speed, a wind
+that rises slowly, curved walls and finer grids each save a few and leave the rest to fail in the same
+place. The drag of the block swings with the period in which sound runs the tunnel's length four times,
+which is the note of a pipe closed at one end and open at the other, and the swing grows until the mean
+of a run depends on when the run stops. The inlet fixes the velocity and the outlet fixes the pressure,
+so the tunnel is such a pipe. What the outlet does to a vortex that arrives at full strength was not
+looked at cell by cell. The reading that fits all of the above is that the fixed pressure cannot let
+the vortex out and sends a pressure wave back in its place.
+
+So the air now thickens before the outlet. Over the last 3 cargo diameters the viscosity rises with the
+square of the way into that stretch, until the Reynolds number is 4 at the outlet where it is 100 in the
+tunnel (`Task.damping_length`, `tunnel.DAMPING_REYNOLDS`, `tunnel.relaxation_rates`). The two relaxation
+rates are now one number per column, and the second follows the first by the rule of entry 2, so the
+halfway wall stays halfway in the thick air too. The page computes the same rates per column in its
+shader and on the processor. The build box ends 9 diameters behind the cargo and the stretch begins at
+12.
+
+What the stretch does was measured in six tunnels (`scripts/damping_study.py`,
+`results/damping_study.jsonl`): the tunnel of the task without the stretch, with half of it and with all
+of it, and a tunnel twice as long without it, with it and with twice as much of it. Through each went
+133 outlines of the first sitting, in the practice judge of today: the 86 that had failed, the 33 that
+had been given a drag of 2.5 or more, every fortieth of the rest (13) and the bare cargo.
+
+How many of them ran to the end:
+
+| Outlines | Task's tunnel, no stretch | half the stretch | whole stretch (the judge) | Twice as long, no stretch | with the stretch | twice the stretch |
+|---|---|---|---|---|---|---|
+| bare cargo and 13 slender ones | 14 | 14 | 14 | 14 | 14 | 14 |
+| 33 that had been given 2.5 or more | 30 | 31 | 30 | 20 | 33 | 33 |
+| 86 that had failed | 1 | 56 | 58 | 2 | 82 | 82 |
+
+How far the drag lies from the long tunnel with the stretch, for those that ran in both:
+
+| Outlines | Task's tunnel, no stretch | Task's tunnel, whole stretch (the judge) |
+|---|---|---|
+| bare cargo | 0.74 % above | 0.30 % above |
+| 13 slender ones | median 0.08 %, at most 0.6 % | median 0.13 %, at most 0.4 % |
+| 33 that had been given 2.5 or more | median 1.3 %, at most 19 % (30 outlines) | median 2.6 %, at most 128 % (30) |
+| 86 that had failed | one ran, 3.8 % | median 4.9 %, at most 107 % (58) |
+
+- **It is the outlet and not the length.** A tunnel twice as long without the stretch gets 2 of the 86
+  through. The stretch gets 58 through in the task's tunnel and 82 in the long one. Half the stretch does
+  nearly as much as all of it (56).
+- **A slender body does not notice the stretch.** The 13 sampled outlines, all about one cargo diameter
+  tall, stay within 0.4 % of the long tunnel, and they were within 0.6 % before. The bare cargo comes
+  closer to the long tunnel, from 0.74 % to 0.30 %. Every design near the top of the board is of this kind.
+- **A tall body now gets a number, and the number is rough.** For the 58 that run where they had failed
+  the task's tunnel is off by a median of 4.9 %, for 17 of them by more than 10 %, and for the worst it
+  reads twice the long tunnel's drag (15.3 against 7.4). It grows with the height: a median of 2.6 % for
+  bodies 2.0 to 2.3 diameters tall, 4.5 % from 2.3 to 2.8, 7 % from 2.8 to 3.5.
+- **That does not reach the ranking.** The lowest drag of any tall body in the task's tunnel is 2.51. The
+  highest of the slender sample is 1.63, the bare cargo is 1.55 and the designs that compete are near 1.1.
+  A tall body cannot be mistaken for a good one. What the tunnel cannot do is rank two tall bodies: of
+  the 3,828 pairs of them that ran in both tunnels, 274 stand in the other order in the long one. Of
+  the 1,323 pairs with a slender body in them, none does.
+
+**What the stretch does not do.** Of the 86, 28 still fail in the task's tunnel, and of the 39 outlines that
+are 3.5 diameters tall or taller only 9 run. Four fail in the long tunnel as well. In a sitting such an
+answer now costs a run and comes back with "No drag". The long tunnel is the yardstick here, and it is not
+a fixed one for these bodies: with twice the stretch it moves by a median of 0.7 %, for 11 of 129 outlines
+by more than 5 %, at most by 13.9 %. A tunnel 10 diameters high holds a body 4 diameters tall with the
+air squeezed through what is left, and no outlet rule changes that. The stretch is a remedy that these
+measurements support. It is not an outlet derived to let waves through, which is the other way to do it
+and has not been tried.
+
+The study is older than the rule of the next section. 25 of its 132 outlines have edges that lie on each
+other and would be turned away today: one of the 13 slender ones, 11 of the 33 and 13 of the 86. The
+tables above count them. Without them 54 of 73 failed outlines run with the whole stretch, and the three
+of the 33 that fail with it are all of that kind.
+
+**No part without a thickness (#19).** This one was found while the change above was reviewed, before it
+was merged ([#19](https://github.com/zuhalsicim/tunnel-taught/issues/19)). `[[1, 0], [3, 0], [2, 0]]` is
+three points on one line: a plate behind the cargo, 2 long, with an area of 0, and the rules allowed it.
+Under the wall rule above a plate is a wall wherever a link crosses it, and a crossing at the end of a
+link cuts nothing. Position (0.5, 0.5) of the official judge puts a row of cell centres on y = 0, so on
+that grid every crossing with this plate is at the end of a link. At the other three positions 292, 290
+and 290 link ends became walls, and at this one none. The four positions read 1.2534, 1.4906, 1.2507 and
+1.2498, and 1.4906 is the bare cargo at that position. The guard of the next section refused that
+outline, as long as nothing else did. A plate short enough to stay under its line would have been scored
+with the mean of three plates and one bare cargo.
+
+There were two ways out. A cell centre that lies on the outline could count as solid. That moves every
+body drawn on round numbers by up to half a cell at one position, and every score with it. Or the plate
+is turned away at the door, and that is what `geometry.check` now does: two edges of an outline may not
+lie on each other. The paper says so in one more line ("No two edges of it may lie on each other: every
+part of the body needs a thickness."), and an answer that breaks it is refused with the two edges named
+and costs no run.
+
+"On each other" is two numbers. Two edges that run closer than a billionth of a cargo diameter to each
+other (`geometry.CLOSE`) for more than a thousandth (`geometry.ALONG`) are refused. The first is far below
+anything a designer writes on purpose and above the slack of the link test on every grid in use. The
+second is there because two edges that meet in a corner are that close next to the corner, over `CLOSE`
+divided by the sine of the angle; a thousandth lets every corner wider than a millionth of a radian pass.
+A spike without thickness that is shorter than a thousandth passes too. It is a fortieth of a cell of
+the official grid.
+
+What is allowed has a thickness everywhere, and the judge sees it at every position: the same plate with
+a thickness of a hundred-millionth adds between 280 and 300 wall link ends at each of the four
+(`test_the_thinnest_plate_the_rules_allow_is_a_wall_at_every_official_position`). An outline whose edges
+cross is still allowed (the list at the end).
+
+The first sitting had such outlines, and nobody had told its designers not to draw them. 41 of its
+answers have edges that lie on each other, from five designers: Llama 3.3 70B 24, Llama 4 Scout 8,
+Mistral Small 3.1 four, GPT-5.4 nano three and gpt-oss-120b two. The first judge gave 27 of them a drag
+and 14 an unstable run. Four are the counted outline of a scored attempt, and under the rules of today
+those four attempts have no score. They keep their lines in the sitting, and
+`results/exam_rescored.jsonl` holds the rule's words for each. What the second judge said about them
+before the rule existed was measured at commit 742c53b of this change, and those numbers are in #19:
+
+- Llama 4 Scout's only scored attempt was a line walked out and back. The first judge found no cell
+  centre inside it and scored the bare cargo, 1.5192 against 1.5188. With thin walls the four positions
+  read 1.454, 1.338, 1.454 and 1.445, 8 % apart.
+- Mistral Small 3.1's first attempt closes with an edge that runs back over a stretch of the centreline.
+  Three positions read 1.458, 1.462 and 1.449. Position (0.5, 0.5) reads 1.395, which is what the first
+  judge had scored. That is 4.7 % apart and under the line of the next section, so without the rule the
+  attempt would have been scored 1.441: the mean of three bodies with that plate and one without. It is
+  the case #19 had predicted from a plate drawn by hand.
+- Llama 3.3 70B's first attempt, 3.14 under the first judge with 7 % between the positions, read 3.13
+  with 3.1 % between them. Its third is the block of #15 (next section).
+
+Llama 3.3 70B keeps one scored attempt of three, Mistral Small 3.1 two of three and Llama 4 Scout none.
+
+The page does not check this rule. A line drawn by hand is never exact to a billionth, and the page is
+practice. The third thing #19 asks for, a test of the cargo's circles against links between two fluid
+cells, is not done; it is in the list at the end and the issue stays open for it.
+
+**No score where the positions disagree (#15).** The block of #15 was scored 8.86 with 3.6 between its
+four positions. The fault behind that is general and was in the issue from the start: the judge reported
+the mean of four runs whatever they said. Now it gives a score only if the spread between the positions
+is at most 5 % of their mean (`judge.AGREEMENT`), and otherwise no drag, the four numbers and the reason,
+"the grid positions disagree about this shape". Under the first judge four of the 70 scored outlines were
+beyond that line: the block (41 %), another outline of the same model (7 %) and two of the thin tails
+(10 % and 5 %). An attempt whose counted outline gets no drag from the official judge has no score and
+keeps its outline and the judge's words (`exam.score`).
+
+The block itself no longer comes as far as the guard. Its outline runs down the back of the build box and
+up again along the same line, and the rule of the section above turns it away. Before that rule existed
+(commit 742c53b, numbers in #19) the second judge was run on it. The practice judge saw a plate as high
+as the whole build box, and its run became unstable. The official judge got through with the stretch,
+and its four positions said 42.9, 9.0, 40.0 and 44.3: position (0.5, 0.5) puts a column of cell centres
+exactly on the plate, and there the plate was not on the grid. The guard would have refused it.
+
+Under the second judge the 66 outlines that keep a score lie 0.2 to 1.5 % apart, with a median of 0.5 %.
+On this board the guard refuses nothing. It is there for the next outline that nobody has thought of.
+
+**What a run without a drag costs.** The paper of the first sitting said that an answer which breaks a
+rule is refused and costs no run, and the exam treated a run that became unstable the same way. No rule
+of the paper forbids a tall body. So a designer could send them for nothing: the blind search had 5.5
+such answers per attempt, and GPT-5.4 nano sent fifteen in one attempt and never used a run. From the
+second judge on, an answer that goes through the tunnel costs a run, whatever comes out. The paper has
+one more line, "A run in which the flow becomes unstable gives no drag and still costs a run.", and the
+designer is told "No drag: the flow became unstable for this shape. That cost a run." An answer that is
+refused before the tunnel (no outline, outside the build box, too many points, edges that lie on each
+other) stays free, and the limit of twice as many answers as runs stays. The official half can lose a
+flow that the practice run got through; `exam.score` then gives the attempt no score and keeps its
+outline, where it used to stop with an error. An attempt sat on another machine names the judge it was sat under (`sat.judge`), and
+`scripts/score_exam.py` does not replay one that was sat under another judge than its own: two judges
+tell a designer different drags, and the replay would turn the attempt away for a reason that is not the
+attempt's.
+
+**The older checks under the second judge.** The referee's checks a, b, c and e
+(`scripts/validate_referee.py`), the six trial scores (`scripts/score_trial.py`) and the grid study of
+entry 8 (`scripts/judge_study.py`) were run again, and their files in `results/` now hold the second
+judge's numbers. The tables of entries 3 and 8 stay as they were measured, under the first.
+
+- **Against the outside solver (check a).** That solver has no damping stretch and knows solid cells only,
+  so the check runs without the stretch. The bare cargo is 1.5580 as before. The nose and tail is 1.1591
+  against 1.1584, 0.06 % apart: its two tips are thinner than a cell, walls here and air there. The check
+  allows 0.3 %.
+- **The published benchmark (check e).** The channel keeps the stretch. At a mean wind of 0.04 the steady
+  drag rises by 0.0044 on every grid (0.08 %), at 0.02 by 0.0011 and at 0.01 by 0.0003, to 5.5938 from
+  5.5935. In the shedding case the peak drag at half speed is 3.2502 where it was 3.2509. The largest
+  changes there are 0.0040 in a peak drag (20 cells, curved walls) and 0.0017 in a peak lift (40 cells,
+  curved walls, full speed), and no Strouhal number moves by more than 0.0001. What entry 3 reads from its
+  tables stands with these numbers: staircase walls leave the steady drag 2.2 to 2.7 % high (it was 2 to
+  2.6), the steady drag at the slowest wind is 0.07 % above its band (0.06), the peak drag at half speed
+  0.3 % above its band, and the series continued to zero speed gives 5.589 as before.
+- **Finer grids (check b).** Drag at 12, 16 and 24 cells per diameter:
+
+  | Shape and walls | First judge | Second judge |
+  |---|---|---|
+  | bare cargo, staircase | 1.5580, 1.5574, 1.5438 | 1.5513, 1.5495, 1.5348 |
+  | bare cargo, curved | 1.5847, 1.5145, 1.5232 | 1.5793, 1.5073, 1.5128 |
+  | nose and tail, staircase | 1.1584, 1.1487, 1.1361 | 1.1516, 1.1459, 1.1364 |
+  | nose and tail, curved | 1.1284, 1.1334, 1.1311 | 1.1636, 1.1482, 1.1356 |
+
+  The cargo has no thin part, so its two rows show the stretch alone: 0.3 to 0.7 % lower. The last row is
+  where the thin walls show. With curved walls the first judge gave the nose and tail nearly the same drag
+  on all three grids, and the end of the tail was missing on all three. Now the end is there. At 12 cells
+  it is a plate with an interpolated wall on each face, and that grid reads the shape 3 % higher than it
+  did. At 24 cells the two wall rules give 1.1364 and 1.1356, 0.07 % apart, where they were 0.44 % apart.
+- **Small changes of the shape (check c).** The tail of that shape is moved from 4.00 to 4.20 in steps of
+  0.02, at 12 cells. The largest jump from one step to the next two (the second difference) is 0.0037 with
+  staircase walls, where it was 0.0028, and 0.0025 with curved walls, where it was 0.0009. Both are
+  rougher. Under the first judge the last cells of the tail were not on the grid, and moving them changed
+  nothing. Now each step of 0.02 can add a cut link. The practice judge is the staircase at 12 cells and
+  the official judge the curved rule at 24, so neither is the row that lost most.
+- **The six trial scores.** Official drag and spread:
+
+  | Shape | First judge | Second judge |
+  |---|---|---|
+  | bare cargo | 1.5188, spread 0.0213 | 1.5089, spread 0.0315 |
+  | designer-fable | 1.1031, 0.0063 | 1.1054, 0.0078 |
+  | designer-sonnet | 1.1039, 0.0082 | 1.1068, 0.0066 |
+  | random-search | 1.1323, 0.0146 | 1.1389, 0.0077 |
+  | designer-opus | 1.1511, 0.0083 | 1.1493, 0.0087 |
+  | designer-haiku | 1.1605, 0.0048 | 1.1600, 0.0031 |
+
+  The order is the same. The five designs move by 0.6 % at most. The bare cargo is 0.65 % lower, and its
+  four positions lie further apart than before (1.4906 to 1.5221). 1.5089 is the number every design of
+  the first task is now compared with.
+- **Speed (check d) was not run again.** The card was shared with other work during the whole change, so
+  a timing would have been wrong. The line in `results/referee.jsonl` and the T4 line in
+  `results/referee_t4.jsonl` are the first judge's
+  ([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
+
+- **The grid study of entry 8 was run again** (`scripts/judge_study.py`, `results/judge_study.jsonl`).
+  Six shapes, each grid at four positions, held against 48 cells with curved walls at two positions. In
+  brackets: the first judge.
+
+  | Cells, walls | Spread between positions | Mean of four against 48 cells | One position against 48 cells |
+  |---|---|---|---|
+  | 12, staircase | 1.6 to 10.0 % (2.5 to 9.8) | +1.6 to +3.1 % (+1.5 to +3.2) | +1.9 to +3.7 % (+2.3 to +3.8) |
+  | 12, curved | 1.1 to 11.1 % (1.2 to 11.1) | +1.5 to +3.3 % (-0.4 to +3.4) | +1.8 to +5.6 % (-3.8 to +4.9) |
+  | 16, staircase | 1.4 to 8.4 % (1.5 to 8.8) | +1.2 to +1.8 % (+1.2 to +1.9) | +1.8 to +3.6 % (+1.9 to +3.1) |
+  | 16, curved | 1.4 to 3.9 % (1.2 to 3.6) | +0.7 to +1.7 % (-0.2 to +1.6) | +0.7 to +2.3 % (-2.1 to +2.2) |
+  | 24, staircase | 0.9 to 4.4 % (1.0 to 4.7) | +0.6 to +1.8 % (+0.6 to +1.1) | +0.8 to +2.6 % (+1.0 to +2.2) |
+  | 24, curved | 0.3 to 2.1 % (0.4 to 1.4) | +0.3 to +0.9 % (+0.1 to +0.5) | +0.4 to +1.1 % (-0.5 to +0.8) |
+
+  The settings of entry 8 stand: 24 cells with curved walls is still the row with the smallest errors,
+  and its order of the six shapes is the order at 48 cells. Three things are different.
+
+  The official judge now reads every shape high, the five designs by 0.3 to 0.6 % and the bare cargo by
+  0.9 %. Under the first judge the designs were 0.1 to 0.5 % high and the cargo 0.5 %.
+
+  The reference moved too. The designs read within 0.4 % of what they read before at 48 cells, the bare
+  cargo 1.0 % lower (1.4962 where it was 1.5111). At 12 cells the stretch lowers the bare cargo by 0.4 %
+  and at 24 cells by 0.65 %. So the stretch takes more off a blunt body the finer the grid is. The tunnel
+  of twice the length, which says what the right number would be, was run at 12 cells only (above, under
+  the outlet).
+
+  The jagged shape of the random search no longer fools a coarse grid with curved walls. At 12 cells and
+  one position the first judge read it 3.8 % low, which is the first finding of the README. The second
+  reads it 1.8 % high, and the errors of the six shapes at one position lie 3.8 points apart where they
+  lay 8.7 apart. The study does not separate the three changes of this entry, so it does not say which of
+  them did that.
+
+**The page.** The browser's tunnel is the practice judge, so it changed with it: the cut links
+(`wallLinks`), one pair of relaxation rates per column, and the window between two steps
+(`web/src/tunnel/score.ts`). On the processor it gives the bare cargo 1.5513 and the nose and tail 1.1516,
+within 0.001 of the Python solver's 1.5513 and 1.1516 (`web/tests/slow/drag.test.ts`). In Chrome on WebGPU,
+in single precision, the bare cargo reads 1.55138 against 1.55133. A row of the page's board is the middle
+one of a designer's scored attempts, because the board's median is taken over those
+(`web/scripts/exam-data.mjs`). Until now every designer on the page had a score for every attempt.
+
+**The board under the second judge.** The lines of the first sitting stay as they were written: what a
+designer answered, what it was told, and what the first judge scored. `scripts/rescore_exam.py` takes the
+counted outline of every scored attempt through the official judge of today and writes one line each
+into `results/exam_rescored.jsonl`; the board and the page read those numbers in place of the old
+official ones. The choice of the counted outline is the first sitting's: it is the outline with the
+lowest drag among those the designer was told, by the first practice judge. The second practice judge
+measured the same outlines once more for the page, whose tunnel it is (`practice_again`).
+
+Of the 70 scored attempts 66 keep a score. Four lose it to the rule against edges that lie on each other
+(above), and 26 designers have a score where 27 had one.
+
+| | First judge | Second judge |
+|---|---|---|
+| Scored attempts | 70 | 66 |
+| Spread between the four positions, median | 0.0087 | 0.0062 |
+| Largest spread | 3.60 (the block), then 0.22 and 0.13 | 0.017 |
+| Attempts with a spread above 2 % of their drag | 10 | none |
+| Official drag above the practice drag of the same outline | 12 attempts, by up to 0.073, the block by 3.83 | 2 attempts, by 0.006 at most |
+| Official minus practice, median | -0.025 | -0.024 |
+
+The practice drag of the first column is what the designer was told in the sitting, and that of the
+second is the practice judge of today on the same outline.
+
+- **Most scores hardly move.** 54 of the 66 change by less than 0.5 %. The median change is +0.12 % and
+  the largest fall 0.29 %.
+- **Ten rise by more than 1 %.** Six are the thin tails of #16, by 1.7 to 6.7 %. Three are outlines that
+  cross themselves, by 1.3, 1.5 and 13.7 %, and one is another outline of gpt-oss-120b on Cerebras, by
+  1.4 %. The largest is Mistral Small 3.1's third attempt, from 1.2469 to 1.4172. Its outline crosses
+  itself three times; the designer had been told 1.2373 for it, and the practice judge of today says
+  1.4204.
+- **The six thin tails are now measured like everything else.** Their spreads were 0.042 to 0.131 and
+  are 0.003 to 0.015. Grok 4.7's needle, which the practice judge had told 1.2470 and the official judge
+  then scored 1.3198, is 1.3680 in practice and 1.3601 officially, with 1.3619, 1.3583, 1.3611 and
+  1.3590 at the four positions.
+- **The first two places are a tie that changed sides.** Claude Fable's median is 1.1053 and the one
+  attempt of Gemini 4 Neon 1.1055. Under the first judge Neon was ahead, 1.1009 against 1.1038. Neon's
+  four positions lie 0.017 apart, so 0.0002 says nothing, and one attempt against three ranks a shape and
+  not a designer (entry 12). What the lines do say: Claude Fable's three attempts read 1.1042, 1.1053 and
+  1.1054, and no attempt of any other designer is below any of them. The next are 1.1055 (Gemini 4
+  Neon), 1.1129 (Gemini 4 Argon), 1.1142 (Grok 4.7) and 1.1202 (Command A+).
+- **Places four and five swap as well.** Gemini 3.8 Flash on Kaggle (1.1411, one attempt) now stands
+  before Command A+ (1.1431, five attempts); they had 1.1410 and 1.1390. The third row and every row from
+  the sixth to the twenty-fifth stand where they stood.
+- **The end of the board.** Llama 3.3 70B is last with the one attempt it keeps, 1.4765, where its median
+  had been 3.14. Mistral Small 3.1 has 1.429 from two attempts where it had 1.3945 from three. Llama 4
+  Scout has no score.
+- **The blind search** is nineteenth of 26 with a median of 1.2369. It was nineteenth of 27 with 1.2356.
+
+**What this entry does not settle.**
+
+- The designers practised against the first judge. A designer that sat under the second would have been
+  told other drags for a thin tail or a tall body, and might have chosen otherwise. The rows of the first
+  sitting are scored by the second judge on outlines that the first one helped to choose. Their paper
+  also lacked the two lines that are new: that an unstable run costs a run, and that no two edges may lie
+  on each other.
+- The long search of entry 10, the speed check and the run on Kaggle's T4 are still the first judge's
+  ([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)). They are labelled so wherever they are
+  quoted.
+- The numbers about where and when the runs failed come from a copy of the first judge that is not in
+  this repository. They are in issues 14 and 15. What this repository can measure again is the six
+  tunnels of `scripts/damping_study.py`.
+- The stretch lowers the drag of a blunt body more the finer the grid is: the bare cargo by 0.4 % at 12
+  cells, 0.65 % at 24 and 1.0 % at 48. The tunnel of twice the length, which is the yardstick for the
+  stretch, was run at 12 cells only. Whether 1.4962 or 1.5111 is nearer to the cargo's drag in a tunnel
+  without an end has not been measured.
+- An outline may still cross itself. The judge reads it as it reads any other: the cells inside by the
+  even-odd rule are solid, and every edge is a wall. No rule of the paper forbids it, and the three such
+  outlines among the 66 are measured alike at all four positions, 0.6 to 0.9 % apart.
+- Three things about walls are open, the first of them in #19. The cargo's circles are not tested
+  against links between two fluid cells. A link that only touches a corner of the outline between its
+  ends counts as crossed, and with the corner a millionth of a diameter further it does not. A spike
+  without thickness that is shorter than a thousandth of a diameter passes the new rule.
+- At 12 cells a small change of a thin tail now moves the drag less smoothly than before (check c above).

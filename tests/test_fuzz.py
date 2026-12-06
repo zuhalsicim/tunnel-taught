@@ -103,9 +103,8 @@ def test_the_rules_judge_any_value(value):
 
 
 @unhurried
-@given(outlines)
+@given(outlines.filter(lambda points: geometry.check(TASK, points) is None))
 def test_an_allowed_outline_gives_a_body_with_the_cargo_in_it_and_a_wall_on_every_link(points):
-    assert geometry.check(TASK, points) is None
     cells = 12
     solid = geometry.rasterise(TASK, points, cells)
     assert (solid | ~geometry.rasterise(TASK, None, cells)).all()  # nothing takes the cargo away
@@ -129,6 +128,25 @@ def convex_outlines(draw):
     a, b = draw(st.floats(0.2, 2.0)), draw(st.floats(0.2, 1.0))
     return [[cx + a * math.cos(math.radians(tenth / 10)), cy + b * math.sin(math.radians(tenth / 10))]
             for tenth in tenths]
+
+
+@st.composite
+def walked_back(draw):
+    """A path with corners on whole hundredths, walked to its end and back: a body without any thickness."""
+    corners = draw(st.lists(st.tuples(st.integers(-300, 900), st.integers(-200, 200)),
+                            min_size=3, max_size=12, unique=True))
+    path = [[x / 100, y / 100] for x, y in corners]
+    return path + path[-2:0:-1]
+
+
+@given(walked_back())
+def test_a_path_walked_out_and_back_is_refused(points):
+    assert "needs a thickness" in geometry.check(TASK, points)
+
+
+@given(convex_outlines())
+def test_no_two_edges_of_a_convex_outline_lie_on_each_other(points):
+    assert geometry.edges_on_each_other(points) is None
 
 
 def side(points, px, py):

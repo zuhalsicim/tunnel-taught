@@ -23,6 +23,12 @@ Q_MIN = 1e-6
 EDGE_SLACK = 1e-9
 # Spacing of the sample points that measure the area of a body, in cargo diameters.
 AREA_STEP = 0.01
+# Two edges that run closer than CLOSE to each other for more than ALONG lie on each other, in cargo
+# diameters. CLOSE is far below anything a designer writes on purpose and far above EDGE_SLACK on every grid
+# in use. Two edges that meet in a corner are that close next to the corner, over CLOSE divided by the sine
+# of the angle; ALONG lets every corner wider than a millionth of a radian pass.
+CLOSE = 1e-9
+ALONG = 1e-3
 
 
 def is_point(value: object) -> bool:
@@ -42,11 +48,51 @@ def check(task: Task, points: object) -> str | None:
             return "each point must be [x, y] with finite numbers"
         if not (task.x_min <= p[0] <= task.x_max and abs(p[1]) <= task.y_max):
             return f"points must stay inside x {task.x_min}..{task.x_max}, y -{task.y_max}..{task.y_max}"
+    pair = edges_on_each_other(points)
+    if pair is not None:
+        return (f"the edge that starts at point {pair[0] + 1} lies on the edge that starts at point {pair[1] + 1}; "
+                "every part of the body needs a thickness")
     if task.max_length is not None and body_length(task, points) > task.max_length:
         return f"the body is {body_length(task, points):.4g} long, the limit is {task.max_length:g}"
     if task.max_area is not None and body_area(task, points) > task.max_area:
         return f"the body has area {body_area(task, points):.4g}, the limit is {task.max_area:g}"
     return None
+
+
+def edges_on_each_other(points: Polygon) -> tuple[int, int] | None:
+    """The first two edges that lie on each other, each named by the point it starts at, or None.
+
+    Where two edges coincide the body has no thickness: the even-odd rule finds no inside on either side.
+    A grid whose cell centres lie on that line cannot see such a plate, because a crossing at the end of a
+    link cuts nothing, and a grid beside it can (entry 16 of DECISIONS.md). So the outline is turned away
+    before it reaches a grid."""
+    a = np.asarray(points, dtype=float)
+    edge = np.roll(a, -1, axis=0) - a
+    length = np.hypot(edge[:, 0], edge[:, 1])
+    # An edge without length divides by zero and is NaN from then on, which no comparison below finds true.
+    # An edge that leaves the ruler's line by less than about 1e-300 over its length overflows the division
+    # further down. Both quotients are then infinite, and the clip makes of them what is right: the whole
+    # edge if it starts within CLOSE of the line, nothing of it otherwise.
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+        # Edge i is the ruler. For both ends of every edge j: how far along the ruler, and how far off it.
+        ux, uy = (edge[:, 0] / length)[:, None], (edge[:, 1] / length)[:, None]
+        along, off = [], []
+        for end in (a, np.roll(a, -1, axis=0)):
+            wx, wy = end[None, :, 0] - a[:, None, 0], end[None, :, 1] - a[:, None, 1]
+            along.append(wx * ux + wy * uy)
+            off.append(wx * uy - wy * ux)
+        # The part of edge j, as fractions of it, that is no further than CLOSE from the ruler's line.
+        turn = off[1] - off[0]
+        enter, leave = (-CLOSE - off[0]) / turn, (CLOSE - off[0]) / turn
+        first = np.where(turn == 0.0, 0.0, np.clip(np.minimum(enter, leave), 0.0, 1.0))
+        last = np.where(turn == 0.0, np.where(np.abs(off[0]) <= CLOSE, 1.0, 0.0),
+                        np.clip(np.maximum(enter, leave), 0.0, 1.0))
+        # How much of the ruler that part covers.
+        ends = [along[0] + part * (along[1] - along[0]) for part in (first, last)]
+        shared = np.minimum(np.maximum(*ends), length[:, None]) - np.maximum(np.minimum(*ends), 0.0)
+    np.fill_diagonal(shared, 0.0)
+    found = np.argwhere(shared > ALONG)
+    return (int(found[0, 0]), int(found[0, 1])) if len(found) else None
 
 
 def cell_centres(task: Task, n: int, offset: Offset = (0.0, 0.0)) -> tuple[np.ndarray, np.ndarray]:

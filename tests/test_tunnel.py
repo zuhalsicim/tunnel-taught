@@ -172,6 +172,42 @@ def test_a_cell_centre_on_the_outline_is_not_walled_in():
     assert ((q > 0.0).sum(axis=0) < 7).all()
 
 
+@pytest.mark.parametrize("points", [
+    [[1.0, 0.0], [3.0, 0.0], [2.0, 0.0]],  # the plate of issue 19: three points on one line
+    [[0.5, 0.5], [2.0, 0.0], [3.0, 0.0], [2.0, 0.0], [0.5, -0.5]],  # a body with a spike, out and back
+    [[1.0, 0.0], [3.0, 0.0], [3.0, 5e-10], [1.0, 5e-10]],  # a sliver thinner than a billionth
+    [[-3.0, 0.0], [0.0, 0.5], [5.0, 0.0], [0.0, 0.5]],  # a line walked out and back
+])
+def test_an_outline_whose_edges_lie_on_each_other_is_refused_before_the_tunnel(points):
+    assert "needs a thickness" in geometry.check(Task(), points)
+    result = simulate(SMALL, [points], N, device="cpu")[0]
+    assert not result["ok"] and "unstable" not in result and "needs a thickness" in result["error"]
+
+
+@pytest.mark.parametrize("points", [
+    [[1.0, 0.001], [3.0, 0.0], [1.0, -0.001]],  # a tail whose tip is a thousandth of a radian wide
+    [[1.0, 0.0], [3.0, 0.0], [3.0, 1e-8], [1.0, 1e-8]],  # a sliver of a hundred-millionth
+    [[0.5, 0.5], [0.5, 0.5], [2.0, 0.0], [0.5, -0.5]],  # a point given twice
+    [[0.5, 0.5], [1.25, 0.25], [2.0, 0.0], [0.5, -0.5]],  # a corner in the middle of a straight side
+    [[0.5, 0.5], [2.0, -0.5], [2.0, 0.5], [0.5, -0.5]],  # a bow tie: two edges cross, none lies on another
+    [[0.5, 0.5], [2.0, 0.0], [2.0005, 0.0], [2.0, 0.0], [0.5, -0.5]],  # a spike shorter than ALONG
+])
+def test_thin_sharp_and_crossing_outlines_are_allowed(points):
+    assert geometry.check(Task(), points) is None
+
+
+@pytest.mark.parametrize("offset", judge.POSITIONS)
+def test_the_thinnest_plate_the_rules_allow_is_a_wall_at_every_official_position(offset):
+    # The plate of issue 19 with a thickness of a hundred-millionth. Without a thickness it was a wall at
+    # three positions (about 290 link ends) and nothing at (0.5, 0.5), where a row of cell centres lies on it.
+    task, n = Task(), judge.OFFICIAL_CELLS
+    plate = [[1.0, 0.0], [3.0, 0.0], [3.0, 1e-8], [1.0, 1e-8]]
+    assert geometry.check(task, plate) is None
+    bare = geometry.wall_distances(task, None, n, geometry.rasterise(task, None, n, offset), offset)
+    walls = geometry.wall_distances(task, plate, n, geometry.rasterise(task, plate, n, offset), offset)
+    assert 280 <= int((walls > 0.0).sum() - (bare > 0.0).sum()) <= 300
+
+
 @pytest.mark.parametrize("device", DEVICES)
 @pytest.mark.parametrize("walls", ["curved", "staircase"])
 def test_batch_equals_single_runs(device, walls):

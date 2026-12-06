@@ -77,6 +77,7 @@ def describe(task: Task) -> str:
         "You design one closed outline. The body is your outline together with the cargo.",
         f"Your outline must stay inside x from {task.x_min:g} to {task.x_max:g} and y from {-task.y_max:g} "
         f"to {task.y_max:g}, with 3 to {task.max_vertices} vertices.",
+        "No two edges of it may lie on each other: every part of the body needs a thickness.",
         ("Limits: " + "; ".join(limits) + ".") if limits else "There is no limit on length or area.",
         "Goal: the lowest time-averaged drag on the body.",
         f"Answer with JSON only, in this form: {ANSWER_FORMAT}",

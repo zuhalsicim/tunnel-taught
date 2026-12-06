@@ -131,6 +131,7 @@ def test_the_paper_states_the_rules_of_the_exam():
     text = exam.paper(Task(), budget=5)
     assert tasks.describe(Task()) in text and "5 tunnel runs" in text and "costs no run" in text
     assert "unstable gives no drag and still costs a run" in text
+    assert "No two edges of it may lie on each other" in text
 
 
 def test_random_search_draws_valid_outlines_and_repeats_for_a_seed():

@@ -61,6 +61,12 @@ tail it sees depends on where the body sits on the grid. So the tunnel also asks
 fluid cells whether the outline crosses it. Such a link ends at a wall from both sides, and the thin part
 is a thin plate at every position (entry 16 of the decisions).
 
+A part with no thickness at all is another matter: two edges of the outline that lie on each other, like a
+line walked out and back. A grid whose cell centres lie exactly on that line cannot see such a plate,
+because a crossing at the very end of a link cuts nothing, and a grid beside it can. No choice of wall rule
+makes those two grids agree without moving every other body, so the rules of the exam refuse the outline:
+no two edges may lie on each other, and every part of the body needs a thickness (entry 16).
+
 ## Wind in, wind out
 
 At the inlet the velocity is fixed to the wind speed and at the outlet the density is fixed to one, both by
@@ -75,9 +81,10 @@ sound wave in it comes back after four tunnel lengths. In the first sitting the 
 all failed at the outlet first, and the drag of one large body swung with exactly that period and grew.
 So over the last 3 cargo diameters before the outlet the air thickens: the viscosity rises with the square
 of the way into that stretch, until the Reynolds number is 4 at the outlet where it is 100 in the tunnel.
-What is left of a vortex after that stretch is too weak to start anything. For a slender body the stretch
-changes the drag by less than half a percent. What it does for tall bodies, and where it stops helping,
-is entry 16 of the decisions.
+Of the 86 outlines whose runs had failed in the first sitting, 58 run to the end with the stretch and one
+without it. For a slender body the stretch changes the drag by less than half a percent. A tall body gets
+a number that is good enough to say it is bad and too rough to rank it against another tall one
+(entry 16 of the decisions).
 
 For the check against the published benchmark the tunnel has a second mode, a channel: solid walls at top
 and bottom and a parabolic wind profile at the inlet (entry 3 of the decisions).
@@ -113,17 +120,21 @@ it. Two shapes whose scores are closer than their spreads are tied. The measurem
 are entry 8 of the decisions.
 
 The four runs can also disagree outright. One body of the first sitting, as high as the whole build box,
-read 42.9, 9.0, 40.0 and 44.3 at the four positions. A mean of such numbers measures nothing. So the
-official judge gives a score only where the spread is at most 5 % of the mean. Otherwise it gives no drag,
-says that the grid positions disagree about the shape, and reports the four numbers (entry 16).
+was scored 8.86 by the first judge with 3.6 between its four positions. A mean of such numbers measures
+nothing. So the official judge gives a score only where the spread is at most 5 % of the mean. Otherwise
+it gives no drag, says that the grid positions disagree about the shape, and reports the four numbers
+(entry 16).
 
 ## How far the numbers can be trusted
 
 | Source of error | Size | How it is handled |
 |---|---|---|
-| Grid and grid position | official score 0.1 to 0.5 % above a grid twice as fine; 0.4 to 1.4 % between positions | mean over four positions, spread reported, close results tied |
-| Staircase wall | drag 2 to 2.6 % high and peak lift 9 % high in the cylinder benchmark | curved-wall rule in the official judge |
+| Grid and grid position | official score 0.3 to 0.9 % above a grid twice as fine; 0.3 to 2.1 % between positions | mean over four positions, spread reported, close results tied, no score above 5 % |
+| Parts thinner than a cell | under the first judge a different body at each position, up to 10 % between them | a wall on every link the outline crosses; a part without thickness is refused |
+| Outlet | slender bodies within 0.4 % of a tunnel twice as long; tall ones a median of 4.9 % away | thicker air before the outlet; a tall body is told apart from a good one, not ranked against another tall one |
+| Staircase wall | drag 2.2 to 2.7 % high and peak lift 9 % high in the cylinder benchmark | curved-wall rule in the official judge |
 | Compressibility | 1.3 % of the drag in the cylinder benchmark | same for every designer |
+| Processor against graphics card, same code | less than a millionth of the drag on three outlines | the mean ends between two steps; an attempt sat elsewhere is run again at home |
 | Single precision on a graphics card | 0.02 % on two test shapes | the official score is final, the browser's is practice |
 | Neighbouring tunnels (periodic top and bottom) | raises all drags | same for every designer |
 

@@ -36,14 +36,20 @@ draw a body and read its drag a few seconds later.
   exam run), four kinds of answer that were read although they are no outline, and one that held the
   exam up for seconds. All are fixed
   ([entry 11](DECISIONS.md#11-answers-are-attacked-before-designers-arrive)).
-- **A first sitting** (`results/exam`, `scripts/exam_board.py`). Twenty-three designers with a score,
-  66 scored attempts, 623 answers, each kept as it was written. One designer repeated its score three
-  times within 0.002, and the blind search ended sixteenth of twenty-three
+- **A first sitting** (`results/exam`, `scripts/exam_board.py`). Twenty-six designers with a score,
+  66 scored attempts, 655 answers, each kept as it was written. One designer repeated its score three
+  times within 0.002, and the blind search ended nineteenth of twenty-six
   ([entry 12](DECISIONS.md#12-the-first-sitting-and-what-three-attempts-can-say),
   [entry 13](DECISIONS.md#13-the-rows-that-came-after-the-first-board),
   [entry 14](DECISIONS.md#14-a-fourth-route-the-chat-window-of-a-provider),
   [entry 15](DECISIONS.md#15-a-fifth-route-sat-on-kaggle-scored-at-home)). The trial before it, with
   one attempt each, had ranked shapes and not designers.
+- **A judge corrected in the open** (issues
+  [14](https://github.com/zuhalsicim/tunnel-taught/issues/14) to
+  [19](https://github.com/zuhalsicim/tunnel-taught/issues/19)). The sitting found five weak spots in the
+  judge. Each was opened as an issue with its evidence, the second judge closes them, and every scored
+  outline was measured again
+  ([entry 16](DECISIONS.md#16-the-second-judge-five-weak-spots-of-the-first-opened-and-closed)).
 
 ## Numbers
 
@@ -53,17 +59,19 @@ Every number comes from a script in `scripts/` and is stored in `results/`.
 |---|---|---|
 | Cylinder in a channel, Re 20: drag | 5.594 | 5.57 to 5.59 (Schaefer and Turek, 1996) |
 | Same case: lift | 0.0104 | 0.0104 to 0.0110 |
-| Cylinder in a channel, Re 100: peak drag | 3.251 | 3.22 to 3.24 |
+| Cylinder in a channel, Re 100: peak drag | 3.250 | 3.22 to 3.24 |
 | Same case: peak lift | 0.992 | 0.99 to 1.01 |
 | Same case: Strouhal number | 0.302 | 0.295 to 0.305 |
-| Official judge against a grid twice as fine | 0.1 to 0.5 % high | six shapes; 0.4 to 1.4 % between grid positions |
-| Browser solver against the Python solver | 1.5583 against 1.558 | bare cargo, single precision on WebGPU |
-| Speed on a laptop graphics card (RTX 3050, 4 GB) | 746 million cell updates per second | 27 times the laptop's processor |
-| Speed on a Kaggle graphics card (Tesla T4) | 2,455 million cell updates per second | in batches of 16; 3.3 times the laptop's card |
-| The trial's six official scores, run again on that card | 36 numbers, none differs | drag, spread and four grid positions a shape, at the four decimals on record |
+| Official judge against a grid twice as fine | 0.3 to 0.9 % high | six shapes; 0.3 to 2.1 % between grid positions |
+| Browser solver against the Python solver | 1.5514 against 1.5513 | bare cargo, single precision on WebGPU |
+| Speed on a laptop graphics card (RTX 3050, 4 GB) | 746 million cell updates per second | 27 times the laptop's processor; first judge |
+| Speed on a Kaggle graphics card (Tesla T4) | 2,455 million cell updates per second | in batches of 16; 3.3 times the laptop's card; first judge |
+| The trial's six official scores, run again on that card | 36 numbers, none differs | drag, spread and four grid positions a shape, at the four decimals on record; the first judge's scores |
 
 The two drag values sit just above their bands. The remainder is the compressibility of the method and
-shrinks with the square of the wind speed; `DECISIONS.md`, entry 3, has the whole series.
+shrinks with the square of the wind speed; `DECISIONS.md`, entry 3, has the whole series. The three rows
+marked "first judge" have not been measured again under the second
+([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
 
     uv run python scripts/validate_referee.py a b c d e   # reference, grid, smoothness, speed, benchmark
     uv run python scripts/validate_referee.py d f         # speed and the recorded scores, on whichever card runs it
@@ -78,28 +86,34 @@ shrinks with the square of the wind speed; `DECISIONS.md`, entry 3, has the whol
 ## The first finding: where the body sits on the grid
 
 Move a shape by a fraction of a grid cell and its drag changes. Nothing physical changed; the grid did.
-At 12 cells per cargo diameter the bare cargo reads between 1.446 and 1.593 depending only on its
-position, a spread of 10 %. The five designs of the first trial lay within 6 % of each other.
+At 12 cells per cargo diameter the bare cargo reads between 1.423 and 1.573 depending only on its
+position, a spread of 10 %. The five designs of the first trial lay within 5 % of each other.
 
-So a coarse judge can be beaten by a shape that suits the grid instead of the air. With curved walls
-at 12 cells and one position, the jagged shape from the random search read 3.8 % too low and would have
-won the trial. On a grid four times as fine it is third.
+So a coarse judge can be beaten by a shape that suits the grid instead of the air. Under the first judge,
+with curved walls at 12 cells and one position, the jagged shape from the random search read 3.8 % too
+low and would have won the trial. On a grid four times as fine it is third. The second judge reads that
+shape 1.8 % too high there, like the others. One position is still not a measurement: at 12 cells it is
+1.8 to 5.6 % off, a different amount for every shape.
 
 The official judge exists because of this. The trial under both judges:
 
 | Shape | Practice | Official | Spread | Reference, 48 cells |
 |---|---|---|---|---|
-| Bare cargo | 1.558 | 1.519 | 0.021 | 1.511 |
-| Claude Fable | 1.126 | 1.103 | 0.006 | 1.098 |
-| Claude Sonnet | 1.139 | 1.104 | 0.008 | 1.101 |
-| Random search | 1.157 | 1.132 | 0.015 | 1.131 |
-| Claude Opus | 1.190 | 1.151 | 0.008 | 1.146 |
-| Claude Haiku | 1.183 | 1.161 | 0.005 | 1.156 |
+| Bare cargo | 1.551 | 1.509 | 0.032 | 1.496 |
+| Claude Fable | 1.127 | 1.105 | 0.008 | 1.099 |
+| Claude Sonnet | 1.135 | 1.107 | 0.007 | 1.102 |
+| Random search | 1.158 | 1.139 | 0.008 | 1.136 |
+| Claude Opus | 1.187 | 1.149 | 0.009 | 1.145 |
+| Claude Haiku | 1.180 | 1.160 | 0.003 | 1.155 |
 
 The official order is the order on the reference grid, and the first two are tied. The practice board
-had places four and five the other way round. `DECISIONS.md`, entry 8, has the study behind the settings.
+had places four and five the other way round. These are the numbers of the second judge
+(`DECISIONS.md`, entry 16); entry 8 has the study behind the settings, measured with the first.
 
 ## The second finding: a long search did not cheat the practice judge
+
+This study was measured with the first judge and has not been run again with the second
+([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
 
 If a coarse judge can be fooled, a designer who tries often enough should find the shapes that fool it.
 An optimiser (CMA-ES) got 2,048 practice runs to find the lowest practice drag. Its winners were then
@@ -124,95 +138,130 @@ eight practice runs each and scored 1.103 and 1.104. The optimiser passed them s
 
 ## The third finding: one attempt ranks a shape, not a designer
 
-Twenty-three designers have a score on the exam's first task: fourteen hosted language models in
-seventeen rows, four Claude models as agents at a desk of files, one provider's app that answered through
-its chat window, and a blind random search. A row is a model as one route served it, so gpt-oss-120b has
-three rows and Gemini 3.8 Flash two, and Grok 4.7 and Claude Opus stand once over an endpoint and once in
-the app or at the desk. Most had one to three attempts, Command A+ five, the blind search ten.
-Three more have no score: Qwen 3.8 27B never answered, the Gemini app left its one attempt after the
-first run, and none of the sixteen outlines of GPT-5.4 nano gave a number.
+Twenty-six designers have a score on the exam's first task: sixteen hosted language models in twenty
+rows, four Claude models as agents at a desk of files, one provider's app that answered through its chat
+window, and a blind random search. A row is a model as one route served it, so gpt-oss-120b has three
+rows, Gemini 3.8 Flash and Gemini 4 Hydrogen two each, and Grok 4.7 and three Claude models stand once
+over an endpoint and once in the app or at the desk. Most had one to three attempts, Command A+ five, the
+blind search ten. Six more have no score. Qwen 3.8 27B never answered. The Gemini app left its one attempt
+after the first run. None of the sixteen outlines of GPT-5.4 nano gave a number. Kaggle's proxy turned
+two requests away before a model was asked (GPT-6.2 Astra and Kimi K3.1 Pro). And the one outline Llama 4
+Scout was scored for is a line without thickness, which the rules now refuse.
 
 | Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | Refused answers | Minutes |
 |---|---|---|---|---|---|---|---|---|
-| claude-fable | 3 of 3 | 1.103 | 1.104 | 1.106 | 27 % | 1.16 to 1.13 | 0.0 | 26 |
-| command-a-plus | 5 of 5 | 1.116 | 1.139 | 1.199 | 25 % | 1.37 to 1.16 | 0.4 | 30 |
-| gemini-3.8-flash-kaggle | 1 of 1 | 1.141 | 1.141 | 1.141 | 25 % | 1.24 to 1.17 | 0.0 | 4 |
-| claude-opus | 3 of 3 | 1.134 | 1.146 | 1.182 | 25 % | 1.26 to 1.17 | 0.0 | 4 |
-| gemini-4-argon-kaggle | 3 of 3 | 1.111 | 1.155 | 1.159 | 24 % | 1.22 to 1.18 | 0.0 | 2 |
-| gemini-3.8-flash | 2 of 2, 7 lost | 1.150 | 1.158 | 1.165 | 24 % | 1.28 to 1.19 | 0.0 | 6 |
-| gemini-4-hydrogen | 1 of 1, 2 lost | 1.159 | 1.159 | 1.159 | 24 % | 1.24 to 1.20 | 0.0 | 28 |
-| gpt-6.2-sol-kaggle | 3 of 3 | 1.136 | 1.161 | 1.167 | 24 % | 1.21 to 1.19 | 0.0 | 2 |
-| grok-4.7-kaggle | 3 of 3 | 1.115 | 1.169 | 1.320 | 23 % | 1.23 to 1.21 | 0.0 | 18 |
-| grok-4.7-heavy-chat | 3 of 3 | 1.152 | 1.173 | 1.282 | 23 % | 1.39 to 1.19 | 0.0 | 11 |
-| claude-sonnet | 3 of 3 | 1.178 | 1.184 | 1.195 | 22 % | 1.31 to 1.20 | 0.0 | 4 |
-| claude-haiku | 3 of 3 | 1.156 | 1.186 | 1.212 | 22 % | 1.61 to 1.23 | 0.0 | 4 |
-| deepseek-v4-pro | 2 of 2 | 1.185 | 1.188 | 1.192 | 22 % | 1.82 to 1.22 | 0.0 | 77 |
-| claude-opus-5-5-kaggle | 3 of 3 | 1.196 | 1.199 | 1.205 | 21 % | 1.25 to 1.23 | 0.0 | 2 |
-| gpt-oss-120b-cerebras | 3 of 3 | 1.204 | 1.207 | 1.288 | 21 % | 1.56 to 1.23 | 0.3 | 4 |
-| random-search | 10 of 10 | 1.154 | 1.236 | 1.403 | 19 % | 1.76 to 1.26 | 5.5 | 1 |
-| nemotron-3-ultra | 3 of 3 | 1.199 | 1.278 | 1.397 | 16 % | 1.44 to 1.30 | 0.3 | 33 |
-| gemma-4-31b-kaggle | 1 of 1 | 1.296 | 1.296 | 1.296 | 15 % | 1.45 to 1.33 | 0.0 | 18 |
-| gpt-oss-120b-kaggle | 1 of 1 | 1.316 | 1.316 | 1.316 | 13 % | 1.50 to 1.33 | 0.0 | 2 |
-| gpt-oss-120b | 3 of 3 | 1.216 | 1.342 | 1.359 | 12 % | 1.79 to 1.31 | 2.0 | 4 |
-| mistral-small-3.1 | 3 of 3 | 1.247 | 1.394 | 1.422 | 8 % | 2.49 to 1.40 | 0.0 | 1 |
-| llama-4-scout | 1 of 1, 2 lost | 1.519 | 1.519 | 1.519 | 0 % | 2.06 to 1.56 | 2.0 | 4 |
-| llama-3.3-70b | 3 of 3 | 1.454 | 3.138 | 8.862 | -107 % | 3.09 to 3.07 | 4.7 | 2 |
+| claude-fable | 3 of 3 | 1.104 | 1.105 | 1.105 | 27 % | 1.16 to 1.13 | 0.0 | 26 |
+| gemini-4-neon-kaggle | 1 of 1 | 1.105 | 1.105 | 1.105 | 27 % | 1.17 to 1.13 | 0.0 | 34 |
+| gemini-4-hydrogen-kaggle | 1 of 1 | 1.127 | 1.127 | 1.127 | 25 % | 1.21 to 1.16 | 0.0 | 12 |
+| gemini-3.8-flash-kaggle | 1 of 1 | 1.141 | 1.141 | 1.141 | 24 % | 1.24 to 1.17 | 0.0 | 4 |
+| command-a-plus | 5 of 5 | 1.120 | 1.143 | 1.210 | 24 % | 1.37 to 1.16 | 0.4 | 30 |
+| claude-opus | 3 of 3 | 1.136 | 1.145 | 1.181 | 24 % | 1.26 to 1.17 | 0.0 | 4 |
+| gemini-4-argon-kaggle | 3 of 3 | 1.113 | 1.154 | 1.162 | 24 % | 1.22 to 1.18 | 0.0 | 2 |
+| gemini-3.8-flash | 2 of 2, 7 lost | 1.151 | 1.159 | 1.166 | 23 % | 1.28 to 1.19 | 0.0 | 6 |
+| gemini-4-hydrogen | 1 of 1, 2 lost | 1.160 | 1.160 | 1.160 | 23 % | 1.24 to 1.20 | 0.0 | 28 |
+| gpt-6.2-sol-kaggle | 3 of 3 | 1.136 | 1.160 | 1.172 | 23 % | 1.21 to 1.19 | 0.0 | 2 |
+| grok-4.7-kaggle | 3 of 3 | 1.114 | 1.168 | 1.360 | 23 % | 1.23 to 1.21 | 0.0 | 18 |
+| grok-4.7-heavy-chat | 3 of 3 | 1.151 | 1.176 | 1.287 | 22 % | 1.39 to 1.19 | 0.0 | 11 |
+| claude-sonnet-5-5-kaggle | 1 of 1 | 1.178 | 1.178 | 1.178 | 22 % | 1.36 to 1.21 | 0.0 | 7 |
+| claude-sonnet | 3 of 3 | 1.177 | 1.183 | 1.194 | 22 % | 1.31 to 1.20 | 0.0 | 4 |
+| claude-haiku | 3 of 3 | 1.154 | 1.187 | 1.211 | 21 % | 1.61 to 1.23 | 0.0 | 4 |
+| deepseek-v4-pro | 2 of 2 | 1.182 | 1.189 | 1.195 | 21 % | 1.82 to 1.22 | 0.0 | 77 |
+| claude-opus-5-5-kaggle | 3 of 3 | 1.195 | 1.199 | 1.203 | 21 % | 1.25 to 1.23 | 0.0 | 2 |
+| gpt-oss-120b-cerebras | 3 of 3 | 1.211 | 1.220 | 1.374 | 19 % | 1.56 to 1.23 | 0.3 | 4 |
+| random-search | 10 of 10 | 1.154 | 1.237 | 1.399 | 18 % | 1.76 to 1.26 | 5.5 | 1 |
+| nemotron-3-ultra | 3 of 3 | 1.199 | 1.282 | 1.429 | 15 % | 1.44 to 1.30 | 0.3 | 33 |
+| gemma-4-31b-kaggle | 1 of 1 | 1.298 | 1.298 | 1.298 | 14 % | 1.45 to 1.33 | 0.0 | 18 |
+| gpt-oss-120b-kaggle | 1 of 1 | 1.322 | 1.322 | 1.322 | 12 % | 1.50 to 1.33 | 0.0 | 2 |
+| gpt-oss-120b | 3 of 3 | 1.255 | 1.365 | 1.392 | 10 % | 1.79 to 1.31 | 2.0 | 4 |
+| claude-haiku-5-5-kaggle | 1 of 1 | 1.392 | 1.392 | 1.392 | 8 % | 1.80 to 1.41 | 0.0 | 12 |
+| mistral-small-3.1 | 2 of 3 | 1.417 | 1.429 | 1.441 | 5 % | 2.21 to 1.32 | 0.0 | 1 |
+| llama-3.3-70b | 1 of 3 | 1.476 | 1.476 | 1.476 | 2 % | 1.88 to 1.44 | 4.7 | 2 |
 | gpt-5.4-nano-2026-03-17-kaggle | 0 of 1 | | | | | | | |
+| llama-4-scout | 0 of 1, 2 lost | | | | | | | |
 | gemini-4-carbon-chat | 0 of 0, 1 lost | | | | | | | |
+| gpt-6.2-astra-kaggle | 0 of 0, 1 lost | | | | | | | |
+| kimi-k3.1-pro-kaggle | 0 of 0, 1 lost | | | | | | | |
 | qwen-3.8-27b | 0 of 0, 3 lost | | | | | | | |
 
-The drags are official scores, and the bare cargo has 1.519. `DECISIONS.md`, entry 12, explains every
-column and three routes into the exam, entry 14 a fourth and entry 15 a fifth. The routes are not equal.
+The drags are official scores of the second judge, and the bare cargo has 1.509. "First run to best run"
+is what the designers were told in the sitting, by the first practice judge. `DECISIONS.md`, entry 12,
+explains every column and three routes into the exam, entry 14 a fourth, entry 15 a fifth, and entry 16
+what the second judge changed. The routes are not equal.
 
-- Claude Fable scored 1.1035, 1.1038 and 1.1057. Each of its attempts is below every attempt of everybody
+- Claude Fable scored 1.1042, 1.1053 and 1.1054. Each of its attempts is below every attempt of everybody
   else. It had eight practice runs per attempt; the optimiser of the second finding passed that level
   between 512 and 1,024.
-- Claude Sonnet looked tied for first in the trial with 1.104. After three attempts it stands at 1.184.
+- First place is a tie. Gemini 4 Neon had one attempt and scored 1.1055, with 0.017 between its four grid
+  positions. Under the first judge that attempt read 1.1009 and led the board; under the second it is
+  0.0002 behind Claude Fable's median. Neither order is a result.
+- Claude Sonnet looked tied for first in the trial with 1.107. After three attempts it stands at 1.183.
   The one attempt had ranked a shape.
-- One attempt put Grok 4.7 second, and three put it ninth. Over Kaggle's chat endpoint it scored 1.115
-  in its first attempt and stood second on the board. Its next two gave 1.320 and 1.169. GPT-6.2 Sol
-  went from third to eighth the same way (1.136, then 1.167 and 1.161). Gemini 4 Argon went the other
-  way: its third attempt, 1.111, is the best single attempt of anybody but Claude Fable, and its median
-  stayed at 1.155 ([entry 15](DECISIONS.md#15-a-fifth-route-sat-on-kaggle-scored-at-home)).
-- The blind search is sixteenth of twenty-three. Twelve designers beat its median with every attempt,
-  two of them with a single attempt, and still its better attempts beat the worst attempt of six of them
-  in 3 or 4 cases of 10.
-- Second place is not settled. Command A+ stood fourth after two attempts and is second after five. Those
-  five run from 1.116 to 1.199, and seven other rows lie inside that range from end to end.
+- One attempt put Grok 4.7 second, and three put it eleventh. Over Kaggle's chat endpoint it scored 1.114
+  in its first attempt and stood second on the board of that day. Its next two gave 1.360 and 1.168.
+  GPT-6.2 Sol went from third to tenth the same way (1.136, then 1.172 and 1.160). Gemini 4 Argon went
+  the other way: its third attempt, 1.113, is the third-best shape of the sitting, and its median stayed
+  at 1.154 ([entry 15](DECISIONS.md#15-a-fifth-route-sat-on-kaggle-scored-at-home)).
+- The blind search is nineteenth of twenty-six. Fifteen designers beat its median with every attempt,
+  five of them with a single attempt. Still, against eleven of those fifteen at least one of its ten
+  attempts beats their worst, and against Command A+, Claude Haiku and Claude Opus 5.5 four do.
+- The places behind the first two are not settled. Command A+ has five attempts, from 1.120 to 1.210, and
+  ten other rows lie inside that range from end to end. It stood fourth after two attempts and second after
+  five on the board of that day, and is fifth on this one.
 - Tools did not put a model in front. Grok 4.7 sat in its maker's app, in the setting "Heavy", which
   searched the web and ran commands while it answered, and over Kaggle's chat endpoint, in a request
-  that names no tools. The two rows stand next to each other, ninth and tenth: a median of 1.169 without
-  the app and 1.173 with it, and each has one attempt worse than the median of the blind search (1.320
-  and 1.282). The eight designers above both were given nothing to search or calculate with
+  that names no tools. The two rows stand next to each other, eleventh and twelfth: a median of 1.168
+  without the app and 1.176 with it, and each has one attempt worse than the median of the blind search
+  (1.360 and 1.287). The ten designers above both were given nothing to search or calculate with
   ([entry 14](DECISIONS.md#14-a-fourth-route-the-chat-window-of-a-provider)).
 - One app left the exam. The Gemini app gave one outline. The exam's next message was that outline's
   drag, area and length and the number of runs left, and the app replied that the request would go
   against its guidelines. Its one attempt is on file as lost (entry 14).
-- The same model scored differently by route. gpt-oss-120b has a median of 1.342 from one host and 1.207
-  from another, with blind search in between, and 1.316 in its one attempt on Kaggle. Gemini 3.8 Flash
-  scored 1.150 and 1.165 at its maker's endpoint and 1.141 on Kaggle. Claude Opus has a median of 1.146
-  as an agent at the desk, where it may think between answers for as long as it likes, and Claude Opus
-  5.5 has 1.199 over Kaggle's chat endpoint, with about seventy seconds of thinking an attempt: the best
-  of its three attempts there, 1.196, is behind the worst of the three at the desk, 1.182. Three
-  attempts a side or fewer prove nothing yet, but a row is a model as one route served it
+- The same model scored differently by route. gpt-oss-120b has a median of 1.365 from one host and 1.220
+  from another, with blind search in between, and 1.322 in its one attempt on Kaggle. Gemini 3.8 Flash
+  scored 1.151 and 1.166 at its maker's endpoint and 1.141 on Kaggle, Gemini 4 Hydrogen 1.160 at its
+  maker's and 1.127 on Kaggle. Claude Opus has a median of 1.145 as an agent at the desk, where it may
+  think between answers for as long as it likes, and Claude Opus 5.5 has 1.199 over Kaggle's chat
+  endpoint, with about seventy seconds of thinking an attempt: the best of its three attempts there,
+  1.195, is behind the worst of the three at the desk, 1.181. Claude Haiku has a median of 1.187 at the
+  desk and 1.392 in its one attempt on Kaggle. Three attempts a side or fewer prove nothing yet, but a
+  row is a model as one route served it
   ([entry 13](DECISIONS.md#13-the-rows-that-came-after-the-first-board),
   [entry 15](DECISIONS.md#15-a-fifth-route-sat-on-kaggle-scored-at-home)).
-- Two models did not improve on the bare cargo. Llama 4 Scout ended on the cargo itself, and Llama 3.3 70B
-  twice built a body with two and almost six times its drag.
+- Four scored attempts lost their score to a rule that did not exist when they were sat. Their outlines
+  have edges that lie on each other, so a part of the body has no thickness: the one attempt of Llama 4
+  Scout, two of Llama 3.3 70B's three and one of Mistral Small 3.1's three. Llama 3.3 70B keeps 1.476,
+  2 % below the bare cargo ([entry 16](DECISIONS.md#16-the-second-judge-five-weak-spots-of-the-first-opened-and-closed)).
 - One model got no number at all. GPT-5.4 nano gave sixteen outlines on Kaggle. Fifteen were as long and
   as high as the whole build box, which makes the practice run unstable, and one was larger than the box
   (entry 15).
 
-The sitting also showed where the judge is weak. The practice run blows up for tall bodies: 94 of the 623
-answers got no number for that reason. For a body that fills the whole build box the official score
-differs by 3.6 between grid positions. And a processor and a graphics card do not measure every outline
-alike: in one of 24 practice runs they differed in the fifth decimal. The two flows had the same mean
-drag to within a ten-millionth; the stretch of the run that the mean is taken over ended one step later
-on the processor (`results/device_study.jsonl`). That is why an attempt sat on a processor is confirmed
-on a processor (entry 15). None of the three decides a place on this board. The first two are on the
-list for the open challenge.
+## The fourth finding: the judge had five weak spots, and each one is an issue
 
-This is not a ranking of models. It is one task, five attempts or fewer per model, and five routes into
+The 655 answers of the sitting were not written to test the judge, and they found four weak spots in it.
+A fifth turned up while the fix for those four was reviewed. Each was opened as a public issue with its
+evidence, and the judge that closes them is the second judge. Every scored outline of the sitting was
+then measured again, and the board above is the second judge's
+([entry 16](DECISIONS.md#16-the-second-judge-five-weak-spots-of-the-first-opened-and-closed)).
+
+| Weak spot of the first judge | Evidence | What the second judge does |
+|---|---|---|
+| The run blew up for tall bodies ([#14](https://github.com/zuhalsicim/tunnel-taught/issues/14)) | 94 of 655 answers got no number, every one a body two cargo diameters tall or taller | thicker air before the outlet; 58 of 86 such outlines now run, and a run without a drag costs a run |
+| A score where the grid positions disagreed ([#15](https://github.com/zuhalsicim/tunnel-taught/issues/15)) | one outline scored 8.86 with 3.6 between its four positions | no score where they differ by more than 5 % of their mean |
+| A tail thinner than a grid cell ([#16](https://github.com/zuhalsicim/tunnel-taught/issues/16)) | six outlines were a different body at each position, spread 0.04 to 0.13; one designer was told 1.247 and scored 1.320 | a wall on every link the outline crosses; those spreads are now 0.003 to 0.015 |
+| The averaging window ended on a whole step ([#17](https://github.com/zuhalsicim/tunnel-taught/issues/17)) | a processor and a graphics card differed in the fifth decimal on one outline of 24 | the window ends between two steps; the two devices agree to less than a millionth |
+| A plate without thickness ([#19](https://github.com/zuhalsicim/tunnel-taught/issues/19)) | a wall at three grid positions and nothing at the fourth | refused before the tunnel: no two edges may lie on each other |
+
+What that did to the board: 54 of the 66 scores moved by less than 0.5 %, ten rose by more than 1 %
+(nine of them thin tails or outlines that cross themselves, the largest by 13.7 %), the first two places
+changed sides inside a tie, places four and five swapped, and four attempts lost their score. No scored
+outline now has more than 1.5 % between its grid positions; under the first judge ten had more than 2 %.
+
+Not everything is measured again. The long search of the second finding, the speed rows and the T4 rows
+of the table at the top are the first judge's ([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
+Tall bodies get a rough number: for the 58 that now run, the task's tunnel is a median of 4.9 % away
+from a tunnel twice as long. And the designers of this sitting practised against the first judge.
+
+The board is not a ranking of models. It is one task, five attempts or fewer per model, and five routes into
 the exam that give a designer different amounts of time to think and, in one of them, tools.
 
 ## Run it
