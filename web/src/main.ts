@@ -4,6 +4,7 @@ import { attachPen } from "./draw.ts";
 import { TUNNEL } from "./tunnel/config.ts";
 import { makeCpuTunnel } from "./tunnel/cpu.ts";
 import { makeGpuTunnel } from "./tunnel/gpu.ts";
+import { guess, picture, readGuesser, type Guesser } from "./school.ts";
 import type { Outline, Tunnel } from "./tunnel/types.ts";
 import { context2d, makeCpuFlowPainter, makeProjection, paintOverlay } from "./view.ts";
 
@@ -30,6 +31,7 @@ const statusLine = byId("status", HTMLElement);
 const modeButton = byId("mode", HTMLButtonElement);
 const copyButton = byId("copy", HTMLButtonElement);
 const boardBody = byId("board", HTMLElement);
+const guessLine = byId("guess", HTMLElement);
 
 const ctx = context2d(viewCanvas);
 const projection = makeProjection(viewCanvas, TUNNEL);
@@ -75,6 +77,13 @@ async function openBackend(): Promise<Backend> {
 
 const { tunnel, paintFlow, computedOn } = await openBackend();
 
+// The school's drag guesser (school/train_guesser.py). The page works without it if the file does not come.
+const guesser: Guesser | null = await fetch("./school/guesser.bin")
+  .then(response => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.statusText))))
+  .then(bytes => readGuesser(new Float32Array(bytes)))
+  .catch(() => null);
+let guessed: number | null = null;
+
 let shape: Outline | null = null;
 let label = "Bare cargo";
 let yours: Entry | null = null;
@@ -92,6 +101,8 @@ function load(outline: Outline | null, name: string): void {
   shapeLabel.textContent = name;
   dragNumber.textContent = "–";
   statusLine.textContent = "measuring";
+  guessed = guesser ? guess(guesser, picture(outline)) : null;
+  guessLine.textContent = guessed === null ? "" : "The school's guess before the run: " + guessed.toFixed(3);
 }
 
 function showBoard(): void {
@@ -134,6 +145,11 @@ function report(): void {
     return;
   }
   statusLine.textContent = versusCargo + ".";
+  if (guessed !== null) {
+    const off = 100 * (guessed / score.drag - 1);
+    guessLine.textContent = "The school's guess before the run was " + guessed.toFixed(3) + ", "
+      + Math.abs(off).toFixed(1) + " % " + (off < 0 ? "low" : "high") + ".";
+  }
   if (awaitingResult) {
     awaitingResult = false;
     yours = { id: "you", name: "You", drag: score.drag, official: null, repeats: null, points: shape };

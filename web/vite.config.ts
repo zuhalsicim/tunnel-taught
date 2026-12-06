@@ -3,6 +3,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   // Relative asset paths: the built site works from whatever folder it is served from.
   base: "./",
+  // The weights of the drag guesser are plain numbers; the test reads them as an asset.
+  assetsInclude: ["**/*.bin"],
   test: {
     projects: [
       // The generated outlines take two to three seconds. A busy machine needs more than the default five.
