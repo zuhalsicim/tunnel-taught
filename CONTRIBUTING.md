@@ -40,5 +40,10 @@ Web side (the tunnel in the browser), with Node 24:
   thread, not waved through.
 - Dependabot looks once a week for newer versions of the Python packages, the npm packages of the page and
   the actions in the workflows. It waits a week after a release before it proposes it
-  (`.github/dependabot.yml`). Its pull requests merge themselves when every check is green and none of
-  their updates is a major version (`.mergify.yml`). A major version waits for a person.
+  (`.github/dependabot.yml`). The wait holds for the package an update names, not for the packages the
+  lock file draws in along with it.
+- An update of Python or npm packages merges itself when none of its versions is a major one, `referee`,
+  `web`, the dependency review and CodeQL are green, no other check has failed or is still running, and
+  no thread is open (`.mergify.yml`). The review bots are no condition of their own: a finding of theirs
+  holds the merge, a bot that has not started does not. A major version waits for a person, and so does
+  every update of an action, because an updated action would take part in judging itself.
