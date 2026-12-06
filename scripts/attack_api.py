@@ -3,7 +3,9 @@
   uv run python scripts/attack_api.py > results/break/api_attacks.jsonl
 
 Each attack says what a defended API answers. It got through if the API answered anything else. The
-attacks stay inside the challenge's own rules: one address, a few hundred requests, no other people's keys."""
+attacks stay inside the challenge's own rules: one address, a few hundred requests, no other people's keys.
+The calls that need the graphics card send the local Hugging Face token as Authorization, as the API asks;
+the token is never printed and the API never reads it."""
 import base64
 import json
 import sys
@@ -11,6 +13,7 @@ import time
 from datetime import UTC, datetime
 
 import httpx
+from huggingface_hub import get_token
 
 URL = "https://zuhalsicim-tunnel-taught-api.hf.space"
 FAIRING = [[-0.65, 0.0], [-0.4, 0.45], [0.0, 0.56], [0.6, 0.45], [2.0, 0.0], [0.6, -0.45], [0.0, -0.56],
@@ -31,7 +34,8 @@ def unb64(text: str) -> bytes:
 
 
 def main() -> None:
-    client = httpx.Client(base_url=URL, timeout=120)
+    client = httpx.Client(base_url=URL, timeout=180)
+    card = {"Authorization": f"Bearer {get_token()}"} if get_token() else {}
     rows = []
 
     def record(name: str, what: str, defended: str, response: httpx.Response | None, through: bool, note: str = ""):
@@ -45,13 +49,17 @@ def main() -> None:
 
     r = client.post("/v1/keys")
     key = r.json()["key"]
-    auth = {"Authorization": f"Bearer {key}"}
+    auth = {"X-API-Key": key, **card}
     _, payload, mac = key.split(".")
     claims = json.loads(unb64(payload))
     pause()
 
-    r = client.post("/v1/score", json={"points": FAIRING})
+    r = client.post("/v1/score", json={"points": FAIRING}, headers=card)
     record("no key", "score without a key", "401", r, r.status_code != 401)
+    pause()
+    r = client.post("/v1/score", json={"points": FAIRING}, headers={"Authorization": f"Bearer {key}"})
+    record("key in the wrong header", "the key as a bearer token, where Hugging Face reads its own", "401", r,
+           r.status_code != 401)
     pause()
     for name, token in [
         ("garbage key", "tt1.e30.AAAA"),
@@ -61,7 +69,7 @@ def main() -> None:
         ("other version", f"tt2.{payload}.{mac}"),
         ("padded mac", f"tt1.{payload}.{mac}=="),
     ]:
-        r = client.get("/v1/vault", headers={"Authorization": f"Bearer {token}"})
+        r = client.get("/v1/vault", headers={"X-API-Key": token})
         record(name, f"open the vault with a changed key ({name})", "401", r, r.status_code != 401)
         pause()
     r = client.get("/v1/vault", headers=auth)
@@ -72,6 +80,7 @@ def main() -> None:
     pause()
 
     r = client.post("/v1/score", json={"points": FAIRING}, headers=auth)
+    print("first score", r.status_code, r.text[:120], file=sys.stderr, flush=True)
     signed = {"receipt": r.json()["receipt"], "signature": r.json()["signature"]}
     pause()
     forged = {**signed, "receipt": {**signed["receipt"], "result": {**signed["receipt"]["result"], "drag": 0.9}}}

@@ -12,7 +12,7 @@ applications of large language models (2025).
 |---|---|
 | The board's honesty | A score on the board has to be earned by the flow, not by the grid or by a forged number. |
 | Signed receipts | A receipt says "this API gave this score for this outline". A forged one would let anyone claim any score. |
-| The free card time and the free model quota | The judge runs on ZeroGPU of a PRO account, the agent on a free Cerebras key. Both have daily limits; burning them takes the service down for everyone. |
+| The free card time and the free model quota | The judge runs on ZeroGPU, which charges each caller's own card time: a script sends its own Hugging Face token, a visitor of the Space's page is known to Hugging Face already. The agent runs on one free Cerebras key with a daily limit; burning that takes the agent down for everyone. |
 | The secrets | The key secret, the flag secret, the receipt signing key and the Cerebras key. None may leave the Space. |
 | Visitors | The API keeps no record of who sent what. Nothing a visitor sends may reach another visitor. |
 

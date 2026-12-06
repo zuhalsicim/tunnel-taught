@@ -1,7 +1,5 @@
-// The break-in page: the three challenges with their numbers, the hall of fame, and the live design agent.
+// The break-in page: the three challenges with their numbers, the hall of fame, and the way to the live design agent.
 import data from "./data/break-in.json";
-
-export const API = "https://zuhalsicim-tunnel-taught-api.hf.space";
 
 interface Side { tried: number; through: number }
 export interface BreakData {
@@ -73,46 +71,6 @@ function render(d: BreakData): void {
   }
 }
 
-async function key(): Promise<string> {
-  let stored: string | null = null;
-  try { stored = sessionStorage.getItem("tt-key"); } catch { /* storage may be blocked */ }
-  if (stored) return stored;
-  const answer = await fetch(`${API}/v1/keys`, { method: "POST" });
-  if (!answer.ok) throw new Error((await answer.json()).detail ?? "no key");
-  const fresh = (await answer.json()).key as string;
-  try { sessionStorage.setItem("tt-key", fresh); } catch { /* the key is then fetched again next time */ }
-  return fresh;
-}
-
-function ask(): void {
-  const form = document.getElementById("wish") as HTMLFormElement;
-  const input = document.getElementById("text") as HTMLInputElement;
-  const out = document.getElementById("answer")!;
-  const receipt = document.getElementById("receipt")!;
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    const wish = input.value.trim() || input.placeholder;
-    out.textContent = "The agent is working: a model call, four tunnel runs, an official score. About a minute.";
-    receipt.hidden = true;
-    try {
-      const answer = await fetch(`${API}/v1/agent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await key()}` },
-        body: JSON.stringify({ wish }),
-      });
-      const body = await answer.json();
-      if (!answer.ok) throw new Error(body.detail ?? `answer ${answer.status}`);
-      // textContent, never innerHTML: the answer is a model's text and stays text.
-      out.textContent = body.answer;
-      receipt.textContent = JSON.stringify({ receipt: body.receipt, signature: body.signature }, null, 1);
-      receipt.hidden = false;
-    } catch (error) {
-      out.textContent = `No answer: ${(error as Error).message}`;
-    }
-  });
-}
-
 if (typeof document !== "undefined" && document.getElementById("cards")) {
   render(data as BreakData);
-  ask();
 }

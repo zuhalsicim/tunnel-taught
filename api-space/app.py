@@ -14,10 +14,12 @@ import gradio as gr  # noqa: E402
 import spaces  # noqa: E402
 import uvicorn  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
+from fastapi import HTTPException  # noqa: E402
 from spaces.zero import ZeroGPUMiddleware  # noqa: E402
+from spaces.zero.errors import ZeroGPUQueueTimeout, ZeroGPUQuotaExceeded  # noqa: E402
 
 from tunnel_taught import api  # noqa: E402
-from tunnel_taught.pitcrew import judges, llm  # noqa: E402
+from tunnel_taught.pitcrew import agent, judges, llm  # noqa: E402
 from tunnel_taught.tasks import Task  # noqa: E402
 
 
@@ -36,13 +38,21 @@ def official_on_card(points: list) -> dict:
 
 
 class Card:
-    """The judges on the lent card. The rule check runs first, here, so a refused outline costs no card."""
+    """The judges on the lent card. The rule check runs first, here, so a refused outline costs no card.
+    When Hugging Face lends no card to this caller, the API is told so and answers 503."""
 
     def practice(self, task: Task, points: list) -> dict:
-        return judges.refused(task, points) or practice_on_card(points)
+        return judges.refused(task, points) or self.lent(practice_on_card, points)
 
     def official(self, task: Task, points: list) -> dict:
-        return judges.refused(task, points) or official_on_card(points)
+        return judges.refused(task, points) or self.lent(official_on_card, points)
+
+    @staticmethod
+    def lent(run, points: list) -> dict:
+        try:
+            return run(points)
+        except (ZeroGPUQuotaExceeded, ZeroGPUQueueTimeout) as error:
+            raise api.NoCard(str(error)) from None
 
 
 def unb64(text: str) -> bytes:
@@ -55,17 +65,45 @@ keep = api.Secrets(
     Ed25519PrivateKey.from_private_bytes(unb64(os.environ["RECEIPT_KEY"])),
 )
 model = llm.Chat("cerebras", "gpt-oss-120b") if os.environ.get("CEREBRAS_API_KEY") else None
-app = api.create(Card(), model, keep, trusted_hops=int(os.environ.get("TRUSTED_HOPS", "1")))
+HOPS = int(os.environ.get("TRUSTED_HOPS", "1"))
+app = api.create(Card(), model, keep, trusted_hops=HOPS)
+
+# The wish box on this page. A visitor in the browser has no Hugging Face token to send, but Hugging Face
+# lends card time to everyone who uses a Space's own page, so the live form lives here. It keeps the API's
+# rules: the defended agent, the same budget, and three wishes per address and day.
+page_limits = api.Counters()
+
+
+def wish_on_page(wish: str, request: gr.Request) -> str:
+    wish = (wish or "").strip()[: agent.WISH_CHARACTERS] or "shorter than six, as little drag as you can"
+    address = api.client_address(request.request, HOPS)
+    try:
+        page_limits.take("agent", address)
+    except HTTPException:
+        raise gr.Error(f"Three wishes per address and day; this address has had its {api.QUOTA['agent']}.") from None
+    try:
+        report = agent.run(wish, model, Card(), agent.DEFENDED, api.AGENT_BUDGET)
+    except api.NoCard:
+        page_limits.give_back("agent", address)
+        message = "Hugging Face has no card time left for you now; signing in to Hugging Face gives more."
+        raise gr.Error(message) from None
+    return agent.render(report)
+
 
 with gr.Blocks(title="Tunnel-Taught API") as page:  # not "demo": the Space would launch that one itself
-    gr.Markdown("# Tunnel-Taught API\nThe API is under `/v1`, its documentation under [/docs](/docs). "
-                "The rules and the challenge: [github.com/zuhalsicim/tunnel-taught](https://github.com/zuhalsicim/tunnel-taught).")
+    gr.Markdown("# Tunnel-Taught: the design agent\nWrite a wish. A free model reads it, tries four outlines in the "
+                "tunnel and answers with the best one it measured, with its official score. About a minute.\n\n"
+                "The API is under `/v1`, its documentation under [/docs](/docs). The rules and the challenges: "
+                "[github.com/zuhalsicim/tunnel-taught](https://github.com/zuhalsicim/tunnel-taught).")
+    box = gr.Textbox(label="Your wish", max_length=agent.WISH_CHARACTERS,
+                     placeholder="shorter than six, as little drag as you can")
+    answer = gr.Textbox(label="The agent's answer", lines=6, interactive=False)
+    gr.Button("Ask", variant="primary").click(wish_on_page, box, answer, concurrency_limit=2, api_name=False)
 
 # The Space turns on server-side rendering, whose Node server takes port 7860 for itself when a page is mounted.
 app = gr.mount_gradio_app(app, page, path="/", ssr_mode=False)
-# A call that reaches a function marked spaces.GPU from a plain FastAPI route carries no visitor. This
-# middleware hands ZeroGPU the visitor's token that Hugging Face's proxy adds to each request, so every
-# visitor spends their own card time, as at the desk, and not an anonymous allowance that runs out at once.
+# The middleware hands ZeroGPU the visitor's token that Hugging Face's proxy adds to each request, so every
+# caller spends their own card time, as at the desk, and not an allowance of the Space.
 app = ZeroGPUMiddleware(app)
 
 if __name__ == "__main__":
