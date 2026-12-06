@@ -188,7 +188,7 @@ shape after 64, 128 and so on up to 2,048 tries was then scored by the official 
 the 2,048 tries were drawn without looking at their score and scored the same way. It was measured
 with the first judge, and again with the second at commit 58f9be0
 ([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)). The two result files hold the second run,
-which `python scripts/winners_curse.py table < results/winners_curse.json` prints:
+which `uv run --group study python scripts/winners_curse.py table < results/winners_curse.json` prints:
 
 | Tries | Best practice drag | Its official drag | Spread | Official against practice | Practice drag at the four positions |
 |---|---|---|---|---|---|
