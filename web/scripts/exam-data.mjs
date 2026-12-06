@@ -27,7 +27,7 @@ const NAMES = {
 // Drag of the cargo alone in the quick tunnel. tests/slow checks that the page's solver agrees.
 const BARE_CARGO_DRAG = 1.558;
 
-const note = (judge, runs) => "First sitting of the exam, 5 and 6 December 2026. An attempt is " + runs + " tunnel runs, and its best run is scored officially. Each row is the middle attempt of a designer: as many of its attempts were better as were worse, and with an even number it is the worse of the two in the middle. \"Best of n\" is its best official drag and the number of its attempts. Blind search draws every shape by chance. Reynolds number 100. \"Here\" is the quick tunnel of this page: 12 cells per cargo diameter and one position of the body on the grid. \"Official\" is the referee: " + judge.cells + " cells per diameter, curved walls, the mean of " + judge.positions.length + " positions on the grid, and after the ± sign half the spread between them. This is one task with five attempts or fewer per model, so it is not a ranking of models.";
+const note = (judge, runs) => "First sitting of the exam, 5 and 6 December 2026. An attempt is " + runs + " tunnel runs, and its best run is scored officially. Each row is the middle attempt of a designer: as many of its attempts were better as were worse, and with an even number it is the worse of the two in the middle. \"Best of n\" is its best official drag and the number of its attempts, those without a score included. Blind search draws every shape by chance. Reynolds number 100. \"Here\" is the quick tunnel of this page: 12 cells per cargo diameter and one position of the body on the grid. \"Official\" is the referee: " + judge.cells + " cells per diameter, curved walls, the mean of " + judge.positions.length + " positions on the grid, and after the ± sign half the spread between them. This is one task with five attempts or fewer per model, so it is not a ranking of models.";
 
 const [attemptsDir, boardFile, officialFile] = process.argv.slice(2);
 if (!attemptsDir || !boardFile || !officialFile) {
@@ -40,12 +40,13 @@ const readJson = file => JSON.parse(fs.readFileSync(file, "utf8"));
 // from there (1.184453 became 1.1845 and then 1.185).
 const round = value => Math.round(value * 1e6) / 1e6;
 
-/** The scored attempts of a designer, lowest official drag first. */
-function scoredAttempts(id, task) {
-  const scored = fs.readFileSync(path.join(attemptsDir, id + ".jsonl"), "utf8").trim().split("\n")
+/** The attempts that reached a designer, best first: the scored ones by official drag, then those without a score. */
+function attemptsOf(id, task) {
+  const reached = fs.readFileSync(path.join(attemptsDir, id + ".jsonl"), "utf8").trim().split("\n")
     .map(line => JSON.parse(line))
-    .filter(attempt => attempt.task === task && attempt.ok);
-  return scored.sort((a, b) => a.drag - b.drag);
+    .filter(attempt => attempt.task === task && attempt.turns);
+  const scored = reached.filter(attempt => attempt.ok).sort((a, b) => a.drag - b.drag);
+  return [...scored, ...reached.filter(attempt => !attempt.ok)];
 }
 
 const board = readJson(boardFile);
@@ -57,14 +58,23 @@ const entries = [{
   official: { drag: cargo.drag, spread: cargo.spread }, repeats: null, points: null,
 }];
 for (const row of board.board) {
+  const attempts = attemptsOf(row.designer, board.task);
+  const scored = attempts.filter(attempt => attempt.ok);
+  // The board and the attempt files are two files. A board older than the files would put its order next to
+  // their numbers.
+  if (attempts.length !== row.attempts || scored.length !== row.scored) {
+    throw new Error(row.designer + ": the board counts " + row.scored + " scored of " + row.attempts
+      + " attempts, its file holds " + scored.length + " of " + attempts.length
+      + ". Write the board again with scripts/exam_board.py.");
+  }
   if (!row.scored) continue;
   if (!NAMES[row.designer]) throw new Error("no name on the page for " + row.designer);
-  const scored = scoredAttempts(row.designer, board.task);
-  const middle = scored[Math.floor(scored.length / 2)];
+  const middle = attempts[Math.floor(attempts.length / 2)];
+  if (!middle.ok) throw new Error(row.designer + ": its middle attempt has no score, and the page cannot show that.");
   entries.push({
     id: row.designer, name: NAMES[row.designer], drag: round(middle.practice_drag),
     official: { drag: round(middle.drag), spread: round(middle.spread) },
-    repeats: { attempts: scored.length, best: round(scored[0].drag) }, points: middle.points,
+    repeats: { attempts: attempts.length, best: round(scored[0].drag) }, points: middle.points,
   });
 }
 
