@@ -2,7 +2,8 @@
 
 A designer is anything that answers the paper with an outline: a language model behind an API, an optimiser,
 a person. All of them go through `sit`, so nobody gets more runs or more information than anybody else.
-The rules are entry 9 of DECISIONS.md."""
+An attempt has two halves, `practise` and `score`. They may run on two machines, and then `replay` stands
+between them. The rules are entries 9 and 15 of DECISIONS.md."""
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from functools import cache
@@ -57,19 +58,18 @@ def bare_cargo(task: Task, device: str | None, cells: int) -> float:
     return judge.official(task, [None], device, cells)[0]["drag"]
 
 
-def sit(
+def practise(
     task: Task,
     designer: Designer,
     budget: int = BUDGET,
     device: str | None = None,
-    official_cells: int = judge.OFFICIAL_CELLS,
     turns: list[Turn] | None = None,
 ) -> dict:
-    """One attempt. The designer answers until its runs are used up; refused answers are free, but there
-    are at most twice as many answers as runs. The best practice run is then scored by the official judge.
+    """The first half of an attempt. The designer answers until its runs are used up; refused answers are
+    free, but there are at most twice as many answers as runs.
 
     `turns` is an empty list of the caller's to gather the turns in. If the designer fails in the middle,
-    `sit` ends with its error and that list still holds what was answered until then."""
+    `practise` ends with its error and that list still holds what was answered until then."""
     text = paper(task, budget)
     turns = [] if turns is None else turns
     runs = 0
@@ -79,15 +79,58 @@ def sit(
         result = judge.practice(task, [points], device)[0] if points is not None else None
         runs += bool(result and result["ok"])
         turns.append(Turn(reply, points, result, feedback(result, budget - runs)))
+    return {"runs": runs, "answers": len(turns), "turns": [asdict(turn) for turn in turns]}
 
-    record = {"runs": runs, "answers": len(turns), "turns": [asdict(turn) for turn in turns]}
-    counted = [turn for turn in turns if turn.result and turn.result["ok"]]
+
+def score(
+    task: Task, practised: dict, device: str | None = None, official_cells: int = judge.OFFICIAL_CELLS
+) -> dict:
+    """The second half: the best practice run of `practise` is scored by the official judge."""
+    counted = [turn for turn in practised["turns"] if turn["result"] and turn["result"]["ok"]]
     if not counted:
-        return {"ok": False, "error": "no valid outline", **record}
-    best = min(counted, key=lambda turn: turn.result["drag"])
-    official = judge.official(task, [best.points], device, official_cells)[0]
-    return {"ok": True, "points": best.points, "practice_drag": best.result["drag"], "drag": official["drag"],
-            "spread": official["spread"], "bare_drag": bare_cargo(task, device, official_cells), **record}
+        return {"ok": False, "error": "no valid outline", **practised}
+    best = min(counted, key=lambda turn: turn["result"]["drag"])
+    official = judge.official(task, [best["points"]], device, official_cells)[0]
+    return {"ok": True, "points": best["points"], "practice_drag": best["result"]["drag"],
+            "drag": official["drag"], "spread": official["spread"],
+            "bare_drag": bare_cargo(task, device, official_cells), **practised}
+
+
+def sit(
+    task: Task,
+    designer: Designer,
+    budget: int = BUDGET,
+    device: str | None = None,
+    official_cells: int = judge.OFFICIAL_CELLS,
+    turns: list[Turn] | None = None,
+) -> dict:
+    """One attempt: `practise`, then `score`."""
+    return score(task, practise(task, designer, budget, device, turns), device, official_cells)
+
+
+def replay(task: Task, practised: dict, budget: int = BUDGET, device: str | None = None) -> dict:
+    """The practice half of an attempt that was sat on another machine, run again here from its replies
+    alone. Returns what `practise` finds here, for `score`.
+
+    The feedback is all a designer learns in the exam. So the attempt stands only if this machine tells
+    the designer word for word what the other one told it, from the first answer to the last. Anything
+    else is a ValueError that names the first difference: an attempt with other feedback was another exam."""
+    there = practised["turns"]
+
+    def played_back(task: Task, paper: str, turns: list[Turn]) -> str:
+        if len(turns) == len(there):
+            raise ValueError(f"the record ends after {len(there)} answers, and here the attempt is not over")
+        return there[len(turns)]["reply"]
+
+    again = practise(task, played_back, budget, device)
+    for number, (told, tells) in enumerate(zip(there, again["turns"], strict=False), 1):
+        if told["feedback"] != tells["feedback"]:
+            raise ValueError(f"answer {number} was told {told['feedback']!r} there and is told "
+                             f"{tells['feedback']!r} here")
+    if again["answers"] < len(there):
+        raise ValueError(f"the record holds {len(there)} answers, and here the attempt is over after "
+                         f"{again['answers']}")
+    return again
 
 
 def first_run(record: dict) -> float:

@@ -52,6 +52,35 @@ def test_an_attempt_that_breaks_off_leaves_its_answers_with_the_caller():
     assert [turn.points for turn in turns] == [KITE, KITE] and all(turn.result["ok"] for turn in turns)
 
 
+def elsewhere(replies: list[str], budget: int) -> dict:
+    """The practice half of an attempt as it arrives from another machine: through JSON."""
+    return json.loads(json.dumps(exam.practise(SMALL, scripted(replies), budget=budget, device="cpu")))
+
+
+def test_an_attempt_sat_elsewhere_and_run_again_here_scores_as_if_it_had_been_sat_here():
+    replies = ["I would make it pointed.", answer(OUTSIDE), answer(BLUNT), answer(KITE)]
+    again = exam.replay(SMALL, elsewhere(replies, budget=2), budget=2, device="cpu")
+    sat_here = exam.sit(SMALL, scripted(replies), budget=2, device="cpu", official_cells=8)
+    assert exam.score(SMALL, again, device="cpu", official_cells=8) == sat_here
+
+
+def better_drag(record: dict) -> None:
+    told = record["turns"][0]["feedback"]
+    record["turns"][0]["feedback"] = told.replace("Drag ", "Drag 0", 1)
+
+
+@pytest.mark.parametrize(("change", "complaint"), [
+    (better_drag, "answer 1 was told"),
+    (lambda record: record["turns"].pop(), "the record ends after 1 answers"),
+    (lambda record: record["turns"].append(record["turns"][-1]), "the record holds 3 answers"),
+])
+def test_a_record_that_this_machine_does_not_confirm_is_turned_away(change, complaint):
+    record = elsewhere([answer(BLUNT), answer(KITE)], budget=2)
+    change(record)
+    with pytest.raises(ValueError, match=complaint):
+        exam.replay(SMALL, record, budget=2, device="cpu")
+
+
 def test_a_designer_that_never_answers_properly_is_stopped():
     result = exam.sit(SMALL, scripted(["no idea"]), budget=3, device="cpu", official_cells=8)
     assert not result["ok"] and result["runs"] == 0 and result["answers"] == 6
