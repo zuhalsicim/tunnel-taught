@@ -1,31 +1,36 @@
-# One gate for every pull request into main, shown on it as the check "Mergify Merge Protections", and
-# one kind of pull request that is merged the moment the gate is green: Dependabot's weekly update of
-# the Python packages, when none of its versions is a major one. Everything else is merged by hand.
+# Mergify does one thing in this repository. It merges Dependabot's weekly update of the Python packages,
+# when none of its versions is a major one, the moment the rule below is green. The rule applies to those
+# pull requests and to no others, and Mergify merges nothing that no rule applies to. Everything else is
+# merged by hand.
 merge_protections_settings:
   # The check says what is missing. A comment on top of it would say it twice.
   post_comment: false
-  auto_merge_conditions:
-    - author = dependabot[bot]
-    # A grouped pull request names one update type per dependency. One major among them keeps it out.
-    - dependabot-update-type ~= ^version-update:semver-(minor|patch)$
-    - -dependabot-update-type = version-update:semver-major
-    # Not an action, which would take part in judging itself, and not the page's packages: a merge
-    # into main publishes the page, and that is for a person to decide.
-    - -files ~= ^(\.github|web)/
+  # Every pull request that a rule below applies to is merged when that rule is green. A rule added here
+  # for other pull requests would have them merged without a person. A list of conditions in this place
+  # would say the same as the rule's "if", and Mergify shows such a list as a failed protection on every
+  # pull request that does not meet it.
+  auto_merge_conditions: true
 
 merge_protections:
-  - name: every check is green and no thread is open
+  - name: an update of Python packages from Dependabot, no major version
     if:
       - base = main
+      - author = dependabot[bot]
+      # A grouped pull request names one update type per dependency. One major among them keeps it out.
+      - dependabot-update-type ~= ^version-update:semver-(minor|patch)$
+      - -dependabot-update-type = version-update:semver-major
+      # Not an action, which would take part in judging itself, and not the page's packages: a merge
+      # into main publishes the page, and that is for a person to decide.
+      - -files ~= ^(\.github|web)/
     success_conditions:
       # Named one by one: a check that has not started yet is not a check that passed.
       - check-success = referee
       - check-success = web
       - check-success = dependencies
       - check-success = CodeQL
-      # No other check has failed or is still running. The gate's own check is left out of both,
-      # so that it cannot wait for itself.
-      - "-check-failure ~= ^(?!Mergify Merge Protections$)"
-      - "-check-pending ~= ^(?!Mergify Merge Protections$)"
+      # The other checks by name as well, and not as "no other check": the rule's own check is a check
+      # too, and a rule that can see it stays failed once it has failed.
+      - "-check-failure ~= ^(Analyze|CodeRabbit|Macroscope)"
+      - "-check-pending ~= ^(Analyze|CodeRabbit|Macroscope)"
       - "#review-threads-unresolved = 0"
       - "#changes-requested-reviews-by = 0"

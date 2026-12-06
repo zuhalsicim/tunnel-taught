@@ -46,14 +46,14 @@ Web side (the tunnel in the browser), with Node 24:
   the actions in the workflows. It waits a week after a release before it proposes it
   (`.github/dependabot.yml`). The wait holds for the package an update names, not for the packages the
   lock file draws in along with it.
-- Every pull request carries the check `Mergify Merge Protections`. It is green when `referee`, `web`,
-  the dependency review and CodeQL are green, no other check has failed or is still running, no thread
-  is open and no review asks for changes (`.mergify.yml`). The review bots are no condition of their
-  own: a failed check or an open thread of theirs holds it; a finding that stands only in the text of
-  a review does not, and neither does a bot that has not started. The check sums up and does not
-  decide: what the ruleset requires is still `referee`, `web` and closed threads.
-- An update of Python packages from Dependabot is merged by Mergify the moment that check is green,
-  when none of its versions is a major one.
+- An update of Python packages from Dependabot is merged by Mergify when none of its versions is a major
+  one and its rule is green: `referee`, `web`, the dependency review and CodeQL have passed, no job of
+  the code scanning and no check of a review bot has failed or is still running, no thread is open and
+  no review asks for changes (`.mergify.yml`). The review bots are no condition of their own: a failed
+  check or an open thread of theirs holds the merge; a finding that stands only in the text of a review
+  does not, and neither does a bot that has not started. The rule shows on such a pull request as the
+  check `Mergify Merge Protections`. It applies to no other pull request, and Mergify merges nothing
+  that no rule applies to.
 - Everything else waits for a person: a major version; an update of an action, because an updated action
   would take part in judging itself; and an update of the page's npm packages, because a merge into
   `main` publishes the page.
