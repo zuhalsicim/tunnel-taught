@@ -80,10 +80,11 @@ marked "first judge" have not been measured again under the second
     uv run python scripts/judge_study.py                  # grid positions, grids and wall rules
     uv run python scripts/device_study.py                 # a processor and a card on the same three outlines
     uv run python scripts/damping_study.py                # tall bodies in six tunnels, with and without the damping stretch
+    uv run python scripts/cargo_links.py                  # links between fluid cells that graze the cargo, over 1,001 tasks
     uv run python scripts/rescore_exam.py                 # every scored outline of the sitting under the judge of today
     uv run python scripts/score_trial.py                  # the first trial under the official judge
-    uv run python scripts/winners_curse.py search > results/winners_curse_search.jsonl   # 2,048 practice runs
-    uv run python scripts/winners_curse.py rescore < results/winners_curse_search.jsonl > results/winners_curse.json
+    uv run --group study python scripts/winners_curse.py search > results/winners_curse_search.jsonl   # 2,048 practice runs
+    uv run --group study python scripts/winners_curse.py rescore < results/winners_curse_search.jsonl > results/winners_curse.json
 
 ## The first finding: where the body sits on the grid
 

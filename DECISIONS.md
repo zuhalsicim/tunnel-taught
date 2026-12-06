@@ -815,8 +815,8 @@ plate hands its force to the body like any other wall. Three details were decide
   has more than six cut links on the outlines tested.
 - The cargo's circles are not tested. On the first task no link between two fluid cells passes through
   the cargo at any grid position the judges use, and without the damping stretch the bare cargo is
-  1.5580 in the practice judge, as it was. On a drawn task such a link can graze a circle; that is in
-  the list at the end of this entry.
+  1.5580 in the practice judge, as it was. On a drawn task such a link can graze a circle, and how deep
+  was counted afterwards (`scripts/cargo_links.py`, under #19 below).
 
 In the browser the same rule is `wallLinks` in `web/src/tunnel/lattice.ts`: one bit per direction and
 cell, on the processor an array of its own and on the card the upper bits of the buffer that holds the
@@ -980,8 +980,26 @@ before the rule existed was measured at commit 742c53b of this change, and those
 Llama 3.3 70B keeps one scored attempt of three, Mistral Small 3.1 two of three and Llama 4 Scout none.
 
 The page does not check this rule. A line drawn by hand is never exact to a billionth, and the page is
-practice. The third thing #19 asks for, a test of the cargo's circles against links between two fluid
-cells, is not done; it is in the list at the end and the issue stays open for it.
+practice.
+
+The third thing #19 asks for is the cargo: its circles are not tested against links between two fluid
+cells. `scripts/cargo_links.py` looked for such links on the practice grid and on the four official
+grids, over the standard tunnel and the 1,000 tasks drawn after it (`results/cargo_links.json`):
+
+| Grid | Tasks with such a link | Links | Deepest, in cells | Bound for the smallest cargo |
+|---|---|---|---|---|
+| Practice, 12 cells, one position | 84 of 1,001 | 92 | 0.059 | 0.107 |
+| Official, 24 cells, four positions | 119 of 1,001 | 182 | 0.040 | 0.052 |
+
+- The standard tunnel has none, at any position. Every number on the board is from that tunnel.
+- A link with both ends outside a circle can only cut a cap off it. The cap is deepest for a diagonal
+  link with both ends on the circle, and no drawn cargo is smaller than 0.4 diameters. That gives the
+  last column, and it holds for every task the exam can draw, not only for these 1,001.
+- So the circles stay untested, by decision. What a link can miss of a cargo is a cap of at most 0.11
+  of a cell in practice and 0.05 officially, where the staircase of the practice judge is off by up to
+  half a cell. A test would change no number on the board and would be one more branch in the wall code
+  that no recorded score runs through. A plate of an outline is another matter: it is all the body
+  there is at that place, which is why outlines are tested.
 
 **No score where the positions disagree (#15).** The block of #15 was scored 8.86 with 3.6 between its
 four positions. The fault behind that is general and was in the issue from the start: the judge reported
@@ -1188,8 +1206,9 @@ second is the practice judge of today on the same outline.
 - An outline may still cross itself. The judge reads it as it reads any other: the cells inside by the
   even-odd rule are solid, and every edge is a wall. No rule of the paper forbids it, and the three such
   outlines among the 66 are measured alike at all four positions, 0.6 to 0.9 % apart.
-- Three things about walls are open, the first of them in #19. The cargo's circles are not tested
-  against links between two fluid cells. A link that only touches a corner of the outline between its
-  ends counts as crossed, and with the corner a millionth of a diameter further it does not. Spikes
-  without thickness that are shorter than a thousandth of a diameter together pass the new rule.
+- Two things about walls are open. A link that only touches a corner of the outline between its ends
+  counts as crossed, and with the corner a millionth of a diameter further it does not. Spikes without
+  thickness that are shorter than a thousandth of a diameter together pass the new rule. A third is
+  left as it is on purpose: the cargo's circles are not tested against links between two fluid cells,
+  and such a link goes at most 0.11 of a cell into a circle (#19 above).
 - At 12 cells a small change of a thin tail now moves the drag less smoothly than before (check c above).

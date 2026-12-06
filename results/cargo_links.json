@@ -1,0 +1,28 @@
+{
+ "tasks": 1001,
+ "smallest_cargo_diameter": 0.4,
+ "grids": {
+  "practice": {
+   "cells_per_diameter": 12,
+   "positions": 1,
+   "tasks_with_such_a_link": 84,
+   "links": 92,
+   "links_on_the_standard_tunnel": 0,
+   "deepest_in_cells": 0.0593,
+   "task_of_the_deepest": 650,
+   "bound_in_cells_for_the_smallest_cargo": 0.1065,
+   "bound_in_cells_for_the_first_cargo": 0.0418
+  },
+  "official": {
+   "cells_per_diameter": 24,
+   "positions": 4,
+   "tasks_with_such_a_link": 119,
+   "links": 182,
+   "links_on_the_standard_tunnel": 0,
+   "deepest_in_cells": 0.0397,
+   "task_of_the_deepest": 677,
+   "bound_in_cells_for_the_smallest_cargo": 0.0524,
+   "bound_in_cells_for_the_first_cargo": 0.0209
+  }
+ }
+}

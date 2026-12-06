@@ -204,8 +204,8 @@ def wall_distances(
     if len(corners):
         # Only a link that starts within one cell of the outline's box can cross the outline. The cargo
         # circles are not tested. On the first task no link between two fluid cells passes through the
-        # cargo at any grid position the judges use. On a drawn task such a link can graze a circle, a few
-        # hundredths of a cell deep, and it stays open (entry 16 of DECISIONS.md, under what is not settled).
+        # cargo at any grid position the judges use. On a drawn task such a link can graze a circle, at most
+        # 0.11 of a cell deep at 12 cells and 0.05 at 24 (scripts/cargo_links.py, entry 16 of DECISIONS.md).
         near = np.zeros(solid.shape, dtype=bool)
         near[np.ix_((y >= ay.min() - 1.0 / n) & (y <= ay.max() + 1.0 / n),
                     (x >= ax.min() - 1.0 / n) & (x <= ax.max() + 1.0 / n))] = True
