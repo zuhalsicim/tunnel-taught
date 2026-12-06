@@ -749,7 +749,9 @@ what the laptop's RTX 3050 had measured. For these six shapes the official score
 which of the two cards measures it. The half of an attempt that depends on the device is the practice
 half, and the replay keeps that half on the device it was sat on. The T4 does 2,455 million cell updates
 a second in batches of sixteen, 3.3 times the laptop's card. The run came from a script that did not
-print its commit yet, so the first line of the file is read from the clone in the run's output.
+print its commit yet, so the first line of the file is read from the clone in the run's output. The
+file now holds the run under the second judge (entry 16); this run is the file as it was at
+[4e076f2](https://github.com/zuhalsicim/tunnel-taught/blob/4e076f283f5ec5b1f251e0d6156c0063d6f190d4/results/referee_t4.jsonl).
 
 **What this route does not hold still.**
 
