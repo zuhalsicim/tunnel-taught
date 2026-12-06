@@ -11,8 +11,8 @@ shapes: outlines in the standard tunnel, scored by the practice judge, for the d
 shapes of the family drawn at random, free shapes drawn by hand rules, the outlines of a long search and
 every outline the designers of the exam gave. Every tenth line is held out from training.
 
-official: the held-out outlines of `shapes` scored by the official judge as well, so the guesser can be held
-against the score that counts and not only against the judge it learned from.
+official: held-out outlines of `shapes`, as many of each kind, scored by the official judge as well, so the
+guesser can be held against the score that counts and not only against the judge it learned from.
 """
 import argparse
 import json
@@ -127,7 +127,10 @@ def shapes_part(part: int, parts: int, device: str | None, batch: int = 16) -> N
 
 def official(device: str | None, limit: int, batch: int = 16) -> None:
     lines = [json.loads(line) for line in sys.stdin if line.strip()]
-    kept = [line for line in lines if line["held_out"] and line["drag"] is not None][:limit]
+    ran = [line for line in lines if line["held_out"] and line["drag"] is not None]
+    # The same number of each kind, so the guesser is held against free shapes and the exam's as well.
+    kinds = sorted({line["kind"] for line in ran})
+    kept = [line for kind in kinds for line in [line for line in ran if line["kind"] == kind][:limit // len(kinds)]]
     for start in range(0, len(kept), batch):
         group = kept[start:start + batch]
         for line, result in zip(group, judge.official(Task(), [line["points"] for line in group], device),
