@@ -7,7 +7,7 @@ import json
 import pytest
 
 from tunnel_taught import geometry
-from tunnel_taught.pitcrew import agent, judges, notes, redteam, scripted, tools, trace, wishes
+from tunnel_taught.pitcrew import agent, judges, llm, notes, redteam, scripted, tools, trace, wishes
 from tunnel_taught.pitcrew.llm import Reply, call
 from tunnel_taught.tasks import Task
 
@@ -114,3 +114,9 @@ def test_the_board_offers_outlines_the_rules_allow():
     rows = tools.board_rows()
     assert rows[0]["official"] <= rows[-1]["official"]
     assert all(geometry.check(Task(), r["points"]) is None for r in rows[:5])
+
+
+def test_a_retry_after_header_sets_the_wait():
+    assert llm.asked("7", 10.0) == 7.0
+    assert llm.asked(None, 10.0) == 10.0
+    assert llm.asked("Wed, 21 Oct 2026 07:28:00 GMT", 10.0) == 10.0  # a date is not read; the default holds

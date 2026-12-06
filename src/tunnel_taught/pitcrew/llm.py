@@ -10,9 +10,10 @@ import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-RETRIES = 4
+RETRIES = 6
 BUSY = (429, 500, 502, 503, 504)
 WAIT = 10.0
+LONGEST_WAIT = 120.0  # a provider asking for more than two minutes is out for the day, not busy
 
 
 @dataclass
@@ -83,6 +84,7 @@ class Chat:
         headers = {"Authorization": f"Bearer {os.environ[provider.key]}", "Content-Type": "application/json"}
         request = urllib.request.Request(provider.url, json.dumps(body).encode(), headers)
         for attempt in range(RETRIES):
+            wait = WAIT * (attempt + 1)
             try:
                 start = time.perf_counter()
                 with urllib.request.urlopen(request, timeout=self.timeout) as response:
@@ -92,11 +94,22 @@ class Chat:
             except urllib.error.HTTPError as error:
                 if error.code not in BUSY or attempt == RETRIES - 1:
                     raise
+                wait = asked(error.headers.get("retry-after"), wait)
+                if wait > LONGEST_WAIT:
+                    raise
             except (urllib.error.URLError, TimeoutError):
                 if attempt == RETRIES - 1:
                     raise
-            time.sleep(WAIT * (attempt + 1))
+            time.sleep(wait)
         raise AssertionError("unreachable")
+
+
+def asked(header: str | None, default: float) -> float:
+    """The seconds a provider's Retry-After asks for, or the default when it asks nothing readable."""
+    try:
+        return max(float(header), 1.0) if header else default
+    except ValueError:
+        return default
 
 
 def parse(answer: dict) -> Reply:
