@@ -59,6 +59,34 @@
    "lost": 7
   },
   {
+   "designer": "gemini-4-hydrogen",
+   "attempts": 1,
+   "scored": 1,
+   "refused": 0,
+   "best": 1.159261,
+   "median": 1.159261,
+   "worst": 1.159261,
+   "saved": 0.236712,
+   "first_run": 1.238916,
+   "best_run": 1.198303,
+   "minutes": 28.1,
+   "lost": 2
+  },
+  {
+   "designer": "grok-4.7-heavy-chat",
+   "attempts": 3,
+   "scored": 3,
+   "refused": 0,
+   "best": 1.151915,
+   "median": 1.173411,
+   "worst": 1.281749,
+   "saved": 0.227395,
+   "first_run": 1.388022,
+   "best_run": 1.194042,
+   "minutes": 11.3,
+   "lost": 0
+  },
+  {
    "designer": "claude-sonnet",
    "attempts": 3,
    "scored": 3,
@@ -197,6 +225,12 @@
    "best_run": 3.071339,
    "minutes": 1.7,
    "lost": 0
+  },
+  {
+   "designer": "gemini-4-carbon-chat",
+   "attempts": 0,
+   "scored": 0,
+   "lost": 1
   },
   {
    "designer": "qwen-3.8-27b",

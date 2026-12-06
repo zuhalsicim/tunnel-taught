@@ -455,3 +455,83 @@ What is new:
   (1.156, not 1.157) and the best practice run of Claude Sonnet (1.20, not 1.21). No place on the board
   depends on them. They are put right in both tables, the table is now made from the full numbers, and
   the file keeps six decimals so that the page cannot repeat the fault.
+
+## 14. A fourth route: the chat window of a provider
+
+Entry 12 named three routes into the exam. Some models are sold as an app before a key for them costs
+nothing, so on 6 December a fourth route was tried: the chat window of the provider's own app. One
+designer came through it: Grok 4.7 in the setting that the German app calls "Schwer", heavy. A second,
+the Gemini app, did not finish an attempt. The same morning Gemini 4 Hydrogen sat by the second route,
+over Google's chat endpoint.
+
+**How the route works.** The exam runs with `--desk`, as for the agents of entry 12: each question is a
+file and the exam waits for the answer file. A courier, an agent with a browser, pastes the question into
+the chat window, waits for the reply and writes it into the answer file. It adds nothing and changes
+nothing, and after each paste it compared the question with what the window showed. Every attempt is a
+private chat of its own, so no attempt can see another.
+
+**What this route cannot hold still.** The other three can.
+
+- The app puts instructions of its own in front of the paper, and nobody outside can read them.
+- The app decides what the model may use. The picker describes this setting as a team of experts, and
+  every reply was worked out by several agents. The window showed a web search on the first reply of
+  each attempt, with 68 to 119 sources listed under it, and commands being run on two or three of the
+  eight replies. The outlines came back with every coordinate to four decimals along a curve, as computed
+  numbers do. The hosted models of entry 12 had no tools, and the agents at the desk were forbidden to
+  calculate.
+- This repository is public, and so is the page with the board. A search could have found every outline
+  in `results/exam/`. The courier saw two of the search queries, both about shapes of low drag in
+  general (one read "shape optimization drag Re=100 polygon vertices"), and nothing on the screen named
+  this repository or its page. The lists of sources were not opened and the private chats are gone, so
+  what was read can no longer be checked. The scores do not look like a copy: the best outline on file
+  has 1.103, and the best of Grok's three has 1.152.
+- The row's name is the label of the picker, read off the screen. No API confirms it as a model name.
+
+So this row is a product as its maker ships it, with whatever it brings along, and its name says which
+route it took: `grok-4.7-heavy-chat`. Its minutes are the courier's more than its own: the app thought
+for one to two minutes about the first reply of an attempt and for 9 to 36 seconds about each later one.
+
+| Designer | Lines added | What they hold |
+|---|---|---|
+| grok-4.7-heavy-chat | attempts 0 to 2 | 1.152, 1.173 and 1.282, ten to twelve minutes each by the clock |
+| gemini-4-hydrogen | attempts 0 to 2 | 1.159 after 28 minutes, then two lost, "too many requests" |
+| gemini-4-carbon-chat | attempt 0 | lost: one run, one refusal, then stopped by hand |
+
+The sitting now has 66 lines: 51 scored attempts and 15 lost ones, 487 answers, 406 practice runs, 79
+answers refused because the run blew up and 2 for a rule. The board of today is in the README and in
+`results/exam_board.json`.
+
+What the new rows show:
+
+- **Tools did not put Grok in front.** Its median is 1.173, sixth of sixteen. The five designers above it
+  could neither search nor calculate: Claude Fable and Claude Opus at the desk, Command A+ and the two
+  Gemini models over an endpoint. Its third attempt, 1.282, is worse than the median of the blind search,
+  1.236. Three attempts, so its place is as loose as its neighbours'.
+- **Gemini 4 Hydrogen has one attempt, and one attempt ranks a shape.** Its 1.159 stands fifth, between
+  Gemini 3.8 Flash and Grok. Entry 12 is about what that is worth. Before the sitting it had answered
+  the paper in 120 seconds. The rule of entry 13 says "within two minutes", and 120 seconds is on that
+  line and not inside it. It was listed, and here is where that is written down.
+- **The blind search is eleventh of sixteen.** Eight designers have every attempt below its median, one
+  of them, Gemini 4 Hydrogen, with its single attempt.
+
+**The Gemini app did not finish an attempt.** In its setting "4 Carbon" the first try at the paper ended
+after about fourteen minutes with "An error occurred". The second try answered after about ten minutes
+with an outline of 64 points, which the practice tunnel measured at 1.210. The next message held nothing
+but that drag, the area, the length and "Runs left: 7". The app replied that the request "would go
+against my guidelines". The exam refused that reply, as it refuses every reply without an outline, and
+the app gave no reply to the question after it within eight minutes. There the sitting was stopped,
+with one of the attempt's eight runs used, so the attempt has no score. It is a lost attempt, and like
+every attempt that was started it is in the files: `gemini-4-carbon-chat.jsonl` holds it, with both
+replies under `unfinished`. The exam was stopped by hand before it could write that line, so the line
+was written afterwards from the desk's files: the two replies as they stand there, and the practice run
+of the first measured again, which gave the 1.2098 the app had been told. Every web tool was switched
+off in the app's menu, and the window still showed a web search while it worked on the paper.
+
+**Answers of a lost attempt were not kept.** Gemini 4 Hydrogen had given four answers in its second
+attempt and one in its third when the endpoint refused the next request. The exam wrote the turns of an
+attempt only when the attempt ended, so those five answers are in no file. What they scored in practice
+is known from the run's log (1.215, 1.287, 1.261 and 1.190, then 1.228), the outlines are gone. Entry 12
+says that every answer is kept as it was written, and for an attempt that broke off this was not true.
+From this entry on, a line without a score keeps what was answered before the break under `unfinished`
+(`exam.sit`, `scripts/run_exam.py`, with a test). It stays a lost attempt: the board counts an attempt
+only if it reached its end.

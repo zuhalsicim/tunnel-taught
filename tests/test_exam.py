@@ -50,6 +50,8 @@ def test_an_attempt_that_breaks_off_leaves_its_answers_with_the_caller():
     with pytest.raises(OSError, match="the line dropped"):
         exam.sit(SMALL, breaking, budget=3, device="cpu", official_cells=8, turns=turns)
     assert [turn.points for turn in turns] == [KITE, KITE] and all(turn.result["ok"] for turn in turns)
+    with pytest.raises(ValueError, match="must be empty, and it holds 2"):  # the next attempt needs its own list
+        exam.sit(SMALL, scripted([answer(KITE)]), budget=3, device="cpu", official_cells=8, turns=turns)
 
 
 def elsewhere(replies: list[str], budget: int) -> dict:

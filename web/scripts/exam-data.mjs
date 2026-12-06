@@ -13,6 +13,8 @@ const NAMES = {
   "claude-sonnet": "Claude Sonnet",
   "claude-haiku": "Claude Haiku",
   "gemini-3.8-flash": "Gemini 3.8 Flash",
+  "gemini-4-hydrogen": "Gemini 4 Hydrogen",
+  "grok-4.7-heavy-chat": "Grok 4.7 Heavy (chat window)",
   "command-a-plus": "Command A+",
   "deepseek-v4-pro": "DeepSeek V4 Pro",
   "nemotron-3-ultra": "Nemotron 3 Ultra",
