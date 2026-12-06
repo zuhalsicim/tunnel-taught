@@ -3,8 +3,9 @@
   modal run school/modal_run.py --revision <commit> --out designer.tar
   modal run school/modal_run.py --revision <commit> --out smoke.tar --smoke   (a few minutes, to find mistakes)
 
-Everything the run makes comes back to this machine as one tar file, streamed in pieces: nothing is stored at
-Modal, and no token of any other service goes there. Weights are put on the Hub from here.
+What the run makes comes back to this machine as one tar file, streamed in pieces: the measurements, the
+attempts, the training logs and the two LoRA adapters, not the merged models. Nothing is stored at Modal, and no
+token of any other service goes there. Weights are put on the Hub from here.
 """
 import io
 import subprocess
@@ -22,7 +23,7 @@ app = modal.App("tunnel-taught-school", image=image)
 PIECE = 64 * 2**20
 
 
-@app.function(gpu=GPU, timeout=12 * 3600, cpu=8, memory=65536)
+@app.function(gpu=GPU, timeout=7 * 3600, cpu=4, memory=32768)
 def train(revision: str, steps: int, hours: float, smoke: bool):
     repo, out = Path("/root/tunnel-taught"), Path("/root/designer")
     subprocess.run(["git", "clone", "--quiet", "https://github.com/zuhalsicim/tunnel-taught", str(repo)], check=True)
@@ -50,7 +51,11 @@ def train(revision: str, steps: int, hours: float, smoke: bool):
     trackio = Path.home() / ".cache" / "huggingface" / "trackio"
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w") as tar:
-        tar.add(out, arcname="designer")
+        # The merged models are rebuilt at home from the base and the two adapters, and the trainers' checkpoints
+        # hold optimiser states: neither comes back, so the file stays small enough to stream.
+        left_out = {"sft", "grpo", "sft-model", "model"}
+        tar.add(out, arcname="designer",
+                filter=lambda info: None if info.name.partition("/")[2].split("/")[0] in left_out else info)
         if trackio.exists():
             tar.add(trackio, arcname="designer/trackio")
     data = buffer.getvalue()
@@ -59,7 +64,7 @@ def train(revision: str, steps: int, hours: float, smoke: bool):
 
 
 @app.local_entrypoint()
-def main(revision: str, out: str = "designer.tar", steps: int = 300, hours: float = 6.0, smoke: bool = False):
+def main(revision: str, out: str = "designer.tar", steps: int = 300, hours: float = 4.0, smoke: bool = False):
     with open(out, "wb") as file:
         for piece in train.remote_gen(revision, steps, hours, smoke):
             file.write(piece)

@@ -245,6 +245,8 @@ def main() -> None:
                        project="tunnel-taught-school", run_name="sft", seed=18),
     )
     sft.train()
+    # The adapter alone is what leaves the machine: a few dozen megabytes instead of the whole model.
+    sft.model.save_pretrained(args.out / "sft-adapter")
     model = sft.model.merge_and_unload()
     note({**measure(model, tokenizer, drawn, bare, held_out, args.tunnel, "sft", args.out),
                       "minutes": round((time.perf_counter() - started) / 60, 1)})
@@ -278,6 +280,7 @@ def main() -> None:
         callbacks=[Deadline(args.hours)],
     )
     grpo.train()
+    grpo.model.save_pretrained(args.out / "grpo-adapter")
     model = grpo.model.merge_and_unload()
     note({**measure(model, tokenizer, drawn, bare, held_out, args.tunnel, "grpo", args.out),
           "minutes": round((time.perf_counter() - started) / 60, 1)})
