@@ -2,9 +2,12 @@
 
   python scripts/run_exam.py random-search --attempts 5 > results/exam/random-search.jsonl
   python scripts/run_exam.py gemini-3.8-flash --attempts 5 > results/exam/gemini-3.8-flash.jsonl
+  python scripts/run_exam.py gemini-3.8-flash --first 5 --attempts 5 >> results/exam/gemini-3.8-flash.jsonl
+  python scripts/run_exam.py my-name --desk desk/my-name --attempts 1 > results/exam/my-name.jsonl
 
 Hosted models are reached over their OpenAI-style chat endpoints. Their keys are read from the environment
-and never written anywhere.
+and never written anywhere. With --desk the designer is a person or an agent: each question appears as a file
+in a folder per attempt, the answer is saved next to it, and result.txt tells the outcome.
 """
 import argparse
 import json
@@ -49,7 +52,9 @@ def exam_tasks(count: int) -> list[Task]:
     return [Task()] + [tasks.sample(rng) for _ in range(count - 1)]
 
 
-def designer(name: str, attempt: int) -> exam.Designer:
+def designer(name: str, attempt: int, desk: Path | None) -> exam.Designer:
+    if desk:
+        return designers.desk(desk / f"attempt-{attempt}")
     if name == "random-search":
         return designers.random_search(seed=attempt)
     (url, key, length), model = HOSTED[name]
@@ -57,18 +62,40 @@ def designer(name: str, attempt: int) -> exam.Designer:
     return designers.chat_model(url, model, os.environ[key], max_tokens=length)
 
 
+def narrated(designer: exam.Designer, label: str) -> exam.Designer:
+    """The same designer, with one line on the terminal for every answer the exam has judged. A slow endpoint
+    and a stuck one look the same without it."""
+
+    def narrating(task: Task, paper: str, turns: list[exam.Turn]) -> str:
+        if turns:
+            print(f"{label}, answer {len(turns)}: {turns[-1].feedback}", file=sys.stderr, flush=True)
+        return designer(task, paper, turns)
+
+    return narrating
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("designer", choices=["random-search", *HOSTED])
+    parser.add_argument("designer", help=f"random-search, {', '.join(HOSTED)}, or any name together with --desk")
     parser.add_argument("--attempts", type=int, default=3)
+    parser.add_argument("--first", type=int, default=0, help="number of the first attempt, to add attempts to a file")
     parser.add_argument("--tasks", type=int, default=1)
+    parser.add_argument("--desk", type=Path, help="folder through which a person or an agent answers")
     args = parser.parse_args()
+    if not args.desk and args.designer not in ("random-search", *HOSTED):
+        parser.error(f"no designer called {args.designer}")
     for number, task in enumerate(exam_tasks(args.tasks)):
-        for attempt in range(args.attempts):
+        for attempt in range(args.first, args.first + args.attempts):
             start = time.perf_counter()
             try:
-                result = exam.sit(task, designer(args.designer, attempt))
+                label = f"{args.designer}, task {number}, attempt {attempt}"
+                result = exam.sit(task, narrated(designer(args.designer, attempt, args.desk), label))
             except (OSError, KeyError, ValueError) as error:  # the endpoint failed or answered in another shape
                 result = {"ok": False, "error": f"{type(error).__name__}: {error}"}
             print(json.dumps({"designer": args.designer, "task": number, "attempt": attempt,
                               "seconds": round(time.perf_counter() - start, 1), **result}), flush=True)
+            if args.desk and "turns" in result:
+                outcome = (f"Official drag {result['drag']:.4f}. The bare cargo has {result['bare_drag']:.4f}."
+                           if result["ok"] else "No valid outline, so there is no score.")
+                (args.desk / f"attempt-{attempt}" / "result.txt").write_text(
+                    f"{result['turns'][-1]['feedback']}\n{outcome}\n", encoding="utf-8")

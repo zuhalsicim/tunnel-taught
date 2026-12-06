@@ -98,3 +98,38 @@ def test_a_chat_model_gives_up_on_a_refused_key(monkeypatch):
     model = designers.chat_model("https://example.test/v1/chat/completions", "some-model", "wrong")
     with pytest.raises(designers.urllib.error.HTTPError):
         model(Task(), "PAPER", [])
+
+
+def test_a_designer_at_a_desk_gets_its_questions_as_files_and_answers_with_files(tmp_path):
+    at_desk = designers.desk(tmp_path / "attempt-0", look=0.01)
+    folder = tmp_path / "attempt-0"
+    (folder / "answer-1.txt").write_text(answer(KITE), encoding="utf-8")
+    assert tasks.read_answer(at_desk(Task(), "PAPER", [])) == KITE
+    assert (folder / "question-1.txt").read_text(encoding="utf-8") == "PAPER"
+    turn = exam.Turn(reply=answer(KITE), points=KITE, result=None, feedback="Drag 1.2000. Runs left: 7.")
+    (folder / "answer-2.txt").write_text("a second thought", encoding="utf-8")
+    assert at_desk(Task(), "PAPER", [turn]) == "a second thought"
+    assert (folder / "question-2.txt").read_text(encoding="utf-8") == "Drag 1.2000. Runs left: 7."
+
+
+def sat(drag: float, practice: list[float], refused: int = 0) -> dict:
+    """A record as `sit` writes it: the official drag, the practice runs in order, answers that did not count."""
+    turns = [{"result": None}] * refused + [{"result": {"ok": True, "drag": run}} for run in practice]
+    return {"ok": True, "drag": drag, "bare_drag": 2.0, "practice_drag": min(practice), "runs": len(practice),
+            "answers": len(turns), "turns": turns}
+
+
+def test_the_board_ranks_by_median_drag_and_puts_a_designer_without_a_score_last():
+    nothing = {"ok": False, "error": "no valid outline", "runs": 0, "answers": 4, "turns": [{"result": None}] * 4}
+    steady, lucky, silent = exam.board({
+        "silent": [nothing],
+        "lucky": [sat(1.0, [1.2]), sat(3.0, [3.0]), nothing],
+        "steady": [sat(1.5, [2.0, 1.6]), sat(1.7, [1.8, 1.8]), sat(1.6, [2.0, 1.0], refused=3)],
+    })
+    assert (steady["designer"], steady["attempts"], steady["scored"], steady["refused"]) == ("steady", 3, 3, 1)
+    assert (steady["best"], steady["median"], steady["worst"]) == (1.5, 1.6, 1.7)
+    assert steady["saved"] == pytest.approx(0.2) and (steady["first_run"], steady["best_run"]) == (2.0, 1.6)
+    assert (lucky["designer"], lucky["scored"], lucky["median"]) == ("lucky", 2, 2.0)
+    assert lucky["saved"] == pytest.approx(0.0) and lucky["refused"] == pytest.approx(4 / 3)
+    assert silent == {"designer": "silent", "attempts": 1, "scored": 0, "refused": 4}
+

@@ -6,6 +6,8 @@ The rules are entry 9 of DECISIONS.md."""
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from functools import cache
+from math import inf
+from statistics import mean, median
 
 from . import judge, tasks
 from .geometry import Polygon
@@ -82,3 +84,31 @@ def sit(
     official = judge.official(task, [best.points], device, official_cells)[0]
     return {"ok": True, "points": best.points, "practice_drag": best.result["drag"], "drag": official["drag"],
             "spread": official["spread"], "bare_drag": bare_cargo(task, device, official_cells), **record}
+
+
+def first_run(record: dict) -> float:
+    """Practice drag of the first answer that counted in a record of `sit`."""
+    return next(turn["result"]["drag"] for turn in record["turns"] if turn["result"] and turn["result"]["ok"])
+
+
+def board(attempts: dict[str, list[dict]]) -> list[dict]:
+    """One row per designer from its records of `sit` at one task, lowest median drag first.
+
+    `saved` is the share of the bare cargo's drag a design removed, negative for a design that made things
+    worse. `first_run` and `best_run` are practice drags: of the first answer that counted, made before any
+    feedback, and of the best answer of the attempt. The gap between them is what the runs were worth to the
+    designer, or for a blind search plain luck. `refused` is the number of answers per attempt that were no
+    outline or broke a rule. Designers without a scored attempt come last."""
+    rows = []
+    for name, records in attempts.items():
+        scored = [record for record in records if record["ok"]]
+        row = {"designer": name, "attempts": len(records), "scored": len(scored),
+               "refused": mean(record["answers"] - record["runs"] for record in records)}
+        if scored:
+            drags = sorted(record["drag"] for record in scored)
+            row |= {"best": drags[0], "median": median(drags), "worst": drags[-1],
+                    "saved": median(1 - record["drag"] / record["bare_drag"] for record in scored),
+                    "first_run": median(first_run(record) for record in scored),
+                    "best_run": median(record["practice_drag"] for record in scored)}
+        rows.append(row)
+    return sorted(rows, key=lambda row: row.get("median", inf))

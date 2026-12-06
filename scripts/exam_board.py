@@ -1,0 +1,55 @@
+"""The exam board: one row per designer from the attempts in results/exam.
+
+  python scripts/exam_board.py > results/exam_board.json
+  python scripts/exam_board.py --table        the same board as the Markdown table of the README
+
+An attempt that never reached its designer, because the endpoint failed, is no attempt. Those are counted as lost.
+"minutes" is the median time of an attempt by the clock: the designer's thinking and the tunnel runs together.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+from statistics import median
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from tunnel_taught import exam  # noqa: E402
+
+
+def table(rows: list[dict]) -> str:
+    """The board as Markdown. Drag columns are official scores; the two practice columns show how far the
+    designer came within one attempt."""
+    lines = ["| Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | "
+             "Refused answers | Minutes |", "|---|---|---|---|---|---|---|---|---|"]
+    for row in rows:
+        counted = f"{row['scored']} of {row['attempts']}" + (f", {row['lost']} lost" if row["lost"] else "")
+        if not row["scored"]:
+            lines.append(f"| {row['designer']} | {counted} | | | | | | | |")
+            continue
+        lines.append(f"| {row['designer']} | {counted} | {row['best']:.3f} | {row['median']:.3f} | "
+                     f"{row['worst']:.3f} | {round(100 * row['saved'])} % | {row['first_run']:.2f} to "
+                     f"{row['best_run']:.2f} | {row['refused']:.1f} | {row['minutes']:.0f} |")
+    return chr(10).join(lines)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--task", type=int, default=0, help="number of the task, as run_exam.py counts them")
+    parser.add_argument("--table", action="store_true", help="print the Markdown table instead of JSON")
+    args = parser.parse_args()
+    attempts, lost = {}, {}
+    for file in sorted((ROOT / "results/exam").glob("*.jsonl")):
+        records = [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines()]
+        records = [record for record in records if record["task"] == args.task]
+        if records:
+            attempts[file.stem] = [record for record in records if "turns" in record]
+            lost[file.stem] = len(records) - len(attempts[file.stem])
+    rows = exam.board({name: records for name, records in attempts.items() if records})
+    rows += [{"designer": name, "attempts": 0, "scored": 0} for name, records in attempts.items() if not records]
+    minutes = {name: {"minutes": round(median(record["seconds"] for record in records) / 60, 1)} if records else {}
+               for name, records in attempts.items()}
+    rows = [{key: round(value, 4) if isinstance(value, float) else value for key, value in row.items()}
+            | minutes[row["designer"]] | {"lost": lost[row["designer"]]} for row in rows]
+    print(table(rows) if args.table else
+          json.dumps({"task": args.task, "runs_per_attempt": exam.BUDGET, "board": rows}, indent=1))

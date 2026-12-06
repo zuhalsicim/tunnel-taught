@@ -1,8 +1,10 @@
-"""Designers that can sit the exam: a random search and a language model behind a chat endpoint."""
+"""Designers that can sit the exam: a random search, a language model behind a chat endpoint, and anyone
+who can read and write a file."""
 import json
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 import numpy as np
 
@@ -22,6 +24,24 @@ def random_search(seed: int) -> Designer:
     def designer(task: Task, paper: str, turns: list[Turn]) -> str:
         low, high = shapes.bounds(task.x_min, task.x_max)
         return json.dumps({"points": shapes.outline(rng.uniform(low, high), task.y_max)})
+
+    return designer
+
+
+def desk(folder: Path, look: float = 1.0) -> Designer:
+    """A designer at a desk: a person, or an agent that reads and writes files. The paper is put down as
+    question-1.txt and every later question holds the exam's feedback. The answer to question N is whatever
+    is saved as answer-N.txt. Nothing else passes between the exam and the desk."""
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def designer(task: Task, paper: str, turns: list[Turn]) -> str:
+        number = len(turns) + 1
+        (folder / f"question-{number}.txt").write_text(turns[-1].feedback if turns else paper, encoding="utf-8")
+        answer = folder / f"answer-{number}.txt"
+        while not answer.exists():
+            time.sleep(look)
+        time.sleep(look)  # the file may still be being written
+        return answer.read_text(encoding="utf-8")
 
     return designer
 
