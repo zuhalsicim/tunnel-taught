@@ -15,7 +15,9 @@ from tunnel_taught import exam, school  # noqa: E402
 from tunnel_taught.tasks import Task  # noqa: E402
 
 BASE = "LiquidAI/LFM3-1.7B"
-# The model comes with code of its own, which runs on loading. A fixed revision runs the code that was read.
+# A fixed revision of the weights. The model also comes with code of its own, written for an older cache
+# interface: under transformers 5.26 it writes nonsense from the second token on. transformers has the model
+# itself (models/lfm3), so that code is never run.
 REVISION = "f382538cba9c99c6706a608e91c567c7b530b751"
 # The model's own generation settings ask for temperature 0.1 and a repetition penalty. A penalty on repeated
 # tokens works against an answer that is mostly digits, and the exam asks every model at temperature 1.
@@ -29,9 +31,9 @@ def load(name: str, dtype: torch.dtype, device: str):
     # Without use_kernels=False, transformers swaps layers for compiled kernels from the Hub as soon as the
     # model is put into training; for this model it picks a convolution kernel whose signature does not match,
     # and training stops. Plain PyTorch everywhere also keeps the exam's answers the same on every machine.
-    model = AutoModelForCausalLM.from_pretrained(name, dtype=dtype, trust_remote_code=True, use_kernels=False,
+    model = AutoModelForCausalLM.from_pretrained(name, dtype=dtype, trust_remote_code=False, use_kernels=False,
                                                  **revision).to(device)
-    return model, AutoTokenizer.from_pretrained(name, trust_remote_code=True, **revision)
+    return model, AutoTokenizer.from_pretrained(name, trust_remote_code=False, **revision)
 
 
 def render(tokenizer, messages: list[dict[str, str]]) -> str:
