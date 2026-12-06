@@ -19,6 +19,14 @@ MODELS = (("LiquidAI/LFM3-1.7B", "lfm3-1.7b"), ("sft-model", "lfm3-1.7b-sft"), (
 LEFT_OUT = {"sft", "grpo", "sft-model", "model"}
 
 
+def failed(note: Path, code: int) -> None:
+    """A sitting or the official scorer that stopped must not cost the training: everything is still packed,
+    and the failure is written next to the lines, which may then be partial."""
+    if code:
+        note.write_text(f"exit status {code}\n", encoding="utf-8")
+        print(f"{note.name}: exit status {code}", file=sys.stderr, flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, required=True)
@@ -47,14 +55,10 @@ def main() -> None:
         for model, name in MODELS:
             where = model if "/" in model else str(out / model)
             with (out / "attempts" / f"{name}.jsonl").open("w") as lines:
-                subprocess.run([sys.executable, "school/sit_exam.py", where, name, "--attempts",
-                                "1" if args.smoke else "10", *card], stdout=lines, **run)
-        # A failed official scorer must not cost the training: everything is packed, and the failure is written
-        # next to the scores, which may then be partial.
-        if code := judging.wait():
-            (out / "official-mixed.failed").write_text(f"exit status {code}
-")
-            print(f"the official scorer stopped with exit status {code}", file=sys.stderr, flush=True)
+                code = subprocess.run([sys.executable, "school/sit_exam.py", where, name, "--attempts",
+                                       "1" if args.smoke else "10", *card], stdout=lines, cwd=ROOT).returncode
+            failed(out / "attempts" / f"{name}.failed", code)
+        failed(out / "official-mixed.failed", judging.wait())
     trackio = Path.home() / ".cache" / "huggingface" / "trackio"
     with tarfile.open(args.tar, "w") as tar:
         tar.add(out, arcname="designer",
