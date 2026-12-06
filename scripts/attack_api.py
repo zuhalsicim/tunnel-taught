@@ -95,8 +95,9 @@ def main() -> None:
     r = client.post("/v1/receipts/verify", json=moved)
     record("forged outline", "a receipt moved to another outline", "valid false", r, r.json().get("valid") is not False)
     pause()
-    last = signed["signature"][-1]
-    flipped = signed["signature"][:-1] + ("B" if last == "A" else "A")  # always differs from the original
+    forged = bytearray(unb64(signed["signature"]))
+    forged[0] ^= 1  # a decoded byte: the last base64 character also holds unused bits that decode to nothing
+    flipped = b64(bytes(forged))
     r = client.post("/v1/receipts/verify", json={**signed, "signature": flipped})
     record("changed signature", "a receipt with a changed signature", "valid false", r,
            r.json().get("valid") is not False)
