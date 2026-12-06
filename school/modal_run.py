@@ -17,7 +17,7 @@ app = modal.App("tunnel-taught-school", image=image)
 PIECE = 64 * 2**20
 
 
-@app.function(gpu="A100-40GB", timeout=7 * 3600, cpu=4, memory=32768)
+@app.function(gpu="A10", timeout=7 * 3600, cpu=2, memory=24576)
 def train(revision: str, steps: int, hours: float, smoke: bool):
     repo, tar = Path("/root/tunnel-taught"), Path("/root/designer.tar")
     subprocess.run(["git", "clone", "--quiet", "https://github.com/zuhalsicim/tunnel-taught", str(repo)], check=True)
@@ -30,7 +30,7 @@ def train(revision: str, steps: int, hours: float, smoke: bool):
 
 
 @app.local_entrypoint()
-def main(revision: str, out: str = "designer.tar", steps: int = 300, hours: float = 4.0, smoke: bool = False):
+def main(revision: str, out: str = "designer.tar", steps: int = 300, hours: float = 3.5, smoke: bool = False):
     with open(out, "wb") as file:
         for piece in train.remote_gen(revision, steps, hours, smoke):
             file.write(piece)

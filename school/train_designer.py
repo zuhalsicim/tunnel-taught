@@ -217,7 +217,7 @@ def main() -> None:
     held_out = [n for n in range(TASKS) if n % HELD_OUT == HELD_OUT - 1]
     # Tasks without limits and with one cargo are drawn more than once. A copy of a held-out task is not learned from.
     learn = [n for n in range(TASKS) if drawn[n] not in {drawn[h] for h in held_out} and tried[n]]
-    sft_steps, batch, accumulation = -1, 16, 4
+    sft_steps, batch, accumulation = -1, 8, 8
     if args.smoke:
         SAMPLES, designer.ANSWER_TOKENS = 2, 48
         held_out, learn = held_out[:1], learn[:2]
