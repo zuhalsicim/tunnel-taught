@@ -33,10 +33,13 @@ def desk(folder: Path, look: float = 1.0) -> Designer:
     question-1.txt and every later question holds the exam's feedback. The answer to question N is whatever
     is saved as answer-N.txt. Nothing else passes between the exam and the desk.
 
-    A desk that already holds answers is turned away: they would be read as the answers of this attempt."""
-    if any(folder.glob("answer-*.txt")):
-        raise FileExistsError(f"{folder} already holds answers. An attempt needs a desk of its own.")
-    folder.mkdir(parents=True, exist_ok=True)
+    The exam makes the folder itself and turns away one that is already there. It may hold the answers of
+    an earlier attempt, or another run may be sitting at it right now; making the folder is the one step
+    that only one of two runs can do."""
+    try:
+        folder.mkdir(parents=True)
+    except FileExistsError:
+        raise FileExistsError(f"{folder} is already there. Every attempt needs a new desk of its own.") from None
 
     def designer(task: Task, paper: str, turns: list[Turn]) -> str:
         number = len(turns) + 1
@@ -49,7 +52,8 @@ def desk(folder: Path, look: float = 1.0) -> Designer:
 def settled(answer: Path, look: float) -> str:
     """The text of an answer file, once it holds something and has not changed for one look. An editor or a
     shell creates the file before the text is in it, so a file that is empty or still changing is no answer
-    yet."""
+    yet. A quiet file is the desk's rule for "finished" and not a proof of it: whoever writes with pauses
+    writes somewhere else and moves the file to the desk."""
     seen = None
     while True:
         try:

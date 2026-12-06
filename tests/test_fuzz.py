@@ -86,8 +86,8 @@ def test_only_the_end_of_a_long_answer_is_read():
 @given(st.binary(min_size=1, max_size=200))  # an empty file is no answer yet: the desk waits for its text
 def test_a_file_of_any_bytes_on_the_desk_is_an_answer_like_any_other(content):
     with tempfile.TemporaryDirectory() as folder:
-        at_desk = designers.desk(Path(folder), look=0.0)
-        (Path(folder) / "answer-1.txt").write_bytes(content)
+        at_desk = designers.desk(Path(folder) / "desk", look=0.0)
+        (Path(folder) / "desk" / "answer-1.txt").write_bytes(content)
         reply = at_desk(TASK, "the paper", [])
     points = tasks.read_answer(reply)
     assert points is None or is_outline(points)

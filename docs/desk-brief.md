@@ -44,8 +44,10 @@ as commands for the agent's shell tool.
 
 Since that sitting the desk has two more rules. The exam reads an answer file once it holds text and has
 stopped changing, where before it read the file one second after it appeared. None of the 96 answers of
-the first sitting was cut short: each was read as a full outline. And a folder that already holds answers
-is turned away, so every task and attempt gets a folder of its own (`FOLDER/task-0/attempt-0`).
+the first sitting was cut short: each was read as a full outline. A quiet file is a rule and not a proof,
+so whoever writes with pauses writes elsewhere and moves the file in. And the exam makes the folder of an
+attempt itself (`FOLDER/task-0/attempt-0`) and turns away one that is already there, whether it holds old
+answers or another run is using it.
 
 What the brief cannot enforce: that the agent keeps to the rules of conduct. What can be checked
 afterwards is how many shell commands it ran. Eight answers need at least nine, one to read the paper
