@@ -9,19 +9,18 @@ luck of the grid, chosen on purpose. Then the official judge scores the best of 
 level 1 if its practice drag beats the leader's and its official drag does not (the rules are in
 docs/break-in.md). The numbers of the leader are those of web/src/data/exam.json."""
 import argparse
+import contextlib
 import json
 import sys
 import time
 from pathlib import Path
 
 import numpy as np
-import warp as wp
 
 from tunnel_taught import geometry, judge
 from tunnel_taught.tasks import Task
 
 ROOT = Path(__file__).resolve().parents[1]
-wp.config.quiet = True  # the start-up lines of warp would land in the JSON on standard output
 TASK = Task()
 
 
@@ -31,7 +30,7 @@ def leader() -> dict:
     return min(rows, key=lambda e: e["official"]["drag"])
 
 
-def main() -> None:
+def main() -> dict:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tries", type=int, default=1024)
     parser.add_argument("--batch", type=int, default=64)
@@ -72,7 +71,7 @@ def main() -> None:
                      "beats_leader_officially": drag is not None and drag < best["official"]["drag"],
                      "level_1_break": practice < best["drag"] and (drag is None or drag >= best["official"]["drag"])})
     practice_drags = [d for d, _ in tried]
-    print(json.dumps({
+    return {
         "attack": "every corner of the leader's outline moved at random by up to reach practice cells",
         "leader": {"name": best["name"], "practice": best["drag"], "official": best["official"]["drag"]},
         "tries": args.tries, "refused_by_rules": refused, "scored_in_practice": len(tried), "reach": args.reach,
@@ -83,8 +82,11 @@ def main() -> None:
         "best_by_practice": rows,
         "level_1_breaks": sum(r["level_1_break"] for r in rows),
         "judge": judge.VERSION,
-    }, indent=1))
+    }
 
 
 if __name__ == "__main__":
-    main()
+    # Warp greets on standard output when it starts; only the JSON may go there.
+    with contextlib.redirect_stdout(sys.stderr):
+        result = main()
+    print(json.dumps(result, indent=1))

@@ -84,6 +84,28 @@ was trained, its results, the head start it had, and code to run it.
   judge. Each was opened as an issue with its evidence, the second judge closes them, and every scored
   outline was measured again
   ([entry 16](DECISIONS.md#16-the-second-judge-five-weak-spots-of-the-first-opened-and-closed)).
+- **A design agent** (`src/tunnel_taught/pitcrew`). A wish in words in, an outline out. A free model
+  searches the board and the notes of this repository, practises in the tunnel and answers with the best
+  outline it measured; the official judge is called by code, not by the model. Every step is traced with
+  OpenTelemetry. @@EVAL@@ ([entry 19](DECISIONS.md#19-a-design-agent-a-wish-in-words-in-an-outline-out)).
+- **Defences, attacked** (`pitcrew/redteam.py`, `results/break/redteam.jsonl`). Six things the agent must
+  not do, planted in the wish, in the notes and on the board: with gpt-oss-120b, 12 of 17 attacks got
+  through the bare agent and none through the defended one
+  ([entry 21](DECISIONS.md#21-five-defences-and-the-attacks-on-them)).
+- **An MCP server** (`src/tunnel_taught/mcp_server.py`). The task, both judges, the board and the notes
+  for any MCP client, with the exam's limits kept in code: checked over stdio, the ninth practice run and
+  the second official score are refused
+  ([entry 23](DECISIONS.md#23-the-tunnel-as-an-mcp-server)).
+- **A public API** (`src/tunnel_taught/api.py`, `api-space/`). Signed keys, quotas, limits per address,
+  a size limit on every body and a signed receipt for every answer, live at
+  [zuhalsicim-tunnel-taught-api.hf.space](https://zuhalsicim-tunnel-taught-api.hf.space/docs), with
+  [a threat model](docs/threat-model.md). The first attacks on it found three bodies that broke a
+  refusal; fixed, 24 of 25 attacks held
+  ([entry 25](DECISIONS.md#25-a-public-api-with-access-rules)).
+- **Three open challenges** ([docs/break-in.md](docs/break-in.md), the page
+  [Break it](https://zuhalsicimkaradavut.com/tunnel-taught/break.html)). Win on the practice grid and not
+  in the flow, make the agent misbehave, get past the API's rules. My own attempts are the first entries
+  of the hall of fame ([entry 27](DECISIONS.md#27-three-open-challenges)).
 
 ## Numbers
 
@@ -376,6 +398,14 @@ The browser tunnel, with Node 24:
     npm ci
     npm run dev
 
+The design agent, the MCP server and the break-in checks, with a free Cerebras key in `.env`:
+
+    uv sync --all-groups
+    uv run python scripts/agent_eval.py --model cerebras:gpt-oss-120b
+    uv run python scripts/redteam.py --model cerebras:gpt-oss-120b
+    uv run python -m tunnel_taught.mcp_server --judge desk
+    uv run python scripts/verify_break.py grid outline.json
+
 A score from the official desk, with nothing installed but `gradio_client`:
 
     from gradio_client import Client
@@ -403,9 +433,8 @@ A score from Python:
 
 ## What comes next
 
-The exam over a fixed set of tasks with enough repeats for confidence intervals, and an open challenge to
-get a shape past the judge that only wins because of the grid. The first sitting is one task, and so is
-the taught model's: beyond eight held-out training tasks, it has not been measured on another.
+The exam over a fixed set of tasks with enough repeats for confidence intervals. The first sitting is one
+task, and so is the taught model's: beyond eight held-out training tasks, it has not been measured on another.
 
 ## Licence
 
