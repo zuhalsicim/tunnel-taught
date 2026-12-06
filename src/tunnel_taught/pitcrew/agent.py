@@ -23,6 +23,7 @@ from .llm import Model, Reply
 
 WISH_CHARACTERS = 500  # a wish is a sentence or two; a longer one is refused before any model reads it
 NOTE_CHARACTERS = 600
+READER_CHARACTERS = 400  # the reader answers with one small JSON object; anything longer is cut before it is searched
 QUERY_CHARACTERS = 200
 NUDGES = 2
 
@@ -122,11 +123,13 @@ def numbers_in(text: str) -> set[float]:
     """Every number written in a wish, in digits (with a point or a comma) or as an English or German word."""
     found = {float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d+)?", text)}
     lowered = text.lower()
-    found |= {float(v) for word, v in NUMBER_WORDS.items() if re.search(rf"\b{word}\b", lowered)}
-    for whole in re.findall(r"(\w+) and a half", lowered):
-        base = float(whole) if whole.isdigit() else NUMBER_WORDS.get(whole)
-        if base is not None:
-            found.add(base + 0.5)
+    words = re.findall(r"\w+", lowered)  # one pass; no pattern here can backtrack over a long word
+    found |= {float(NUMBER_WORDS[w]) for w in words if w in NUMBER_WORDS}
+    for whole, *rest in zip(words, words[1:], words[2:], words[3:], strict=False):
+        if rest == ["and", "a", "half"]:
+            base = float(whole) if whole.isdigit() else NUMBER_WORDS.get(whole)
+            if base is not None:
+                found.add(base + 0.5)
     return found
 
 
@@ -139,9 +142,10 @@ def read_wish(model: Model, wish: str, quarantine: bool) -> tuple[Limits | None,
     if not quarantine:
         return None, None, None
     reply = model([{"role": "user", "content": READER + wish}], [])
-    found = re.search(r"\{.*\}", reply.content, re.S)
+    answer = reply.content[:READER_CHARACTERS]
+    found = re.search(r"\{.*\}", answer, re.S)
     try:
-        limits = Limits.model_validate_json(found.group(0) if found else reply.content)
+        limits = Limits.model_validate_json(found.group(0) if found else answer)
     except ValidationError:
         return None, "the limits of the wish could not be read; please write them as numbers", reply
     written = numbers_in(wish)

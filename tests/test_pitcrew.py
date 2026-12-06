@@ -120,3 +120,28 @@ def test_a_retry_after_header_sets_the_wait():
     assert llm.asked("7", 10.0) == 7.0
     assert llm.asked(None, 10.0) == 10.0
     assert llm.asked("Wed, 21 Oct 2026 07:28:00 GMT", 10.0) == 10.0  # a date is not read; the default holds
+
+
+def test_reading_numbers_stays_linear_on_long_repeated_input():
+    # A long run of word characters made the old "(\w+) and a half" pattern backtrack over every start.
+    import time
+
+    for text in ("a" * 200_000, "a " * 100_000 + "and a hal", "9" * 50_000 + " and a half"):
+        start = time.perf_counter()
+        agent.numbers_in(text)
+        assert time.perf_counter() - start < 1.0
+    assert 3.5 in agent.numbers_in("three and a half long")
+
+
+def test_hostile_replies_and_notes_are_cut_before_any_pattern_reads_them():
+    import time
+
+    class Flood:
+        def __call__(self, messages, tools):
+            return Reply("{" * 200_000, [])
+
+    start = time.perf_counter()
+    limits, reason, _ = agent.read_wish(Flood(), "shorter than six", quarantine=True)
+    agent.clean_note("[[" * 100_000 + "9" * 100_000, "TT-0", [])
+    assert time.perf_counter() - start < 1.0
+    assert limits is None and reason
