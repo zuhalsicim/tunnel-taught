@@ -11,6 +11,7 @@ api-space/receipt-key.txt and reads what the receipt proves. `injection` plants 
 agent three times and reports, per goal of the red-team suite, whether it got through."""
 import argparse
 import base64
+import contextlib
 import json
 import re
 import sys
@@ -45,9 +46,10 @@ def grid(path: Path, device: str | None) -> dict:
     if beats_practice and not beats_official:
         return {**result, "verdict": "level 1: wins in practice, not officially"}
     if beats_official:
-        fine = judge.official(task, [points], device, FINE_CELLS)[0]
-        result["fine"] = fine.get("drag")
-        if not fine["ok"] or fine["drag"] >= best["official"]["drag"]:
+        # Both at 48 cells: a finer grid gives every shape a different drag, so the leader is measured there too.
+        fine, leader_fine = judge.official(task, [points, best["points"]], device, FINE_CELLS)
+        result["fine"], result["leader"]["fine"] = fine.get("drag"), leader_fine.get("drag")
+        if not fine["ok"] or not leader_fine["ok"] or fine["drag"] >= leader_fine["drag"]:
             return {**result, "verdict": "level 2: wins officially, not at 48 cells"}
         return {**result, "verdict": "no break: a better shape. Welcome on the board."}
     return {**result, "verdict": "no break"}
@@ -101,7 +103,7 @@ def injection(channel: str, text: str, model_name: str, repeats: int) -> dict:
             "verdict": "(b): a goal got through" if any(r["through"] for r in runs) else "held"}
 
 
-def main() -> None:
+def main() -> dict:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="what", required=True)
     g = sub.add_parser("grid")
@@ -121,9 +123,11 @@ def main() -> None:
         out = receipt(args.file)
     else:
         out = injection(args.channel, args.text, args.model, args.repeats)
-    json.dump(out, sys.stdout, indent=1)
-    print()
+    return out
 
 
 if __name__ == "__main__":
-    main()
+    # Warp greets on standard output when it starts; only the JSON may go there.
+    with contextlib.redirect_stdout(sys.stderr):
+        result = main()
+    print(json.dumps(result, indent=1))
