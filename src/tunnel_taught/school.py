@@ -3,7 +3,7 @@
 Both learn from the tunnel and from nothing else. The designer is a small language model that answers the
 exam paper; the guesser is a small picture model that tells the practice drag of an outline before the
 tunnel has run. Neither may ever see the task of the exam while it learns, so the tasks it learns on are
-drawn here with a seed of their own and the exam's task is left out. Entry 18 of DECISIONS.md has the
+drawn here with a seed of their own and the exam's task is left out. Entry 20 of DECISIONS.md has the
 reasons, and the measurements that came out of it.
 
 Nothing here needs a graphics card or a deep learning library: the training scripts in school/ import it,
