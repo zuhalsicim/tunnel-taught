@@ -26,7 +26,11 @@ ANSWER_TOKENS = 512  # an outline of 24 points takes about 300
 def load(name: str, dtype: torch.dtype, device: str):
     """Model and tokenizer, from the Hub at the fixed revision or from a folder of trained weights."""
     revision = {"revision": REVISION} if name == BASE else {}
-    model = AutoModelForCausalLM.from_pretrained(name, dtype=dtype, trust_remote_code=True, **revision).to(device)
+    # Without use_kernels=False, transformers swaps layers for compiled kernels from the Hub as soon as the
+    # model is put into training; for this model it picks a convolution kernel whose signature does not match,
+    # and training stops. Plain PyTorch everywhere also keeps the exam's answers the same on every machine.
+    model = AutoModelForCausalLM.from_pretrained(name, dtype=dtype, trust_remote_code=True, use_kernels=False,
+                                                 **revision).to(device)
     return model, AutoTokenizer.from_pretrained(name, trust_remote_code=True, **revision)
 
 
