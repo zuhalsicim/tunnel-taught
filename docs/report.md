@@ -91,7 +91,9 @@ for the best outline. Designers came by five routes that are not equal: hosted m
 endpoints (the paper as the only message, no tools), Claude models as agents answering through files,
 one provider's app through its chat window (with tools of its own), models on a Kaggle notebook scored at
 home only if the home run would have told the model the same, word for word, and a blind random search.
-Every answer is kept as it was written; lost attempts stay on file.
+Every answer is kept as it was written, and lost attempts stay on file. One exception: five answers
+of two Gemini 4 Hydrogen attempts that broke off early in the sitting were not written down, because the
+exam then wrote an attempt only at its end; since then a broken-off attempt keeps its answers.
 
 The sitting: 26 designers with a score, 66 scored attempts, 655 answers. Selected rows (official drag,
 second judge):
