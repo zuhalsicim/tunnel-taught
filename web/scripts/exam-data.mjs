@@ -40,11 +40,17 @@ const readJson = file => JSON.parse(fs.readFileSync(file, "utf8"));
 // from there (1.184453 became 1.1845 and then 1.185).
 const round = value => Math.round(value * 1e6) / 1e6;
 
+/** Every line a designer's file holds for the task, the attempts that never reached it included. */
+function recordsOf(id, task) {
+  return fs.readFileSync(path.join(attemptsDir, id + ".jsonl"), "utf8").split("\n")
+    .filter(line => line.trim())
+    .map(line => JSON.parse(line))
+    .filter(record => record.task === task);
+}
+
 /** The attempts that reached a designer, best first: the scored ones by official drag, then those without a score. */
 function attemptsOf(id, task) {
-  const reached = fs.readFileSync(path.join(attemptsDir, id + ".jsonl"), "utf8").trim().split("\n")
-    .map(line => JSON.parse(line))
-    .filter(attempt => attempt.task === task && attempt.turns);
+  const reached = recordsOf(id, task).filter(attempt => "turns" in attempt);
   const scored = reached.filter(attempt => attempt.ok).sort((a, b) => a.drag - b.drag);
   return [...scored, ...reached.filter(attempt => !attempt.ok)];
 }
@@ -53,6 +59,17 @@ const board = readJson(boardFile);
 const referee = readJson(officialFile);
 const cargo = referee.entries.cargo;
 
+// The board and the attempt files are two files. A board older than the files would put its order next to
+// their numbers, or leave out a designer whose first attempt came after it was written.
+const AGAIN = " Write the board again with scripts/exam_board.py.";
+const onBoard = new Set(board.board.map(row => row.designer));
+for (const file of fs.readdirSync(attemptsDir).filter(name => name.endsWith(".jsonl"))) {
+  const id = path.basename(file, ".jsonl");
+  if (!onBoard.has(id) && recordsOf(id, board.task).length) {
+    throw new Error(id + ": its file holds attempts and the board has no row for it." + AGAIN);
+  }
+}
+
 const entries = [{
   id: "cargo", name: "Bare cargo", drag: BARE_CARGO_DRAG,
   official: { drag: cargo.drag, spread: cargo.spread }, repeats: null, points: null,
@@ -60,12 +77,9 @@ const entries = [{
 for (const row of board.board) {
   const attempts = attemptsOf(row.designer, board.task);
   const scored = attempts.filter(attempt => attempt.ok);
-  // The board and the attempt files are two files. A board older than the files would put its order next to
-  // their numbers.
   if (attempts.length !== row.attempts || scored.length !== row.scored) {
     throw new Error(row.designer + ": the board counts " + row.scored + " scored of " + row.attempts
-      + " attempts, its file holds " + scored.length + " of " + attempts.length
-      + ". Write the board again with scripts/exam_board.py.");
+      + " attempts, its file holds " + scored.length + " of " + attempts.length + "." + AGAIN);
   }
   if (!row.scored) continue;
   if (!NAMES[row.designer]) throw new Error("no name on the page for " + row.designer);
