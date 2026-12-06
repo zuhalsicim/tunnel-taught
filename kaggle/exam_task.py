@@ -1,8 +1,10 @@
 """The exam as a task of Kaggle Benchmarks, for the models Kaggle lends to a task notebook.
 
 A notebook made at kaggle.com/benchmarks/tasks/new reaches about forty hosted models through a proxy of
-Kaggle's, inside a free daily allowance. A notebook pushed any other way has no such proxy. Its first cell is
-these three lines:
+Kaggle's, inside a free daily allowance. An ordinary notebook has no such proxy. A new version of the task
+notebook has it, also when Kaggle's command line pushes it: `kaggle kernels pull -m` fetches the metadata
+that marks the notebook as a task, and `kaggle kernels push` sends the next version with it. Its first cell
+is these three lines:
 
     !git clone --quiet https://github.com/zuhalsicim/tunnel-taught /tmp/tunnel-taught
     !pip install --quiet warp-lang
