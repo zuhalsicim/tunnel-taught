@@ -1,20 +1,19 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import weights from "../public/school/guesser.bin?inline";
 import { COLUMNS, guess, picture, readGuesser, ROWS } from "../src/school.ts";
+import checks from "../src/data/guesser-check.json";
 import type { Outline } from "../src/tunnel/types.ts";
 
-// Written by school/train_guesser.py next to the weights: outlines, the number of body pixels Python drew for
-// each, and the drag the trained model guessed in PyTorch.
-const checks: { points: [number, number][]; ones: number; guess: number }[] = JSON.parse(
-  readFileSync(new URL("../src/data/guesser-check.json", import.meta.url), "utf8"),
-);
-const bytes = readFileSync(new URL("../public/school/guesser.bin", import.meta.url));
-const model = readGuesser(new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4));
+// guesser-check.json is written by school/train_guesser.py next to the weights: outlines, the number of body
+// pixels Python drew for each, and the drag the trained model guessed in PyTorch. Vite hands over the weights
+// as a data address of base64.
+const bytes = Uint8Array.from(atob(weights.slice(weights.indexOf(",") + 1)), c => c.charCodeAt(0));
+const model = readGuesser(new Float32Array(bytes.buffer));
 
 describe("the drag guesser in the page", () => {
   it("draws the picture Python draws", () => {
     for (const check of checks) {
-      const image = picture(check.points as Outline);
+      const image = picture(check.points as unknown as Outline);
       expect(image.length).toBe(ROWS * COLUMNS);
       expect(image.reduce((sum, v) => sum + v, 0)).toBe(check.ones);
     }
@@ -22,7 +21,7 @@ describe("the drag guesser in the page", () => {
 
   it("guesses what the trained model guesses in PyTorch", () => {
     for (const check of checks) {
-      expect(guess(model, picture(check.points as Outline))).toBeCloseTo(check.guess, 4);
+      expect(guess(model, picture(check.points as unknown as Outline))).toBeCloseTo(check.guess, 4);
     }
   });
 

@@ -1,0 +1,383 @@
+{
+ "outlines": {
+  "learn": 5650,
+  "pick": 706,
+  "test": 712
+ },
+ "parameters": 36737,
+ "against_practice": {
+  "count": 712,
+  "median_error_percent": 2.14,
+  "mean_error_percent": 4.0,
+  "p90_error_percent": 9.69,
+  "rank_correlation": 0.997
+ },
+ "by_kind": {
+  "exam": {
+   "count": 53,
+   "median_error_percent": 1.18,
+   "mean_error_percent": 1.99,
+   "p90_error_percent": 4.03,
+   "rank_correlation": 0.9786
+  },
+  "family": {
+   "count": 280,
+   "median_error_percent": 2.27,
+   "mean_error_percent": 3.98,
+   "p90_error_percent": 9.11,
+   "rank_correlation": 0.997
+  },
+  "freehand": {
+   "count": 299,
+   "median_error_percent": 3.49,
+   "mean_error_percent": 5.24,
+   "p90_error_percent": 12.53,
+   "rank_correlation": 0.9922
+  },
+  "search": {
+   "count": 80,
+   "median_error_percent": 0.56,
+   "mean_error_percent": 0.8,
+   "p90_error_percent": 1.69,
+   "rank_correlation": 0.9452
+  }
+ },
+ "against_official": {
+  "guesser": {
+   "count": 97,
+   "median_error_percent": 3.54,
+   "mean_error_percent": 4.78,
+   "p90_error_percent": 9.79,
+   "rank_correlation": 0.996
+  },
+  "practice_judge": {
+   "count": 97,
+   "median_error_percent": 2.85,
+   "mean_error_percent": 3.55,
+   "p90_error_percent": 6.52,
+   "rank_correlation": 0.9988
+  }
+ },
+ "curve": [
+  {
+   "epoch": 0,
+   "validation_median_error": 0.53241
+  },
+  {
+   "epoch": 1,
+   "validation_median_error": 0.27868
+  },
+  {
+   "epoch": 2,
+   "validation_median_error": 0.15662
+  },
+  {
+   "epoch": 3,
+   "validation_median_error": 0.12693
+  },
+  {
+   "epoch": 4,
+   "validation_median_error": 0.08744
+  },
+  {
+   "epoch": 5,
+   "validation_median_error": 0.06519
+  },
+  {
+   "epoch": 6,
+   "validation_median_error": 0.06196
+  },
+  {
+   "epoch": 7,
+   "validation_median_error": 0.05042
+  },
+  {
+   "epoch": 8,
+   "validation_median_error": 0.05479
+  },
+  {
+   "epoch": 9,
+   "validation_median_error": 0.05511
+  },
+  {
+   "epoch": 10,
+   "validation_median_error": 0.04356
+  },
+  {
+   "epoch": 11,
+   "validation_median_error": 0.03687
+  },
+  {
+   "epoch": 12,
+   "validation_median_error": 0.04641
+  },
+  {
+   "epoch": 13,
+   "validation_median_error": 0.08736
+  },
+  {
+   "epoch": 14,
+   "validation_median_error": 0.07953
+  },
+  {
+   "epoch": 15,
+   "validation_median_error": 0.05383
+  },
+  {
+   "epoch": 16,
+   "validation_median_error": 0.05251
+  },
+  {
+   "epoch": 17,
+   "validation_median_error": 0.065
+  },
+  {
+   "epoch": 18,
+   "validation_median_error": 0.03609
+  },
+  {
+   "epoch": 19,
+   "validation_median_error": 0.03422
+  },
+  {
+   "epoch": 20,
+   "validation_median_error": 0.03886
+  },
+  {
+   "epoch": 21,
+   "validation_median_error": 0.03705
+  },
+  {
+   "epoch": 22,
+   "validation_median_error": 0.03353
+  },
+  {
+   "epoch": 23,
+   "validation_median_error": 0.02978
+  },
+  {
+   "epoch": 24,
+   "validation_median_error": 0.03444
+  },
+  {
+   "epoch": 25,
+   "validation_median_error": 0.04137
+  },
+  {
+   "epoch": 26,
+   "validation_median_error": 0.05201
+  },
+  {
+   "epoch": 27,
+   "validation_median_error": 0.04319
+  },
+  {
+   "epoch": 28,
+   "validation_median_error": 0.032
+  },
+  {
+   "epoch": 29,
+   "validation_median_error": 0.03002
+  },
+  {
+   "epoch": 30,
+   "validation_median_error": 0.03011
+  },
+  {
+   "epoch": 31,
+   "validation_median_error": 0.04011
+  },
+  {
+   "epoch": 32,
+   "validation_median_error": 0.02824
+  },
+  {
+   "epoch": 33,
+   "validation_median_error": 0.03141
+  },
+  {
+   "epoch": 34,
+   "validation_median_error": 0.0366
+  },
+  {
+   "epoch": 35,
+   "validation_median_error": 0.02854
+  },
+  {
+   "epoch": 36,
+   "validation_median_error": 0.03289
+  },
+  {
+   "epoch": 37,
+   "validation_median_error": 0.03511
+  },
+  {
+   "epoch": 38,
+   "validation_median_error": 0.04926
+  },
+  {
+   "epoch": 39,
+   "validation_median_error": 0.0314
+  },
+  {
+   "epoch": 40,
+   "validation_median_error": 0.03509
+  },
+  {
+   "epoch": 41,
+   "validation_median_error": 0.02839
+  },
+  {
+   "epoch": 42,
+   "validation_median_error": 0.02793
+  },
+  {
+   "epoch": 43,
+   "validation_median_error": 0.03536
+  },
+  {
+   "epoch": 44,
+   "validation_median_error": 0.02551
+  },
+  {
+   "epoch": 45,
+   "validation_median_error": 0.02768
+  },
+  {
+   "epoch": 46,
+   "validation_median_error": 0.04216
+  },
+  {
+   "epoch": 47,
+   "validation_median_error": 0.02537
+  },
+  {
+   "epoch": 48,
+   "validation_median_error": 0.04375
+  },
+  {
+   "epoch": 49,
+   "validation_median_error": 0.03415
+  },
+  {
+   "epoch": 50,
+   "validation_median_error": 0.05618
+  },
+  {
+   "epoch": 51,
+   "validation_median_error": 0.02625
+  },
+  {
+   "epoch": 52,
+   "validation_median_error": 0.03613
+  },
+  {
+   "epoch": 53,
+   "validation_median_error": 0.02234
+  },
+  {
+   "epoch": 54,
+   "validation_median_error": 0.02802
+  },
+  {
+   "epoch": 55,
+   "validation_median_error": 0.02217
+  },
+  {
+   "epoch": 56,
+   "validation_median_error": 0.02522
+  },
+  {
+   "epoch": 57,
+   "validation_median_error": 0.02323
+  },
+  {
+   "epoch": 58,
+   "validation_median_error": 0.0258
+  },
+  {
+   "epoch": 59,
+   "validation_median_error": 0.02496
+  },
+  {
+   "epoch": 60,
+   "validation_median_error": 0.02244
+  },
+  {
+   "epoch": 61,
+   "validation_median_error": 0.02275
+  },
+  {
+   "epoch": 62,
+   "validation_median_error": 0.02698
+  },
+  {
+   "epoch": 63,
+   "validation_median_error": 0.02439
+  },
+  {
+   "epoch": 64,
+   "validation_median_error": 0.02418
+  },
+  {
+   "epoch": 65,
+   "validation_median_error": 0.02503
+  },
+  {
+   "epoch": 66,
+   "validation_median_error": 0.02405
+  },
+  {
+   "epoch": 67,
+   "validation_median_error": 0.02409
+  },
+  {
+   "epoch": 68,
+   "validation_median_error": 0.02253
+  },
+  {
+   "epoch": 69,
+   "validation_median_error": 0.02313
+  },
+  {
+   "epoch": 70,
+   "validation_median_error": 0.02276
+  },
+  {
+   "epoch": 71,
+   "validation_median_error": 0.02209
+  },
+  {
+   "epoch": 72,
+   "validation_median_error": 0.02209
+  },
+  {
+   "epoch": 73,
+   "validation_median_error": 0.02256
+  },
+  {
+   "epoch": 74,
+   "validation_median_error": 0.02273
+  },
+  {
+   "epoch": 75,
+   "validation_median_error": 0.02148
+  },
+  {
+   "epoch": 76,
+   "validation_median_error": 0.02244
+  },
+  {
+   "epoch": 77,
+   "validation_median_error": 0.02273
+  },
+  {
+   "epoch": 78,
+   "validation_median_error": 0.02213
+  },
+  {
+   "epoch": 79,
+   "validation_median_error": 0.02234
+  }
+ ]
+}
