@@ -122,27 +122,25 @@ had places four and five the other way round. These are the numbers of the secon
 
 ## The second finding: a long search did not cheat the practice judge
 
-This study was measured with the first judge and has not been run again with the second
-([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
-
 If a coarse judge can be fooled, a designer who tries often enough should find the shapes that fool it.
 An optimiser (CMA-ES) got 2,048 practice runs to find the lowest practice drag. Its winners were then
 scored officially, next to 48 of its tries that were drawn blind.
 
 | Tries | Best practice drag | Its official drag |
 |---|---|---|
-| 64 | 1.141 | 1.124 |
-| 512 | 1.124 | 1.108 |
-| 1,024 | 1.113 | 1.098 |
-| 2,048 | 1.111 | 1.093 |
+| 64 | 1.136 | 1.124 |
+| 512 | 1.124 | 1.112 |
+| 1,024 | 1.112 | 1.099 |
+| 2,048 | 1.110 | 1.098 |
 
-The winners lose nothing under the official judge. They score 1.3 to 1.6 % lower there than in practice,
-and so does the blind sample (1.8 %, standard deviation 0.7). Both judges put the blind sample in nearly
-the same order (rank correlation 0.988). So the practice judge is good enough to learn from and too coarse
+The winners lose nothing under the official judge. They score 1.1 to 1.2 % lower there than in practice,
+and so does the blind sample (1.5 %, standard deviation 0.6). Both judges put the blind sample in nearly
+the same order (rank correlation 0.987). The search was run with both judges, and the first judge's run
+said the same (`DECISIONS.md`, entry 10). So the practice judge is good enough to learn from and too coarse
 to settle a close race.
 
 The table shows one more thing. The two best designs of the first trial came from language models with
-eight practice runs each and scored 1.103 and 1.104. The optimiser passed them somewhere between 512 and
+eight practice runs each and scored 1.105 and 1.107. The optimiser passed them somewhere between 512 and
 1,024 runs. That is one attempt on each side and has to be repeated before it counts.
 `DECISIONS.md`, entry 10, has the full table and the limits.
 
@@ -266,8 +264,7 @@ What that did to the board: 54 of the 66 scores moved by less than 0.5 %, ten ro
 changed sides inside a tie, places four and five swapped, and four attempts lost their score. No scored
 outline now has more than 1.5 % between its grid positions; under the first judge ten had more than 2 %.
 
-Not everything is measured again. The long search of the second finding and the laptop's speed row in
-the table at the top are the first judge's ([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
+Not everything is measured again. The laptop's speed row in the table at the top is the first judge's.
 Tall bodies get a rough number: for the 58 that now run, the task's tunnel is a median of 4.9 % away
 from a tunnel twice as long. And the designers of this sitting practised against the first judge.
 

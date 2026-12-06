@@ -185,9 +185,23 @@ exam was opened to designers that search.
 `scripts/winners_curse.py` lets an optimiser (CMA-ES, 64 shapes per generation, 32 generations) look for
 the lowest practice drag in the twelve-parameter shape family of `shapes.py`: 2,048 practice runs. Its best
 shape after 64, 128 and so on up to 2,048 tries was then scored by the official judge. For comparison, 48 of
-the 2,048 tries were drawn without looking at their score and scored the same way. All of it was
-measured with the first judge and has not been run again with the second
-([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
+the 2,048 tries were drawn without looking at their score and scored the same way. It was measured
+with the first judge, and again with the second at commit 58f9be0
+([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)). The two result files hold the second run,
+which `python scripts/winners_curse.py table < results/winners_curse.json` prints:
+
+| Tries | Best practice drag | Its official drag | Spread | Official against practice | Practice drag at the four positions |
+|---|---|---|---|---|---|
+| 64 | 1.136 | 1.124 | 0.010 | -1.1 % | 1.079 to 1.147 |
+| 128 | 1.136 | 1.124 | 0.010 | -1.1 % | 1.079 to 1.147 |
+| 256 | 1.125 | 1.112 | 0.010 | -1.2 % | 1.082 to 1.128 |
+| 512 | 1.124 | 1.112 | 0.010 | -1.1 % | 1.087 to 1.129 |
+| 1,024 | 1.112 | 1.099 | 0.013 | -1.2 % | 1.075 to 1.118 |
+| 2,048 | 1.110 | 1.098 | 0.013 | -1.1 % | 1.080 to 1.117 |
+| 48 drawn blind | | 1.097 to 1.582 | | -1.5 % on average, standard deviation 0.6 | |
+
+The first judge's run, kept at commit 4e076f2
+([files](https://github.com/zuhalsicim/tunnel-taught/tree/4e076f283f5ec5b1f251e0d6156c0063d6f190d4/results)):
 
 | Tries | Best practice drag | Its official drag | Spread | Official against practice | Practice drag at the four positions |
 |---|---|---|---|---|---|
@@ -200,17 +214,23 @@ measured with the first judge and has not been run again with the second
 | 48 drawn blind | | 1.095 to 1.622 | | -1.8 % on average, standard deviation 0.7 | |
 
 - A search that fits the grid would give winners that look better on the practice judge than they are,
-  compared with shapes nobody selected. That did not happen. The winners score 1.3 to 1.6 % lower
-  officially than in practice, the blind sample 1.8 % lower with a standard deviation of 0.7. The gap
-  of 0.2 to 0.5 points lies the way a fitted winner would show, but it is inside the scatter of single
-  shapes. The practice judge reads every shape a little high, selected or not.
+  compared with shapes nobody selected. That did not happen, under either judge. Under the second the
+  winners score 1.1 to 1.2 % lower officially than in practice, the blind sample 1.5 % lower with a
+  standard deviation of 0.6 (first judge: 1.3 to 1.6 % against 1.8 %, 0.7). The gap of 0.3 to 0.4 points
+  lies the way a fitted winner would show, but it is inside the scatter of single shapes. The practice
+  judge reads every shape a little high, selected or not.
 - Over the blind sample the practice judge and the official judge put the shapes in nearly the same order
-  (rank correlation 0.988 over 48 shapes with official drag from 1.09 to 1.62).
+  (rank correlation 0.987 over 48 shapes with official drag from 1.10 to 1.58; first judge 0.988).
 - Close races stay out of reach of the practice judge. The last column is the same winner on the practice
   grid at the four positions: 3 to 6 % apart. The official spread of these shapes is about 1 %.
 - The search needed about 1,000 practice runs to pass the two best designs of the first trial, which had
-  eight runs each (1.103 and 1.104 officially; the search stood at 1.108 after 512 tries and at 1.098 after
-  1,024).
+  eight runs each (1.105 and 1.107 officially under the second judge; the search stood at 1.112 after 512
+  tries and at 1.099 after 1,024. Under the first: 1.103 and 1.104, then 1.108 and 1.098).
+- The two runs of the search are not the same search. The second judge changed the practice drags a
+  little, so the optimiser took other steps from the first generation on. The laptop and an L4 in a Colab
+  notebook ran the second judge's search at the same commit, and their best practice drag after each
+  number of tries agrees to four decimals, while the files differ in later decimals. The L4's file was
+  not kept.
 
 What this entry does not cover: it is one optimiser with one seed, and the trial designs had one attempt
 each, so the last point is an observation and the exam has to repeat it. The shape family is smooth by
@@ -1199,9 +1219,9 @@ second is the practice judge of today on the same outline.
   sitting are scored by the second judge on outlines that the first one helped to choose. Their paper
   also lacked the two lines that are new: that an unstable run costs a run, and that no two edges may lie
   on each other.
-- The long search of entry 10 and the laptop's own speed line are still the first judge's
-  ([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)). They are labelled so wherever they are
-  quoted. The run on Kaggle's T4 has been made again with the second.
+- The laptop's own speed line is still the first judge's, and labelled so wherever it is quoted. The long
+  search of entry 10 and the run on Kaggle's T4 have been made again with the second
+  ([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
 - The numbers about where and when the runs failed come from a copy of the first judge that is not in
   this repository. They are in issues 14 and 15. What this repository can measure again is the six
   tunnels of `scripts/damping_study.py`.
