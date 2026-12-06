@@ -41,7 +41,8 @@ def desk(folder: Path, look: float = 1.0) -> Designer:
         while not answer.exists():
             time.sleep(look)
         time.sleep(look)  # the file may still be being written
-        return answer.read_text(encoding="utf-8")
+        # Bytes that are no text become question marks: the exam then refuses the answer like any other.
+        return answer.read_text(encoding="utf-8", errors="replace")
 
     return designer
 

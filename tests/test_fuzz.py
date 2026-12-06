@@ -5,14 +5,16 @@ so a mistake in the parser cannot hide behind the same mistake in the test."""
 import json
 import math
 import sys
+import tempfile
 import time
+from pathlib import Path
 
 import numpy as np
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from tunnel_taught import exam, geometry, tasks
+from tunnel_taught import designers, exam, geometry, tasks
 from tunnel_taught.tasks import Task
 
 # A numpy warning counts as a failure: an overflow in the geometry must be one the code has thought about.
@@ -79,6 +81,15 @@ def test_only_the_end_of_a_long_answer_is_read():
     padding = " " * tasks.ANSWER_CHARACTERS
     assert tasks.read_answer('{"points": [[5, 5], [6, 5], [5, 6]]}' + padding + answer)[0] == [0.0, 0.0]
     assert tasks.read_answer(answer + padding) is None
+
+
+@given(st.binary(max_size=200))
+def test_a_file_of_any_bytes_on_the_desk_is_an_answer_like_any_other(content):
+    with tempfile.TemporaryDirectory() as folder:
+        (Path(folder) / "answer-1.txt").write_bytes(content)
+        reply = designers.desk(Path(folder), look=0.0)(TASK, "the paper", [])
+    points = tasks.read_answer(reply)
+    assert points is None or is_outline(points)
 
 
 @given(candidates)
