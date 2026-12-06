@@ -32,6 +32,7 @@ HUGGING_FACE = ("https://router.huggingface.co/v1/chat/completions", "HF_TOKEN",
 # Workers AI stops an answer after 256 tokens unless a length is asked for.
 CLOUDFLARE = ("https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1/chat/completions", "CLOUDFLARE_AI_TOKEN",
               4096)
+CEREBRAS = ("https://api.cerebras.ai/v1/chat/completions", "CEREBRAS_API_KEY", None)
 # Name on the board: endpoint and the model's name there. Only models that answered the paper within two
 # minutes on a free allowance are listed.
 HOSTED = {
@@ -43,6 +44,8 @@ HOSTED = {
     "llama-4-scout": (CLOUDFLARE, "@cf/meta/llama-4-scout-17b-16e-instruct"),
     "llama-3.3-70b": (CLOUDFLARE, "@cf/meta/llama-3.3-70b-instruct-fp8-fast"),
     "mistral-small-3.1": (CLOUDFLARE, "@cf/mistralai/mistral-small-3.1-24b-instruct"),
+    # The same open model as gpt-oss-120b above, served by a second host.
+    "gpt-oss-120b-cerebras": (CEREBRAS, "gpt-oss-120b"),
 }
 
 

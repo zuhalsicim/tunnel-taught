@@ -6,6 +6,7 @@ Run all of them, or name the ones you want:  python scripts/validate_referee.py 
   c  smoothness of the score when the shape changes a little
   d  speed
   e  the published benchmark: a cylinder in a channel (Schaefer and Turek 1996)
+  f  the recorded official scores of the first trial, run again on the card at hand
 """
 import json
 import math
@@ -17,7 +18,9 @@ import numpy as np
 import warp as wp
 
 # The script runs from a checkout without installing the package.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from tunnel_taught import judge  # noqa: E402
 from tunnel_taught.tunnel import Task, coefficients, simulate  # noqa: E402
 
 wp.config.log_level = wp.LOG_WARNING  # keeps the output to the JSON lines
@@ -130,7 +133,21 @@ def check_e() -> dict:
     return out
 
 
+def check_f() -> dict:
+    recorded = json.loads((ROOT / "results/trial_official.json").read_text(encoding="utf-8"))["entries"]
+    entries = json.loads((ROOT / "web/src/data/trial.json").read_text(encoding="utf-8"))["entries"]
+    scores = judge.official(TASK, [entry["points"] for entry in entries], device=GPU)
+    worst = 0.0
+    for entry, score in zip(entries, scores, strict=True):
+        was = recorded[entry["id"]]
+        pairs = zip([score["drag"], score["spread"], *score["drag_by_position"]],
+                    [was["drag"], was["spread"], *was["drag_by_position"]], strict=True)
+        worst = max(worst, *(abs(round(found, 4) - old) for found, old in pairs))
+    return {"check": "f recorded scores on this card", "card": wp.get_device(GPU).name,
+            "numbers": (2 + len(judge.POSITIONS)) * len(entries), "largest_difference": round(worst, 4)}
+
+
 if __name__ == "__main__":
-    checks = {"a": check_a, "b": check_b, "c": check_c, "d": check_d, "e": check_e}
+    checks = {"a": check_a, "b": check_b, "c": check_c, "d": check_d, "e": check_e, "f": check_f}
     for key in sys.argv[1:] or checks:
         print(json.dumps(checks[key]()), flush=True)

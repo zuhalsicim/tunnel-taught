@@ -113,7 +113,9 @@ def chat_model(url: str, model: str, key: str, timeout: float = 300.0, max_token
         for attempt in range(RETRIES):
             try:
                 with urllib.request.urlopen(request, timeout=timeout) as response:
-                    return json.load(response)["choices"][0]["message"]["content"] or ""
+                    # A model that spends its whole length on thinking sends a message without content.
+                    # That is no answer, and not a fault of the line.
+                    return json.load(response)["choices"][0]["message"].get("content") or ""
             except urllib.error.HTTPError as error:
                 if error.code not in BUSY or attempt == RETRIES - 1:
                     raise
