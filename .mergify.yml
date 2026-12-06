@@ -1,25 +1,31 @@
-# Dependabot's weekly pull requests for the Python packages merge themselves when every check is green
-# and none of their updates is a major version. Everything else is merged by hand.
-pull_request_rules:
-  - name: merge minor and patch updates of Python packages from Dependabot
-    conditions:
-      - author = dependabot[bot]
+# One gate for every pull request into main, shown on it as the check "Mergify Merge Protections", and
+# one kind of pull request that is merged the moment the gate is green: Dependabot's weekly update of
+# the Python packages, when none of its versions is a major one. Everything else is merged by hand.
+merge_protections_settings:
+  # The check says what is missing. A comment on top of it would say it twice.
+  post_comment: false
+  auto_merge_conditions:
+    - author = dependabot[bot]
+    # A grouped pull request names one update type per dependency. One major among them keeps it out.
+    - dependabot-update-type ~= ^version-update:semver-(minor|patch)$
+    - -dependabot-update-type = version-update:semver-major
+    # Not an action, which would take part in judging itself, and not the page's packages: a merge
+    # into main publishes the page, and that is for a person to decide.
+    - -files ~= ^(\.github|web)/
+
+merge_protections:
+  - name: every check is green and no thread is open
+    if:
       - base = main
-      # A grouped pull request names one update type per dependency. One major among them keeps it out.
-      - dependabot-update-type ~= ^version-update:semver-(minor|patch)$
-      - -dependabot-update-type = version-update:semver-major
-      # Not an action, which would take part in judging itself, and not the page's packages: a merge
-      # into main publishes the page, and that is for a person to decide.
-      - -files ~= ^(\.github|web)/
+    success_conditions:
       # Named one by one: a check that has not started yet is not a check that passed.
       - check-success = referee
       - check-success = web
       - check-success = dependencies
       - check-success = CodeQL
-      - "#check-failure = 0"
-      - "#check-pending = 0"
+      # No other check has failed or is still running. The gate's own check is left out of both,
+      # so that it cannot wait for itself.
+      - "-check-failure ~= ^(?!Mergify Merge Protections$)"
+      - "-check-pending ~= ^(?!Mergify Merge Protections$)"
       - "#review-threads-unresolved = 0"
       - "#changes-requested-reviews-by = 0"
-    actions:
-      merge:
-        method: squash
