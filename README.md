@@ -24,6 +24,11 @@ draw a body and read its drag a few seconds later.
   Paste an outline and get the official score in about five seconds; the page's "Copy outline" button
   gives an outline in the form the desk takes. It gives the recorded numbers to the last digit: the bare
   cargo 1.5089, Claude Fable's trial design 1.1054.
+- **A guess before the run** (`school/train_guesser.py`, `web/src/school.ts`). A small picture model,
+  learned from 5,650 outlines the practice judge had scored, tells the page roughly what drag to expect
+  before the tunnel starts; the page shows it next to the measured drag and how far it was off. On 712
+  held-out outlines its median error is 2.1 %
+  ([entry 22](DECISIONS.md#22-the-drag-guesser-a-picture-model-that-guesses-before-the-tunnel-runs)).
 - **Two judges** (`src/tunnel_taught/judge.py`). One run depends a little on where the body sits on
   the grid. The practice judge is one quick run. The official judge is the mean over four grid
   positions on a finer grid with curved walls, and it comes with its spread. Where the four differ by
@@ -68,6 +73,7 @@ Every number comes from a script in `scripts/` and is stored in `results/`.
 | Same case: peak lift | 0.992 | 0.99 to 1.01 |
 | Same case: Strouhal number | 0.302 | 0.295 to 0.305 |
 | Official judge against a grid twice as fine | 0.3 to 0.9 % high | six shapes; 0.3 to 2.1 % between grid positions |
+| Drag guesser against the practice judge, held-out outlines | 2.1 % median error, 9.7 % at the 90th percentile | 712 outlines; on free loops alone 3.5 % and 12.5 %; rank correlation 0.997 |
 | Browser solver against the Python solver | 1.5514 against 1.5513 | bare cargo, single precision on WebGPU |
 | Speed on a laptop graphics card (RTX 3050, 4 GB) | 746 million cell updates per second | 27 times the laptop's processor; first judge |
 | Speed on a Kaggle graphics card (Tesla T4) | 2,269 million cell updates per second | in batches of 16; second judge (the first: 2,455) |

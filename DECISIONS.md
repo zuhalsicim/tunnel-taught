@@ -1339,3 +1339,60 @@ What the attempts show:
 
 The sitting now has 91 lines: 70 scored attempts, one that ended without a score, and 20 lost ones. The
 answers and practice runs of the board did not change, because a lost attempt counts for neither.
+
+## 22. The drag guesser: a picture model that guesses before the tunnel runs
+
+The page measures a drawn shape in a few seconds, longer on a processor. A model that has learned from the
+tunnel can say roughly what will come out before the first step. How roughly is the question this entry
+answers.
+
+What was built (`school/train_guesser.py`):
+
+- **Input: a picture, not numbers of a shape family.** The build box of the standard tunnel drawn at 16
+  pixels per cargo diameter, 192 by 64 pixels, 1 where a pixel's centre lies in the outline or the cargo
+  (`school.picture`). Visitors draw anything, and the exam's designers write any outline, so the guesser
+  must not depend on how a shape was made. The rule is the tunnel's own even-odd rule, on a grid finer than
+  the practice judge's (16 against 12 cells per diameter).
+- **Model: five blocks of 3 x 3 convolution, ReLU and 2 x 2 max pooling (8, 16, 32, 32, 32 channels), then
+  32 hidden units.** 36,737 numbers, 147 KB as plain float32. It is trained on the logarithm of the drag,
+  since drags run from 1.1 to above 4 and an error of a few percent should weigh the same everywhere.
+- **Data: 7,349 outlines in the standard tunnel, made on Kaggle's two T4 cards** (`scripts/school_data.py
+  shapes`, 84 minutes together with the search of entry 20): 3,000 drawn at random from the shape family,
+  3,000 free loops drawn by a rule meant to look like a hand (5 to 64 vertices, a wobbly radius, stretched
+  and placed anywhere in the box), 800 tries of the long search of entry 10, and all 549 distinct outlines
+  that the designers of the exam had run. 7,068 of them gave a practice drag; 281 were refused or became
+  unstable and are left out. Every tenth outline (by its number) is held out and only measured; of the rest,
+  those whose number ends in 5 pick the epoch to keep (706), and 5,650 are learned from.
+- **In the page it is plain TypeScript** (`web/src/school.ts`), 121 lines, with no library.
+  `web/tests/school.test.ts` holds the page's picture and guess against Python's on 12 held-out outlines:
+  the same pixels, and guesses equal to four decimals. The same weights are exported as ONNX for anyone who
+  wants to run them elsewhere.
+
+What it measured, on the 712 held-out outlines (`results/school/guesser.json`):
+
+| Held-out outlines | Count | Median error | 90 % of errors below | Rank correlation |
+|---|---|---|---|---|
+| All, against the practice judge | 712 | 2.1 % | 9.7 % | 0.997 |
+| Outlines of the exam's designers | 53 | 1.2 % | 4.0 % | 0.979 |
+| Shape family, drawn at random | 280 | 2.3 % | 9.1 % | 0.997 |
+| Free loops | 299 | 3.5 % | 12.5 % | 0.992 |
+| Tries of the long search | 80 | 0.6 % | 1.7 % | 0.945 |
+| Against the official judge (97 of the family) | 97 | 3.5 % | 9.8 % | 0.996 |
+| The practice judge itself, against the official judge, same 97 | 97 | 2.9 % | 6.5 % | 0.999 |
+
+What the table says:
+
+- It ranks well and measures roughly. Over shapes that differ a lot it puts them in nearly the order the
+  tunnel does. Among the long search's tries, which all lie within a few percent of each other, its rank
+  correlation drops to 0.945: a close race needs the tunnel.
+- Its median error on the exam's designs, 1.2 %, is smaller than the spread of the practice judge between
+  grid positions for such shapes (3 to 6 %, entry 10). Below that the guesser cannot be checked by the judge
+  it learned from.
+- Against the official judge it is about as far off as the practice judge itself (3.5 against 2.9 % median).
+  Part of that is the practice judge's own offset, which the guesser learned along with the flow.
+- Free loops are the hardest, and they are what visitors draw. Their error is the one to quote for the page.
+
+What this does not cover: the guesser knows only the standard tunnel (one cargo, Reynolds number 100, no
+limits) and says nothing about other tasks. The official comparison has 97 shapes of one kind, because the
+held-out lines all fell to one card in the data run; a second set with every kind is in the training run of
+entry 20. And a guess is no score: the page always runs the tunnel and shows the guess only next to it.
