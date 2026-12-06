@@ -3,15 +3,15 @@
   python scripts/score_exam.py attempts/gpt-6.2-sol-kaggle.jsonl >> results/exam/gpt-6.2-sol-kaggle.jsonl
 
 The lines that come in are those of kaggle/attempt.py, the lines that go out are those of run_exam.py.
-Every attempt is first run again here from its replies alone (`exam.replay`). It is scored only if this
-machine tells the designer word for word what the other machine told it. An attempt that fails this is
-named on the terminal and becomes a lost attempt: its line says where the two machines differ and keeps
-the turns as they were sat there under "unfinished".
+Every attempt is first run again here from its replies alone (`exam.replay`), on the kind of device it
+was sat on. It is scored only if this machine tells the designer word for word what the other machine
+told it. An attempt that fails this is named on the terminal and becomes a lost attempt: its line says
+where the two machines differ and keeps the turns as they were sat there under "unfinished". The
+official score is then measured on this machine's default device, as for every other route.
 
-"seconds" is the designer's thinking there and the tunnel's runs here together, so a slow tunnel on the
-other machine does not count as the designer's time. What that machine reported about itself is kept
-under "sat", and with it the drag it measured for each answer, since the turns of a scored line hold
-what this machine measured.
+"seconds" is the designer's thinking there and the official runs here together. The practice runs are
+in neither: they were the other machine's time, and their replay is this script's. What that machine
+reported about itself is kept under "sat".
 """
 import argparse
 import json
@@ -38,16 +38,15 @@ if __name__ == "__main__":
             lost = {key: line[key] for key in ("ok", "error", "unfinished") if key in line}
             print(json.dumps({**head, "seconds": thinking, **lost, "sat": sat}), flush=True)
             continue
-        start = time.perf_counter()
-        try:
-            again = exam.replay(tasks[line["task"]], line)
+        try:  # the lines of the first run do not name their device; it was a processor
+            again = exam.replay(tasks[line["task"]], line, device=sat.get("device", "cpu"))
         except ValueError as error:
             print(f"{head['designer']}, task {head['task']}, attempt {head['attempt']}: turned away. {error}",
                   file=sys.stderr, flush=True)
             lost = {"ok": False, "error": f"not confirmed at home: {error}", "unfinished": line["turns"]}
             print(json.dumps({**head, "seconds": thinking, **lost, "sat": sat}), flush=True)
             continue
+        start = time.perf_counter()
         result = exam.score(tasks[line["task"]], again)
         seconds = round(thinking + time.perf_counter() - start, 1)
-        there = [turn["result"]["drag"] if turn["result"] and turn["result"]["ok"] else None for turn in line["turns"]]
-        print(json.dumps({**head, "seconds": seconds, **result, "sat": {**sat, "drags": there}}), flush=True)
+        print(json.dumps({**head, "seconds": seconds, **result, "sat": sat}), flush=True)

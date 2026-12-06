@@ -22,6 +22,7 @@ from tunnel_taught import exam  # noqa: E402
 from tunnel_taught.tasks import Task  # noqa: E402
 
 wp.config.log_level = wp.LOG_WARNING  # the line of the attempt is all this script prints
+DEVICE = "cpu"  # the notebook has no graphics card; the line names the device, and home replays on the same
 
 
 def board_name(model: str) -> str:
@@ -53,13 +54,13 @@ def attempt(llm, number: int) -> dict:
     # One chat per attempt: the model sees the paper, its own answers and the feedback, and nothing else.
     with kbench.chats.new(f"attempt {number}") as chat:
         try:
-            outcome = exam.practise(Task(), designer, device="cpu", turns=turns)
+            outcome = exam.practise(Task(), designer, device=DEVICE, turns=turns)
         except Exception as error:  # whatever the proxy's client raises; the line names it
             # No "turns" in this line, so the board counts the attempt as lost.
             outcome = {"ok": False, "error": f"{type(error).__name__}: {error}",
                        "unfinished": [asdict(turn) for turn in turns]}
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, check=True, capture_output=True, text=True)
-    sat = {"where": "Kaggle Benchmarks", "model": llm.model, "commit": commit.stdout.strip(),
+    sat = {"where": "Kaggle Benchmarks", "device": DEVICE, "model": llm.model, "commit": commit.stdout.strip(),
            "thinking_seconds": round(thinking, 1), "input_tokens": chat.usage.input_tokens,
            "output_tokens": chat.usage.output_tokens, "nanodollars": chat.usage.total_cost_nanodollars,
            "python": platform.python_version(), "numpy": np.__version__, "warp": wp.__version__}

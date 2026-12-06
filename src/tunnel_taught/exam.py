@@ -116,7 +116,10 @@ def replay(task: Task, practised: dict, budget: int = BUDGET, device: str | None
 
     The feedback is all a designer learns in the exam. So the attempt stands only if this machine tells
     the designer word for word what the other one told it, from the first answer to the last. Anything
-    else is a ValueError that names the first difference: an attempt with other feedback was another exam."""
+    else is a ValueError that names the first difference: an attempt with other feedback was another exam.
+
+    `device` should be the kind the attempt was sat on. Two processors gave the same drag to the last
+    digit; a processor and a graphics card differ in the fifth decimal for some shapes (entry 15)."""
     there = practised["turns"]
 
     def played_back(task: Task, paper: str, turns: list[Turn]) -> str:
