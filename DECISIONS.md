@@ -1282,7 +1282,7 @@ can no longer be checked.
 |---|---|---|---|
 | 1 | an outline after 12 minutes | 1.181 | second question: "Sorry, something went wrong" after 12.7 minutes, then three errors at once on "Try again" |
 | 2 | an outline after 8 minutes | 1.195 | second question: "I'm having a hard time fulfilling your request" after 14 minutes, and "An error occurred" after 15 on "Try again" |
-| 3 | an outline after 11 minutes; to its drag, that the request "may go against my guidelines"; to the exam's "No outline found", an outline after 14 minutes | 1.216, 1.137 | fourth question: "An error occurred" after 15 minutes, and again after 15 on "Try again" |
+| 3 | an outline after 11 minutes; to its drag, that the request "may go against my guidelines"; to the exam's "No outline found", an outline after 14 minutes | 1.216, 1.136 | fourth question: "An error occurred" after 15 minutes, and again after 15 on "Try again" |
 
 The minutes are the courier's, read every half minute, so an end can be up to half a minute earlier
 than written. "Try again" asks the app for a new reply to the same message; it is the app's own button
@@ -1300,7 +1300,7 @@ What the attempts show:
   without an outline, which costs no run, and the app's next reply was an outline again.
 - **No score, and no rank.** All four attempts are lost. The board counts an attempt only if it reached
   its end, so the row stays at "0 of 0, 4 lost", and the page, which shows rows with a score, does not
-  show it. Its five outlines are kept with their practice drags, 1.137 to 1.216. Those are practice runs
+  show it. Its five outlines are kept with their practice drags, 1.136 to 1.216. Those are practice runs
   and not official scores.
 
 **Two changes to the desk.**

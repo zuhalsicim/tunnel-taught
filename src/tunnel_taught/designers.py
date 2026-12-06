@@ -92,12 +92,15 @@ def stopped(stop: Path) -> None:
     if status is None:
         return
     try:
-        with stop.open("rb") as file:
-            if not os.path.samestat(status, os.fstat(file.fileno())):
-                return
-            reason = file.read(STOP_BYTES).decode("utf-8", errors="replace").strip()
-    except FileNotFoundError:  # taken away between the look and the read
+        # Without blocking: a named pipe put under the name between the look and the open would otherwise
+        # hold the exam at this line, and with it the record of the attempt and every later attempt.
+        handle = os.open(stop, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0))
+    except FileNotFoundError:  # taken away between the look and the open
         return
+    with os.fdopen(handle, "rb") as file:
+        if not os.path.samestat(status, os.fstat(file.fileno())):
+            return
+        reason = file.read(STOP_BYTES).decode("utf-8", errors="replace").strip()
     raise Stopped(f"stopped at the desk: {reason}")
 
 

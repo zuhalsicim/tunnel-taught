@@ -223,7 +223,7 @@ what the second judge changed, and entry 18 why the Gemini app has no score. The
   (1.360 and 1.287). The ten designers above both were given nothing to search or calculate with
   ([entry 14](DECISIONS.md#14-a-fourth-route-the-chat-window-of-a-provider)).
 - One app could not finish the exam. The Gemini app sat four times in its setting "4 Carbon" and gave
-  five outlines, with practice drags from 1.137 to 1.216. Twice it replied to the exam's feedback that the
+  five outlines, with practice drags from 1.136 to 1.216. Twice it replied to the exam's feedback that the
   request would go against its guidelines. Six times a reply ended in an error message of the app after
   13 to 15 minutes of thinking, and every reply that arrived came within 14. All four attempts are on
   file as lost, with their answers
