@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 REVISION = "teach"  # a branch, a tag or a commit; the first line printed names the commit
-REPO = Path("tunnel-taught")
+REPO = Path("/tmp/tunnel-taught")  # outside the output folder, which keeps only what is made here
 OUT = Path("/kaggle/working/school")
 
 subprocess.run(["git", "clone", "--quiet", "https://github.com/zuhalsicim/tunnel-taught", str(REPO)], check=True)
