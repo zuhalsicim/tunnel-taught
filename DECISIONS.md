@@ -1218,3 +1218,42 @@ second is the practice judge of today on the same outline.
   left as it is on purpose: the cargo's circles are not tested against links between two fluid cells,
   and such a link goes at most 0.11 of a cell into a circle (#19 above).
 - At 12 cells a small change of a thin tail now moves the drag less smoothly than before (check c above).
+
+## 17. The official desk: the official judge as a web service
+
+The page in the browser is the practice judge. Until now an official score needed this repository, Python
+and a graphics card. `space/` is a small Gradio app on Hugging Face Spaces that takes one outline as JSON
+and answers with what `judge.official` returns: the mean drag over the four grid positions, the spread and
+the four drags, or the reason it gives none
+([tunnel-taught-desk](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk)).
+
+- **ZeroGPU, not a rented card.** A Space with ZeroGPU borrows a card for the length of one call and
+  costs nothing on top of the account's plan. A card that waits for visitors all day would cost money for
+  nothing; a score takes about three seconds of card time.
+- **Warp is imported only inside the call.** The web process of such a Space has no card. The card is
+  lent to a worker process that is forked from it, inside the function marked `spaces.GPU`. A CUDA context
+  made in the web process would not survive the fork, so `warp` and the judge are imported there and
+  nowhere else.
+- **The rule check comes first.** `geometry.check` runs in the web process, so an outline the exam
+  refuses gets its reason without asking for a card.
+- **One commit.** The package is installed from a fixed commit of this repository
+  (`space/requirements.txt`), with the versions of numpy and warp that `uv.lock` has at that commit. A
+  score names the code that gave it.
+- **One call at a time.** Two workers that compile the tunnel's kernel at once would write to the same
+  cache folder.
+
+Measured on 6 December 2026 on the card ZeroGPU lent, a slice of an NVIDIA RTX PRO 6000 Blackwell: the
+bare cargo 1.5089 with its four positions 1.5128, 1.4906, 1.5221 and 1.5099, and Claude Fable's design of
+the first trial 1.1054 with 1.1082, 1.1004, 1.1071 and 1.1058. Both are the numbers of
+`results/trial_official.json` at four decimals. That makes four cards, of four generations, that give the
+recorded official scores. A call takes about five seconds; the first after a quiet hour takes longer,
+because the Space has to wake up.
+
+The page has a button "Copy outline". It copies the shape on show as JSON, in the form the desk reads.
+The outline of a board row is rounded to four decimals in `web/src/data/exam.json`, so its official score
+at the desk could differ from the board in the fourth decimal. Claude Fable's row reads 1.1053 there, as
+on the board.
+
+What the desk does not do: it scores the first task only, it keeps no record of what was sent, and a
+Hugging Face limits the card time of each visitor per day, and more tightly for visitors who are not
+signed in.

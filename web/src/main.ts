@@ -28,6 +28,7 @@ const shapeLabel = byId("who", HTMLElement);
 const dragNumber = byId("drag", HTMLElement);
 const statusLine = byId("status", HTMLElement);
 const modeButton = byId("mode", HTMLButtonElement);
+const copyButton = byId("copy", HTMLButtonElement);
 const boardBody = byId("board", HTMLElement);
 
 const ctx = context2d(viewCanvas);
@@ -85,6 +86,9 @@ function load(outline: Outline | null, name: string): void {
   shape = outline;
   label = name;
   tunnel.setShape(outline);
+  // The bare cargo has no outline to copy.
+  copyButton.disabled = outline === null;
+  copyButton.textContent = "Copy outline";
   shapeLabel.textContent = name;
   dragNumber.textContent = "–";
   statusLine.textContent = "measuring";
@@ -147,6 +151,14 @@ byId("clear", HTMLButtonElement).addEventListener("click", () => {
   load(null, "Bare cargo");
 });
 byId("again", HTMLButtonElement).addEventListener("click", () => load(shape, label));
+// The official desk reads the outline as JSON: [[x, y], ...] in cargo diameters, as the tunnel has it.
+copyButton.addEventListener("click", () => {
+  if (!shape) return;
+  navigator.clipboard.writeText(JSON.stringify(shape)).then(
+    () => { copyButton.textContent = "Copied"; },
+    () => { copyButton.textContent = "Copy failed"; },
+  );
+});
 modeButton.addEventListener("click", () => {
   showSpeed = !showSpeed;
   modeButton.setAttribute("aria-pressed", String(showSpeed));

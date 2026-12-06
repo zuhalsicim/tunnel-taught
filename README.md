@@ -19,6 +19,11 @@ draw a body and read its drag a few seconds later.
   published cylinder benchmark and gives the same score for the same shape on any batch size.
 - **The tunnel in the browser** (`web`). The same method in TypeScript and WGSL on WebGPU, with a
   fallback that needs no graphics card. Draw a shape and get its drag in a few seconds.
+- **The official desk** (`space/`). The official judge as a web service on a free graphics card at
+  Hugging Face: [tunnel-taught-desk](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk).
+  Paste an outline and get the official score in about five seconds; the page's "Copy outline" button
+  gives an outline in the form the desk takes. It gives the recorded numbers to the last digit: the bare
+  cargo 1.5089, Claude Fable's trial design 1.1054.
 - **Two judges** (`src/tunnel_taught/judge.py`). One run depends a little on where the body sits on
   the grid. The practice judge is one quick run. The official judge is the mean over four grid
   positions on a finer grid with curved walls, and it comes with its spread. Where the four differ by
@@ -294,6 +299,13 @@ The browser tunnel, with Node 24:
     cd web
     npm ci
     npm run dev
+
+A score from the official desk, with nothing installed but `gradio_client`:
+
+    from gradio_client import Client
+
+    desk = Client("ZuhalSicim/tunnel-taught-desk")
+    print(desk.predict("[[-1.0, 0.1], [0.1, 0.45], [4.0, 0.0], [0.1, -0.45]]", api_name="/score"))
 
 A score from Python:
 
