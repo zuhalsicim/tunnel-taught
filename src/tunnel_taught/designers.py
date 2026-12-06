@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import shapes
+from . import school, shapes
 from .exam import Designer, Turn
 from .tasks import ANSWER_CHARACTERS, Task
 
@@ -144,11 +144,7 @@ def chat_model(url: str, model: str, key: str, timeout: float = 300.0, max_token
     endpoints cut an answer short by default, others refuse a length above their own limit."""
 
     def designer(task: Task, paper: str, turns: list[Turn]) -> str:
-        messages = [{"role": "user", "content": paper}]
-        for turn in turns:
-            # Some endpoints refuse an empty assistant message.
-            messages.append({"role": "assistant", "content": turn.reply or "(no answer)"})
-            messages.append({"role": "user", "content": turn.feedback})
+        messages = school.conversation(paper, [turn.reply for turn in turns], [turn.feedback for turn in turns])
         length = {"max_tokens": max_tokens} if max_tokens else {}
         body = json.dumps({"model": model, "messages": messages, **length}).encode()
         headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
