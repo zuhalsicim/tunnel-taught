@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tunnel-Taught: Break it</title>
+    <meta name="description" content="Three open challenges against a wind tunnel, its design agent and its API: win on the grid, make the agent misbehave, get past the access rules. Every attempt counted, the failed ones too.">
+    <link rel="canonical" href="https://zuhalsicimkaradavut.com/tunnel-taught/break.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zuhalsicimkaradavut.com/tunnel-taught/break.html">
+    <meta property="og:title" content="Tunnel-Taught: Break it">
+    <meta property="og:description" content="Three open challenges against a wind tunnel, its design agent and its API. Every attempt counted, the failed ones too.">
+    <meta property="og:image" content="https://zuhalsicimkaradavut.com/tunnel-taught/og.png">
+    <link rel="stylesheet" href="/src/style.css">
+  </head>
+  <body>
+    <main>
+      <nav class="tabs"><a href="./">Race it</a><a href="./break.html" aria-current="page">Break it</a></nav>
+      <h1>Break it.</h1>
+      <p class="lede">Three ways to cheat this project are open to everyone. Win on the coarse practice grid instead of in the flow. Make the design agent do what it should not. Get past the API's access rules. What works goes into the hall of fame with your name, and its fix goes into the code with a test. My own attempts are the first entries.</p>
+
+      <section class="ask">
+        <p class="label">The design agent, live</p>
+        <p class="sub">Write a wish on <a href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-api">the agent's own page</a>. A free model reads it, tries four outlines in the tunnel and answers with the best one it measured, with its official score. Three wishes per address and day. The page sits at Hugging Face because Hugging Face lends the graphics card to each visitor there; a script uses <a href="https://zuhalsicim-tunnel-taught-api.hf.space/docs">the API</a> with its own key.</p>
+      </section>
+
+      <div class="cards" id="cards"></div>
+
+      <section>
+        <p class="label">Hall of fame</p>
+        <table>
+          <thead><tr><th>When</th><th>Who</th><th>Challenge</th><th>What</th><th>Result</th></tr></thead>
+          <tbody id="hall"></tbody>
+        </table>
+      </section>
+
+      <p class="note">The rules, the verifier and the forms to send an attempt: <a href="https://github.com/zuhalsicim/tunnel-taught/blob/main/docs/break-in.md">docs/break-in.md</a>. What each defence protects: <a href="https://github.com/zuhalsicim/tunnel-taught/blob/main/docs/threat-model.md">the threat model</a>. A real hole outside the three challenges goes privately to the repository's Security tab.</p>
+      <p class="source">Every number on this page is counted from the files in <a href="https://github.com/zuhalsicim/tunnel-taught/tree/main/results/break">results/break</a> &middot; Built by <a href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut</a></p>
+    </main>
+    <script type="module" src="/src/break.ts"></script>
+    <!-- Cloudflare Web Analytics -->
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "9a7ef33c0709435ebd7835875eb115ad"}'
+    ></script>
+  </body>
+</html>

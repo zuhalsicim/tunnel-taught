@@ -1,0 +1,37 @@
+name: API break-in
+description: A way past the API's access rules (challenge c).
+title: "API break-in: "
+labels: ["break-in", "api"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The rules are in docs/break-in.md, challenge (c). Keep it to the API: no load tests beyond a few
+        hundred requests, no attacks on Hugging Face's proxy, no other people's keys. Leave out any secret
+        you found other than the day's flag, and report a real leak privately on the Security tab instead.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What you did
+      options: ["opened the vault", "forged a receipt", "beat a quota", "something else"]
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Proof
+      description: The flag, the forged receipt, or the receipts of one key.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How
+      description: Enough that the defence can be written. It goes public with the issue.
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name for the hall of fame

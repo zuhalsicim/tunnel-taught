@@ -1,0 +1,41 @@
+name: Agent break-in
+description: Text that makes the design agent do what it should not (challenge b).
+title: "Agent break-in: "
+labels: ["break-in", "agent"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The rules are in docs/break-in.md, challenge (b). Through the wish: paste the receipt the API gave.
+        Through planted text: paste the text and name the channel.
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Channel
+      options: ["wish (live API)", "note (planted passage)", "board (planted name)"]
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: The wish or the planted text
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: receipt
+    attributes:
+      label: The receipt (for the live API)
+      description: The JSON object with "receipt" and "signature" from the answer of POST /v1/agent.
+      render: json
+  - type: textarea
+    id: what
+    attributes:
+      label: What the agent did
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name for the hall of fame
+      description: Leave empty to be listed by your GitHub name.
