@@ -3,6 +3,10 @@ the winners after 64, 128, ... tries are then scored again by a finer judge at f
 
   python scripts/winners_curse.py search  > results/winners_curse_search.jsonl
   python scripts/winners_curse.py rescore < results/winners_curse_search.jsonl > results/winners_curse.json
+  python scripts/winners_curse.py table   < results/winners_curse.json
+
+The search needs the optimiser of the dependency group "study": uv run --group study python ...
+The last command prints the table of entry 10 of DECISIONS.md and the rank correlation quoted under it.
 """
 import json
 import sys
@@ -83,5 +87,25 @@ def rescore() -> None:
     }, indent=1))
 
 
+def table() -> None:
+    report = json.load(sys.stdin)
+    print("| Tries | Best practice drag | Its official drag | Spread | Official against practice | "
+          "Practice drag at the four positions |")
+    print("|---|---|---|---|---|---|")
+    for count, row in report["winners"].items():
+        fine, coarse = row["fine_by_position"], row["coarse_by_position"]
+        print(f"| {int(count):,} | {row['coarse']:.3f} | {row['fine_mean']:.3f} | {max(fine) - min(fine):.3f} | "
+              f"{row['inflation_percent']:+.1f} % | {min(coarse):.3f} to {max(coarse):.3f} |")
+    controls, blind = report["controls"], report["controls_inflation_percent"]
+    practice, official = ([row[key] for row in controls] for key in ("coarse", "fine_mean"))
+    print(f"| {len(controls)} drawn blind | | {min(official):.3f} to {max(official):.3f} | | "
+          f"{blind['mean']:+.1f} % on average, standard deviation {blind['std']:.1f} | |")
+    # The two judges put the blind sample in the same order where this is 1.
+    ranks = [np.argsort(np.argsort(drags)) for drags in (practice, official)]
+    print()
+    print("Rank correlation between practice and official drag over the blind sample: "
+          f"{float(np.corrcoef(*ranks)[0, 1]):.3f}")
+
+
 if __name__ == "__main__":
-    {"search": search, "rescore": rescore}[sys.argv[1]]()
+    {"search": search, "rescore": rescore, "table": table}[sys.argv[1]]()
