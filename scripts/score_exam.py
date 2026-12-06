@@ -9,6 +9,10 @@ told it. An attempt that fails this is named on the terminal and becomes a lost 
 where the two machines differ and keeps the turns as they were sat there under "unfinished". The
 official score is then measured on this machine's default device, as for every other route.
 
+A practice run takes about a minute on a processor, so the attempts of a file are run again side by
+side, one core each. Their official scores follow one at a time: side by side on one graphics card
+they stretch each other's seconds, and the seconds are part of the line.
+
 "seconds" is the designer's thinking there and the official runs here together. The practice runs are
 in neither: they were the other machine's time, and their replay is this script's. What that machine
 reported about itself is kept under "sat", and with it the drag it measured for each answer: the turns
@@ -19,12 +23,23 @@ import argparse
 import json
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from run_exam import exam_tasks  # noqa: E402
 
 from tunnel_taught import exam  # noqa: E402
+from tunnel_taught.tasks import Task  # noqa: E402
+
+
+def confirm(task: Task, line: dict) -> dict | str:
+    """The practice half of one attempt as this machine runs it, or the sentence that says where it differs."""
+    try:  # the lines of the first run do not name their device; it was a processor
+        return exam.replay(task, line, device=line.get("sat", {}).get("device", "cpu"))
+    except ValueError as error:
+        return str(error)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -32,6 +47,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     lines = [json.loads(line) for line in args.attempts.read_text(encoding="utf-8").splitlines() if line.strip()]
     tasks = exam_tasks(1 + max((line["task"] for line in lines), default=0))  # an empty file is no error
+    whole = [line for line in lines if "turns" in line]
+    with ProcessPoolExecutor() as pool:
+        replays = iter(list(pool.map(confirm, [tasks[line["task"]] for line in whole], whole)))
     for line in lines:
         head = {key: line[key] for key in ("designer", "task", "attempt")}
         sat = line.get("sat", {})
@@ -40,12 +58,11 @@ if __name__ == "__main__":
             lost = {key: line[key] for key in ("ok", "error", "unfinished") if key in line}
             print(json.dumps({**head, "seconds": thinking, **lost, "sat": sat}), flush=True)
             continue
-        try:  # the lines of the first run do not name their device; it was a processor
-            again = exam.replay(tasks[line["task"]], line, device=sat.get("device", "cpu"))
-        except ValueError as error:
-            print(f"{head['designer']}, task {head['task']}, attempt {head['attempt']}: turned away. {error}",
+        again = next(replays)
+        if isinstance(again, str):
+            print(f"{head['designer']}, task {head['task']}, attempt {head['attempt']}: turned away. {again}",
                   file=sys.stderr, flush=True)
-            lost = {"ok": False, "error": f"not confirmed at home: {error}", "unfinished": line["turns"]}
+            lost = {"ok": False, "error": f"not confirmed at home: {again}", "unfinished": line["turns"]}
             print(json.dumps({**head, "seconds": thinking, **lost, "sat": sat}), flush=True)
             continue
         start = time.perf_counter()
