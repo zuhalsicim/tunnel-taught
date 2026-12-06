@@ -531,7 +531,8 @@ every attempt that was started it is in the files: `gemini-4-carbon-chat.jsonl` 
 replies under `unfinished`. The exam was stopped by hand before it could write that line, so the line
 was written afterwards from the desk's files: the two replies as they stand there, and the practice run
 of the first measured again, which gave the 1.2098 the app had been told. Every web tool was switched
-off in the app's menu, and the window still showed a web search while it worked on the paper.
+off in the app's menu, and the window still showed a web search while it worked on the paper. Three
+more attempts followed that afternoon, and none finished either (entry 18).
 
 **Answers of a lost attempt were not kept.** Gemini 4 Hydrogen had given four answers in its second
 attempt and one in its third when the endpoint refused the next request. The exam wrote the turns of an
@@ -1257,3 +1258,64 @@ on the board.
 What the desk does not do: it scores the first task only, it keeps no record of what was sent, and a
 Hugging Face limits the card time of each visitor per day, and more tightly for visitors who are not
 signed in.
+
+## 18. The Gemini app sat again, and did not finish
+
+Entry 14 left the Gemini app with one lost attempt. On the afternoon of 6 December it sat three more
+times, by the same route: `scripts/run_exam.py` with `--desk`, and a courier that pasted each question
+into the app, compared the paste with what the window showed, waited, and wrote the reply unchanged into
+the answer file. Every attempt was a temporary chat of its own, which the app keeps out of its history.
+
+**The setting.** The picker read "Code & complex work, 4 Carbon", with the thinking level "High", the
+highest of three. In the app's menu every tool was off: Search Google, Create image, Create video and
+Create music were unticked, and none of Canvas, Deep research or Guided learning was chosen.
+
+**What the window still showed.** While the app thought, a line above the reply named what it was doing.
+In every attempt that line read "Web wird durchsucht", searching the web, during the first reply and
+again during later ones. The lines around it spoke of drag at low Reynolds numbers in general: elliptic
+cylinders, splitter plates, thick airfoils, blockage in a channel. None named this repository or its
+page. No list of sources stayed under a reply, no panel of the thinking could be opened afterwards, and
+nothing on the screen showed code being run. Temporary chats cannot be opened again, so what was read
+can no longer be checked.
+
+| Attempt | What the app answered | Practice runs | How it ended |
+|---|---|---|---|
+| 1 | an outline after 12 minutes | 1.181 | second question: "Sorry, something went wrong" after 12.7 minutes, then three errors at once on "Try again" |
+| 2 | an outline after 8 minutes | 1.195 | second question: "I'm having a hard time fulfilling your request" after 14 minutes, and "An error occurred" after 15 on "Try again" |
+| 3 | an outline after 11 minutes; to its drag, that the request "may go against my guidelines"; to the exam's "No outline found", an outline after 14 minutes | 1.216, 1.137 | fourth question: "An error occurred" after 15 minutes, and again after 15 on "Try again" |
+
+The minutes are the courier's, read every half minute, so an end can be up to half a minute earlier
+than written. "Try again" asks the app for a new reply to the same message; it is the app's own button
+and was used at most once a question in attempts 2 and 3, because the app's errors are no replies of the
+model and the exam was not told about them.
+
+What the attempts show:
+
+- **The app has a limit near a quarter of an hour.** With the first attempt of entry 14 there are now six
+  replies that ended in an error message after 13 to 15 minutes of thinking, and every reply that arrived
+  came within 14. In this setting the model thinks for that long on most questions after the first, so
+  no attempt came near its eighth run. The limit is what the screen showed. The app does not name one.
+- **The refusals are rare and not fixed.** Twice in four attempts the app answered the exam's feedback
+  with a refusal on its guidelines. In attempt 3 the exam refused that reply as it refuses every reply
+  without an outline, which costs no run, and the app's next reply was an outline again.
+- **No score, and no rank.** All four attempts are lost. The board counts an attempt only if it reached
+  its end, so the row stays at "0 of 0, 4 lost", and the page, which shows rows with a score, does not
+  show it. Its five outlines are kept with their practice drags, 1.137 to 1.216. Those are practice runs
+  and not official scores.
+
+**Two changes to the desk.**
+
+- **`--practice-device`.** The laptop's graphics card was busy with another program, so the practice
+  runs went to the processor (`--practice-device cpu`). The official judge stayed on the card, as on every
+  route (entry 15): on the processor it had not finished the bare cargo alone after twenty minutes. A
+  line sat this way names the device of its practice runs (`practice_device`), because a processor and a
+  card can differ in the fifth decimal (entry 15).
+- **`stopped.txt`.** A desk could only answer, so an attempt that the app broke off had to be stopped by
+  hand, and its line written afterwards from the desk's files, as for attempt 0 and, here, attempt 1. Now
+  a plain file `stopped.txt` on the desk, holding the reason, ends the wait for an answer. The exam then
+  writes the lost line itself, with its own clock and with what was answered under `unfinished`. Attempts
+  2 and 3 ended that way. Like an answer, the file counts only as a plain file with one name
+  (`designers.stopped`, with two tests).
+
+The sitting now has 91 lines: 70 scored attempts, one that ended without a score, and 20 lost ones. The
+answers and practice runs of the board did not change, because a lost attempt counts for neither.

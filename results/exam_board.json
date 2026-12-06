@@ -387,7 +387,7 @@
    "designer": "gemini-4-carbon-chat",
    "attempts": 0,
    "scored": 0,
-   "lost": 1
+   "lost": 4
   },
   {
    "designer": "gpt-6.2-astra-kaggle",

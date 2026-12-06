@@ -152,10 +152,10 @@ rows, four Claude models as agents at a desk of files, one provider's app that a
 window, and a blind random search. A row is a model as one route served it, so gpt-oss-120b has three
 rows, Gemini 3.8 Flash and Gemini 4 Hydrogen two each, and Grok 4.7 and three Claude models stand once
 over an endpoint and once in the app or at the desk. Most had one to three attempts, Command A+ five, the
-blind search ten. Six more have no score. Qwen 3.8 27B never answered. The Gemini app left its one attempt
-after the first run. None of the sixteen outlines of GPT-5.4 nano gave a number. Kaggle's proxy turned
-two requests away before a model was asked (GPT-6.2 Astra and Kimi K3.1 Pro). And the one outline Llama 4
-Scout was scored for is a line without thickness, which the rules now refuse.
+blind search ten. Six more have no score. Qwen 3.8 27B never answered. The Gemini app broke off all four
+of its attempts before the eighth run. None of the sixteen outlines of GPT-5.4 nano gave a number.
+Kaggle's proxy turned two requests away before a model was asked (GPT-6.2 Astra and Kimi K3.1 Pro). And
+the one outline Llama 4 Scout was scored for is a line without thickness, which the rules now refuse.
 
 | Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | Refused answers | Minutes |
 |---|---|---|---|---|---|---|---|---|
@@ -187,15 +187,15 @@ Scout was scored for is a line without thickness, which the rules now refuse.
 | llama-3.3-70b | 1 of 3 | 1.476 | 1.476 | 1.476 | 2 % | 1.88 to 1.44 | 4.7 | 2 |
 | gpt-5.4-nano-2026-03-17-kaggle | 0 of 1 | | | | | | | |
 | llama-4-scout | 0 of 1, 2 lost | | | | | | | |
-| gemini-4-carbon-chat | 0 of 0, 1 lost | | | | | | | |
+| gemini-4-carbon-chat | 0 of 0, 4 lost | | | | | | | |
 | gpt-6.2-astra-kaggle | 0 of 0, 1 lost | | | | | | | |
 | kimi-k3.1-pro-kaggle | 0 of 0, 1 lost | | | | | | | |
 | qwen-3.8-27b | 0 of 0, 3 lost | | | | | | | |
 
 The drags are official scores of the second judge, and the bare cargo has 1.509. "First run to best run"
 is what the designers were told in the sitting, by the first practice judge. `DECISIONS.md`, entry 12,
-explains every column and three routes into the exam, entry 14 a fourth, entry 15 a fifth, and entry 16
-what the second judge changed. The routes are not equal.
+explains every column and three routes into the exam, entry 14 a fourth, entry 15 a fifth, entry 16
+what the second judge changed, and entry 18 why the Gemini app has no score. The routes are not equal.
 
 - Claude Fable scored 1.1042, 1.1053 and 1.1054. Each of its attempts is below every attempt of everybody
   else. It had eight practice runs per attempt; the optimiser of the second finding passed that level
@@ -222,9 +222,12 @@ what the second judge changed. The routes are not equal.
   without the app and 1.176 with it, and each has one attempt worse than the median of the blind search
   (1.360 and 1.287). The ten designers above both were given nothing to search or calculate with
   ([entry 14](DECISIONS.md#14-a-fourth-route-the-chat-window-of-a-provider)).
-- One app left the exam. The Gemini app gave one outline. The exam's next message was that outline's
-  drag, area and length and the number of runs left, and the app replied that the request would go
-  against its guidelines. Its one attempt is on file as lost (entry 14).
+- One app could not finish the exam. The Gemini app sat four times in its setting "4 Carbon" and gave
+  five outlines, with practice drags from 1.137 to 1.216. Twice it replied to the exam's feedback that the
+  request would go against its guidelines. Six times a reply ended in an error message of the app after
+  13 to 15 minutes of thinking, and every reply that arrived came within 14. All four attempts are on
+  file as lost, with their answers
+  ([entry 18](DECISIONS.md#18-the-gemini-app-sat-again-and-did-not-finish)).
 - The same model scored differently by route. gpt-oss-120b has a median of 1.365 from one host and 1.220
   from another, with blind search in between, and 1.322 in its one attempt on Kaggle. Gemini 3.8 Flash
   scored 1.151 and 1.166 at its maker's endpoint and 1.141 on Kaggle, Gemini 4 Hydrogen 1.160 at its
