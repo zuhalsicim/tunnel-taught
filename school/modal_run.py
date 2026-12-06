@@ -28,6 +28,12 @@ def train(revision: str, steps: int, hours: float, smoke: bool):
     subprocess.run(["git", "clone", "--quiet", "https://github.com/zuhalsicim/tunnel-taught", str(repo)], check=True)
     subprocess.run(["git", "checkout", "--quiet", revision], cwd=repo, check=True)
     run = {"cwd": repo, "check": True}
+    out.mkdir()
+    # Official scores of the drag guesser's held-out shapes, every kind, on the same card beside the training.
+    shapes = " ".join(str(f) for f in sorted((repo / "results" / "school").glob("shapes-*.jsonl")))
+    judging = subprocess.Popen(f"cat {shapes} | {sys.executable} scripts/school_data.py official "
+                               f"--limit {12 if smoke else 240} --device cuda:0 > {out}/official-mixed.jsonl",
+                               shell=True, cwd=repo)
     # One card for the language model and the tunnel. bfloat16, which a T4 does not have.
     card = ["--lm", "cuda:0", "--tunnel", "cuda:0"]
     short = ["--smoke"] if smoke else []
@@ -40,6 +46,7 @@ def train(revision: str, steps: int, hours: float, smoke: bool):
         with (out / "attempts" / f"{name}.jsonl").open("w") as lines:
             subprocess.run([sys.executable, "school/sit_exam.py", str(model), name, "--attempts", attempts,
                             "--dtype", "bfloat16", *card], stdout=lines, **run)
+    judging.wait()
     trackio = Path.home() / ".cache" / "huggingface" / "trackio"
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w") as tar:
