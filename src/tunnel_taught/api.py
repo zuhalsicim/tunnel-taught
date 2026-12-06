@@ -245,7 +245,9 @@ def create(
 
     @app.get("/v1/whoami")
     def whoami(request: Request) -> dict:
-        return {"address": client_address(request, trusted_hops)}
+        forwarded = request.headers.get("x-forwarded-for", "")
+        return {"address": client_address(request, trusted_hops), "forwarded_entries": len(forwarded.split(","))
+                if forwarded else 0}
 
     @app.post("/v1/keys")
     def new_key(request: Request) -> dict:

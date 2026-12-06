@@ -1,0 +1,10 @@
+# The package at one commit of the public repository, so every answer names the code that gave it.
+tunnel-taught @ git+https://github.com/zuhalsicim/tunnel-taught@c13b07dca765e72211e5d47b73cc05dcc29af774
+# The versions in uv.lock at that commit. pip does not read the lock file and would take the newest.
+numpy==2.5.5
+warp-lang==1.20.0
+fastapi==0.165.2
+uvicorn==0.55.0
+cryptography==51.0.1
+pydantic==2.14.4
+opentelemetry-sdk==1.46.1
