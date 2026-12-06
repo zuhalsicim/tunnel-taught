@@ -31,13 +31,14 @@ def train(revision: str, steps: int, hours: float, smoke: bool):
     # One card for the language model and the tunnel. bfloat16, which a T4 does not have.
     card = ["--lm", "cuda:0", "--tunnel", "cuda:0"]
     short = ["--smoke"] if smoke else []
+    attempts = "1" if smoke else "10"
     subprocess.run([sys.executable, "school/train_designer.py", "--data", "results/school", "--out", str(out),
                     "--dtype", "bfloat16", "--steps", str(steps), "--hours", str(hours), *card, *short], **run)
     (out / "attempts").mkdir(exist_ok=True)
     for model, name in (("LiquidAI/LFM3-1.7B", "lfm3-1.7b"), (out / "sft-model", "lfm3-1.7b-sft"),
                         (out / "model", "lfm3-1.7b-grpo")):
         with (out / "attempts" / f"{name}.jsonl").open("w") as lines:
-            subprocess.run([sys.executable, "school/sit_exam.py", str(model), name, "--attempts", "1" if smoke else "10",
+            subprocess.run([sys.executable, "school/sit_exam.py", str(model), name, "--attempts", attempts,
                             "--dtype", "bfloat16", *card], stdout=lines, **run)
     trackio = Path.home() / ".cache" / "huggingface" / "trackio"
     buffer = io.BytesIO()
