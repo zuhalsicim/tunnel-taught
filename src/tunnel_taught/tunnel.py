@@ -206,15 +206,22 @@ def coefficients(
     return history[:, :, 0], history[:, :, 1], stable
 
 
-def score(cd: np.ndarray, cl: np.ndarray) -> dict:
-    """Mean drag over the second half of a run, over whole shedding periods when the wake sheds."""
-    start, stop = len(cd) // 2, len(cd)
+def window(cl: np.ndarray) -> tuple[int, int, float]:
+    """The steps a run is averaged over, first and one past the last, and half the swing of the lift there:
+    the second half of the run, cut to whole shedding periods when the wake sheds."""
+    start, stop = len(cl) // 2, len(cl)
     swing_signal = cl[start:] - cl[start:].mean()
     swing = float(swing_signal.max() - swing_signal.min()) / 2.0
     upward = np.nonzero((swing_signal[:-1] < 0) & (swing_signal[1:] >= 0))[0]
     if len(upward) > 3 and swing > 0.01:
         # Whole periods, so the result does not depend on where the run stops.
-        start, stop = start + upward[0], start + upward[-1]
+        start, stop = start + int(upward[0]), start + int(upward[-1])
+    return start, stop, swing
+
+
+def score(cd: np.ndarray, cl: np.ndarray) -> dict:
+    """Mean drag over the second half of a run, over whole shedding periods when the wake sheds."""
+    start, stop, swing = window(cl)
     return {"drag": float(cd[start:stop].mean()), "lift_mean": float(cl[start:stop].mean()), "lift_swing": swing}
 
 

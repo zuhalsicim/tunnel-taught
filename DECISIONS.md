@@ -591,9 +591,9 @@ So the laptop's processor ran three of Gemma's outlines, the two that differ and
 gave Kaggle's numbers to the ninth decimal each time (1.395403131, 1.486650146, 1.448762851), under
 another operating system, another Python and another numpy. The card gave its own number twice over.
 The difference is between a processor and a graphics card, not between Kaggle and home, and it is not
-noise. Why the two devices part on some outlines and not on others was not looked into. In the replay
-that followed, the laptop's processor measured all 24 practice runs of the sitting as Kaggle's had, to
-the last digit of the number (`sat.drags` next to the turns of each line).
+noise. Where it comes from is told below, under the fifth decimal. In the replay that followed, the
+laptop's processor measured all 24 practice runs of the sitting as Kaggle's had, to the last digit of
+the number (`sat.drags` next to the turns of each line).
 
 The replay therefore runs on the device the attempt was sat on, which the line names, and the rule
 stays word for word. On the laptop's processor a practice run takes about a minute, and an outline
@@ -602,16 +602,80 @@ minutes, and the attempt without a score took longest, with fifteen such outline
 `scripts/score_exam.py` runs the replays of a file side by side, one core each, and the official
 scores after them one at a time. Side by side on the laptop's card, three official scores had taken
 168 seconds each. One after another they took 62, 31 and 32, and those seconds are part of a line.
-The official score is measured on the card, as on every other route.
-What this route's designer practised against is a processor's tunnel, whose drag can differ from the
-card's in the fifth decimal. The official judge's own spread between grid positions was 0.004 to 0.014
-for these three rows, sixty to two hundred times that.
+
+The official score is measured on the card, as on every other route. What this route's designer
+practised against is a processor's tunnel, whose drag can differ from the card's in the fifth decimal.
+The official judge's own spread between grid positions was 0.004 to 0.014 for these three rows, sixty
+to two hundred times that.
 
 The rows say little yet. Gemini 3.8 Flash came in third of nineteen with its one attempt on Kaggle,
 1.141, and had 1.150 and 1.165 at its maker's endpoint. gpt-oss-120b now has three hosts and three
 levels: a median of 1.207, a median of 1.342, and 1.316 in its one attempt here. One attempt ranks a
 shape and not a designer (entry 12). With these four lines the sitting has 70: 54 scored attempts,
 one that ended without a valid outline and 15 lost ones.
+
+**Where the fifth decimal comes from.** All 24 runs of the first sitting shed vortices, with a lift that
+swings by 0.03 to 0.39, so shedding alone does not tell the two kinds of outline apart. For a wake that
+sheds, the mean drag is taken over whole shedding periods of the run's second half: from the first step
+at which the lift crosses its mean upwards to the last (`tunnel.window`). `scripts/device_study.py` runs
+three of Gemma's outlines again on both devices in the practice judge's settings, keeps the drag and the
+lift of every step, and averages each device's drag history over each device's window
+(`results/device_study.jsonl`).
+
+On the seventh outline both windows begin at step 16,075. On the card the lift's last upward crossing
+falls between steps 31,907 and 31,908, and on the processor one step later: at step 31,908 the lift
+stands 0.000005 above its mean on the card and 0.0000075 below it on the processor. The processor's mean
+therefore covers one step more.
+
+| Drag history of | Over the card's window | Over the processor's window |
+|---|---|---|
+| the card | 1.395339595 | 1.395403050 |
+| the processor | 1.395339673 | 1.395403131 |
+
+The window makes the whole difference of 0.00006. The two flows differ by less than a ten-millionth in
+the mean. The drag of a single step is far from the mean in this tunnel: over the window it runs from
+-1.76 to 4.41, and the step that only the processor counts has 2.40. One step of 2.40 among 15,833 moves
+a mean of 1.395 by 0.00006. The third outline is the other case. Both devices cut the same window, and
+the 0.000007 between them comes from the flows, whose drag differs by up to 0.001 at single steps of
+the second half. On the first outline the windows are the same as well, and the means agree to the
+seventh decimal although the drag of single steps differs by up to 0.0002.
+
+So the rule that makes the mean independent of where the run stops has an edge of its own. When a
+crossing falls close to a step, a difference of 0.00001 in the lift of that step moves the mean drag by
+six times as much. That belongs to the rule and to neither device, and a window whose ends are placed
+between steps by interpolation would not have it. The rule stays as it is. Every score on the board was
+measured with it. A shift of one step can move the mean by no more than that step's distance from the
+mean divided by the length of the window, 0.0002 for this outline. And the official judge's spread
+between grid positions is 0.0035 to 0.014 for the rows of this route, seventeen to seventy times that.
+
+**What the second run showed.** Four large models sat one attempt each on the same day: Grok 4.7,
+GPT-6.2 Sol, Gemini 4 Argon and Claude Opus 5.5. The proxy counted 1.38 dollars against the allowance,
+1.08 of them for Grok.
+
+| Row | Practice half on Kaggle | At home |
+|---|---|---|
+| grok-4.7-kaggle | 8 runs from 1.142 to 1.518, 22 minutes of thinking | confirmed, official 1.115 |
+| gpt-6.2-sol-kaggle | 8 runs from 1.168 to 1.265, 68 seconds | confirmed, official 1.136 |
+| gemini-4-argon-kaggle | 8 runs from 1.185 to 1.253, 132 seconds | confirmed, official 1.155 |
+| claude-opus-5-5-kaggle | 8 runs from 1.230 to 1.276, 73 seconds | confirmed, official 1.205 |
+
+The laptop's processor measured all 32 practice runs as Kaggle's had, to the last digit, as it had the
+24 of the first run.
+
+- **Grok 4.7 stands second of twenty-three.** Only the three attempts of Claude Fable are below its
+  1.115. In its maker's app, with tools (entry 14), the same model has a median of 1.173 and no attempt
+  below 1.152. Here the request names no tools, and what Kaggle's proxy adds is not visible (see below).
+  It thought nineteen times as long as GPT-6.2 Sol and tried the widest range of shapes: two of its eight
+  runs were worse than its first by 0.2 and 0.3.
+- **Claude Opus 5.5 stands fourteenth with 1.205**, and Claude Opus at the desk has a median of 1.146.
+  All eight of its runs lie between 1.230 and 1.276. The two rows differ in more than the route: the
+  desk gives time to think between answers, and its lines name the model without a version.
+- **GPT-6.2 Sol and Gemini 4 Argon stand third and seventh**, each after about a minute or two of
+  thinking.
+
+Second place now rests on a single attempt, and one attempt ranks a shape and not a designer (entry 12).
+With these four lines the sitting has 74: 58 scored attempts, one that ended without a valid outline and
+15 lost ones.
 
 **Two graphics cards agree.** On the same day a Tesla T4 on Kaggle ran the six official scores of the
 first trial again (`kaggle/second_card.py`, `results/referee_t4.jsonl`). The drag, the spread and the

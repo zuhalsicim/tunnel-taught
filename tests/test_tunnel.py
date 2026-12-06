@@ -8,7 +8,7 @@ import warp as wp
 
 from tunnel_taught import geometry
 from tunnel_taught.geometry import CX, CY, OPP
-from tunnel_taught.tunnel import WEIGHTS, Real, Task, coefficients, simulate
+from tunnel_taught.tunnel import WEIGHTS, Real, Task, coefficients, simulate, window
 
 SMALL = Task(length=8.0, height=4.0, inlet_distance=2.0, flow_throughs=0.4)
 N = 8
@@ -121,6 +121,19 @@ def test_batch_equals_single_runs(device, walls):
     alone = [simulate(SMALL, [shape], N, walls, device)[0] for shape in shapes]
     assert all(result["ok"] for result in together)
     assert together == alone
+
+
+def test_a_shedding_wake_is_averaged_over_whole_periods():
+    step = np.arange(4000)
+    lift = 0.2 * np.sin(2.0 * np.pi * (step + 0.5) / 100.0)
+    start, stop, swing = window(lift)
+    # The lift crosses its mean upwards between steps 99 and 100 of every period of 100 steps.
+    assert (start, stop) == (2099, 3899)
+    assert swing == pytest.approx(0.2, rel=1e-3)
+
+
+def test_a_steady_wake_is_averaged_over_the_whole_second_half():
+    assert window(np.full(4000, 0.3))[:2] == (2000, 4000)
 
 
 def test_invalid_shape_is_reported_and_not_run():

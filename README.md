@@ -35,9 +35,9 @@ draw a body and read its drag a few seconds later.
   exam run), four kinds of answer that were read although they are no outline, and one that held the
   exam up for seconds. All are fixed
   ([entry 11](DECISIONS.md#11-answers-are-attacked-before-designers-arrive)).
-- **A first sitting** (`results/exam`, `scripts/exam_board.py`). Nineteen designers with a score, 54
-  scored attempts, 527 answers, each kept as it was written. One designer repeated its score three times
-  within 0.002, and the blind search ended twelfth of nineteen
+- **A first sitting** (`results/exam`, `scripts/exam_board.py`). Twenty-three designers with a score,
+  58 scored attempts, 559 answers, each kept as it was written. One designer repeated its score three
+  times within 0.002, and the blind search ended sixteenth of twenty-three
   ([entry 12](DECISIONS.md#12-the-first-sitting-and-what-three-attempts-can-say),
   [entry 13](DECISIONS.md#13-the-rows-that-came-after-the-first-board),
   [entry 14](DECISIONS.md#14-a-fourth-route-the-chat-window-of-a-provider),
@@ -67,6 +67,7 @@ shrinks with the square of the wind speed; `DECISIONS.md`, entry 3, has the whol
     uv run python scripts/validate_referee.py a b c d e   # reference, grid, smoothness, speed, benchmark
     uv run python scripts/validate_referee.py d f         # speed and the recorded scores, on whichever card runs it
     uv run python scripts/judge_study.py                  # grid positions, grids and wall rules
+    uv run python scripts/device_study.py                 # a processor and a card on the same three outlines
     uv run python scripts/score_trial.py                  # the first trial under the official judge
     uv run python scripts/winners_curse.py search > results/winners_curse_search.jsonl   # 2,048 practice runs
     uv run python scripts/winners_curse.py rescore < results/winners_curse_search.jsonl > results/winners_curse.json
@@ -120,25 +121,30 @@ eight practice runs each and scored 1.103 and 1.104. The optimiser passed them s
 
 ## The third finding: one attempt ranks a shape, not a designer
 
-Nineteen designers have a score on the exam's first task: ten hosted language models in thirteen rows,
-four Claude models as agents at a desk of files, one provider's app that answered through its chat
-window, and a blind random search. A row is a model as one route served it, so gpt-oss-120b has three
-rows and Gemini 3.8 Flash two. Most had one to three attempts, Command A+ five, the blind search ten.
+Twenty-three designers have a score on the exam's first task: fourteen hosted language models in
+seventeen rows, four Claude models as agents at a desk of files, one provider's app that answered through
+its chat window, and a blind random search. A row is a model as one route served it, so gpt-oss-120b has
+three rows and Gemini 3.8 Flash two, and Grok 4.7 and Claude Opus stand once over an endpoint and once in
+the app or at the desk. Most had one to three attempts, Command A+ five, the blind search ten.
 Three more have no score: Qwen 3.8 27B never answered, the Gemini app left its one attempt after the
 first run, and none of the sixteen outlines of GPT-5.4 nano gave a number.
 
 | Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | Refused answers | Minutes |
 |---|---|---|---|---|---|---|---|---|
 | claude-fable | 3 of 3 | 1.103 | 1.104 | 1.106 | 27 % | 1.16 to 1.13 | 0.0 | 26 |
+| grok-4.7-kaggle | 1 of 1 | 1.115 | 1.115 | 1.115 | 27 % | 1.20 to 1.14 | 0.0 | 22 |
+| gpt-6.2-sol-kaggle | 1 of 1 | 1.136 | 1.136 | 1.136 | 25 % | 1.20 to 1.17 | 0.0 | 2 |
 | command-a-plus | 5 of 5 | 1.116 | 1.139 | 1.199 | 25 % | 1.37 to 1.16 | 0.4 | 30 |
 | gemini-3.8-flash-kaggle | 1 of 1 | 1.141 | 1.141 | 1.141 | 25 % | 1.24 to 1.17 | 0.0 | 4 |
 | claude-opus | 3 of 3 | 1.134 | 1.146 | 1.182 | 25 % | 1.26 to 1.17 | 0.0 | 4 |
+| gemini-4-argon-kaggle | 1 of 1 | 1.155 | 1.155 | 1.155 | 24 % | 1.22 to 1.18 | 0.0 | 3 |
 | gemini-3.8-flash | 2 of 2, 7 lost | 1.150 | 1.158 | 1.165 | 24 % | 1.28 to 1.19 | 0.0 | 6 |
 | gemini-4-hydrogen | 1 of 1, 2 lost | 1.159 | 1.159 | 1.159 | 24 % | 1.24 to 1.20 | 0.0 | 28 |
 | grok-4.7-heavy-chat | 3 of 3 | 1.152 | 1.173 | 1.282 | 23 % | 1.39 to 1.19 | 0.0 | 11 |
 | claude-sonnet | 3 of 3 | 1.178 | 1.184 | 1.195 | 22 % | 1.31 to 1.20 | 0.0 | 4 |
 | claude-haiku | 3 of 3 | 1.156 | 1.186 | 1.212 | 22 % | 1.61 to 1.23 | 0.0 | 4 |
 | deepseek-v4-pro | 2 of 2 | 1.185 | 1.188 | 1.192 | 22 % | 1.82 to 1.22 | 0.0 | 77 |
+| claude-opus-5-5-kaggle | 1 of 1 | 1.205 | 1.205 | 1.205 | 21 % | 1.25 to 1.23 | 0.0 | 2 |
 | gpt-oss-120b-cerebras | 3 of 3 | 1.204 | 1.207 | 1.288 | 21 % | 1.56 to 1.23 | 0.3 | 4 |
 | random-search | 10 of 10 | 1.154 | 1.236 | 1.403 | 19 % | 1.76 to 1.26 | 5.5 | 1 |
 | nemotron-3-ultra | 3 of 3 | 1.199 | 1.278 | 1.397 | 16 % | 1.44 to 1.30 | 0.3 | 33 |
@@ -160,22 +166,28 @@ column and three routes into the exam, entry 14 a fourth and entry 15 a fifth. T
   between 512 and 1,024.
 - Claude Sonnet looked tied for first in the trial with 1.104. After three attempts it stands at 1.184.
   The one attempt had ranked a shape.
-- The blind search is twelfth of nineteen. Nine designers beat its median with every attempt, two of
-  them with a single attempt, and still its better attempts beat the worst attempt of five of them in
-  3 or 4 cases of 10.
-- Second place is not settled. Command A+ stood fourth after two attempts and is second after five. Those
-  five run from 1.116 to 1.199, and six of the next eight rows lie inside that range from end to end.
+- The blind search is sixteenth of twenty-three. Thirteen designers beat its median with every attempt,
+  six of them with a single attempt, and still its better attempts beat the worst attempt of six of them
+  in 3 or 4 cases of 10.
+- Second place is held by one attempt. Grok 4.7 scored 1.115 and GPT-6.2 Sol 1.136, each in its one
+  attempt on Kaggle, and they stand second and third. What one attempt is worth shows in the row below
+  them: Command A+ stood fourth after two attempts and second after five. Those five run from 1.116 to
+  1.199, and eight other rows lie inside that range from end to end.
 - Tools did not put a model in front. Grok 4.7 sat in its maker's app, in the setting "Heavy", which
-  searched the web and ran commands while it answered. It stands seventh with 1.173, below six designers
-  that could neither search nor calculate, and its third attempt, 1.282, is worse than the median of the
-  blind search ([entry 14](DECISIONS.md#14-a-fourth-route-the-chat-window-of-a-provider)).
+  searched the web and ran commands while it answered. It stands tenth with 1.173, below nine designers
+  that were given nothing to search or calculate with, and its third attempt, 1.282, is worse than the
+  median of the blind search ([entry 14](DECISIONS.md#14-a-fourth-route-the-chat-window-of-a-provider)).
+  One of the nine is Grok 4.7 itself over Kaggle's chat endpoint, in a request that names no tools: 1.115
+  in its one attempt, after 22 minutes of thinking, below each of the app's three.
 - One app left the exam. The Gemini app gave one outline. The exam's next message was that outline's
   drag, area and length and the number of runs left, and the app replied that the request would go
   against its guidelines. Its one attempt is on file as lost (entry 14).
 - The same model scored differently by route. gpt-oss-120b has a median of 1.342 from one host and 1.207
   from another, with blind search in between, and 1.316 in its one attempt on Kaggle. Gemini 3.8 Flash
-  scored 1.150 and 1.165 at its maker's endpoint and 1.141 on Kaggle. Three attempts a side or fewer
-  prove nothing yet, but a row is a model as one route served it
+  scored 1.150 and 1.165 at its maker's endpoint and 1.141 on Kaggle. Claude Opus has a median of 1.146
+  as an agent at the desk, where it may think between answers for as long as it likes, and Claude Opus
+  5.5 scored 1.205 in its one attempt over Kaggle's chat endpoint, with 73 seconds of thinking in all.
+  Three attempts a side or fewer prove nothing yet, but a row is a model as one route served it
   ([entry 13](DECISIONS.md#13-the-rows-that-came-after-the-first-board),
   [entry 15](DECISIONS.md#15-a-fifth-route-sat-on-kaggle-scored-at-home)).
 - Two models did not improve on the bare cargo. Llama 4 Scout ended on the cargo itself, and Llama 3.3 70B
@@ -184,12 +196,14 @@ column and three routes into the exam, entry 14 a fourth and entry 15 a fifth. T
   as high as the whole build box, which makes the practice run unstable, and one was larger than the box
   (entry 15).
 
-The sitting also showed where the judge is weak. The practice run blows up for tall bodies: 94 of the 527
+The sitting also showed where the judge is weak. The practice run blows up for tall bodies: 94 of the 559
 answers got no number for that reason. For a body that fills the whole build box the official score
 differs by 3.6 between grid positions. And a processor and a graphics card do not measure every outline
-alike: in one of 24 practice runs they differed in the fifth decimal, which is why an attempt sat on a
-processor is confirmed on a processor (entry 15). None of the three decides a place on this board. The
-first two are on the list for the open challenge.
+alike: in one of 24 practice runs they differed in the fifth decimal. The two flows had the same mean
+drag to within a ten-millionth; the stretch of the run that the mean is taken over ended one step later
+on the processor (`results/device_study.jsonl`). That is why an attempt sat on a processor is confirmed
+on a processor (entry 15). None of the three decides a place on this board. The first two are on the
+list for the open challenge.
 
 This is not a ranking of models. It is one task, five attempts or fewer per model, and five routes into
 the exam that give a designer different amounts of time to think and, in one of them, tools.
