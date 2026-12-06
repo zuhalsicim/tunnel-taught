@@ -78,6 +78,16 @@ def test_a_chat_model_is_sent_the_paper_and_the_turns_in_order(monkeypatch):
     assert sent["max_tokens"] == 900
 
 
+def test_a_chat_model_that_only_thought_has_given_no_answer(monkeypatch):
+    def fake_urlopen(request, timeout):
+        thought = {"finish_reason": "length", "message": {"role": "assistant", "reasoning": "Let me think."}}
+        return io.BytesIO(json.dumps({"choices": [thought]}).encode())
+
+    monkeypatch.setattr(designers.urllib.request, "urlopen", fake_urlopen)
+    model = designers.chat_model("https://example.test/v1/chat/completions", "some-model", "secret")
+    assert model(Task(), "PAPER", []) == ""
+
+
 def test_a_chat_model_tries_again_when_the_endpoint_is_busy_or_the_line_drops(monkeypatch):
     busy = designers.urllib.error.HTTPError("https://example.test", 429, "Too Many Requests", None, None)
     failures = [busy, designers.urllib.error.URLError("no connection"), TimeoutError("no answer")]

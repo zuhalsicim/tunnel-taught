@@ -1,0 +1,13 @@
+{
+ "id": "zuhalsicim/tunnel-taught-second-card",
+ "title": "tunnel-taught-second-card",
+ "code_file": "second_card.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": "true",
+ "enable_gpu": "true",
+ "enable_internet": "true",
+ "dataset_sources": [],
+ "competition_sources": [],
+ "kernel_sources": []
+}
