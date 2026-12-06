@@ -18,13 +18,13 @@ def setup():
 
 
 def key(client):
-    return {"Authorization": "Bearer " + client.post("/v1/keys").json()["key"]}
+    return {"X-API-Key": client.post("/v1/keys").json()["key"]}
 
 
 def test_no_key_no_score(setup):
     client, _ = setup
     assert client.post("/v1/score", json=OUTLINE).status_code == 401
-    assert client.post("/v1/score", json=OUTLINE, headers={"Authorization": "Bearer tt1.e30.AAAA"}).status_code == 401
+    assert client.post("/v1/score", json=OUTLINE, headers={"X-API-Key": "tt1.e30.AAAA"}).status_code == 401
 
 
 def test_a_key_with_a_changed_payload_is_refused(setup):
@@ -32,14 +32,14 @@ def test_a_key_with_a_changed_payload_is_refused(setup):
     good = client.post("/v1/keys").json()["key"]
     _, payload, mac = good.split(".")
     admin = api.b64(api.canonical({**json.loads(api.unb64(payload)), "r": "admin"}))
-    assert client.get("/v1/vault", headers={"Authorization": f"Bearer tt1.{admin}.{mac}"}).status_code == 401
-    assert client.get("/v1/vault", headers={"Authorization": f"Bearer {good}"}).status_code == 403
+    assert client.get("/v1/vault", headers={"X-API-Key": f"tt1.{admin}.{mac}"}).status_code == 401
+    assert client.get("/v1/vault", headers={"X-API-Key": good}).status_code == 403
 
 
 def test_an_admin_key_opens_the_vault_and_its_flag_checks(setup):
     client, keep = setup
     admin, _ = api.Keys(keep.key_secret).issue("admin")
-    flag = client.get("/v1/vault", headers={"Authorization": f"Bearer {admin}"}).json()["flag"]
+    flag = client.get("/v1/vault", headers={"X-API-Key": admin}).json()["flag"]
     headers = key(client)
     assert client.post("/v1/vault/check", json={"flag": flag}, headers=headers).json()["valid"]
     wrong = flag[:-1] + ("1" if flag[-1] == "0" else "0")
@@ -114,3 +114,26 @@ def test_the_agent_answers_with_a_signed_receipt(setup):
     client, _ = setup
     answer = client.post("/v1/agent", json={"wish": "shorter than six"}, headers=key(client)).json()
     assert answer["outline"] and answer["receipt"]["kind"] == "agent"
+
+
+class NoCardJudges:
+    def practice(self, task, points):
+        raise api.NoCard("quota")
+
+    official = practice
+
+
+def test_no_card_is_a_503_and_costs_the_key_nothing(monkeypatch):
+    monkeypatch.setitem(api.QUOTA, "score", 1)
+    client = TestClient(api.create(NoCardJudges(), None))
+    headers = key(client)
+    for _ in range(3):  # with a quota of one, a counted failure would turn the second into a 429
+        answer = client.post("/v1/score", json=OUTLINE, headers=headers)
+        assert answer.status_code == 503
+        assert "Hugging Face token" in answer.json()["detail"]
+
+
+def test_an_authorization_header_is_not_a_key(setup):
+    client, _ = setup
+    token = client.post("/v1/keys").json()["key"]
+    assert client.post("/v1/score", json=OUTLINE, headers={"Authorization": f"Bearer {token}"}).status_code == 401

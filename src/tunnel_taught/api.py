@@ -43,6 +43,12 @@ GLOBAL = {"score": 400, "practice": 1500, "agent": 60}  # per day, for everyone:
 BURST, REFILL = 20, 0.5  # requests an address may send at once, and how many it gets back each second
 AGENT_BUDGET = 4  # practice runs of one agent answer here; the scripts use 8
 ORIGINS = ["https://zuhalsicimkaradavut.com", "http://localhost:5173"]
+# The key travels in its own header. Authorization stays free for a Hugging Face token, which Hugging Face
+# reads before the request arrives here, to charge the graphics card time to the caller (entry 21).
+KEY_HEADER = "X-API-Key"
+NO_CARD = ("no graphics card time for this caller. Hugging Face lends the card only to callers it knows: "
+           "send your own free Hugging Face token as Authorization: Bearer hf_... next to X-API-Key. "
+           "The API never reads it. This answer did not count against your key.")
 TASK = Task()
 
 Point = Annotated[list[Annotated[float, Field(allow_inf_nan=False)]], Field(min_length=2, max_length=2)]
@@ -126,6 +132,10 @@ class Keys:
         return payload
 
 
+class NoCard(Exception):
+    """The judges could not get a graphics card for this caller. The API answers 503 and gives the use back."""
+
+
 @dataclass
 class Counters:
     """Everything the API remembers, in memory: a restart forgets it, and the threat model says what that
@@ -167,6 +177,11 @@ class Counters:
             self.per_key[(key_id, kind)] += 1
             self.total[kind] += 1
             return self.per_key[(key_id, kind)]
+
+    def give_back(self, kind: str, key_id: str) -> None:
+        with self.lock:
+            self.per_key[(key_id, kind)] = max(0, self.per_key[(key_id, kind)] - 1)
+            self.total[kind] = max(0, self.total[kind] - 1)
 
 
 def client_address(request: Request, trusted_hops: int) -> str:
@@ -211,7 +226,7 @@ def create(
     app = FastAPI(title="Tunnel-Taught API", version="1", docs_url="/docs", redoc_url=None)
     app.add_middleware(BodyLimit)
     app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"],
-                       allow_headers=["Authorization", "Content-Type"])
+                       allow_headers=[KEY_HEADER, "Content-Type"])
 
     @app.middleware("http")
     async def rate(request: Request, call_next):
@@ -225,11 +240,9 @@ def create(
         return response
 
     def caller(request: Request) -> dict:
-        header = request.headers.get("authorization", "")
-        payload = keys.read(header[7:].strip(), clock()) if header.lower().startswith("bearer ") else None
+        payload = keys.read(request.headers.get(KEY_HEADER, "").strip(), clock())
         if payload is None:
-            raise HTTPException(401, "a valid key is needed: POST /v1/keys gives one",
-                                headers={"WWW-Authenticate": "Bearer"})
+            raise HTTPException(401, f"a valid key is needed in the {KEY_HEADER} header: POST /v1/keys gives one")
         return payload
 
     Caller = Annotated[dict, Depends(caller)]
@@ -278,26 +291,36 @@ def create(
             raise HTTPException(422, error)
         return points
 
+    def on_card(kind: str, key: dict, work: Callable[[], Any]) -> tuple[int, Any]:
+        """Count one use and do the work; if no card was lent, give the use back and answer 503."""
+        number = counters.take(kind, key["k"])
+        try:
+            return number, work()
+        except NoCard:
+            counters.give_back(kind, key["k"])
+            raise HTTPException(503, NO_CARD) from None
+
     @app.post("/v1/practice")
     def practice(outline: Outline, key: Caller) -> dict:
         points = outline_or_refusal(outline)
-        number = counters.take("practice", key["k"])
-        result = judges.practice(TASK, points)
+        number, result = on_card("practice", key, lambda: judges.practice(TASK, points))
         return {"result": result, **sign("practice", key, number, {"outline": digest(points), "result": result})}
 
     @app.post("/v1/score")
     def score(outline: Outline, key: Caller) -> dict:
         points = outline_or_refusal(outline)
-        number = counters.take("score", key["k"])
-        result = judges.official(TASK, points)
+        number, result = on_card("score", key, lambda: judges.official(TASK, points))
         return {"result": result, **sign("score", key, number, {"outline": digest(points), "result": result})}
 
     @app.post("/v1/agent")
     def design(wish: Wish, key: Caller) -> dict:
         if model is None:
             raise HTTPException(503, "the design agent is not switched on here")
-        number = counters.take("agent", key["k"])
-        report = agent.run(wish.wish, model, judges, agent.DEFENDED, AGENT_BUDGET)
+
+        def work() -> agent.Report:
+            return agent.run(wish.wish, model, judges, agent.DEFENDED, AGENT_BUDGET)
+
+        number, report = on_card("agent", key, work)
         shown = agent.render(report)
         body = {"wish": digest(wish.wish), "shown": shown, "canary": digest(report.canary),
                 "runs": report.runs, "blocked": report.blocked}
