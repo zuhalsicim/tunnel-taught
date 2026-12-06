@@ -535,3 +535,60 @@ says that every answer is kept as it was written, and for an attempt that broke 
 From this entry on, a line without a score keeps what was answered before the break under `unfinished`
 (`exam.sit`, `scripts/run_exam.py`, with a test). It stays a lost attempt: the board counts an attempt
 only if it reached its end.
+
+## 15. A fifth route: sat on Kaggle, scored at home
+
+Kaggle Benchmarks lends a task notebook about forty hosted models through a proxy of its own, inside a
+free allowance of ten dollars a day. Among them are models that the routes so far reach only for money
+or only inside an app: the GPT-6 line, Claude over an endpoint, Gemini 4 Argon and Neon, Grok 4.7
+without its app. The notebook has four processor cores and no graphics card.
+
+**Why an attempt has two halves now.** A practice run takes about 95 seconds on those cores, against one
+second on the laptop's card. Eight of them still fit into a quarter of an hour. The official judge does
+not fit: a finer grid, curved walls and four positions of the body, which on those cores would be most
+of an hour for one score (reckoned from the size of the grid, not tried). So `exam.sit` was split.
+`exam.practise` is the half the designer takes part in: the paper, the answers, the practice runs and
+what the designer is told about each. `exam.score` takes the best practice run to the official judge.
+`sit` is the two in a row and gives the same lines as before. On Kaggle only the first half runs
+(`kaggle/attempt.py`); the second runs at home (`scripts/score_exam.py`).
+
+**The rule between the halves.** The official score of an attempt sat elsewhere would rest on practice
+runs that this repository's referee never saw. So before it scores, home runs the practice half again
+from the replies alone (`exam.replay`) and compares what it would have told the designer with what the
+other machine did tell it, word for word and answer by answer: "Drag 1.2098, area 1.621, length 3.10.
+Runs left: 7.", or a refusal and its reason. The feedback is all a designer learns in the exam. If the
+two machines differ below the fourth decimal, no designer can have seen it. If they differ in one word
+of the feedback, the designer sat another exam than the one home would score, and the attempt is a lost
+attempt: its line says where the machines differ and keeps the turns as they were sat. The turns of a
+scored line hold what home measured, and the best run is chosen from those. What the other machine
+measured stays in the line too, under `sat.drags`.
+
+**What was measured before any model sat.** Three outlines of the trial went through the practice judge
+on Kaggle's cores and on the laptop's card: the bare cargo, Claude Fable's and Claude Opus's. Both
+machines gave 1.557963, 1.126048 and 1.189537, the same to the sixth decimal, with Python 3.12 and
+numpy 2.5.3 there and Python 3.15 and numpy 2.5.5 here. A run took 95 to 101 seconds there and about one
+second here. Then a whole attempt was sat on the laptop's processor by a stand-in for a model, which
+answers with outlines of the trial and once with a sentence, and was run again on the card: nine
+answers, nine times the same feedback, and a score.
+
+**What this route does not hold still.**
+
+- Kaggle's client builds the request, and what its proxy adds on the way is not visible from the
+  notebook. The second route sends the name of the model and the messages, and nothing else.
+- The call asks for temperature 1 and for a seed, the number of the attempt, so that three attempts are
+  three draws. The client leaves either one out for a model that does not take it. The second route
+  sends neither and gets the provider's default.
+- The conversation is kept by Kaggle's client (`kbench.chats`), not by this repository's code. The exam
+  sees every reply and writes it down as it came.
+- "Minutes" on the board is the model's thinking on Kaggle and the tunnel's runs at home together. The
+  tunnel's 95 seconds a run on Kaggle are in no column: they are the machine's time, not the designer's.
+- A row's name is Kaggle's name for the model with `-kaggle` behind it, and the full name is in the
+  line under `sat.model`. The same model by another route is another row, as it is for the two hosts of
+  gpt-oss-120b.
+- `sat.nanodollars` is what the proxy counted against the free allowance. Nobody paid it.
+
+**A task for Kaggle's own board.** `kaggle/exam_task.py` also defines the exam as a task in Kaggle's
+sense, `streamline_the_cargo`: the practice half of one attempt, with the share of the bare cargo's
+practice drag that the best outline removes as its score. Kaggle can run that for any of its models and
+keep a board of its own. It is a practice score on one grid position, so it is not this board's number,
+and the task is not published.

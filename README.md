@@ -25,7 +25,10 @@ draw a body and read its drag a few seconds later.
 - **The exam** (`src/tunnel_taught/exam.py`, `scripts/run_exam.py`). One attempt is the task on paper,
   eight practice runs and an official score for the best of them. There are three ways in: a language
   model over any chat endpoint in plain text, a person or an agent through question and answer files
-  ([the brief](docs/desk-brief.md)), and a blind random search as the baseline.
+  ([the brief](docs/desk-brief.md)), and a blind random search as the baseline. An attempt can also be
+  sat in two halves on two machines: the practice runs where the model is, the official score at home,
+  and only if home runs the practice again and would have told the designer the same, word for word
+  ([entry 15](DECISIONS.md#15-a-fifth-route-sat-on-kaggle-scored-at-home)).
 - **Answers nobody wrote by hand** (`tests/test_fuzz.py`, `web/tests/lattice.test.ts`). Generated
   answers and outlines go through everything that reads a designer's input, on every pull request and
   in a weekly run. The first run found three answers that raised an error (two of them stopped an
@@ -188,11 +191,13 @@ The exam:
 
     uv run python scripts/run_exam.py random-search --first 10 --attempts 3 >> results/exam/random-search.jsonl
     uv run python scripts/run_exam.py my-name --desk desk/my-name --attempts 1 >> results/exam/my-name.jsonl
+    uv run python scripts/score_exam.py attempts/my-name.jsonl >> results/exam/my-name.jsonl
     uv run python scripts/exam_board.py --table
 
 An attempt is printed as one line, and the board reads the files in `results/exam`, so each line is added
 to its designer's file. The first command adds attempts 10 to 12 of the blind baseline to the ten of the
-first sitting. The second lets you sit the exam yourself, through files.
+first sitting. The second lets you sit the exam yourself, through files. The third scores attempts whose
+practice half was sat on another machine; `kaggle/` holds what a Kaggle notebook needs for that half.
 
 The browser tunnel, with Node 24:
 
