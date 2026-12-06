@@ -26,17 +26,21 @@ RUN = [sys.executable, "-m", "uv", "run", "--quiet", "--locked", "--no-dev", "--
 
 
 def card(number: int) -> str:
-    """The shell line for one card: its half of the search, then its half of the shapes, then the official
-    scores of its held-out shapes."""
+    """The shell line for one card: its half of the search, then its half of the shapes."""
     device = f"--device cuda:{number}"
     run = " ".join(RUN)
     return (f"{run} search --first {32 * number} --count 32 {device} > {OUT}/search-{number}.jsonl"
-            f" && {run} shapes --part {number} --parts 2 {device} > {OUT}/shapes-{number}.jsonl"
-            f" && {run} official --limit 100 {device} < {OUT}/shapes-{number}.jsonl > {OUT}/official-{number}.jsonl")
+            f" && {run} shapes --part {number} --parts 2 {device} > {OUT}/shapes-{number}.jsonl")
 
 
 jobs = [subprocess.Popen(card(number), shell=True, cwd=REPO) for number in (0, 1)]
 codes = [job.wait() for job in jobs]
+# The held-out shapes are those whose number ends in 0, and the parts split the shapes by odd and even numbers,
+# so all of them are in part 0. The official scores read both parts on one card.
+if not any(codes):
+    codes.append(subprocess.run(f"cat {OUT}/shapes-0.jsonl {OUT}/shapes-1.jsonl | {' '.join(RUN)} official "
+                                f"--limit 200 --device cuda:0 > {OUT}/official-0.jsonl", shell=True,
+                                cwd=REPO).returncode)
 for file in sorted(OUT.glob("*.jsonl")):
     print(file.name, sum(1 for _ in file.open()), flush=True)
 if any(codes):

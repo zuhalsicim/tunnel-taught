@@ -49,7 +49,12 @@ def main() -> None:
             with (out / "attempts" / f"{name}.jsonl").open("w") as lines:
                 subprocess.run([sys.executable, "school/sit_exam.py", where, name, "--attempts",
                                 "1" if args.smoke else "10", *card], stdout=lines, **run)
-        judging.wait()
+        # A failed official scorer must not cost the training: everything is packed, and the failure is written
+        # next to the scores, which may then be partial.
+        if code := judging.wait():
+            (out / "official-mixed.failed").write_text(f"exit status {code}
+")
+            print(f"the official scorer stopped with exit status {code}", file=sys.stderr, flush=True)
     trackio = Path.home() / ".cache" / "huggingface" / "trackio"
     with tarfile.open(args.tar, "w") as tar:
         tar.add(out, arcname="designer",
