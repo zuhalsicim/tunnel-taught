@@ -3,7 +3,9 @@
   kaggle kernels push -p kaggle --accelerator NvidiaTeslaT4
 
 Without the name of an accelerator the kernel waits in the queue for hours. The three JSON lines it prints are
-kept in results/referee_t4.jsonl: the commit that ran, the speed, the scores.
+kept in results/referee_t4.jsonl: the commit that ran, the speed, the scores. The run reports and does not
+pass or fail: how far two cards may differ is not known before they are compared, so the largest difference
+is a number in the last line and not a verdict.
 """
 import json
 import subprocess
