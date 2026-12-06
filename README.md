@@ -163,9 +163,13 @@ The judge, with [uv](https://docs.astral.sh/uv/):
 
 The exam:
 
-    uv run python scripts/run_exam.py random-search --attempts 3                 # the blind baseline
-    uv run python scripts/run_exam.py my-name --desk desk/my-name --attempts 1   # sit it yourself, through files
-    uv run python scripts/exam_board.py --table                                  # the board from results/exam
+    uv run python scripts/run_exam.py random-search --first 10 --attempts 3 >> results/exam/random-search.jsonl
+    uv run python scripts/run_exam.py my-name --desk desk/my-name --attempts 1 >> results/exam/my-name.jsonl
+    uv run python scripts/exam_board.py --table
+
+An attempt is printed as one line, and the board reads the files in `results/exam`, so each line is added
+to its designer's file. The first command adds attempts 10 to 12 of the blind baseline to the ten of the
+first sitting. The second lets you sit the exam yourself, through files.
 
 The browser tunnel, with Node 24:
 

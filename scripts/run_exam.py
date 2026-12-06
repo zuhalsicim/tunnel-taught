@@ -102,5 +102,6 @@ if __name__ == "__main__":
             if desk and "turns" in result:
                 outcome = (f"Official drag {result['drag']:.4f}. The bare cargo has {result['bare_drag']:.4f}."
                            if result["ok"] else "No valid outline, so there is no score.")
-                (desk / "result.txt").write_text(
-                    f"{result['turns'][-1]['feedback']}\n{outcome}\n", encoding="utf-8")
+                designers.lay(desk / "result.txt", f"{result['turns'][-1]['feedback']}\n{outcome}\n")
+            elif desk:  # nobody should go on waiting at a desk whose attempt is over
+                designers.lay(desk / "result.txt", f"The attempt ended early and has no score. {result['error']}\n")

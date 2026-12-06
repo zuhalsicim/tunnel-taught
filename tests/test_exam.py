@@ -1,7 +1,9 @@
 """The exam: runs are counted, refused answers are free, the best practice run gets the official score."""
 import io
 import json
+import os
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -121,6 +123,60 @@ def test_an_answer_file_is_read_once_its_text_is_in_it(tmp_path):
     later.start()
     assert tasks.read_answer(at_desk(Task(), "PAPER", [])) == KITE
     later.join()
+
+
+def test_an_answer_taken_away_before_it_is_read_is_waited_for_again(tmp_path, monkeypatch):
+    at_desk = designers.desk(tmp_path / "desk", look=0.01)
+    (tmp_path / "desk" / "answer-1.txt").write_text(answer(KITE), encoding="utf-8")
+    opened, gone = Path.open, iter([FileNotFoundError("taken away")])
+
+    def open_once_too_late(self, *args, **kwargs):
+        if self.name == "answer-1.txt":
+            for error in gone:
+                raise error
+        return opened(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", open_once_too_late)
+    assert tasks.read_answer(at_desk(Task(), "PAPER", [])) == KITE
+
+
+@pytest.mark.parametrize("link", [os.symlink, os.link])
+def test_another_file_under_the_name_of_an_answer_is_not_read(tmp_path, link):
+    private = tmp_path / "private.txt"
+    private.write_text(answer(BLUNT), encoding="utf-8")
+    at_desk = designers.desk(tmp_path / "desk", look=0.05)
+    file = tmp_path / "desk" / "answer-1.txt"
+    try:
+        link(private, file)
+    except OSError:
+        pytest.skip("this account may not make such a link")
+
+    def write_an_answer_of_its_own():
+        file.unlink()
+        file.write_text(answer(KITE), encoding="utf-8")
+
+    later = threading.Timer(0.4, write_an_answer_of_its_own)
+    later.start()
+    assert tasks.read_answer(at_desk(Task(), "PAPER", [])) == KITE
+    later.join()
+
+
+def test_a_question_is_not_written_through_a_name_that_is_taken(tmp_path):
+    kept = tmp_path / "kept.txt"
+    kept.write_text("kept", encoding="utf-8")
+    at_desk = designers.desk(tmp_path / "desk")
+    os.link(kept, tmp_path / "desk" / "question-1.txt")  # a second name of a file outside the desk
+    with pytest.raises(FileExistsError):
+        at_desk(Task(), "PAPER", [])
+    assert kept.read_text(encoding="utf-8") == "kept"
+
+
+def test_of_an_answer_longer_than_the_exam_looks_at_the_end_is_read(tmp_path):
+    at_desk = designers.desk(tmp_path / "desk", look=0.01)
+    padding = "x" * (2 * designers.ANSWER_BYTES)
+    (tmp_path / "desk" / "answer-1.txt").write_text(padding + answer(KITE), encoding="utf-8")
+    reply = at_desk(Task(), "PAPER", [])
+    assert len(reply) == designers.ANSWER_BYTES and tasks.read_answer(reply) == KITE
 
 
 def test_a_desk_that_is_already_there_is_turned_away(tmp_path):

@@ -49,6 +49,16 @@ so whoever writes with pauses writes elsewhere and moves the file in. And the ex
 attempt itself (`FOLDER/task-0/attempt-0`) and turns away one that is already there, whether it holds old
 answers or another run is using it.
 
+The exam also no longer trusts what lies in that folder. It puts a question or the result down as a new
+file and never writes through a name that is taken: a link planted there would have sent its text into
+whatever file the link points at. An answer counts only as a plain file with one name. Through a link, or
+a second name of a file elsewhere, the exam would have read that file with its own rights and copied it
+into the public record of the attempt; under such a name it now goes on waiting. Of an answer longer than
+the 20,000 characters the exam looks at, the end is read. And an attempt that ends early leaves a
+`result.txt` that says so, so nobody waits at a dead desk. Such an attempt has a line with the reason and
+no score, and the board counts it as lost. None of this makes the desk a sandbox: whoever sits at it works
+on the machine of whoever runs the exam.
+
 What the brief cannot enforce: that the agent keeps to the rules of conduct. What can be checked
 afterwards is how many shell commands it ran. Eight answers need at least nine, one to read the paper
 and one per answer that writes it and waits for the next question.

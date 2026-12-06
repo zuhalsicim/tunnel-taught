@@ -290,9 +290,12 @@ those files and from nothing else.
 
 Best, median and worst are official drags of whole attempts; the bare cargo has 1.519. "Drag removed" is the
 median share of that drag a design took away. "First run to best run" are practice drags, medians over the
-attempts: the first answer that got a run, made before any feedback, and the best of the eight. "Refused
-answers" is how many answers per attempt got no run. "Minutes" is the median time of an attempt by the
-clock, thinking and tunnel together.
+attempts: the first answer that got a run, made before any drag had come back, and the best run of the
+attempt. In 10 of the 39 attempts that first run came after one or more refused answers, so after a
+refusal's text though not after a number. An attempt has eight runs unless more than eight of its sixteen
+answers are refused: one attempt, the third of Llama 3.3 70B, ended with six. "Refused answers" is how many
+answers per attempt got no run. "Minutes" is the median time of an attempt by the clock, thinking and
+tunnel together.
 
 The designers came by three routes, and the routes are not equal:
 
@@ -377,7 +380,9 @@ What was chosen:
 
 - **A lost attempt is no attempt.** When the endpoint fails before the attempt is over, the line in the file
   says so and the board counts it as lost, not as a bad score. Four attempts were lost, all of Gemini 3.8
-  Flash.
+  Flash. For an endpoint this is fair. At the desk a contestant could bring an early end about, by putting
+  a file in the exam's way for example, so a desk's lost lines are reported with its scores. In this
+  sitting there are none: all twelve desk folders hold eight questions, eight answers and a result.
 - **The board is ordered by the median.** The best of n attempts gets better with n alone, and the designers
   did not all have the same n.
 - **Lines are added, never replaced.** `--first` continues the numbering of a file. Every attempt that was
