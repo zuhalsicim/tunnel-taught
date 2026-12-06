@@ -46,7 +46,6 @@ class Desk:
 
     def __init__(self, space: str = DESK, token: str | None = None):
         from gradio_client import Client
-
         from huggingface_hub import get_token
 
         self.client = Client(space, token=token or os.environ.get("HF_TOKEN") or get_token(), verbose=False)
