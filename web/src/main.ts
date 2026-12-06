@@ -153,11 +153,11 @@ byId("clear", HTMLButtonElement).addEventListener("click", () => {
 byId("again", HTMLButtonElement).addEventListener("click", () => load(shape, label));
 // The official desk reads the outline as JSON: [[x, y], ...] in cargo diameters, as the tunnel has it.
 copyButton.addEventListener("click", () => {
-  if (!shape) return;
-  navigator.clipboard.writeText(JSON.stringify(shape)).then(
-    () => { copyButton.textContent = "Copied"; },
-    () => { copyButton.textContent = "Copy failed"; },
-  );
+  const copied = shape;
+  if (!copied) return;
+  // The answer can come after another shape was loaded; it is only shown for the shape it belongs to.
+  const say = (text: string) => { if (shape === copied) copyButton.textContent = text; };
+  navigator.clipboard.writeText(JSON.stringify(copied)).then(() => say("Copied"), () => say("Copy failed"));
 });
 modeButton.addEventListener("click", () => {
   showSpeed = !showSpeed;
