@@ -70,7 +70,7 @@ the six planted goals succeed with and without them (`results/break/redteam.json
 | Forged or changed receipts | Ed25519 signature over the canonical JSON of the receipt, which holds the SHA-256 of the outline; the public key is in `api-space/receipt-key.txt` | A receipt can be shown again (replayed), and that is fine: it is still true. It names its key and a number per key and day, so 21 score receipts of one key on one day prove a quota was beaten |
 | Guessing the flag | 96 bits, and each guess costs a practice run of the key's quota | none known |
 | API3 data exposure | Errors are answered with "internal error" and no stack trace; the API stores nothing a visitor sends | — |
-| Cross-site use from other pages | CORS allows only the project's page | CORS does not stop scripts outside a browser; the quotas do |
+| Cross-site use from other pages | None of its own. The first version allowed only the project's page, but Hugging Face's proxy answers every origin for every Space, so that rule never ran (measured by `scripts/attack_api.py`, the desk answers the same). The API uses no cookies, so another page can do nothing a script cannot | A page elsewhere can spend its own visitors' keys; the quotas hold as for a script |
 
 ## What is out of scope
 
