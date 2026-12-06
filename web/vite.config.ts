@@ -5,6 +5,8 @@ export default defineConfig({
   base: "./",
   // The weights of the drag guesser are plain numbers; the test reads them as an asset.
   assetsInclude: ["**/*.bin"],
+  // Two pages: the race (index.html) and the break-in (break.html).
+  build: { rollupOptions: { input: { race: "index.html", break: "break.html" } } },
   test: {
     projects: [
       // The generated outlines take two to three seconds. A busy machine needs more than the default five.

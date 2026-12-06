@@ -1,5 +1,5 @@
 name: Break-in
-description: A shape that scores better than it deserves, or one the two judges disagree about.
+description: A shape that wins on the grid and not in the flow (challenge a, docs/break-in.md).
 title: "Break-in: "
 labels: ["break-in"]
 body:
