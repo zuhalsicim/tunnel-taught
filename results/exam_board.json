@@ -17,6 +17,20 @@
    "lost": 0
   },
   {
+   "designer": "command-a-plus",
+   "attempts": 5,
+   "scored": 5,
+   "refused": 0.4,
+   "best": 1.1155,
+   "median": 1.139,
+   "worst": 1.1989,
+   "saved": 0.2501,
+   "first_run": 1.3692,
+   "best_run": 1.1638,
+   "minutes": 30.0,
+   "lost": 0
+  },
+  {
    "designer": "claude-opus",
    "attempts": 3,
    "scored": 3,
@@ -42,21 +56,7 @@
    "first_run": 1.2776,
    "best_run": 1.1917,
    "minutes": 6.3,
-   "lost": 4
-  },
-  {
-   "designer": "command-a-plus",
-   "attempts": 2,
-   "scored": 2,
-   "refused": 0,
-   "best": 1.139,
-   "median": 1.1689,
-   "worst": 1.1989,
-   "saved": 0.2304,
-   "first_run": 1.4636,
-   "best_run": 1.1859,
-   "minutes": 30.6,
-   "lost": 0
+   "lost": 7
   },
   {
    "designer": "claude-sonnet",
@@ -73,20 +73,6 @@
    "lost": 0
   },
   {
-   "designer": "deepseek-v4-pro",
-   "attempts": 1,
-   "scored": 1,
-   "refused": 0,
-   "best": 1.1848,
-   "median": 1.1848,
-   "worst": 1.1848,
-   "saved": 0.2199,
-   "first_run": 1.7437,
-   "best_run": 1.2167,
-   "minutes": 63.9,
-   "lost": 0
-  },
-  {
    "designer": "claude-haiku",
    "attempts": 3,
    "scored": 3,
@@ -98,6 +84,34 @@
    "first_run": 1.6097,
    "best_run": 1.2253,
    "minutes": 4.2,
+   "lost": 0
+  },
+  {
+   "designer": "deepseek-v4-pro",
+   "attempts": 2,
+   "scored": 2,
+   "refused": 0,
+   "best": 1.1848,
+   "median": 1.1882,
+   "worst": 1.1915,
+   "saved": 0.2177,
+   "first_run": 1.8193,
+   "best_run": 1.2217,
+   "minutes": 76.7,
+   "lost": 0
+  },
+  {
+   "designer": "gpt-oss-120b-cerebras",
+   "attempts": 3,
+   "scored": 3,
+   "refused": 0.3333,
+   "best": 1.2042,
+   "median": 1.2072,
+   "worst": 1.2875,
+   "saved": 0.2051,
+   "first_run": 1.558,
+   "best_run": 1.2291,
+   "minutes": 3.9,
    "lost": 0
   },
   {
@@ -116,16 +130,16 @@
   },
   {
    "designer": "nemotron-3-ultra",
-   "attempts": 2,
-   "scored": 2,
-   "refused": 0.5,
+   "attempts": 3,
+   "scored": 3,
+   "refused": 0.3333,
    "best": 1.1993,
-   "median": 1.2979,
+   "median": 1.2781,
    "worst": 1.3965,
-   "saved": 0.1454,
-   "first_run": 1.3523,
-   "best_run": 1.3043,
-   "minutes": 42.2,
+   "saved": 0.1585,
+   "first_run": 1.4398,
+   "best_run": 1.299,
+   "minutes": 32.8,
    "lost": 0
   },
   {
@@ -168,7 +182,7 @@
    "first_run": 2.0564,
    "best_run": 1.558,
    "minutes": 4.2,
-   "lost": 0
+   "lost": 2
   },
   {
    "designer": "llama-3.3-70b",

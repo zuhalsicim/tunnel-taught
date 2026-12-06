@@ -4,3 +4,6 @@
 {"designer": "gemini-3.8-flash", "task": 0, "attempt": 3, "seconds": 99.2, "ok": false, "error": "HTTPError: HTTP Error 503: Service Unavailable"}
 {"designer": "gemini-3.8-flash", "task": 0, "attempt": 4, "seconds": 90.6, "ok": false, "error": "HTTPError: HTTP Error 429: Too Many Requests"}
 {"designer": "gemini-3.8-flash", "task": 0, "attempt": 5, "seconds": 496.6, "ok": false, "error": "HTTPError: HTTP Error 429: Too Many Requests"}
+{"designer": "gemini-3.8-flash", "task": 0, "attempt": 6, "seconds": 90.9, "ok": false, "error": "HTTPError: HTTP Error 429: Too Many Requests"}
+{"designer": "gemini-3.8-flash", "task": 0, "attempt": 7, "seconds": 90.6, "ok": false, "error": "HTTPError: HTTP Error 429: Too Many Requests"}
+{"designer": "gemini-3.8-flash", "task": 0, "attempt": 8, "seconds": 90.7, "ok": false, "error": "HTTPError: HTTP Error 429: Too Many Requests"}
