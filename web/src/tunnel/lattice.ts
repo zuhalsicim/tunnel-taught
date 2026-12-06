@@ -130,7 +130,7 @@ function crossesOutline(outline: Outline, px: number, py: number, dx: number, dy
 }
 
 /** Even-odd rule: inside when a ray to the right crosses the outline an odd number of times. */
-function isInside(outline: Outline, px: number, py: number): boolean {
+export function isInside(outline: Outline, px: number, py: number): boolean {
   let inside = false;
   for (let a = 0; a < outline.length; a++) {
     const [x1, y1] = outline[a];
