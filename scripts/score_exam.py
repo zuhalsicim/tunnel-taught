@@ -5,11 +5,13 @@
 The lines that come in are those of kaggle/attempt.py, the lines that go out are those of run_exam.py.
 Every attempt is first run again here from its replies alone (`exam.replay`). It is scored only if this
 machine tells the designer word for word what the other machine told it. An attempt that fails this is
-named on the terminal and gets no line, and the script ends with an error after the last attempt.
+named on the terminal and becomes a lost attempt: its line says where the two machines differ and keeps
+the turns as they were sat there under "unfinished".
 
 "seconds" is the designer's thinking there and the tunnel's runs here together, so a slow tunnel on the
 other machine does not count as the designer's time. What that machine reported about itself is kept
-under "sat".
+under "sat", and with it the drag it measured for each answer, since the turns of a scored line hold
+what this machine measured.
 """
 import argparse
 import json
@@ -28,7 +30,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     lines = [json.loads(line) for line in args.attempts.read_text(encoding="utf-8").splitlines() if line.strip()]
     tasks = exam_tasks(1 + max(line["task"] for line in lines))
-    turned_away = 0
     for line in lines:
         head = {key: line[key] for key in ("designer", "task", "attempt")}
         sat = line.get("sat", {})
@@ -43,10 +44,10 @@ if __name__ == "__main__":
         except ValueError as error:
             print(f"{head['designer']}, task {head['task']}, attempt {head['attempt']}: turned away. {error}",
                   file=sys.stderr, flush=True)
-            turned_away += 1
+            lost = {"ok": False, "error": f"not confirmed at home: {error}", "unfinished": line["turns"]}
+            print(json.dumps({**head, "seconds": thinking, **lost, "sat": sat}), flush=True)
             continue
         result = exam.score(tasks[line["task"]], again)
         seconds = round(thinking + time.perf_counter() - start, 1)
-        print(json.dumps({**head, "seconds": seconds, **result, "sat": sat}), flush=True)
-    if turned_away:
-        sys.exit(f"{turned_away} of {len(lines)} attempts were turned away.")
+        there = [turn["result"]["drag"] if turn["result"] and turn["result"]["ok"] else None for turn in line["turns"]]
+        print(json.dumps({**head, "seconds": seconds, **result, "sat": {**sat, "drags": there}}), flush=True)
