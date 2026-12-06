@@ -11,7 +11,9 @@ official score is then measured on this machine's default device, as for every o
 
 "seconds" is the designer's thinking there and the official runs here together. The practice runs are
 in neither: they were the other machine's time, and their replay is this script's. What that machine
-reported about itself is kept under "sat".
+reported about itself is kept under "sat", and with it the drag it measured for each answer: the turns
+of a scored line hold this machine's numbers, and the feedback compares them only to the digits a
+designer is told.
 """
 import argparse
 import json
@@ -49,4 +51,5 @@ if __name__ == "__main__":
         start = time.perf_counter()
         result = exam.score(tasks[line["task"]], again)
         seconds = round(thinking + time.perf_counter() - start, 1)
-        print(json.dumps({**head, "seconds": seconds, **result, "sat": sat}), flush=True)
+        there = [turn["result"]["drag"] if turn["result"] and turn["result"]["ok"] else None for turn in line["turns"]]
+        print(json.dumps({**head, "seconds": seconds, **result, "sat": {**sat, "drags": there}}), flush=True)
