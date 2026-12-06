@@ -94,8 +94,8 @@ home only if the home run would have told the model the same, word for word, and
 Every answer is kept as it was written, and lost attempts stay on file. One exception: five answers
 of two Gemini 4 Hydrogen attempts that broke off early in the sitting were not written down, because the
 exam then wrote an attempt only at its end; since then an attempt that breaks off because its
-endpoint fails keeps its answers. One stopped by hand still does not, and its line is then written
-afterwards from the desk's files.
+endpoint fails keeps its answers. One stopped by hand still does not. The one such attempt
+in the sitting went through the desk, and its line was written afterwards from its desk files.
 
 The sitting: 26 designers with a score, 66 scored attempts, 655 answers. Selected rows (official drag,
 second judge):
