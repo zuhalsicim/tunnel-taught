@@ -7,7 +7,7 @@ scored by the practice judge. Every tenth outline was held out when the data wer
 measure; the official scores of some of them hold the guesser against the score that counts.
 
 Out come the weights as ONNX and as plain numbers for the page (web/src/school.ts reads guesser.bin), and
-guesser.json with every measurement. Entry 19 of DECISIONS.md has the choices and the results.
+guesser.json with every measurement. Entry 22 of DECISIONS.md has the choices and the results.
 """
 import argparse
 import json

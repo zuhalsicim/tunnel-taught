@@ -37,6 +37,9 @@ const NAMES = {
   "mistral-small-3.1": "Mistral Small 3.1",
   "llama-4-scout": "Llama 4 Scout",
   "llama-3.3-70b": "Llama 3.3 70B",
+  "lfm3-1.7b": "LFM3 1.7B (as it comes)",
+  "lfm3-1.7b-sft": "LFM3 1.7B, taught here: supervised",
+  "lfm3-1.7b-grpo": "LFM3 1.7B, taught here: + tunnel reward",
   "random-search": "Blind search",
 };
 

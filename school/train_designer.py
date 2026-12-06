@@ -12,7 +12,7 @@ Three stages, each measured on eight training tasks that the model never learns 
    the bare cargo's drag an outline removed is its reward. Nothing else is rewarded.
 
 The language model sits on the first card and the tunnel on the second. Every number is written to the
-folder given with --out, next to the weights. Entry 18 of DECISIONS.md has the choices and the results.
+folder given with --out, next to the weights. Entry 20 of DECISIONS.md has the choices and the results.
 """
 import argparse
 import json
