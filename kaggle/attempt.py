@@ -21,7 +21,7 @@ sys.path.insert(0, str(REPO / "src"))
 from tunnel_taught import exam  # noqa: E402
 from tunnel_taught.tasks import Task  # noqa: E402
 
-wp.config.quiet = True  # the line of the attempt is all this script prints
+wp.config.log_level = wp.LOG_WARNING  # the line of the attempt is all this script prints
 
 
 def board_name(model: str) -> str:
