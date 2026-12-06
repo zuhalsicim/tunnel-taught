@@ -7,7 +7,7 @@
 
 Hosted models are reached over their OpenAI-style chat endpoints. Their keys are read from the environment
 and never written anywhere. With --desk the designer is a person or an agent: each question appears as a file
-in a folder per attempt, the answer is saved next to it, and result.txt tells the outcome.
+in a folder per task and attempt, the answer is saved next to it, and result.txt tells the outcome.
 """
 import argparse
 import json
@@ -53,8 +53,9 @@ def exam_tasks(count: int) -> list[Task]:
 
 
 def designer(name: str, attempt: int, desk: Path | None) -> exam.Designer:
+    """The designer for one attempt. `desk` is the folder of that attempt, for a designer who answers through files."""
     if desk:
-        return designers.desk(desk / f"attempt-{attempt}")
+        return designers.desk(desk)
     if name == "random-search":
         return designers.random_search(seed=attempt)
     (url, key, length), model = HOSTED[name]
@@ -86,16 +87,20 @@ if __name__ == "__main__":
         parser.error(f"no designer called {args.designer}")
     for number, task in enumerate(exam_tasks(args.tasks)):
         for attempt in range(args.first, args.first + args.attempts):
+            label = f"{args.designer}, task {number}, attempt {attempt}"
+            # A task of its own folder: the answers to one task must never be read as answers to the next.
+            desk = args.desk / f"task-{number}" / f"attempt-{attempt}" if args.desk else None
+            # Made outside the try: a desk in use or a missing key ends the run and is no lost attempt.
+            sitter = narrated(designer(args.designer, attempt, desk), label)
             start = time.perf_counter()
             try:
-                label = f"{args.designer}, task {number}, attempt {attempt}"
-                result = exam.sit(task, narrated(designer(args.designer, attempt, args.desk), label))
+                result = exam.sit(task, sitter)
             except (OSError, KeyError, ValueError) as error:  # the endpoint failed or answered in another shape
                 result = {"ok": False, "error": f"{type(error).__name__}: {error}"}
             print(json.dumps({"designer": args.designer, "task": number, "attempt": attempt,
                               "seconds": round(time.perf_counter() - start, 1), **result}), flush=True)
-            if args.desk and "turns" in result:
+            if desk and "turns" in result:
                 outcome = (f"Official drag {result['drag']:.4f}. The bare cargo has {result['bare_drag']:.4f}."
                            if result["ok"] else "No valid outline, so there is no score.")
-                (args.desk / f"attempt-{attempt}" / "result.txt").write_text(
+                (desk / "result.txt").write_text(
                     f"{result['turns'][-1]['feedback']}\n{outcome}\n", encoding="utf-8")

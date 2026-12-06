@@ -31,20 +31,37 @@ def random_search(seed: int) -> Designer:
 def desk(folder: Path, look: float = 1.0) -> Designer:
     """A designer at a desk: a person, or an agent that reads and writes files. The paper is put down as
     question-1.txt and every later question holds the exam's feedback. The answer to question N is whatever
-    is saved as answer-N.txt. Nothing else passes between the exam and the desk."""
+    is saved as answer-N.txt. Nothing else passes between the exam and the desk.
+
+    A desk that already holds answers is turned away: they would be read as the answers of this attempt."""
+    if any(folder.glob("answer-*.txt")):
+        raise FileExistsError(f"{folder} already holds answers. An attempt needs a desk of its own.")
     folder.mkdir(parents=True, exist_ok=True)
 
     def designer(task: Task, paper: str, turns: list[Turn]) -> str:
         number = len(turns) + 1
         (folder / f"question-{number}.txt").write_text(turns[-1].feedback if turns else paper, encoding="utf-8")
-        answer = folder / f"answer-{number}.txt"
-        while not answer.exists():
-            time.sleep(look)
-        time.sleep(look)  # the file may still be being written
-        # Bytes that are no text become question marks: the exam then refuses the answer like any other.
-        return answer.read_text(encoding="utf-8", errors="replace")
+        return settled(folder / f"answer-{number}.txt", look)
 
     return designer
+
+
+def settled(answer: Path, look: float) -> str:
+    """The text of an answer file, once it holds something and has not changed for one look. An editor or a
+    shell creates the file before the text is in it, so a file that is empty or still changing is no answer
+    yet."""
+    seen = None
+    while True:
+        try:
+            status = answer.stat()
+            now = (status.st_size, status.st_mtime_ns)
+        except FileNotFoundError:
+            now = None
+        if now and now[0] and now == seen:
+            # Bytes that are no text become question marks: the exam then refuses the answer like any other.
+            return answer.read_text(encoding="utf-8", errors="replace")
+        seen = now
+        time.sleep(look)
 
 
 def chat_model(url: str, model: str, key: str, timeout: float = 300.0, max_tokens: int | None = None) -> Designer:

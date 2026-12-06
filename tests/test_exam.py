@@ -1,6 +1,7 @@
 """The exam: runs are counted, refused answers are free, the best practice run gets the official score."""
 import io
 import json
+import threading
 
 import pytest
 
@@ -110,6 +111,22 @@ def test_a_designer_at_a_desk_gets_its_questions_as_files_and_answers_with_files
     (folder / "answer-2.txt").write_text("a second thought", encoding="utf-8")
     assert at_desk(Task(), "PAPER", [turn]) == "a second thought"
     assert (folder / "question-2.txt").read_text(encoding="utf-8") == "Drag 1.2000. Runs left: 7."
+
+
+def test_an_answer_file_is_read_once_its_text_is_in_it(tmp_path):
+    at_desk = designers.desk(tmp_path, look=0.05)
+    file = tmp_path / "answer-1.txt"
+    file.write_text("", encoding="utf-8")  # an editor creates the file first and fills it later
+    later = threading.Timer(0.3, lambda: file.write_text(answer(KITE), encoding="utf-8"))
+    later.start()
+    assert tasks.read_answer(at_desk(Task(), "PAPER", [])) == KITE
+    later.join()
+
+
+def test_a_desk_that_already_holds_answers_is_turned_away(tmp_path):
+    (tmp_path / "answer-1.txt").write_text(answer(KITE), encoding="utf-8")
+    with pytest.raises(FileExistsError):
+        designers.desk(tmp_path)
 
 
 def sat(drag: float, practice: list[float], refused: int = 0) -> dict:
