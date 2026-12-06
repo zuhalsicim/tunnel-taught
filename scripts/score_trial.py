@@ -1,7 +1,6 @@
-"""Scores the shapes of the first trial with the official judge.
+"""Scores the shapes of the first trial (results/trial_shapes.json) with the official judge.
 
   python scripts/score_trial.py > results/trial_official.json
-  node web/scripts/trial-data.mjs <folder with the run logs> results/trial_official.json
 """
 import json
 import sys
@@ -17,7 +16,7 @@ from tunnel_taught.tasks import Task  # noqa: E402
 wp.config.log_level = wp.LOG_WARNING
 
 if __name__ == "__main__":
-    entries = json.loads((ROOT / "web/src/data/trial.json").read_text(encoding="utf-8"))["entries"]
+    entries = json.loads((ROOT / "results/trial_shapes.json").read_text(encoding="utf-8"))["entries"]
     scores = judge.official(Task(), [entry["points"] for entry in entries])
     print(json.dumps({
         "judge": {"cells": judge.OFFICIAL_CELLS, "walls": "curved", "positions": judge.POSITIONS},

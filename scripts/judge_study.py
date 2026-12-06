@@ -26,7 +26,7 @@ def drags(shapes: list, n: int, walls: str, offsets: list) -> list[list[float]]:
 
 
 if __name__ == "__main__":
-    entries = json.loads((ROOT / "web/src/data/trial.json").read_text(encoding="utf-8"))["entries"]
+    entries = json.loads((ROOT / "results/trial_shapes.json").read_text(encoding="utf-8"))["entries"]
     names = [entry["id"] for entry in entries]
     shapes = [entry["points"] for entry in entries]
     fine = drags(shapes, REFERENCE_N, "curved", OFFSETS[:2])

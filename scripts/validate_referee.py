@@ -135,7 +135,7 @@ def check_e() -> dict:
 
 def check_f() -> dict:
     recorded = json.loads((ROOT / "results/trial_official.json").read_text(encoding="utf-8"))["entries"]
-    entries = json.loads((ROOT / "web/src/data/trial.json").read_text(encoding="utf-8"))["entries"]
+    entries = json.loads((ROOT / "results/trial_shapes.json").read_text(encoding="utf-8"))["entries"]
     scores = judge.official(TASK, [entry["points"] for entry in entries], device=GPU)
     worst = 0.0
     for entry, score in zip(entries, scores, strict=True):

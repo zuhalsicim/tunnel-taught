@@ -16,7 +16,8 @@ const NAMES = {
   "command-a-plus": "Command A+",
   "deepseek-v4-pro": "DeepSeek V4 Pro",
   "nemotron-3-ultra": "Nemotron 3 Ultra",
-  "gpt-oss-120b": "gpt-oss-120b",
+  "gpt-oss-120b-cerebras": "gpt-oss-120b (Cerebras)",
+  "gpt-oss-120b": "gpt-oss-120b (Cloudflare)",
   "mistral-small-3.1": "Mistral Small 3.1",
   "llama-4-scout": "Llama 4 Scout",
   "llama-3.3-70b": "Llama 3.3 70B",
@@ -26,7 +27,7 @@ const NAMES = {
 // Drag of the cargo alone in the quick tunnel. tests/slow checks that the page's solver agrees.
 const BARE_CARGO_DRAG = 1.558;
 
-const note = (judge, runs) => "First sitting of the exam, 5 and 6 December 2026. An attempt is " + runs + " tunnel runs, and its best run is scored officially. Each row is the middle attempt of a designer: as many of its attempts were better as were worse, and with an even number it is the worse of the two in the middle. \"Best of n\" is its best official drag and the number of its attempts. Blind search draws every shape by chance. Reynolds number 100. \"Here\" is the quick tunnel of this page: 12 cells per cargo diameter and one position of the body on the grid. \"Official\" is the referee: " + judge.cells + " cells per diameter, curved walls, the mean of " + judge.positions.length + " positions on the grid, and after the ± sign half the spread between them. This is one task with three attempts or fewer per model, so it is not a ranking of models.";
+const note = (judge, runs) => "First sitting of the exam, 5 and 6 December 2026. An attempt is " + runs + " tunnel runs, and its best run is scored officially. Each row is the middle attempt of a designer: as many of its attempts were better as were worse, and with an even number it is the worse of the two in the middle. \"Best of n\" is its best official drag and the number of its attempts. Blind search draws every shape by chance. Reynolds number 100. \"Here\" is the quick tunnel of this page: 12 cells per cargo diameter and one position of the body on the grid. \"Official\" is the referee: " + judge.cells + " cells per diameter, curved walls, the mean of " + judge.positions.length + " positions on the grid, and after the ± sign half the spread between them. This is one task with five attempts or fewer per model, so it is not a ranking of models.";
 
 const [attemptsDir, boardFile, officialFile] = process.argv.slice(2);
 if (!attemptsDir || !boardFile || !officialFile) {
@@ -35,7 +36,9 @@ if (!attemptsDir || !boardFile || !officialFile) {
 }
 
 const readJson = file => JSON.parse(fs.readFileSync(file, "utf8"));
-const round = value => Math.round(value * 1e4) / 1e4;
+// Six decimals: the page rounds to three, and a number already rounded to four can round the wrong way
+// from there (1.184453 became 1.1845 and then 1.185).
+const round = value => Math.round(value * 1e6) / 1e6;
 
 /** The scored attempts of a designer, lowest official drag first. */
 function scoredAttempts(id, task) {
