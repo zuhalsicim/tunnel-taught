@@ -1,6 +1,6 @@
 // 2D lattice Boltzmann tunnel in plain numbers (D2Q9, two relaxation times, halfway bounce-back,
 // Zou-He inlet and outlet, periodic top and bottom). Same settings and same order of steps as the
-// Python referee that scored the trial, so a shape gets the same drag here.
+// practice judge in Python, so a shape gets the same drag here.
 import { latticeOf, rasterise } from "./lattice.ts";
 import { scoreRun } from "./score.ts";
 import type { Health, Outline, Score, Tunnel, TunnelConfig } from "./types.ts";

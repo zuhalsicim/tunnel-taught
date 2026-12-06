@@ -1,5 +1,5 @@
 import { renderBoard, type Entry } from "./board.ts";
-import trial from "./data/trial.json";
+import exam from "./data/exam.json";
 import { attachPen } from "./draw.ts";
 import { TUNNEL } from "./tunnel/config.ts";
 import { makeCpuTunnel } from "./tunnel/cpu.ts";
@@ -34,7 +34,7 @@ const ctx = context2d(viewCanvas);
 const projection = makeProjection(viewCanvas, TUNNEL);
 
 // JSON gives the points as arrays of numbers. An outline wants pairs.
-const entries: Entry[] = trial.entries.map(entry => ({
+const entries: Entry[] = exam.entries.map(entry => ({
   ...entry,
   points: entry.points && entry.points.map(([x, y]) => [x, y] as const),
 }));
@@ -43,7 +43,7 @@ const bare = bareCargo(entries);
 /** The entry of the cargo alone: every drag on the page is compared with it. */
 function bareCargo(all: readonly Entry[]): Entry {
   const entry = all.find(candidate => candidate.id === "cargo");
-  if (!entry) throw new Error("trial.json has no entry for the bare cargo.");
+  if (!entry) throw new Error("exam.json has no entry for the bare cargo.");
   return entry;
 }
 
@@ -132,7 +132,7 @@ function report(): void {
   statusLine.textContent = versusCargo + ".";
   if (awaitingResult) {
     awaitingResult = false;
-    yours = { id: "you", name: "You", drag: score.drag, official: null, points: shape };
+    yours = { id: "you", name: "You", drag: score.drag, official: null, repeats: null, points: shape };
     showBoard();
   }
 }
@@ -166,7 +166,7 @@ function frame(): void {
   requestAnimationFrame(frame);
 }
 
-byId("note", HTMLElement).textContent = trial.note + computedOn;
+byId("note", HTMLElement).textContent = exam.note + computedOn;
 showBoard();
 load(null, "Bare cargo");
 requestAnimationFrame(frame);

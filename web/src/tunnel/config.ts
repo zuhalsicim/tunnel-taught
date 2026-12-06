@@ -1,6 +1,6 @@
 import type { TunnelConfig } from "./types.ts";
 
-/** The settings of the referee that scored the trial. Changing any of them changes the scores. */
+/** The settings of the practice judge of the exam. Changing any of them changes the scores. */
 export const TUNNEL: TunnelConfig = {
   length: 20,
   height: 10,

@@ -10,7 +10,7 @@
   <body>
     <main>
       <h1>Wrap the cargo. Least drag wins.</h1>
-      <p class="lede">The round cargo has to go through the wind tunnel. Draw one closed outline around it and the tunnel measures the drag of what you built. Below are the shapes that AI models came up with, each with eight tunnel runs.</p>
+      <p class="lede">The round cargo has to go through the wind tunnel. Draw one closed outline around it and the tunnel measures the drag of what you built. Below is a typical shape of every designer that has sat the exam so far: language models and a blind random search, each with eight tunnel runs per attempt.</p>
 
       <div class="stage">
         <canvas id="flow" width="1200" height="600" hidden></canvas>
@@ -29,15 +29,16 @@
             <button id="mode" aria-pressed="false">Show speed</button>
           </div>
         </section>
-        <section>
+        <section class="board">
           <table>
-            <thead><tr><th>Designer</th><th class="d">Here</th><th class="d">Official</th><th class="d">vs cargo</th><th></th></tr></thead>
+            <thead><tr><th>Designer</th><th class="d">Here</th><th class="d">Official</th><th class="d">Best of n</th><th class="d">vs cargo</th><th></th></tr></thead>
             <tbody id="board"></tbody>
           </table>
         </section>
       </div>
 
       <p class="note" id="note"></p>
+      <p class="source">Every answer, the code and the method: <a href="https://github.com/zuhalsicim/tunnel-taught">github.com/zuhalsicim/tunnel-taught</a></p>
     </main>
     <script type="module" src="/src/main.ts"></script>
     <!-- Cloudflare Web Analytics -->

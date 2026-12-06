@@ -9,6 +9,13 @@ export interface Official {
   spread: number;
 }
 
+/** How a designer did over all its attempts at the exam. */
+export interface Repeats {
+  attempts: number;
+  /** Lowest official drag among those attempts. */
+  best: number;
+}
+
 export interface Entry {
   id: string;
   name: string;
@@ -16,6 +23,8 @@ export interface Entry {
   drag: number;
   /** Null for a shape the visitor has just drawn: the referee has not seen it. */
   official: Official | null;
+  /** Null for the bare cargo and for the visitor's shape, which sat no exam. */
+  repeats: Repeats | null;
   /** Null for the bare cargo. */
   points: Outline | null;
 }
@@ -35,8 +44,10 @@ export function renderBoard(
   ranked.sort((a, b) => a.drag - b.drag);
 
   body.replaceChildren(...ranked.map(entry => {
-    const change = 100 * (entry.drag / bare.drag - 1);
-    const versusCargo = entry === bare ? "" : (change > 0 ? "+" : "−") + Math.abs(change).toFixed(0) + " %";
+    // Whole per cent, so a shape within half a per cent of the cargo reads "0 %" and not "−0 %".
+    const change = Math.round(100 * (entry.drag / bare.drag - 1));
+    const sign = change > 0 ? "+" : change < 0 ? "−" : "";
+    const versusCargo = entry === bare ? "" : sign + Math.abs(change) + " %";
 
     const show = document.createElement("button");
     show.textContent = "show";
@@ -48,7 +59,11 @@ export function renderBoard(
     const official = entry.official
       ? entry.official.drag.toFixed(3) + " ±" + (entry.official.spread / 2).toFixed(3)
       : "";
-    row.append(cell(entry.name), cell(entry.drag.toFixed(3), "d"), cell(official, "d"), cell(versusCargo, "g"), cell(show));
+    const best = entry.repeats ? entry.repeats.best.toFixed(3) + " of " + entry.repeats.attempts : "";
+    row.append(
+      cell(entry.name), cell(entry.drag.toFixed(3), "d"), cell(official, "d"), cell(best, "d"),
+      cell(versusCargo, "g"), cell(show),
+    );
     return row;
   }));
 }

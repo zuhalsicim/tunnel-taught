@@ -11,7 +11,7 @@
     "typecheck": "tsc",
     "test": "vitest run --project fast",
     "test:slow": "vitest run --project slow",
-    "trial-data": "node scripts/trial-data.mjs ../results/trial_runs ../results/trial_official.json"
+    "exam-data": "node scripts/exam-data.mjs ../results/exam ../results/exam_board.json ../results/trial_official.json"
   },
   "devDependencies": {
     "@types/web": "^0.0.368",

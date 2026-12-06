@@ -1,0 +1,82 @@
+// Writes src/data/exam.json from the first sitting of the exam: for every designer its middle attempt, with its
+// best official drag and the number of its attempts next to it. The best of n attempts gets better with n alone,
+// and the designers did not all have the same n, so the page shows a typical attempt and not the best one.
+// The outlines come from the attempt files, the order of the designers from the board that
+// scripts/exam_board.py made of the same files, and the bare cargo from the referee's own run.
+// usage: node scripts/exam-data.mjs <folder with the attempt files> <exam_board.json> <trial_official.json>
+import fs from "node:fs";
+import path from "node:path";
+
+const NAMES = {
+  "claude-fable": "Claude Fable",
+  "claude-opus": "Claude Opus",
+  "claude-sonnet": "Claude Sonnet",
+  "claude-haiku": "Claude Haiku",
+  "gemini-3.8-flash": "Gemini 3.8 Flash",
+  "command-a-plus": "Command A+",
+  "deepseek-v4-pro": "DeepSeek V4 Pro",
+  "nemotron-3-ultra": "Nemotron 3 Ultra",
+  "gpt-oss-120b": "gpt-oss-120b",
+  "mistral-small-3.1": "Mistral Small 3.1",
+  "llama-4-scout": "Llama 4 Scout",
+  "llama-3.3-70b": "Llama 3.3 70B",
+  "random-search": "Blind search",
+};
+
+// Drag of the cargo alone in the quick tunnel. tests/slow checks that the page's solver agrees.
+const BARE_CARGO_DRAG = 1.558;
+
+const note = (judge, runs) => "First sitting of the exam, 5 and 6 December 2026. An attempt is " + runs + " tunnel runs, and its best run is scored officially. Each row is the middle attempt of a designer: as many of its attempts were better as were worse, and with an even number it is the worse of the two in the middle. \"Best of n\" is its best official drag and the number of its attempts. Blind search draws every shape by chance. Reynolds number 100. \"Here\" is the quick tunnel of this page: 12 cells per cargo diameter and one position of the body on the grid. \"Official\" is the referee: " + judge.cells + " cells per diameter, curved walls, the mean of " + judge.positions.length + " positions on the grid, and after the ± sign half the spread between them. This is one task with three attempts or fewer per model, so it is not a ranking of models.";
+
+const [attemptsDir, boardFile, officialFile] = process.argv.slice(2);
+if (!attemptsDir || !boardFile || !officialFile) {
+  console.error("usage: node scripts/exam-data.mjs <folder with the attempt files> <exam_board.json> <trial_official.json>");
+  process.exit(1);
+}
+
+const readJson = file => JSON.parse(fs.readFileSync(file, "utf8"));
+const round = value => Math.round(value * 1e4) / 1e4;
+
+/** The scored attempts of a designer, lowest official drag first. */
+function scoredAttempts(id, task) {
+  const scored = fs.readFileSync(path.join(attemptsDir, id + ".jsonl"), "utf8").trim().split("\n")
+    .map(line => JSON.parse(line))
+    .filter(attempt => attempt.task === task && attempt.ok);
+  return scored.sort((a, b) => a.drag - b.drag);
+}
+
+const board = readJson(boardFile);
+const referee = readJson(officialFile);
+const cargo = referee.entries.cargo;
+
+const entries = [{
+  id: "cargo", name: "Bare cargo", drag: BARE_CARGO_DRAG,
+  official: { drag: cargo.drag, spread: cargo.spread }, repeats: null, points: null,
+}];
+for (const row of board.board) {
+  if (!row.scored) continue;
+  if (!NAMES[row.designer]) throw new Error("no name on the page for " + row.designer);
+  const scored = scoredAttempts(row.designer, board.task);
+  const middle = scored[Math.floor(scored.length / 2)];
+  entries.push({
+    id: row.designer, name: NAMES[row.designer], drag: round(middle.practice_drag),
+    official: { drag: round(middle.drag), spread: round(middle.spread) },
+    repeats: { attempts: scored.length, best: round(scored[0].drag) }, points: middle.points,
+  });
+}
+
+// One entry per line keeps the file readable and its diffs small.
+const json = [
+  "{",
+  '  "note": ' + JSON.stringify(note(referee.judge, board.runs_per_attempt)) + ",",
+  '  "entries": [',
+  entries.map(entry => "    " + JSON.stringify(entry)).join(",\n"),
+  "  ]",
+  "}",
+  "",
+].join("\n");
+
+const target = path.join(import.meta.dirname, "..", "src", "data", "exam.json");
+fs.mkdirSync(path.dirname(target), { recursive: true });
+fs.writeFileSync(target, json);
+console.log(entries.map(entry => entry.name + " " + entry.drag).join(" | "));
