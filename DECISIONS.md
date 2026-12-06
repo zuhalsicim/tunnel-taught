@@ -272,19 +272,23 @@ Reynolds number 100, no limit on length or area. Every attempt is one line in `r
 answer as it was written and each line the exam said back. `scripts/exam_board.py` builds the board from
 those files and from nothing else.
 
+The table is the board as it stood when this entry was written, at 43 lines, with five last digits put
+right since. [Entry 13](#13-the-rows-that-came-after-the-first-board) has those, what came after, and the
+README the board of today.
+
 | Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | Refused answers | Minutes |
 |---|---|---|---|---|---|---|---|---|
 | claude-fable | 3 of 3 | 1.103 | 1.104 | 1.106 | 27 % | 1.16 to 1.13 | 0.0 | 26 |
 | claude-opus | 3 of 3 | 1.134 | 1.146 | 1.182 | 25 % | 1.26 to 1.17 | 0.0 | 4 |
-| gemini-3.8-flash | 2 of 2, 4 lost | 1.150 | 1.157 | 1.165 | 24 % | 1.28 to 1.19 | 0.0 | 6 |
+| gemini-3.8-flash | 2 of 2, 4 lost | 1.150 | 1.158 | 1.165 | 24 % | 1.28 to 1.19 | 0.0 | 6 |
 | command-a-plus | 2 of 2 | 1.139 | 1.169 | 1.199 | 23 % | 1.46 to 1.19 | 0.0 | 31 |
-| claude-sonnet | 3 of 3 | 1.178 | 1.185 | 1.195 | 22 % | 1.31 to 1.21 | 0.0 | 4 |
+| claude-sonnet | 3 of 3 | 1.178 | 1.184 | 1.195 | 22 % | 1.31 to 1.20 | 0.0 | 4 |
 | deepseek-v4-pro | 1 of 1 | 1.185 | 1.185 | 1.185 | 22 % | 1.74 to 1.22 | 0.0 | 64 |
-| claude-haiku | 3 of 3 | 1.157 | 1.186 | 1.212 | 22 % | 1.61 to 1.23 | 0.0 | 4 |
+| claude-haiku | 3 of 3 | 1.156 | 1.186 | 1.212 | 22 % | 1.61 to 1.23 | 0.0 | 4 |
 | random-search | 10 of 10 | 1.154 | 1.236 | 1.403 | 19 % | 1.76 to 1.26 | 5.5 | 1 |
 | nemotron-3-ultra | 2 of 2 | 1.199 | 1.298 | 1.397 | 15 % | 1.35 to 1.30 | 0.5 | 42 |
 | gpt-oss-120b | 3 of 3 | 1.216 | 1.342 | 1.359 | 12 % | 1.79 to 1.31 | 2.0 | 4 |
-| mistral-small-3.1 | 3 of 3 | 1.247 | 1.395 | 1.422 | 8 % | 2.49 to 1.40 | 0.0 | 1 |
+| mistral-small-3.1 | 3 of 3 | 1.247 | 1.394 | 1.422 | 8 % | 2.49 to 1.40 | 0.0 | 1 |
 | llama-4-scout | 1 of 1 | 1.519 | 1.519 | 1.519 | 0 % | 2.06 to 1.56 | 2.0 | 4 |
 | llama-3.3-70b | 3 of 3 | 1.454 | 3.138 | 8.862 | -107 % | 3.09 to 3.07 | 4.7 | 2 |
 
@@ -319,7 +323,7 @@ What the sitting shows:
   every attempt of every other designer (the next best single attempt is 1.134). The optimiser of entry 10
   stood at 1.108 after 512 practice runs and at 1.098 after 1,024. Fable had eight per attempt.
 - **One attempt was no basis for a rank.** In the trial Claude Sonnet reached 1.104 and looked tied for
-  first. Its three attempts at the desk gave 1.178, 1.185 and 1.195. The trial was run by hand before the
+  first. Its three attempts at the desk gave 1.178, 1.184 and 1.195. The trial was run by hand before the
   exam was code, so the two are not the same experiment, but the point of entry 10 stands: a single attempt
   ranks a shape.
 - **Blind search is in the middle of the board, and its tail is long.** Seven designers have every attempt
@@ -390,3 +394,64 @@ What was chosen:
 - **The text a designer reads does not change within a sitting.** Two things in it should change and wait
   for the next one: the refusal line lacks a full stop before "That cost no run", and the paper speaks only
   of answers that break a rule, although a run can also fail and cost nothing.
+
+## 13. The rows that came after the first board
+
+Entry 12 was written at 43 lines. On the morning of 6 December the files held 59: the attempts that were
+still running, three more tries for Gemini 3.8 Flash, and two new names. No line was changed or taken away.
+The table of entry 12 stays the board of that hour. The board of today is in the README and in
+`results/exam_board.json`.
+
+| Designer | Lines added | What they hold |
+|---|---|---|
+| command-a-plus | attempts 0 to 2 | 1.116, 1.177 and 1.138 |
+| deepseek-v4-pro | attempt 1 | 1.192, after 90 minutes |
+| nemotron-3-ultra | attempt 2 | 1.278 |
+| gemini-3.8-flash | attempts 6 to 8 | lost, "too many requests" each time |
+| llama-4-scout | attempts 1 and 2 | lost, "too many requests" |
+| gpt-oss-120b-cerebras | attempts 0 to 2 | 1.204, 1.207 and 1.288 |
+| qwen-3.8-27b | attempts 0 to 2 | lost, see below |
+
+The sitting now has 59 lines: 47 scored attempts and 12 lost ones, 455 answers, 374 practice runs, 79
+answers refused because the run blew up and 2 for a rule. In 11 of the 47 attempts the first run came
+after a refused answer.
+
+What moved:
+
+- **Command A+ is second, where it was fourth.** With five attempts its median is 1.139; with two it was
+  1.169. Entry 12 said that from second place down the order was not settled with three attempts or fewer,
+  and three more attempts moved one row by two places. Its best attempt, 1.116, is now the best of anybody
+  but Claude Fable, whose worst is 1.106: every attempt of Fable is still below every attempt of everybody
+  else.
+- **Blind search is ninth of fourteen.** The same seven designers have every attempt below its median of
+  1.236. Its better attempts beat the worst attempt of Command A+ in 4 of 10 cases, of DeepSeek V4 Pro in
+  3, and of Gemini 3.8 Flash in 1.
+- **Two rows rest on little.** Gemini 3.8 Flash lost seven of nine attempts and Llama 4 Scout two of three,
+  all to the limits of a free allowance. Their rows are two attempts and one.
+
+What is new:
+
+- **The same open model from two hosts.** gpt-oss-120b scored 1.216, 1.342 and 1.359 from Cloudflare
+  Workers AI and 1.204, 1.207 and 1.288 from Cerebras. The medians are 1.342 and 1.207, one row behind
+  blind search and one in front of it. Both got the same paper with no system prompt and the host's own
+  sampling. The two ranges overlap, and three attempts a side prove nothing. But a host decides how the
+  weights are stored, how answers are sampled and how the paper is wrapped before the model sees it, and
+  the exam controls none of that. So a row on this board is a model as one host served it, and the row's
+  name says which.
+- **One model never answered.** Qwen 3.8 27B at Cerebras used its whole answer length, 40,960 tokens, on
+  thinking about the 768 characters of the paper, and stopped. With a limit of 16,384 it did the same. A
+  hosted model is listed for further attempts only if it answers the paper within two minutes, so it is
+  not in `scripts/run_exam.py`. Its three lines stay in the files, as every started attempt does.
+- **The exam took that silence for a broken line.** A reply without content raised an error in the exam
+  itself, and all three attempts ended as lost before an answer was read. That was wrong: a model that
+  says nothing has given no answer. The exam now reads such a reply as an empty answer, which is refused
+  and costs no run (`designers.chat_model`, with a test). The three lines are counted as lost because
+  that is what the exam did with them on the day.
+- **Five last digits of the first table were wrong.** `scripts/exam_board.py` rounded every number to four
+  decimals for the file and the table then rounded those to three. A median of 1.184453 became 1.1845 and
+  then 1.185. It was found when a best score of 1.11551 came out as 1.115. In the table of entry 12 and in
+  the README five digits were off by 0.001: the medians of Gemini 3.8 Flash (1.158, not 1.157), Claude
+  Sonnet (1.184, not 1.185) and Mistral Small 3.1 (1.394, not 1.395), the best attempt of Claude Haiku
+  (1.156, not 1.157) and the best practice run of Claude Sonnet (1.20, not 1.21). No place on the board
+  depends on them. They are put right in both tables, the table is now made from the full numbers, and
+  the file keeps six decimals so that the page cannot repeat the fault.

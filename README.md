@@ -32,11 +32,12 @@ draw a body and read its drag a few seconds later.
   exam run), four kinds of answer that were read although they are no outline, and one that held the
   exam up for seconds. All are fixed
   ([entry 11](DECISIONS.md#11-answers-are-attacked-before-designers-arrive)).
-- **A first sitting** (`results/exam`, `scripts/exam_board.py`). Thirteen designers, 39 scored attempts,
-  388 answers, each kept as it was written. One designer repeated its score three times within 0.002,
-  and the blind search ended eighth of thirteen
-  ([entry 12](DECISIONS.md#12-the-first-sitting-and-what-three-attempts-can-say)). The trial before it,
-  with one attempt each, had ranked shapes and not designers.
+- **A first sitting** (`results/exam`, `scripts/exam_board.py`). Fourteen designers with a score, 47
+  scored attempts, 455 answers, each kept as it was written. One designer repeated its score three times
+  within 0.002, and the blind search ended ninth of fourteen
+  ([entry 12](DECISIONS.md#12-the-first-sitting-and-what-three-attempts-can-say),
+  [entry 13](DECISIONS.md#13-the-rows-that-came-after-the-first-board)). The trial before it, with one
+  attempt each, had ranked shapes and not designers.
 
 ## Numbers
 
@@ -111,24 +112,28 @@ eight practice runs each and scored 1.103 and 1.104. The optimiser passed them s
 
 ## The third finding: one attempt ranks a shape, not a designer
 
-Thirteen designers sat the exam on its first task: eight hosted language models, four Claude models as
-agents at a desk of files, and a blind random search. Most had two or three attempts, the blind search ten.
+Fourteen designers have a score on the exam's first task: eight hosted language models, one of them from
+two hosts and so in two rows, four Claude models as agents at a desk of files, and a blind random search.
+Most had two or three attempts, Command A+ five, the blind search ten. A fifteenth, Qwen 3.8 27B, never
+answered.
 
 | Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | Refused answers | Minutes |
 |---|---|---|---|---|---|---|---|---|
 | claude-fable | 3 of 3 | 1.103 | 1.104 | 1.106 | 27 % | 1.16 to 1.13 | 0.0 | 26 |
+| command-a-plus | 5 of 5 | 1.116 | 1.139 | 1.199 | 25 % | 1.37 to 1.16 | 0.4 | 30 |
 | claude-opus | 3 of 3 | 1.134 | 1.146 | 1.182 | 25 % | 1.26 to 1.17 | 0.0 | 4 |
-| gemini-3.8-flash | 2 of 2, 4 lost | 1.150 | 1.157 | 1.165 | 24 % | 1.28 to 1.19 | 0.0 | 6 |
-| command-a-plus | 2 of 2 | 1.139 | 1.169 | 1.199 | 23 % | 1.46 to 1.19 | 0.0 | 31 |
-| claude-sonnet | 3 of 3 | 1.178 | 1.185 | 1.195 | 22 % | 1.31 to 1.21 | 0.0 | 4 |
-| deepseek-v4-pro | 1 of 1 | 1.185 | 1.185 | 1.185 | 22 % | 1.74 to 1.22 | 0.0 | 64 |
-| claude-haiku | 3 of 3 | 1.157 | 1.186 | 1.212 | 22 % | 1.61 to 1.23 | 0.0 | 4 |
+| gemini-3.8-flash | 2 of 2, 7 lost | 1.150 | 1.158 | 1.165 | 24 % | 1.28 to 1.19 | 0.0 | 6 |
+| claude-sonnet | 3 of 3 | 1.178 | 1.184 | 1.195 | 22 % | 1.31 to 1.20 | 0.0 | 4 |
+| claude-haiku | 3 of 3 | 1.156 | 1.186 | 1.212 | 22 % | 1.61 to 1.23 | 0.0 | 4 |
+| deepseek-v4-pro | 2 of 2 | 1.185 | 1.188 | 1.192 | 22 % | 1.82 to 1.22 | 0.0 | 77 |
+| gpt-oss-120b-cerebras | 3 of 3 | 1.204 | 1.207 | 1.288 | 21 % | 1.56 to 1.23 | 0.3 | 4 |
 | random-search | 10 of 10 | 1.154 | 1.236 | 1.403 | 19 % | 1.76 to 1.26 | 5.5 | 1 |
-| nemotron-3-ultra | 2 of 2 | 1.199 | 1.298 | 1.397 | 15 % | 1.35 to 1.30 | 0.5 | 42 |
+| nemotron-3-ultra | 3 of 3 | 1.199 | 1.278 | 1.397 | 16 % | 1.44 to 1.30 | 0.3 | 33 |
 | gpt-oss-120b | 3 of 3 | 1.216 | 1.342 | 1.359 | 12 % | 1.79 to 1.31 | 2.0 | 4 |
-| mistral-small-3.1 | 3 of 3 | 1.247 | 1.395 | 1.422 | 8 % | 2.49 to 1.40 | 0.0 | 1 |
-| llama-4-scout | 1 of 1 | 1.519 | 1.519 | 1.519 | 0 % | 2.06 to 1.56 | 2.0 | 4 |
+| mistral-small-3.1 | 3 of 3 | 1.247 | 1.394 | 1.422 | 8 % | 2.49 to 1.40 | 0.0 | 1 |
+| llama-4-scout | 1 of 1, 2 lost | 1.519 | 1.519 | 1.519 | 0 % | 2.06 to 1.56 | 2.0 | 4 |
 | llama-3.3-70b | 3 of 3 | 1.454 | 3.138 | 8.862 | -107 % | 3.09 to 3.07 | 4.7 | 2 |
+| qwen-3.8-27b | 0 of 0, 3 lost | | | | | | | |
 
 The drags are official scores, and the bare cargo has 1.519. `DECISIONS.md`, entry 12, explains every
 column and the three routes into the exam, which are not equal.
@@ -136,15 +141,20 @@ column and the three routes into the exam, which are not equal.
 - Claude Fable scored 1.1035, 1.1038 and 1.1057. Each of its attempts is below every attempt of everybody
   else. It had eight practice runs per attempt; the optimiser of the second finding passed that level
   between 512 and 1,024.
-- Claude Sonnet looked tied for first in the trial with 1.104. After three attempts it stands at 1.185.
+- Claude Sonnet looked tied for first in the trial with 1.104. After three attempts it stands at 1.184.
   The one attempt had ranked a shape.
-- The blind search is eighth of thirteen. Seven designers beat its median with every attempt, and still
-  its better attempts beat the worst attempt of five of them in 3 or 4 cases of 10. From second place to
-  eighth the ranges of neighbouring rows overlap.
+- The blind search is ninth of fourteen. Seven designers beat its median with every attempt, and still
+  its better attempts beat the worst attempt of five of them in 3 or 4 cases of 10.
+- Second place is not settled. Command A+ stood fourth after two attempts and is second after five. Those
+  five run from 1.116 to 1.199, and four of the five rows below it lie inside that range from end to end.
+- The same open model scored differently from two hosts: gpt-oss-120b has a median of 1.342 from one and
+  1.207 from the other, with blind search in between. Three attempts a side prove nothing yet, but a row
+  is a model as one host served it
+  ([entry 13](DECISIONS.md#13-the-rows-that-came-after-the-first-board)).
 - Two models did not improve on the bare cargo. Llama 4 Scout ended on the cargo itself, and Llama 3.3 70B
   twice built a body with two and almost six times its drag.
 
-The sitting also showed where the judge is weak. The practice run blows up for tall bodies: 77 of the 388
+The sitting also showed where the judge is weak. The practice run blows up for tall bodies: 79 of the 455
 answers got no number for that reason. And for a body that fills the whole build box the official score
 differs by 3.6 between grid positions. Neither decides a place on this board. Both are on the list for the
 open challenge.

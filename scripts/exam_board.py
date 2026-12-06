@@ -49,7 +49,12 @@ if __name__ == "__main__":
     rows += [{"designer": name, "attempts": 0, "scored": 0} for name, records in attempts.items() if not records]
     minutes = {name: {"minutes": round(median(record["seconds"] for record in records) / 60, 1)} if records else {}
                for name, records in attempts.items()}
-    rows = [{key: round(value, 4) if isinstance(value, float) else value for key, value in row.items()}
-            | minutes[row["designer"]] | {"lost": lost[row["designer"]]} for row in rows]
-    print(table(rows) if args.table else
-          json.dumps({"task": args.task, "runs_per_attempt": exam.BUDGET, "board": rows}, indent=1))
+    rows = [row | minutes[row["designer"]] | {"lost": lost[row["designer"]]} for row in rows]
+    if args.table:
+        print(table(rows))
+    else:
+        # Six decimals, so that whoever rounds these again for a table gets the digit the full number gives.
+        # With four, 1.184453 became 1.1845 and then 1.185.
+        rows = [{key: round(value, 6) if isinstance(value, float) else value for key, value in row.items()}
+                for row in rows]
+        print(json.dumps({"task": args.task, "runs_per_attempt": exam.BUDGET, "board": rows}, indent=1))

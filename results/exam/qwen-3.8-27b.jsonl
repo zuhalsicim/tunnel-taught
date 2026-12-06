@@ -1,0 +1,3 @@
+{"designer": "qwen-3.8-27b", "task": 0, "attempt": 0, "seconds": 23.2, "ok": false, "error": "KeyError: 'content'"}
+{"designer": "qwen-3.8-27b", "task": 0, "attempt": 1, "seconds": 24.2, "ok": false, "error": "KeyError: 'content'"}
+{"designer": "qwen-3.8-27b", "task": 0, "attempt": 2, "seconds": 25.1, "ok": false, "error": "KeyError: 'content'"}
