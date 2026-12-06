@@ -1061,10 +1061,18 @@ judge's numbers. The tables of entries 3 and 8 stay as they were measured, under
   The order is the same. The five designs move by 0.6 % at most. The bare cargo is 0.65 % lower, and its
   four positions lie further apart than before (1.4906 to 1.5221). 1.5089 is the number every design of
   the first task is now compared with.
-- **Speed (check d) was not run again.** The card was shared with other work during the whole change, so
-  a timing would have been wrong. The line in `results/referee.jsonl` and the T4 line in
+- **Speed (check d) was not run again on the laptop.** Its card was shared with other work during the
+  whole change, so a timing would have been wrong. The line in `results/referee.jsonl` and the T4 line in
   `results/referee_t4.jsonl` are the first judge's
   ([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
+- **A second card ran the second judge.** An NVIDIA L4 in a Colab notebook checked out commit 742c53b of
+  this change and ran `scripts/validate_referee.py d f` and `scripts/judge_study.py`
+  (`results/referee_l4.jsonl`). It does 4,947 million cell updates per second in batches of 16 and 3,379
+  alone. The 36 numbers of the six trial scores are the recorded ones at four decimals. The study printed
+  its seven lines there, and its 156 drags were held against `results/judge_study.jsonl` in the
+  notebook's page: all 156 are the laptop card's numbers in every digit. Two cards of different
+  generations gave the same double-precision result for 156 runs. A processor and a card do not: they
+  differ in the seventh decimal (above, under the window).
 
 - **The grid study of entry 8 was run again** (`scripts/judge_study.py`, `results/judge_study.jsonl`).
   Six shapes, each grid at four positions, held against 48 cells with curved walls at two positions. In

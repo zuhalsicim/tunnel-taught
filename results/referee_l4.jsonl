@@ -1,0 +1,3 @@
+{"check": "what ran", "revision": "judge-2", "commit": "742c53b1b0be4e660c19bf5d5ecab15936160742"}
+{"check": "d speed", "n": 12, "walls": "curved", "cell_updates_per_run": 921600000, "NVIDIA L4, batch 1": {"seconds": 0.27, "million_cell_updates_per_second": 3379, "simulations_per_minute": 220.0}, "NVIDIA L4, batch 16": {"seconds": 2.98, "million_cell_updates_per_second": 4947, "simulations_per_minute": 322.1}, "NVIDIA L4, batch 64": {"seconds": 19.81, "million_cell_updates_per_second": 2977, "simulations_per_minute": 193.8}, "x86_64, batch 1": {"seconds": 80.99, "million_cell_updates_per_second": 11, "simulations_per_minute": 0.7}}
+{"check": "f recorded scores on this card", "card": "NVIDIA L4", "numbers": 36, "largest_difference": 0.0}

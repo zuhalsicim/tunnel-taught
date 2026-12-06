@@ -67,6 +67,8 @@ Every number comes from a script in `scripts/` and is stored in `results/`.
 | Speed on a laptop graphics card (RTX 3050, 4 GB) | 746 million cell updates per second | 27 times the laptop's processor; first judge |
 | Speed on a Kaggle graphics card (Tesla T4) | 2,455 million cell updates per second | in batches of 16; 3.3 times the laptop's card; first judge |
 | The trial's six official scores, run again on that card | 36 numbers, none differs | drag, spread and four grid positions a shape, at the four decimals on record; the first judge's scores |
+| Speed on a Colab graphics card (NVIDIA L4) | 4,947 million cell updates per second | in batches of 16; second judge |
+| The second judge's trial scores and grid study, run again on that card | 36 and 156 numbers, none differs | the 156 drags of the study equal the laptop card's in every digit |
 
 The two drag values sit just above their bands. The remainder is the compressibility of the method and
 shrinks with the square of the wind speed; `DECISIONS.md`, entry 3, has the whole series. The three rows

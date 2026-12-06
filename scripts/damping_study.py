@@ -13,7 +13,12 @@ order of their drag ("sample"), and the bare cargo. Each goes through the practi
 tunnels: the tunnel of the task without the damping stretch, with half of it and with all of it, and a
 tunnel twice as long without the stretch, with it and with twice the stretch. In the long tunnel the
 outlet is 35 diameters behind the cargo and not 15, and a run lasts as long in cargo diameters as in the
-short one. A drag of null is a run that became unstable.
+short one. A drag of null is a run that became unstable, and "refused" is an outline that the rules of
+today turn away before the tunnel.
+
+The file in results/ was measured at commit 742c53b, before the rule that no two edges of an outline may
+lie on each other. 25 of its 132 outlines have such edges. They have their drags there, and in a run of
+today they read "refused" in every tunnel.
 """
 import json
 import sys
@@ -67,10 +72,13 @@ def answers() -> list[dict]:
     return found
 
 
-def drags(task: Task, shapes: list) -> list[float | None]:
+def drags(task: Task, shapes: list) -> list[float | str | None]:
+    """What the practice judge says about each shape in one tunnel: a drag, None for a run that became
+    unstable, or "refused" for an outline that never reached the tunnel."""
     results = [result for first in range(0, len(shapes), BATCH)
                for result in judge.practice(task, shapes[first:first + BATCH])]
-    return [result.get("drag") for result in results]
+    return [result["drag"] if result["ok"] else None if "unstable" in result["error"] else "refused"
+            for result in results]
 
 
 if __name__ == "__main__":
