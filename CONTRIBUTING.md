@@ -29,3 +29,16 @@ Web side (the tunnel in the browser), with Node 24:
 - Comments say why, not what. If a line needs a comment to say what it does, rename things first.
 - The Python solver and the browser solver are two implementations of one method. A change to the
   physics goes into both, and `web/tests/slow` checks the browser side against the reference numbers.
+
+## How a change gets in
+
+- `main` takes pull requests only, squashed into one commit each. The checks `referee` (Python tests and
+  lint) and `web` (types, tests and build of the page) have to be green, and every review thread has to
+  be resolved.
+- Every pull request is also read by CodeQL, by a dependency review that stops a known-vulnerable
+  package, and by two review bots, CodeRabbit and Macroscope. A finding is fixed or answered in its
+  thread, not waved through.
+- Dependabot looks once a week for newer versions of the Python packages, the npm packages of the page and
+  the actions in the workflows. It waits a week after a release before it proposes it
+  (`.github/dependabot.yml`). Its pull requests merge themselves when every check is green and none of
+  their updates is a major version (`.mergify.yml`). A major version waits for a person.

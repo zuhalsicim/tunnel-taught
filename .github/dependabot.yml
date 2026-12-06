@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A version is proposed a week after its release at the earliest, so that a release which turns out
+    # to be bad is usually withdrawn before it gets here. Security updates do not wait.
+    cooldown:
+      default-days: 7
     groups:
       python:
         patterns: ["*"]
@@ -11,6 +15,8 @@ updates:
     directory: /web
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       web:
         patterns: ["*"]
@@ -19,6 +25,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]

@@ -1,0 +1,20 @@
+# Dependabot's weekly pull requests merge themselves when every check is green and none of their updates is
+# a major version. Everything else is merged by hand.
+pull_request_rules:
+  - name: merge minor and patch updates from Dependabot
+    conditions:
+      - author = dependabot[bot]
+      - base = main
+      # A grouped pull request names one update type per dependency. One major among them keeps it out.
+      - dependabot-update-type ~= ^version-update:semver-(minor|patch)$
+      - -dependabot-update-type = version-update:semver-major
+      - check-success = referee
+      - check-success = web
+      - check-success = dependencies
+      - "#check-failure = 0"
+      - "#check-pending = 0"
+      - "#review-threads-unresolved = 0"
+      - "#changes-requested-reviews-by = 0"
+    actions:
+      merge:
+        method: squash
