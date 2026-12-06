@@ -65,14 +65,15 @@ Every number comes from a script in `scripts/` and is stored in `results/`.
 | Official judge against a grid twice as fine | 0.3 to 0.9 % high | six shapes; 0.3 to 2.1 % between grid positions |
 | Browser solver against the Python solver | 1.5514 against 1.5513 | bare cargo, single precision on WebGPU |
 | Speed on a laptop graphics card (RTX 3050, 4 GB) | 746 million cell updates per second | 27 times the laptop's processor; first judge |
-| Speed on a Kaggle graphics card (Tesla T4) | 2,455 million cell updates per second | in batches of 16; 3.3 times the laptop's card; first judge |
-| The trial's six official scores, run again on that card | 36 numbers, none differs | drag, spread and four grid positions a shape, at the four decimals on record; the first judge's scores |
+| Speed on a Kaggle graphics card (Tesla T4) | 2,269 million cell updates per second | in batches of 16; second judge (the first: 2,455) |
+| The trial's six official scores, run again on that card | 36 numbers, none differs | drag, spread and four grid positions a shape, at the four decimals on record; the second judge's scores |
 | Speed on a Colab graphics card (NVIDIA L4) | 4,947 million cell updates per second | in batches of 16; second judge |
 | The second judge's trial scores and grid study, run again on that card | 36 and 156 numbers, none differs | the 156 drags of the study equal the laptop card's in every digit |
 
 The two drag values sit just above their bands. The remainder is the compressibility of the method and
-shrinks with the square of the wind speed; `DECISIONS.md`, entry 3, has the whole series. The three rows
-marked "first judge" have not been measured again under the second
+shrinks with the square of the wind speed; `DECISIONS.md`, entry 3, has the whole series. The laptop's
+speed row is the first judge's: its card has been shared with other work since, and a timing taken then
+would be wrong. The two cloud cards timed the second judge
 ([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
 
     uv run python scripts/validate_referee.py a b c d e   # reference, grid, smoothness, speed, benchmark
@@ -259,8 +260,8 @@ What that did to the board: 54 of the 66 scores moved by less than 0.5 %, ten ro
 changed sides inside a tie, places four and five swapped, and four attempts lost their score. No scored
 outline now has more than 1.5 % between its grid positions; under the first judge ten had more than 2 %.
 
-Not everything is measured again. The long search of the second finding, the speed rows and the T4 rows
-of the table at the top are the first judge's ([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
+Not everything is measured again. The long search of the second finding and the laptop's speed row in
+the table at the top are the first judge's ([#18](https://github.com/zuhalsicim/tunnel-taught/issues/18)).
 Tall bodies get a rough number: for the 58 that now run, the task's tunnel is a median of 4.9 % away
 from a tunnel twice as long. And the designers of this sitting practised against the first judge.
 
