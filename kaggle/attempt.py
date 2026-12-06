@@ -46,9 +46,10 @@ def attempt(llm, number: int) -> dict:
         start = time.perf_counter()
         # Kaggle's client sends seed 0 and temperature 0 unless told otherwise, and three attempts would be
         # close to one attempt three times. So an attempt's number is its seed, and the temperature is 1.
-        reply = llm.prompt(turns[-1].feedback if turns else paper, seed=number, temperature=1.0)
-        thinking += time.perf_counter() - start
-        return reply
+        try:
+            return llm.prompt(turns[-1].feedback if turns else paper, seed=number, temperature=1.0)
+        finally:  # a request that failed took the designer's time as well
+            thinking += time.perf_counter() - start
 
     turns: list[exam.Turn] = []
     # One chat per attempt: the model sees the paper, its own answers and the feedback, and nothing else.

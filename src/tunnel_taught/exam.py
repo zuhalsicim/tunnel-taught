@@ -121,17 +121,25 @@ def replay(task: Task, practised: dict, budget: int = BUDGET, device: str | None
     `device` should be the kind the attempt was sat on. Two processors gave the same drag to the last
     digit; a processor and a graphics card differ in the fifth decimal for some shapes (entry 15)."""
     there = practised["turns"]
+    turns: list[Turn] = []
 
-    def played_back(task: Task, paper: str, turns: list[Turn]) -> str:
-        if len(turns) == len(there):
+    def confirm_last() -> None:
+        told, tells = there[len(turns) - 1]["feedback"], turns[-1].feedback
+        if told != tells:
+            raise ValueError(f"answer {len(turns)} was told {told!r} there and is told {tells!r} here")
+
+    def played_back(task: Task, paper: str, so_far: list[Turn]) -> str:  # `so_far` is `turns`
+        # Each answer is confirmed before the next reply is played. A difference can change how many
+        # answers the attempt takes, and the error has to name the difference, not what follows from it.
+        if so_far:
+            confirm_last()
+        if len(so_far) == len(there):
             raise ValueError(f"the record ends after {len(there)} answers, and here the attempt is not over")
-        return there[len(turns)]["reply"]
+        return there[len(so_far)]["reply"]
 
-    again = practise(task, played_back, budget, device)
-    for number, (told, tells) in enumerate(zip(there, again["turns"], strict=False), 1):
-        if told["feedback"] != tells["feedback"]:
-            raise ValueError(f"answer {number} was told {told['feedback']!r} there and is told "
-                             f"{tells['feedback']!r} here")
+    again = practise(task, played_back, budget, device, turns)
+    if turns:
+        confirm_last()
     if again["answers"] < len(there):
         raise ValueError(f"the record holds {len(there)} answers, and here the attempt is over after "
                          f"{again['answers']}")

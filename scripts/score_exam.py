@@ -29,7 +29,7 @@ if __name__ == "__main__":
     parser.add_argument("attempts", type=Path, help="attempts sat elsewhere, one JSON line each")
     args = parser.parse_args()
     lines = [json.loads(line) for line in args.attempts.read_text(encoding="utf-8").splitlines() if line.strip()]
-    tasks = exam_tasks(1 + max(line["task"] for line in lines))
+    tasks = exam_tasks(1 + max((line["task"] for line in lines), default=0))  # an empty file is no error
     for line in lines:
         head = {key: line[key] for key in ("designer", "task", "attempt")}
         sat = line.get("sat", {})

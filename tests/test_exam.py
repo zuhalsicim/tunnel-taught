@@ -73,6 +73,7 @@ def better_drag(record: dict) -> None:
 
 @pytest.mark.parametrize(("change", "complaint"), [
     (better_drag, "answer 1 was told"),
+    (lambda record: (better_drag(record), record["turns"].pop()), "answer 1 was told"),
     (lambda record: record["turns"].pop(), "the record ends after 1 answers"),
     (lambda record: record["turns"].append(record["turns"][-1]), "the record holds 3 answers"),
 ])
