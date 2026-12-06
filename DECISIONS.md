@@ -662,20 +662,49 @@ GPT-6.2 Sol, Gemini 4 Argon and Claude Opus 5.5. The proxy counted 1.38 dollars 
 The laptop's processor measured all 32 practice runs as Kaggle's had, to the last digit, as it had the
 24 of the first run.
 
-- **Grok 4.7 stands second of twenty-three.** Only the three attempts of Claude Fable are below its
+- **Grok 4.7 stood second of twenty-three.** Only the three attempts of Claude Fable were below its
   1.115. In its maker's app, with tools (entry 14), the same model has a median of 1.173 and no attempt
   below 1.152. Here the request names no tools, and what Kaggle's proxy adds is not visible (see below).
   It thought nineteen times as long as GPT-6.2 Sol and tried the widest range of shapes: two of its eight
   runs were worse than its first by 0.2 and 0.3.
-- **Claude Opus 5.5 stands fourteenth with 1.205**, and Claude Opus at the desk has a median of 1.146.
+- **Claude Opus 5.5 stood fourteenth with 1.205**, and Claude Opus at the desk has a median of 1.146.
   All eight of its runs lie between 1.230 and 1.276. The two rows differ in more than the route: the
   desk gives time to think between answers, and its lines name the model without a version.
-- **GPT-6.2 Sol and Gemini 4 Argon stand third and seventh**, each after about a minute or two of
+- **GPT-6.2 Sol and Gemini 4 Argon stood third and seventh**, each after about a minute or two of
   thinking.
 
-Second place now rests on a single attempt, and one attempt ranks a shape and not a designer (entry 12).
-With these four lines the sitting has 74: 58 scored attempts, one that ended without a valid outline and
-15 lost ones.
+Second place rested on a single attempt then, and one attempt ranks a shape and not a designer
+(entry 12). With these four lines the sitting had 74: 58 scored attempts, one that ended without a valid
+outline and 15 lost ones.
+
+**What the third run showed.** The same four models sat two more attempts each, from `main` at dc80a6f.
+The proxy counted 2.50 dollars against the allowance, 1.92 of them for Grok. The laptop's processor
+measured all 64 practice runs as Kaggle's had, to the last digit. Over the three runs that is 120 of 120.
+
+| Row | First attempt | The next two | Median and place |
+|---|---|---|---|
+| grok-4.7-kaggle | 1.115 | 1.320, 1.169 | 1.169, ninth (had been second) |
+| gpt-6.2-sol-kaggle | 1.136 | 1.167, 1.161 | 1.161, eighth (had been third) |
+| gemini-4-argon-kaggle | 1.155 | 1.159, 1.111 | 1.155, fifth (had been seventh) |
+| claude-opus-5-5-kaggle | 1.205 | 1.199, 1.196 | 1.199, fourteenth (as before) |
+
+- **The one attempt had ranked a shape.** Grok's first attempt put its row second. With three it is
+  ninth, one place above the same model in its maker's app: a median of 1.169 here and 1.173 there.
+  GPT-6.2 Sol went from third to eighth. Entry 12 said this of Claude Sonnet after the trial. It holds
+  as well for a model that thinks a quarter of an hour and more in an attempt.
+- **Grok's second attempt met the long bodies of entry 12.** Its best practice run was a body 9.5 long
+  with a practice drag of 1.247. The official judge gave 1.320, with a spread of 0.069 between the four
+  grid positions, against a median spread of 0.009 over the sitting. The practice judge, with its one
+  grid position, had made that body look better by 0.07. Of the 66 scored attempts, 12 score higher
+  officially than in practice, and only the body of Llama 3.3 70B that fills the build box loses more.
+- **Gemini 4 Argon has the best single attempt outside Claude Fable's row**, 1.111 in its third. Its
+  median did not move.
+- **Claude Opus 5.5 gave 1.205, 1.199 and 1.196.** Among the rows with three attempts or more, only
+  Claude Fable's lies closer together. All three are behind all three attempts of Claude Opus at the
+  desk, which run from 1.134 to 1.182.
+
+With these eight lines the sitting has 82: 66 scored attempts, one that ended without a valid outline
+and 15 lost ones.
 
 **Two graphics cards agree.** On the same day a Tesla T4 on Kaggle ran the six official scores of the
 first trial again (`kaggle/second_card.py`, `results/referee_t4.jsonl`). The drag, the spread and the
