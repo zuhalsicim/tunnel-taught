@@ -1,0 +1,13 @@
+{
+ "id": "zuhalsicim/tunnel-taught-school-data",
+ "title": "tunnel-taught-school-data",
+ "code_file": "school_data.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": "true",
+ "enable_gpu": "true",
+ "enable_internet": "true",
+ "dataset_sources": [],
+ "competition_sources": [],
+ "kernel_sources": []
+}
