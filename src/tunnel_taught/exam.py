@@ -63,11 +63,15 @@ def sit(
     budget: int = BUDGET,
     device: str | None = None,
     official_cells: int = judge.OFFICIAL_CELLS,
+    turns: list[Turn] | None = None,
 ) -> dict:
     """One attempt. The designer answers until its runs are used up; refused answers are free, but there
-    are at most twice as many answers as runs. The best practice run is then scored by the official judge."""
+    are at most twice as many answers as runs. The best practice run is then scored by the official judge.
+
+    `turns` is an empty list of the caller's to gather the turns in. If the designer fails in the middle,
+    `sit` ends with its error and that list still holds what was answered until then."""
     text = paper(task, budget)
-    turns: list[Turn] = []
+    turns = [] if turns is None else turns
     runs = 0
     while runs < budget and len(turns) < 2 * budget:
         reply = designer(task, text, turns)

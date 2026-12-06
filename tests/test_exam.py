@@ -40,6 +40,18 @@ def test_refused_answers_are_free_and_the_best_practice_run_is_scored_officially
     assert result["drag"] == official[0]["drag"] and result["bare_drag"] == official[1]["drag"]
 
 
+def test_an_attempt_that_breaks_off_leaves_its_answers_with_the_caller():
+    def breaking(task, paper, turns):
+        if len(turns) == 2:
+            raise OSError("the line dropped")
+        return answer(KITE)
+
+    turns = []
+    with pytest.raises(OSError, match="the line dropped"):
+        exam.sit(SMALL, breaking, budget=3, device="cpu", official_cells=8, turns=turns)
+    assert [turn.points for turn in turns] == [KITE, KITE] and all(turn.result["ok"] for turn in turns)
+
+
 def test_a_designer_that_never_answers_properly_is_stopped():
     result = exam.sit(SMALL, scripted(["no idea"]), budget=3, device="cpu", official_cells=8)
     assert not result["ok"] and result["runs"] == 0 and result["answers"] == 6

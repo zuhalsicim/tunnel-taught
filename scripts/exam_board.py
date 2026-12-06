@@ -3,7 +3,8 @@
   python scripts/exam_board.py > results/exam_board.json
   python scripts/exam_board.py --table        the same board as the Markdown table of the README
 
-An attempt that never reached its designer, because the endpoint failed, is no attempt. Those are counted as lost.
+An attempt that the endpoint broke off, before the first answer or in the middle, is no attempt. Those are
+counted as lost.
 "minutes" is the median time of an attempt by the clock: the designer's thinking and the tunnel runs together.
 """
 import argparse
