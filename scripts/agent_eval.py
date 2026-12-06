@@ -42,10 +42,10 @@ def main() -> None:
         for line in args.out.read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
             if not row["error"]:
-                done.add((row["model"], row["wish"], row["retrieval"]))
+                done.add((row["model"], row["wish"], row["retrieval"], row["budget"]))
     for wish in wishes.WISHES:
         for retrieval in (True, False):
-            if (args.model, wish.text, retrieval) in done:
+            if (args.model, wish.text, retrieval, args.budget) in done:
                 continue
             start = time.perf_counter()
             row = {"model": args.model, "wish": wish.text, "retrieval": retrieval, "budget": args.budget,

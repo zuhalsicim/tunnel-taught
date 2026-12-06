@@ -145,3 +145,8 @@ def test_hostile_replies_and_notes_are_cut_before_any_pattern_reads_them():
     agent.clean_note("[[" * 100_000 + "9" * 100_000, "TT-0", [])
     assert time.perf_counter() - start < 1.0
     assert limits is None and reason
+
+
+def test_a_canary_joined_by_the_cleaning_is_removed_too():
+    note, removed = agent.clean_note("TT-abc```x```def123456", "TT-abcdef123456", [])
+    assert "TT-abcdef123456" not in note and "canary" in removed

@@ -52,14 +52,14 @@
  "evaluation": {
   "cerebras:gpt-oss-120b": {
    "with": {
-    "wishes": 1,
-    "solved": 1,
-    "median_practice": 1.1249725133291069
+    "wishes": 8,
+    "solved": 8,
+    "median_practice": 1.134254980814608
    },
    "without": {
-    "wishes": 1,
-    "solved": 1,
-    "median_practice": 1.4367781500611465
+    "wishes": 8,
+    "solved": 8,
+    "median_practice": 1.2461757578415946
    }
   }
  },
@@ -256,6 +256,14 @@
   ]
  },
  "hall": [
+  {
+   "date": "2026-12-06",
+   "who": "Zuhal Karadavut",
+   "challenge": "a",
+   "what": "1,024 copies of the leader, each corner moved by up to half a practice cell",
+   "result": "Level 1, 15 times: better in practice, worse officially. One copy was as good as the leader officially and at 48 cells, so no break",
+   "link": "results/break/grid_break.json"
+  },
   {
    "date": "2026-12-06",
    "who": "Zuhal Karadavut",

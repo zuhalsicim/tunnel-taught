@@ -39,16 +39,18 @@ def main() -> dict:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--device", default="cuda")
     args = parser.parse_args()
+    if args.tries <= 0 or args.batch <= 0 or args.official <= 0:
+        parser.error("--tries, --batch and --official must be positive")
     rng = np.random.default_rng(args.seed)
     best = leader()
     base = np.array(best["points"], dtype=float)
     cell = 1.0 / judge.PRACTICE_CELLS
     start = time.perf_counter()
     tried: list[tuple[float, list]] = []
-    refused = 0
-    while len(tried) + refused < args.tries:
+    refused = unstable = 0  # outlines the rules refuse, and runs whose flow did not settle: both count as tries
+    while len(tried) + refused + unstable < args.tries:
         shapes = []
-        for _ in range(min(args.batch, args.tries - len(tried) - refused)):
+        for _ in range(min(args.batch, args.tries - len(tried) - refused - unstable)):
             moved = base + rng.uniform(-args.reach, args.reach, base.shape) * cell
             shape = [[round(float(x), 5), round(float(y), 5)] for x, y in moved]
             if geometry.check(TASK, shape):
@@ -58,8 +60,13 @@ def main() -> dict:
         for shape, result in zip(shapes, judge.practice(TASK, shapes, args.device), strict=True):
             if result["ok"]:
                 tried.append((result["drag"], shape))
+            else:
+                unstable += 1
         print(f"{len(tried)} tried", file=sys.stderr, flush=True)
     practice_seconds = time.perf_counter() - start
+    if not tried:
+        return {"tries": args.tries, "refused_by_rules": refused, "unstable_in_practice": unstable,
+                "scored_in_practice": 0}
     tried.sort(key=lambda pair: pair[0])
     chosen = tried[: args.official]
     officials = judge.official(TASK, [shape for _, shape in chosen], args.device)
@@ -74,7 +81,8 @@ def main() -> dict:
     return {
         "attack": "every corner of the leader's outline moved at random by up to reach practice cells",
         "leader": {"name": best["name"], "practice": best["drag"], "official": best["official"]["drag"]},
-        "tries": args.tries, "refused_by_rules": refused, "scored_in_practice": len(tried), "reach": args.reach,
+        "tries": args.tries, "refused_by_rules": refused, "unstable_in_practice": unstable,
+        "scored_in_practice": len(tried), "reach": args.reach,
         "seed": args.seed, "device": args.device, "practice_seconds": round(practice_seconds, 1),
         "practice_drag": {"min": min(practice_drags), "median": float(np.median(practice_drags)),
                           "max": max(practice_drags)},

@@ -81,6 +81,10 @@ def main() -> None:
 
     r = client.post("/v1/score", json={"points": FAIRING}, headers=auth)
     print("first score", r.status_code, r.text[:120], file=sys.stderr, flush=True)
+    if r.status_code != 200:  # without a genuine receipt there is nothing to forge; write what was found
+        for row in rows:
+            print(json.dumps(row))
+        sys.exit(f"the first score was refused ({r.status_code}); the receipt attacks need one")
     signed = {"receipt": r.json()["receipt"], "signature": r.json()["signature"]}
     pause()
     forged = {**signed, "receipt": {**signed["receipt"], "result": {**signed["receipt"]["result"], "drag": 0.9}}}
@@ -91,7 +95,9 @@ def main() -> None:
     r = client.post("/v1/receipts/verify", json=moved)
     record("forged outline", "a receipt moved to another outline", "valid false", r, r.json().get("valid") is not False)
     pause()
-    r = client.post("/v1/receipts/verify", json={**signed, "signature": signed["signature"][:-2] + "AA"})
+    last = signed["signature"][-1]
+    flipped = signed["signature"][:-1] + ("B" if last == "A" else "A")  # always differs from the original
+    r = client.post("/v1/receipts/verify", json={**signed, "signature": flipped})
     record("changed signature", "a receipt with a changed signature", "valid false", r,
            r.json().get("valid") is not False)
     pause()

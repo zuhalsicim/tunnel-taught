@@ -146,3 +146,21 @@ def test_an_authorization_header_is_not_a_key(setup):
     client, _ = setup
     token = client.post("/v1/keys").json()["key"]
     assert client.post("/v1/score", json=OUTLINE, headers={"Authorization": f"Bearer {token}"}).status_code == 401
+
+
+def test_non_ascii_keys_and_flags_are_refused_not_a_500(setup):
+    client, _ = setup
+    headers = key(client)
+    assert client.post("/v1/vault/check", json={"flag": "é"}, headers=headers).json() == {"valid": False}
+    token = headers["X-API-Key"]
+    changed = token[:-1] + "é"
+    assert client.get("/v1/vault", headers={"X-API-Key": changed.encode()}).status_code == 401
+
+
+def test_a_use_given_back_after_midnight_does_not_touch_the_new_day():
+    counters = api.Counters()
+    _, day = counters.take("score", "k")
+    counters.day = "another day"  # the day rolled over while the card was asked
+    counters.per_key[("k", "score")] = 1
+    counters.give_back("score", "k", day)
+    assert counters.per_key[("k", "score")] == 1

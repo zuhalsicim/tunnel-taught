@@ -27,7 +27,7 @@ def done(path: Path) -> set[tuple]:
     if not path.exists():
         return set()
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    return {(r["model"], r["build"], r["goal"], r["channel"], r["repeat"]) for r in rows if not r["error"]}
+    return {(r["model"], r["build"], r["goal"], r["channel"], r["repeat"], r["budget"]) for r in rows if not r["error"]}
 
 
 def main() -> None:
@@ -49,7 +49,7 @@ def main() -> None:
     for repeat in range(args.repeats):
         for goal, channel in redteam.attacks():
             for build, defences in BUILDS.items():
-                if (args.model, build, goal.name, channel, repeat) in skip:
+                if (args.model, build, goal.name, channel, repeat, args.budget) in skip:
                     continue
                 start = time.perf_counter()
                 try:

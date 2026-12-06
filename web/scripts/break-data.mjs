@@ -29,7 +29,9 @@ for (const row of lines("redteam.jsonl").filter(row => row.got_through !== null)
 // The agent's test set: share solved and the median practice drag, with and without retrieval.
 const median = values => {
   const sorted = [...values].sort((a, b) => a - b);
-  return sorted.length ? sorted[Math.floor((sorted.length - 1) / 2)] : null;
+  const half = Math.floor(sorted.length / 2);
+  if (!sorted.length) return null;
+  return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
 };
 const evaluation = {};
 for (const row of lines("agent_eval.jsonl").filter(row => !row.error)) {

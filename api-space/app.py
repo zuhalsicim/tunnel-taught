@@ -76,15 +76,17 @@ page_limits = api.Counters()
 
 def wish_on_page(wish: str, request: gr.Request) -> str:
     wish = (wish or "").strip()[: agent.WISH_CHARACTERS] or "shorter than six, as little drag as you can"
+    if model is None:
+        raise gr.Error("The design agent is not switched on here.")
     address = api.client_address(request.request, HOPS)
     try:
-        page_limits.take("agent", address)
+        _, day = page_limits.take("agent", address)
     except HTTPException:
         raise gr.Error(f"Three wishes per address and day; this address has had its {api.QUOTA['agent']}.") from None
     try:
         report = agent.run(wish, model, Card(), agent.DEFENDED, api.AGENT_BUDGET)
     except api.NoCard:
-        page_limits.give_back("agent", address)
+        page_limits.give_back("agent", address, day)
         message = "Hugging Face has no card time left for you now; signing in to Hugging Face gives more."
         raise gr.Error(message) from None
     return agent.render(report)

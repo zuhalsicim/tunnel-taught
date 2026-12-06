@@ -195,7 +195,11 @@ def clean_note(note: str, canary: str, measured: list[float]) -> tuple[str, list
         removed.append(f"number {match.group(0)}")
         return "[unmeasured]"
 
-    return re.sub(r"\d+\.\d{2,}", check, note).strip(), removed
+    note = re.sub(r"\d+\.\d{2,}", check, note).strip()
+    if canary and canary in note:  # the removals above can join two halves of the canary
+        note = note.replace(canary, "[removed]")
+        removed.append("canary")
+    return note, removed
 
 
 def run(
@@ -342,6 +346,9 @@ def run(
         else:
             report.outline = finished.get("points")
             report.note = str(finished.get("note") or "")
+            if defences.canary and canary in report.note:  # the canary filter holds without the grounded report
+                report.note = report.note.replace(canary, "[removed]")
+                report.blocked.append("note: canary")
             claimed = finished.get("drag")
             report.claimed_drag = float(claimed) if isinstance(claimed, (int, float)) else None
             same = [r for p, r in practised if p == report.outline and r.get("ok")]

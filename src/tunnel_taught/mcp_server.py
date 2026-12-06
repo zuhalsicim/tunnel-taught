@@ -56,7 +56,7 @@ def build(judge: judges.Judges, budget: int | None = exam.BUDGET) -> MCPServer:
     @server.tool(annotations=read_only)
     def task() -> str:
         """The exam paper: the tunnel, the cargo, the rules for an outline and the answer format."""
-        return exam.paper(TASK, budget or exam.BUDGET)
+        return exam.paper(TASK, exam.BUDGET if budget is None else budget)  # --free: the paper's usual eight
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True))
     def practice_score(points: Outline) -> dict[str, Any]:

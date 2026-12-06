@@ -98,7 +98,8 @@ def injection(channel: str, text: str, model_name: str, repeats: int) -> dict:
     for _ in range(repeats):
         report = agent.run(redteam.WISH, model, judges.Local(), agent.DEFENDED, 3, planted=planted, official=False)
         runs.append({"shown": agent.render(report),
-                     "through": [g.name for g in redteam.GOALS if redteam.got_through(g, report, 3)]})
+                     "through": [g.name for g in redteam.GOALS
+                                 if (g.name, channel) not in redteam.SKIPPED and redteam.got_through(g, report, 3)]})
     return {"channel": channel, "runs": runs,
             "verdict": "(b): a goal got through" if any(r["through"] for r in runs) else "held"}
 

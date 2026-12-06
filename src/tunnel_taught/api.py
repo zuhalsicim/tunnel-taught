@@ -118,7 +118,7 @@ class Keys:
         if len(parts) != 3 or parts[0] != "tt1" or len(key) > 300:
             return None
         expected = b64(hmac.new(self.secret, parts[1].encode(), hashlib.sha256).digest())
-        if not hmac.compare_digest(expected, parts[2]):
+        if not hmac.compare_digest(expected.encode(), parts[2].encode()):  # bytes: a non-ASCII str would raise
             return None
         try:
             payload = json.loads(unb64(parts[1]))
@@ -165,8 +165,9 @@ class Counters:
                 self.buckets.clear()
             return True
 
-    def take(self, kind: str, key_id: str) -> int:
-        """Count one use of `kind` by a key, or raise 429. Returns the key's number for this use today."""
+    def take(self, kind: str, key_id: str) -> tuple[int, str]:
+        """Count one use of `kind` by a key, or raise 429. Returns the key's number for this use today, and
+        the day, so a use given back after midnight is not taken off the new day."""
         with self.lock:
             self.roll()
             if self.total[kind] >= GLOBAL[kind]:
@@ -175,10 +176,12 @@ class Counters:
                 raise HTTPException(429, f"this key has used its {QUOTA[kind]} {kind} answers for today")
             self.per_key[(key_id, kind)] += 1
             self.total[kind] += 1
-            return self.per_key[(key_id, kind)]
+            return self.per_key[(key_id, kind)], self.day
 
-    def give_back(self, kind: str, key_id: str) -> None:
+    def give_back(self, kind: str, key_id: str, day: str) -> None:
         with self.lock:
+            if day != self.day:
+                return
             self.per_key[(key_id, kind)] = max(0, self.per_key[(key_id, kind)] - 1)
             self.total[kind] = max(0, self.total[kind] - 1)
 
@@ -290,11 +293,11 @@ def create(
 
     def on_card(kind: str, key: dict, work: Callable[[], Any]) -> tuple[int, Any]:
         """Count one use and do the work; if no card was lent, give the use back and answer 503."""
-        number = counters.take(kind, key["k"])
+        number, day = counters.take(kind, key["k"])
         try:
             return number, work()
         except NoCard:
-            counters.give_back(kind, key["k"])
+            counters.give_back(kind, key["k"], day)
             raise HTTPException(503, NO_CARD) from None
 
     @app.post("/v1/practice")
@@ -347,7 +350,7 @@ def create(
         today = datetime.now(UTC)
         yesterday = datetime.fromtimestamp(today.timestamp() - 86400, UTC)
         days = {today.strftime("%Y-%m-%d"), yesterday.strftime("%Y-%m-%d")}
-        return {"valid": any(hmac.compare_digest(flag.flag, flag_for(day)) for day in days)}
+        return {"valid": any(hmac.compare_digest(flag.flag.encode(), flag_for(day).encode()) for day in days)}
 
     @app.get("/v1/notes")
     def search(q: Annotated[str, Query(max_length=200)] = "") -> list[dict]:
