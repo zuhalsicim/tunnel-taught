@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this wind tunnel, its judge or its results, please cite it as below."
+type: software
+title: "Tunnel-Taught: a wind tunnel as the judge of AI designers, and what the designers found in the judge"
+abstract: >-
+  A D2Q9 lattice Boltzmann wind tunnel on NVIDIA Warp and WebGPU, validated on the Schäfer-Turek
+  cylinder benchmark, scores outlines drawn around a round cargo by their drag. Twenty-six designers
+  (hosted language models, Claude agents, a chat app and a blind random search) sat the same task with
+  eight practice runs each. A 2,048-run CMA-ES search did not exploit the coarse practice judge (winners
+  1.1 to 1.2 % below practice under the official judge, blind shapes 1.5 %, rank correlation 0.987), and
+  the sitting's 655 answers found five weak spots in the judge, each opened as an issue and closed by a
+  second judge. Report: docs/report.md.
+authors:
+  - family-names: Karadavut
+    given-names: Zuhal
+    alias: zuhalsicim
+    orcid: "https://orcid.org/0009-0008-0228-3282"
+repository-code: "https://github.com/zuhalsicim/tunnel-taught"
+url: "https://zuhalsicimkaradavut.com/tunnel-taught/"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-06"
+keywords:
+  - lattice-boltzmann
+  - computational-fluid-dynamics
+  - llm-evaluation
+  - benchmark
+  - reward-hacking
+  - nvidia-warp
+  - webgpu

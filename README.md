@@ -317,6 +317,7 @@ A score from Python:
 
 - [How the tunnel works](docs/how-the-tunnel-works.md): the method from the ground up, and how far
   its numbers can be trusted.
+- [Report](docs/report.md): the project as a short report, the text archived on Zenodo.
 - [Decisions](DECISIONS.md): each choice, the reason, and the measurement behind it.
 - [The brief for an agent at the desk](docs/desk-brief.md): what the four Claude models were told.
 - [Contributing](CONTRIBUTING.md): set-up and the rules of the house.
