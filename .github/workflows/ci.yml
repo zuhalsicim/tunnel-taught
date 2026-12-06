@@ -35,3 +35,15 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # The code review skips the lock files. This job reads what a pull request changes in them
+  # and fails on a dependency with a known vulnerability.
+  dependencies:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          # Everything in web/ is a development dependency; the action looks at runtime ones only unless told.
+          fail-on-scopes: runtime, development, unknown

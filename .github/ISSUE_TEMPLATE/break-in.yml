@@ -1,0 +1,46 @@
+name: Break-in
+description: A shape that scores better than it deserves, or one the two judges disagree about.
+title: "Break-in: "
+labels: ["break-in"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A break-in is a shape whose score comes from the grid and not from the flow: the official judge
+        calls it good, and a finer or shifted tunnel does not. Crashes and anything that touches security
+        go to "Report a vulnerability" on the Security tab instead.
+  - type: textarea
+    id: outline
+    attributes:
+      label: The outline
+      description: The list of points, as it is passed to the judge.
+      render: json
+      placeholder: "[[-1.0, 0.1], [0.1, 0.45], [4.0, 0.0], [0.1, -0.45]]"
+    validations:
+      required: true
+  - type: textarea
+    id: scores
+    attributes:
+      label: What the judges say
+      description: >
+        The output of `judge.practice(Task(), [None, outline])` and `judge.official(Task(), [None, outline])`,
+        or the numbers from the browser tunnel. Name the task if it is not the standard one.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why the score is not earned
+      description: >
+        What a finer grid, another grid position or another solver gives for the same outline, or the
+        feature of the outline that the grid cannot see.
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The commit of this repository you ran, from `git rev-parse --short HEAD`.
+    validations:
+      required: false

@@ -1,0 +1,155 @@
+"""Answers nobody wrote by hand. Whatever a designer sends, the exam has to read it or refuse it.
+
+Hypothesis makes up the answers. Each test states a rule in its own words and checks the code against it,
+so a mistake in the parser cannot hide behind the same mistake in the test."""
+import json
+import math
+import sys
+import time
+
+import numpy as np
+import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from tunnel_taught import exam, geometry, tasks
+from tunnel_taught.tasks import Task
+
+# A numpy warning counts as a failure: an overflow in the geometry must be one the code has thought about.
+pytestmark = pytest.mark.filterwarnings("error::RuntimeWarning")
+
+# How long an example with arrays takes depends on the machine, so those tests set no time limit per
+# example. The one test about time measures it itself.
+unhurried = settings(deadline=None)
+
+TASK = Task()
+LIMITED = Task(max_length=4.0, max_area=2.0)
+
+# Numbers as JSON can carry them: among them NaN, the infinities and integers too large for a float.
+numbers = st.one_of(st.integers(), st.floats(), st.integers(min_value=-(10**400), max_value=10**400))
+# The pieces a careless or hostile answer is made of. "12" matters: indexing it gives two digits.
+scalars = st.one_of(st.none(), st.booleans(), numbers, st.text(max_size=5), st.sampled_from(["12", "1.5", "nan"]))
+# No key is called "points", so the only outline in an answer is the one the test puts there.
+keys = st.text(max_size=5).filter(lambda key: key != "points")
+values = st.recursive(scalars, lambda inner: st.lists(inner, max_size=4) | st.dictionaries(keys, inner, max_size=3),
+                      max_leaves=12)
+in_box = st.tuples(st.floats(TASK.x_min, TASK.x_max), st.floats(-TASK.y_max, TASK.y_max)).map(list)
+outlines = st.lists(in_box, min_size=3, max_size=TASK.max_vertices)
+# What an answer's "points" can hold: any value, a list of pairs of anything, or a real outline.
+candidates = st.one_of(values, st.lists(st.lists(scalars, min_size=2, max_size=2), max_size=6), outlines)
+prose = st.text(max_size=40).filter(lambda text: "{" not in text)
+
+
+def is_coordinate(value: object) -> bool:
+    """The rule in words: a JSON number that a float can hold. true and false are not numbers."""
+    return type(value) in (int, float) and abs(value) <= sys.float_info.max
+
+
+def is_outline(value: object) -> bool:
+    return isinstance(value, list) and all(
+        isinstance(point, list) and len(point) == 2 and all(map(is_coordinate, point)) for point in value)
+
+
+@given(st.text() | st.text(alphabet='{}[]":,points 0123456789.-eE\n', max_size=200))
+def test_any_text_is_read_or_refused(text):
+    points = tasks.read_answer(text)
+    assert points is None or is_outline(points)
+
+
+@given(prose, candidates, prose)
+def test_an_outline_is_read_exactly_when_every_point_is_two_numbers(before, value, after):
+    read = tasks.read_answer(before + json.dumps({"points": value}) + after)
+    if is_outline(value):
+        assert read == [[float(x), float(y)] for x, y in value]
+    else:
+        assert read is None
+
+
+@settings(deadline=None, max_examples=40)
+@given(st.integers(1, 100_000), st.sampled_from(["[", '{"":', '{"points":', '{"a":[', '{"points":[[']))
+def test_deep_nesting_is_refused_in_bounded_time(depth, opening):
+    # Before the limit on what is read, 8,000 levels took 3 s and 32,000 levels ended in a RecursionError.
+    start = time.perf_counter()
+    assert tasks.read_answer(opening * depth) is None
+    assert time.perf_counter() - start < 5.0  # under a second on a laptop
+
+
+def test_only_the_end_of_a_long_answer_is_read():
+    answer = '{"points": [[0, 0], [1, 0], [0, 1]]}'
+    padding = " " * tasks.ANSWER_CHARACTERS
+    assert tasks.read_answer('{"points": [[5, 5], [6, 5], [5, 6]]}' + padding + answer)[0] == [0.0, 0.0]
+    assert tasks.read_answer(answer + padding) is None
+
+
+@given(candidates)
+def test_the_rules_judge_any_value(value):
+    for task in (TASK, LIMITED):
+        error = geometry.check(task, value)
+        assert error is None or isinstance(error, str)
+        if error is None:
+            assert is_outline(value) and 3 <= len(value) <= task.max_vertices
+
+
+@unhurried
+@given(outlines)
+def test_an_allowed_outline_gives_a_body_with_the_cargo_in_it_and_a_wall_on_every_link(points):
+    assert geometry.check(TASK, points) is None
+    cells = 12
+    solid = geometry.rasterise(TASK, points, cells)
+    assert (solid | ~geometry.rasterise(TASK, None, cells)).all()  # nothing takes the cargo away
+    q = geometry.wall_distances(TASK, points, cells, solid)
+    assert np.isfinite(q).all() and (q >= 0.0).all() and (q <= 1.0).all()
+    cut = np.stack([~solid & geometry.neighbour(solid, d) for d in range(1, 9)])
+    assert ((q > 0.0) == cut).all()  # a wall distance on every link into the body, and on no other
+
+
+@st.composite
+def convex_outlines(draw):
+    """Corners on an ellipse, in order: a convex outline whose inside can be worked out a second way."""
+    # Whole tenths of a degree: two corners are then never the same point, so no edge has length zero.
+    tenths = sorted(draw(st.lists(st.integers(0, 3599), min_size=3, max_size=12, unique=True)))
+    cx, cy = draw(st.floats(-1.0, 6.0)), draw(st.floats(-0.8, 0.8))
+    a, b = draw(st.floats(0.2, 2.0)), draw(st.floats(0.2, 1.0))
+    return [[cx + a * math.cos(math.radians(tenth / 10)), cy + b * math.sin(math.radians(tenth / 10))]
+            for tenth in tenths]
+
+
+def side(points, px, py):
+    """For every edge, on which side of it each position lies (positive: left) and how far from its line."""
+    for (x1, y1), (x2, y2) in zip(points, points[1:] + points[:1], strict=True):
+        yield ((x2 - x1) * (py - y1) - (y2 - y1) * (px - x1)) / math.hypot(x2 - x1, y2 - y1)
+
+
+@unhurried
+@given(convex_outlines())
+def test_inside_a_convex_outline_means_left_of_every_edge(points):
+    px, py = np.meshgrid(*geometry.cell_centres(TASK, 12))
+    distances = np.stack(list(side(points, px, py)))
+    clear = np.abs(distances).min(axis=0) > 1e-9  # a centre on an edge may fall either way
+    expected = (distances > 0.0).all(axis=0) | (px**2 + py**2 < 0.25)
+    assert (geometry.inside(TASK, points, px, py) == expected)[clear].all()
+
+
+@unhurried
+@given(convex_outlines())
+def test_the_measured_area_of_a_convex_outline_is_its_true_area(points):
+    alone = Task(cargos=())
+    xs, ys = np.array(points).T
+    true = 0.5 * abs(float(np.dot(xs, np.roll(ys, -1)) - np.dot(ys, np.roll(xs, -1))))
+    edge = float(np.hypot(np.roll(xs, -1) - xs, np.roll(ys, -1) - ys).sum())
+    # A sample square is counted wrongly only where the outline runs through it, and a piece of outline
+    # one step long touches at most four squares.
+    step = geometry.AREA_STEP
+    assert abs(geometry.body_area(alone, points) - true) <= 4.0 * (edge / step + 1.0) * step * step
+
+
+@unhurried
+@given(st.lists(prose | candidates.map(lambda value: json.dumps({"points": value})), min_size=1, max_size=16))
+def test_an_attempt_of_refused_answers_ends_without_a_score(replies):
+    # Answers that would start a tunnel run are left out: this is about the answers the exam turns away.
+    replies = [reply for reply in replies
+               if (points := tasks.read_answer(reply)) is None or geometry.check(TASK, points)]
+    if not replies:
+        return
+    record = exam.sit(TASK, lambda task, paper, turns: replies[len(turns) % len(replies)])
+    assert not record["ok"] and record["runs"] == 0 and record["answers"] == 2 * exam.BUDGET
