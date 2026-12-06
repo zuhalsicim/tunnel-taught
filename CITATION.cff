@@ -6,10 +6,10 @@ abstract: >-
   A D2Q9 lattice Boltzmann wind tunnel on NVIDIA Warp and WebGPU, validated on the Schäfer-Turek
   cylinder benchmark, scores outlines drawn around a round cargo by their drag. Twenty-six designers
   (hosted language models, Claude agents, a chat app and a blind random search) sat the same task with
-  eight practice runs each. A 2,048-run CMA-ES search did not exploit the coarse practice judge (winners
-  1.1 to 1.2 % below practice under the official judge, blind shapes 1.5 %, rank correlation 0.987), and
-  the sitting's 655 answers found five weak spots in the judge, each opened as an issue and closed by a
-  second judge. Report: docs/report.md.
+  eight practice runs per attempt. A 2,048-run CMA-ES search did not exploit the coarse practice judge (winners
+  1.1 to 1.2 % below practice under the official judge, blind shapes 1.5 %, rank correlation 0.987), the
+  sitting's 655 answers found four weak spots in the judge and the review of their fix a fifth, each
+  opened as an issue and closed by a second judge. Report: docs/report.md.
 authors:
   - family-names: Karadavut
     given-names: Zuhal

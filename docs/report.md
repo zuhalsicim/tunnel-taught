@@ -15,9 +15,9 @@ and in a browser tab on WebGPU.
 Three results. First, a coarse judge can be beaten by the grid: at 12 cells per cargo diameter the same
 body reads up to 10 % apart depending only on where it sits, so the official judge averages four grid
 positions on a grid twice as fine. Second, an optimiser that searched the practice judge for 2,048 runs
-did not exploit it: its winners score 1.1 to 1.2 % lower officially than in practice, and 48 shapes drawn
-blind score 1.5 % lower, under both versions of the judge. Third, the 655 answers of the sitting found
-five weak spots in the judge itself. Each was opened as a public issue with its evidence and closed by a
+did not exploit it: under the second judge its winners score 1.1 to 1.2 % lower officially than in
+practice, and 48 shapes drawn blind score 1.5 % lower; the first judge gave the same picture. Third, the
+655 answers of the sitting found four weak spots in the judge itself, and the review of their fix a fifth. Each was opened as a public issue with its evidence and closed by a
 second judge, and every scored outline was measured again.
 
 ## 1. The task and the tunnel
@@ -27,10 +27,10 @@ fixed-pressure outlet (Zou and He), written in Python on NVIDIA Warp 1.20.
 Walls are curved (Bouzidi interpolation) in the official judge and staircase in the practice judge. A
 designer answers with an outline: a closed polygon around the cargo, inside a build box, at most a given
 length and area. The score is the drag coefficient of body and cargo together, averaged over a window
-at the end of the run. The bare cargo scores 1.509.
+at the end of the run. The bare cargo scores 1.509 in the official judge.
 
 The same solver runs in TypeScript and WGSL on WebGPU in the browser and gives 1.5514 for the bare cargo
-where Python gives 1.5513 (single against double precision).
+in the practice judge, where Python gives 1.5513 (single against double precision).
 
 **Validation.** On the cylinder in a channel of Schäfer and Turek (1996) the solver gives, at Re 20,
 drag 5.594 (reference band 5.57 to 5.59) and lift 0.0104 (0.0104 to 0.0110); at Re 100 peak drag 3.250
@@ -48,8 +48,8 @@ batches of 16. The official judge also runs as a public web service on a free ca
 
 Moving a shape by a fraction of a cell changes its drag. At 12 cells per cargo diameter, one position,
 the bare cargo reads between 1.423 and 1.573; the five designs of the first trial lay within 5 % of each
-other. With curved walls at 12 cells, a jagged shape from the random search read 3.8 % too low and would
-have won that trial. On a grid four times as fine it is third.
+other. Under the first judge, with curved walls at 12 cells, a jagged shape from the random search read 3.8 %
+too low and would have won that trial. On a grid four times as fine it is third.
 
 So there are two judges. The practice judge is one run at 12 cells with staircase walls, the same as the
 browser tunnel. The official judge is the mean over four grid positions at 24 cells with curved walls,
@@ -118,7 +118,8 @@ What three attempts can say:
 
 ## 5. What the designers found in the judge
 
-The 655 answers were not written to test the judge, and they found weak spots in it:
+The 655 answers were not written to test the judge, and they found four weak spots in it. A fifth turned
+up while the fix for those four was reviewed:
 
 | Weak spot | Evidence | What the second judge does |
 |---|---|---|
