@@ -5,13 +5,15 @@ questions an agent asks are full of the same words ("tail", "grid", "drag"), so 
 an embedding model would add a paid or rate-limited call and a result that is harder to explain. The
 choice is entry 18 of DECISIONS.md."""
 import math
+import os
 import re
 from collections import Counter
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+# The repository, or a copy of its notes and board where the package is installed without it (the Space).
+ROOT = Path(os.environ.get("TUNNEL_TAUGHT_ROOT") or Path(__file__).resolve().parents[3])
 SOURCES = ("DECISIONS.md", "README.md", "docs/how-the-tunnel-works.md")
 # Passages are cut at headings and then at blank lines into pieces of about this many characters.
 PASSAGE = 900
