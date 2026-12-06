@@ -519,13 +519,13 @@ after about fourteen minutes with "An error occurred". The second try answered a
 with an outline of 64 points, which the practice tunnel measured at 1.210. The next message held nothing
 but that drag, the area, the length and "Runs left: 7". The app replied that the request "would go
 against my guidelines". The exam refused that reply, as it refuses every reply without an outline, and
-the app gave no reply to the question after it within eight minutes. There the sitting was stopped. An
-attempt is eight runs, and one run is not an attempt. It was started, though, and every started attempt
-is in the files: `gemini-4-carbon-chat.jsonl` holds it as a lost attempt, with both replies under
-`unfinished`. The exam was stopped by hand before it could write that line, so the line was written
-afterwards from the desk's files: the two replies as they stand there, and the practice run of the first
-measured again, which gave the 1.2098 the app had been told. Every web tool was switched off in the
-app's menu, and the window still showed a web search while it worked on the paper.
+the app gave no reply to the question after it within eight minutes. There the sitting was stopped,
+with one of the attempt's eight runs used, so the attempt has no score. It is a lost attempt, and like
+every attempt that was started it is in the files: `gemini-4-carbon-chat.jsonl` holds it, with both
+replies under `unfinished`. The exam was stopped by hand before it could write that line, so the line
+was written afterwards from the desk's files: the two replies as they stand there, and the practice run
+of the first measured again, which gave the 1.2098 the app had been told. Every web tool was switched
+off in the app's menu, and the window still showed a web search while it worked on the paper.
 
 **Answers of a lost attempt were not kept.** Gemini 4 Hydrogen had given four answers in its second
 attempt and one in its third when the endpoint refused the next request. The exam wrote the turns of an
