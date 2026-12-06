@@ -24,7 +24,6 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -43,9 +42,8 @@ QUOTA = {"score": 20, "practice": 60, "agent": 3}  # per key and day
 GLOBAL = {"score": 400, "practice": 1500, "agent": 60}  # per day, for everyone: the card and the model are free
 BURST, REFILL = 20, 0.5  # requests an address may send at once, and how many it gets back each second
 AGENT_BUDGET = 4  # practice runs of one agent answer here; the scripts use 8
-ORIGINS = ["https://zuhalsicimkaradavut.com", "http://localhost:5173"]
 # The key travels in its own header. Authorization stays free for a Hugging Face token, which Hugging Face
-# reads before the request arrives here, to charge the graphics card time to the caller (entry 21).
+# reads before the request arrives here, to charge the graphics card time to the caller (entry 25).
 KEY_HEADER = "X-API-Key"
 NO_CARD = ("no graphics card time for this caller. Hugging Face lends the card only to callers it knows: "
            "send your own free Hugging Face token as Authorization: Bearer hf_... next to X-API-Key. "
@@ -226,8 +224,6 @@ def create(
     public_raw = b64(public.public_bytes_raw())
     app = FastAPI(title="Tunnel-Taught API", version="1", docs_url="/docs", redoc_url=None)
     app.add_middleware(BodyLimit)
-    app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"],
-                       allow_headers=[KEY_HEADER, "Content-Type"])
 
     @app.middleware("http")
     async def rate(request: Request, call_next):

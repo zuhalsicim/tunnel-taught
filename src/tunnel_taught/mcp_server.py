@@ -5,7 +5,7 @@
   uv run --group agent python -m tunnel_taught.mcp_server --http --port 8765 # Streamable HTTP
 
 A coding agent can sit the exam through it: the server keeps the exam's rules for the client it serves,
-eight practice runs and one official score, and refuses more in code (entry 20 of DECISIONS.md). With
+eight practice runs and one official score, and refuses more in code (entry 23 of DECISIONS.md). With
 `--free` it is a plain workbench without those limits."""
 import argparse
 from typing import Annotated, Any

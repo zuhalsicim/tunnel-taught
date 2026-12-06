@@ -3,7 +3,7 @@
 Ranked with BM25 over words. The corpus is a few hundred passages of the project's own prose, and the
 questions an agent asks are full of the same words ("tail", "grid", "drag"), so a word index finds them;
 an embedding model would add a paid or rate-limited call and a result that is harder to explain. The
-choice is entry 18 of DECISIONS.md."""
+choice is entry 19 of DECISIONS.md."""
 import math
 import os
 import re

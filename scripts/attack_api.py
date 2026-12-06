@@ -118,6 +118,7 @@ def main() -> None:
 
     r = client.options("/v1/score", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
     allowed = r.headers.get("access-control-allow-origin")
+    # The proxy of Hugging Face answers this for every Space, before the API sees it (entry 25).
     record("other page", "a request from another site's page (CORS)", "no allow-origin header", r, allowed is not None)
     pause()
 
