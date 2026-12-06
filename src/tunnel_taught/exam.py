@@ -97,8 +97,9 @@ def board(attempts: dict[str, list[dict]]) -> list[dict]:
     `saved` is the share of the bare cargo's drag a design removed, negative for a design that made things
     worse. `first_run` and `best_run` are practice drags: of the first answer that counted, made before any
     feedback, and of the best answer of the attempt. The gap between them is what the runs were worth to the
-    designer, or for a blind search plain luck. `refused` is the number of answers per attempt that were no
-    outline or broke a rule. Designers without a scored attempt come last."""
+    designer, or for a blind search plain luck. `refused` is the number of answers per attempt that got no
+    run: no outline, a broken rule, or a practice run that became unstable. Designers without a scored
+    attempt come last."""
     rows = []
     for name, records in attempts.items():
         scored = [record for record in records if record["ok"]]

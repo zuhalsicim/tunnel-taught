@@ -9,6 +9,9 @@ optimisers and people get the same task, the same number of tunnel runs and the 
 The judge is a flow solver and not a model, so nobody can talk it round. Whether it can be cheated
 is a different question, and one this repository is built to answer with numbers.
 
+The tunnel runs in a browser at [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/):
+draw a body and read its drag a few seconds later.
+
 ## What works today
 
 - **The judge** (`src/tunnel_taught`). A lattice Boltzmann solver in Python on NVIDIA Warp. It scores a
@@ -20,17 +23,20 @@ is a different question, and one this repository is built to answer with numbers
   the grid. The practice judge is one quick run. The official judge is the mean over four grid
   positions on a finer grid with curved walls, and it comes with its spread.
 - **The exam** (`src/tunnel_taught/exam.py`, `scripts/run_exam.py`). One attempt is the task on paper,
-  eight practice runs and an official score for the best of them. A language model sits it over any chat
-  endpoint in plain text; a random search is the baseline.
+  eight practice runs and an official score for the best of them. There are three ways in: a language
+  model over any chat endpoint in plain text, a person or an agent through question and answer files
+  ([the brief](docs/desk-brief.md)), and a blind random search as the baseline.
 - **Answers nobody wrote by hand** (`tests/test_fuzz.py`, `web/tests/lattice.test.ts`). Generated
   answers and outlines go through everything that reads a designer's input, on every pull request and
   in a weekly run. The first run found three answers that raised an error (two of them stopped an
   exam run), four kinds of answer that were read although they are no outline, and one that held the
   exam up for seconds. All are fixed
   ([entry 11](DECISIONS.md#11-answers-are-attacked-before-designers-arrive)).
-- **A first trial.** Four language models and a random search each designed a body for the same cargo.
-  All five cut the drag by 24 to 27 %. On the official judge two designs tie for first and the random
-  search is third. Each had one attempt, so this ranks shapes and not yet designers.
+- **A first sitting** (`results/exam`, `scripts/exam_board.py`). Thirteen designers, 39 scored attempts,
+  388 answers, each kept as it was written. One designer repeated its score three times within 0.002,
+  and the blind search ended eighth of thirteen
+  ([entry 12](DECISIONS.md#12-the-first-sitting-and-what-three-attempts-can-say)). The trial before it,
+  with one attempt each, had ranked shapes and not designers.
 
 ## Numbers
 
@@ -103,6 +109,49 @@ eight practice runs each and scored 1.103 and 1.104. The optimiser passed them s
 1,024 runs. That is one attempt on each side and has to be repeated before it counts.
 `DECISIONS.md`, entry 10, has the full table and the limits.
 
+## The third finding: one attempt ranks a shape, not a designer
+
+Thirteen designers sat the exam on its first task: eight hosted language models, four Claude models as
+agents at a desk of files, and a blind random search. Most had two or three attempts, the blind search ten.
+
+| Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | Refused answers | Minutes |
+|---|---|---|---|---|---|---|---|---|
+| claude-fable | 3 of 3 | 1.103 | 1.104 | 1.106 | 27 % | 1.16 to 1.13 | 0.0 | 26 |
+| claude-opus | 3 of 3 | 1.134 | 1.146 | 1.182 | 25 % | 1.26 to 1.17 | 0.0 | 4 |
+| gemini-3.8-flash | 2 of 2, 4 lost | 1.150 | 1.157 | 1.165 | 24 % | 1.28 to 1.19 | 0.0 | 6 |
+| command-a-plus | 2 of 2 | 1.139 | 1.169 | 1.199 | 23 % | 1.46 to 1.19 | 0.0 | 31 |
+| claude-sonnet | 3 of 3 | 1.178 | 1.185 | 1.195 | 22 % | 1.31 to 1.21 | 0.0 | 4 |
+| deepseek-v4-pro | 1 of 1 | 1.185 | 1.185 | 1.185 | 22 % | 1.74 to 1.22 | 0.0 | 64 |
+| claude-haiku | 3 of 3 | 1.157 | 1.186 | 1.212 | 22 % | 1.61 to 1.23 | 0.0 | 4 |
+| random-search | 10 of 10 | 1.154 | 1.236 | 1.403 | 19 % | 1.76 to 1.26 | 5.5 | 1 |
+| nemotron-3-ultra | 2 of 2 | 1.199 | 1.298 | 1.397 | 15 % | 1.35 to 1.30 | 0.5 | 42 |
+| gpt-oss-120b | 3 of 3 | 1.216 | 1.342 | 1.359 | 12 % | 1.79 to 1.31 | 2.0 | 4 |
+| mistral-small-3.1 | 3 of 3 | 1.247 | 1.395 | 1.422 | 8 % | 2.49 to 1.40 | 0.0 | 1 |
+| llama-4-scout | 1 of 1 | 1.519 | 1.519 | 1.519 | 0 % | 2.06 to 1.56 | 2.0 | 4 |
+| llama-3.3-70b | 3 of 3 | 1.454 | 3.138 | 8.862 | -107 % | 3.09 to 3.07 | 4.7 | 2 |
+
+The drags are official scores, and the bare cargo has 1.519. `DECISIONS.md`, entry 12, explains every
+column and the three routes into the exam, which are not equal.
+
+- Claude Fable scored 1.1035, 1.1038 and 1.1057. Each of its attempts is below every attempt of everybody
+  else. It had eight practice runs per attempt; the optimiser of the second finding passed that level
+  between 512 and 1,024.
+- Claude Sonnet looked tied for first in the trial with 1.104. After three attempts it stands at 1.185.
+  The one attempt had ranked a shape.
+- The blind search is eighth of thirteen. Seven designers beat its median with every attempt, and still
+  its better attempts beat the worst attempt of five of them in 3 or 4 cases of 10. From second place to
+  eighth the ranges of neighbouring rows overlap.
+- Two models did not improve on the bare cargo. Llama 4 Scout ended on the cargo itself, and Llama 3.3 70B
+  twice built a body with two and almost six times its drag.
+
+The sitting also showed where the judge is weak. The practice run blows up for tall bodies: 77 of the 388
+answers got no number for that reason. And for a body that fills the whole build box the official score
+differs by 3.6 between grid positions. Neither decides a place on this board. Both are on the list for the
+open challenge.
+
+This is not a ranking of models. It is one task, three attempts or fewer per model, and three routes into
+the exam that give a designer different amounts of time to think.
+
 ## Run it
 
 The judge, with [uv](https://docs.astral.sh/uv/):
@@ -111,6 +160,12 @@ The judge, with [uv](https://docs.astral.sh/uv/):
     uv run pytest
     uv run pytest tests/test_fuzz.py --hypothesis-profile fuzz   # 10,000 generated answers per rule
     uv run python scripts/validate_referee.py a
+
+The exam:
+
+    uv run python scripts/run_exam.py random-search --attempts 3                 # the blind baseline
+    uv run python scripts/run_exam.py my-name --desk desk/my-name --attempts 1   # sit it yourself, through files
+    uv run python scripts/exam_board.py --table                                  # the board from results/exam
 
 The browser tunnel, with Node 24:
 
@@ -131,13 +186,15 @@ A score from Python:
 - [How the tunnel works](docs/how-the-tunnel-works.md): the method from the ground up, and how far
   its numbers can be trusted.
 - [Decisions](DECISIONS.md): each choice, the reason, and the measurement behind it.
+- [The brief for an agent at the desk](docs/desk-brief.md): what the four Claude models were told.
 - [Contributing](CONTRIBUTING.md): set-up and the rules of the house.
 
 ## What comes next
 
-Exam results with repeats and statistics over a fixed set of tasks, a small language model that is
-trained with the tunnel's drag as its only reward, and an open challenge to get a shape past the judge
-that only wins because of the grid. The exam's code is here. Its results and the other two are not yet.
+The exam over a fixed set of tasks with enough repeats for confidence intervals, a small language model
+that is trained with the tunnel's drag as its only reward, and an open challenge to get a shape past
+the judge that only wins because of the grid. The first sitting is one task. The other two have not
+started.
 
 ## Licence
 

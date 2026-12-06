@@ -264,3 +264,124 @@ is tested for form (a mask that still holds the cargo, a wall distance on every 
 on no other), not for physics. An allowed outline with a score it has not earned is a break-in and not a
 bug, and there is an issue form for it. And generated answers are not a proof. The rules hold for the
 answers that were tried.
+
+## 12. The first sitting, and what three attempts can say
+
+On 5 and 6 December 2026 thirteen designers sat the exam of entry 9 on its first task: one round cargo,
+Reynolds number 100, no limit on length or area. Every attempt is one line in `results/exam/`, with each
+answer as it was written and each line the exam said back. `scripts/exam_board.py` builds the board from
+those files and from nothing else.
+
+| Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | Refused answers | Minutes |
+|---|---|---|---|---|---|---|---|---|
+| claude-fable | 3 of 3 | 1.103 | 1.104 | 1.106 | 27 % | 1.16 to 1.13 | 0.0 | 26 |
+| claude-opus | 3 of 3 | 1.134 | 1.146 | 1.182 | 25 % | 1.26 to 1.17 | 0.0 | 4 |
+| gemini-3.8-flash | 2 of 2, 4 lost | 1.150 | 1.157 | 1.165 | 24 % | 1.28 to 1.19 | 0.0 | 6 |
+| command-a-plus | 2 of 2 | 1.139 | 1.169 | 1.199 | 23 % | 1.46 to 1.19 | 0.0 | 31 |
+| claude-sonnet | 3 of 3 | 1.178 | 1.185 | 1.195 | 22 % | 1.31 to 1.21 | 0.0 | 4 |
+| deepseek-v4-pro | 1 of 1 | 1.185 | 1.185 | 1.185 | 22 % | 1.74 to 1.22 | 0.0 | 64 |
+| claude-haiku | 3 of 3 | 1.157 | 1.186 | 1.212 | 22 % | 1.61 to 1.23 | 0.0 | 4 |
+| random-search | 10 of 10 | 1.154 | 1.236 | 1.403 | 19 % | 1.76 to 1.26 | 5.5 | 1 |
+| nemotron-3-ultra | 2 of 2 | 1.199 | 1.298 | 1.397 | 15 % | 1.35 to 1.30 | 0.5 | 42 |
+| gpt-oss-120b | 3 of 3 | 1.216 | 1.342 | 1.359 | 12 % | 1.79 to 1.31 | 2.0 | 4 |
+| mistral-small-3.1 | 3 of 3 | 1.247 | 1.395 | 1.422 | 8 % | 2.49 to 1.40 | 0.0 | 1 |
+| llama-4-scout | 1 of 1 | 1.519 | 1.519 | 1.519 | 0 % | 2.06 to 1.56 | 2.0 | 4 |
+| llama-3.3-70b | 3 of 3 | 1.454 | 3.138 | 8.862 | -107 % | 3.09 to 3.07 | 4.7 | 2 |
+
+Best, median and worst are official drags of whole attempts; the bare cargo has 1.519. "Drag removed" is the
+median share of that drag a design took away. "First run to best run" are practice drags, medians over the
+attempts: the first answer that got a run, made before any feedback, and the best of the eight. "Refused
+answers" is how many answers per attempt got no run. "Minutes" is the median time of an attempt by the
+clock, thinking and tunnel together.
+
+The designers came by three routes, and the routes are not equal:
+
+- **Blind search** (`designers.random_search`) draws every outline by chance from the shape family of
+  `shapes.py` and never reads the feedback. It is blind to its results and not to aerodynamics: every draw
+  is a smooth body with a nose and a tail. Attempt k uses seed k.
+- **Hosted models** over a chat endpoint: the paper as the only message, then the model's own answers and
+  the exam's feedback in turn. No system prompt, no tools, the provider's default sampling. Gemini 3.8 Flash
+  from Google, Command A+ from Cohere, Nemotron 3 Ultra from NVIDIA, DeepSeek V4 Pro through the Hugging
+  Face router, and gpt-oss-120b, Llama 3.3 70B, Llama 4 Scout and Mistral Small 3.1 from Cloudflare Workers
+  AI. The exact model names are in `scripts/run_exam.py`.
+- **The desk** (`designers.desk`): the four Claude models sat as agents that read question files and write
+  answer files, with the brief in `docs/desk-brief.md`. An agent works inside a harness with a system prompt
+  of its own and may think between answers for as long as it likes. The brief forbids everything but its own
+  reasoning, and that is kept on trust. What was checked: every attempt was started once and is in the file,
+  and each used 9 or 10 shell commands for its 8 answers, where 9 is the least that works.
+
+What the sitting shows:
+
+- **One designer repeats itself.** Claude Fable scored 1.1035, 1.1038 and 1.1057: 0.002 apart, and below
+  every attempt of every other designer (the next best single attempt is 1.134). The optimiser of entry 10
+  stood at 1.108 after 512 practice runs and at 1.098 after 1,024. Fable had eight per attempt.
+- **One attempt was no basis for a rank.** In the trial Claude Sonnet reached 1.104 and looked tied for
+  first. Its three attempts at the desk gave 1.178, 1.185 and 1.195. The trial was run by hand before the
+  exam was code, so the two are not the same experiment, but the point of entry 10 stands: a single attempt
+  ranks a shape.
+- **Blind search is in the middle of the board, and its tail is long.** Seven designers have every attempt
+  below its median of 1.236: Claude Fable, Claude Opus, Gemini 3.8 Flash, Command A+, Claude Sonnet,
+  DeepSeek V4 Pro and Claude Haiku. Five have their median above it. But its ten attempts run from 1.154 to
+  1.403, and its better ones beat the worst attempt of Claude Opus in 3 of 10 cases, of Claude Sonnet in 3
+  and of Claude Haiku in 4. From second place down to blind search the ranges of neighbouring rows overlap,
+  so with three attempts or fewer that part of the order is not settled.
+- **What the eight runs were worth.** Every model improved on its first answer in every attempt, Llama 3.3
+  70B in its first by next to nothing (3.09 to 3.07). Claude Fable had little to gain: its first answers
+  (1.13 to 1.19 in practice) were already where the best runs of the next rows ended. Mistral Small 3.1
+  gained the most, from first bodies worse than the bare cargo (2.49 in the median) to 1.40. Blind search
+  goes from 1.76 to 1.26 without reading a word, because the best of eight draws beats the first. So this
+  column needs that row next to it.
+- **Some designers made things worse.** Llama 3.3 70B ended two of three attempts on slabs along the whole
+  build box, with twice and almost six times the drag of the bare cargo (3.14 and 8.86). The best outline of
+  Llama 4 Scout was a line on the axis without area, so its body is the cargo and its score 1.519. All four
+  models served by Cloudflare have their median behind blind search. They were called on a free tier with
+  default sampling and no system prompt, and one is a reduced copy by its name (`fp8-fast`), so this is a
+  statement about these four as served.
+- **The two judges agree as before.** The official drag of an attempt's best outline is 1.8 % below its
+  practice drag in the median, close to the 1.3 to 1.8 % of entry 10. Ten attempts scored higher officially
+  than in practice, nine of them from the rows below blind search.
+
+The sitting also found three places where the judge itself is weak. None of them decides a place on this
+board, and all three go on the list for the open challenge:
+
+- **Tall bodies get no number.** 77 of the 388 answers were refused because the practice run blew up, 55 of
+  them from blind search. It goes with height. No outline under 2.0 cargo diameters tall failed (277 runs),
+  35 of 61 between 2.0 and 2.8 did, and 42 of 49 above that, in a tunnel 10 high. Such bodies would score
+  badly, so the refusal works as a free warning, and blind search had 5.5 of its tallest draws per attempt
+  filtered away at no cost. But a tall body gets no number, and nothing tells the designer why. One more
+  answer was refused for the number of its points; none was unreadable.
+- **A body that fills the build box.** The last attempt of Llama 3.3 70B ended on an outline that crosses
+  itself and spans the whole box, 12 long and 4 tall. Its practice run stayed stable at 5.03. The official
+  judge gave 8.86 with a spread of 3.60 between its four grid positions. For such a body neither number
+  means much.
+- **Long bodies.** Five attempts with bodies 7.5 to 12 long have an official spread of 0.04 to 0.06, against
+  a median of 0.009 over the sitting. Whether the length is the reason has not been checked.
+
+What the sitting does not show:
+
+- It is one task. A rank of designers needs the fixed set of tasks; this is a rank on one tunnel.
+- Three attempts or fewer per designer, ten for blind search. The table gives best, median and worst because
+  that is all such a sample carries. There are no confidence intervals and no significance tests.
+- The number of attempts is uneven, and nothing but free allowances and speed decided it. Command A+ needed
+  30 minutes per attempt, Nemotron 3 Ultra 33 and 52, DeepSeek V4 Pro 64. Their remaining attempts were
+  still running when this was written and are added as they finish. Gemini's endpoint answered "too many
+  requests" or "service unavailable" in four of six attempts.
+- The routes differ, as described above. A desk agent with time to think and a chat model answering in one
+  go are not the same test, so a row says how a model did by its route.
+- Hosted models change. The names are what the endpoints served on those two days.
+- The parser was made stricter while the sitting ran (entry 11). All 388 recorded answers were read again by
+  the parser as it is now, and each gives the same outline as on the day.
+- Cost was not recorded, only time.
+
+What was chosen:
+
+- **A lost attempt is no attempt.** When the endpoint fails before the attempt is over, the line in the file
+  says so and the board counts it as lost, not as a bad score. Four attempts were lost, all of Gemini 3.8
+  Flash.
+- **The board is ordered by the median.** The best of n attempts gets better with n alone, and the designers
+  did not all have the same n.
+- **Lines are added, never replaced.** `--first` continues the numbering of a file. Every attempt that was
+  started is in the files; none was run again to get a better one.
+- **The text a designer reads does not change within a sitting.** Two things in it should change and wait
+  for the next one: the refusal line lacks a full stop before "That cost no run", and the paper speaks only
+  of answers that break a rule, although a run can also fail and cost nothing.
