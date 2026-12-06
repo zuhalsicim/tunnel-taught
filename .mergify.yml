@@ -29,7 +29,8 @@ merge_protections:
       - check-success = dependencies
       - check-success = CodeQL
       # The other checks by name as well, and not as "no other check": the rule's own check is a check
-      # too, and a rule that can see it stays failed once it has failed.
+      # too, and a rule that can see it waits for itself, or stays failed once it has failed. The price:
+      # a check that is added or renamed later has no say here until it is named.
       - "-check-failure ~= ^(Analyze|CodeRabbit|Macroscope)"
       - "-check-pending ~= ^(Analyze|CodeRabbit|Macroscope)"
       - "#review-threads-unresolved = 0"
