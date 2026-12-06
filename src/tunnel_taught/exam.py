@@ -72,6 +72,8 @@ def sit(
     `sit` ends with its error and that list still holds what was answered until then."""
     text = paper(task, budget)
     turns = [] if turns is None else turns
+    if turns:  # turns of an earlier attempt would be counted, and could even be scored, as this one's
+        raise ValueError(f"the list for the turns must be empty, and it holds {len(turns)}")
     runs = 0
     while runs < budget and len(turns) < 2 * budget:
         reply = designer(task, text, turns)

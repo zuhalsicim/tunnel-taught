@@ -116,7 +116,8 @@ eight practice runs each and scored 1.103 and 1.104. The optimiser passed them s
 Sixteen designers have a score on the exam's first task: nine hosted language models, one of them from
 two hosts and so in two rows, four Claude models as agents at a desk of files, one provider's app that
 answered through its chat window, and a blind random search. Most had one to three attempts, Command A+
-five, the blind search ten. A seventeenth, Qwen 3.8 27B, never answered.
+five, the blind search ten. Two more have no score: Qwen 3.8 27B never answered, and the Gemini app left
+its one attempt after the first run.
 
 | Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | Refused answers | Minutes |
 |---|---|---|---|---|---|---|---|---|
@@ -136,6 +137,7 @@ five, the blind search ten. A seventeenth, Qwen 3.8 27B, never answered.
 | mistral-small-3.1 | 3 of 3 | 1.247 | 1.394 | 1.422 | 8 % | 2.49 to 1.40 | 0.0 | 1 |
 | llama-4-scout | 1 of 1, 2 lost | 1.519 | 1.519 | 1.519 | 0 % | 2.06 to 1.56 | 2.0 | 4 |
 | llama-3.3-70b | 3 of 3 | 1.454 | 3.138 | 8.862 | -107 % | 3.09 to 3.07 | 4.7 | 2 |
+| gemini-4-carbon-chat | 0 of 0, 1 lost | | | | | | | |
 | qwen-3.8-27b | 0 of 0, 3 lost | | | | | | | |
 
 The drags are official scores, and the bare cargo has 1.519. `DECISIONS.md`, entry 12, explains every
@@ -157,7 +159,7 @@ column and three routes into the exam, and entry 14 a fourth. The routes are not
   blind search ([entry 14](DECISIONS.md#14-a-fourth-route-the-chat-window-of-a-provider)).
 - One app left the exam. The Gemini app gave one outline. The exam's next message was that outline's
   drag, area and length and the number of runs left, and the app replied that the request would go
-  against its guidelines. It has no row (entry 14).
+  against its guidelines. Its one attempt is on file as lost (entry 14).
 - The same open model scored differently from two hosts: gpt-oss-120b has a median of 1.342 from one and
   1.207 from the other, with blind search in between. Three attempts a side prove nothing yet, but a row
   is a model as one host served it

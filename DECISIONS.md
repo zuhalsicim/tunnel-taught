@@ -495,8 +495,9 @@ for one to two minutes about the first reply of an attempt and for 9 to 36 secon
 |---|---|---|
 | grok-4.7-heavy-chat | attempts 0 to 2 | 1.152, 1.173 and 1.282, ten to twelve minutes each by the clock |
 | gemini-4-hydrogen | attempts 0 to 2 | 1.159 after 28 minutes, then two lost, "too many requests" |
+| gemini-4-carbon-chat | attempt 0 | lost: one run, one refusal, then stopped by hand |
 
-The sitting now has 65 lines: 51 scored attempts and 14 lost ones, 487 answers, 406 practice runs, 79
+The sitting now has 66 lines: 51 scored attempts and 15 lost ones, 487 answers, 406 practice runs, 79
 answers refused because the run blew up and 2 for a rule. The board of today is in the README and in
 `results/exam_board.json`.
 
@@ -519,9 +520,12 @@ with an outline of 64 points, which the practice tunnel measured at 1.210. The n
 but that drag, the area, the length and "Runs left: 7". The app replied that the request "would go
 against my guidelines". The exam refused that reply, as it refuses every reply without an outline, and
 the app gave no reply to the question after it within eight minutes. There the sitting was stopped. An
-attempt is eight runs, and one run is not an attempt: the board has no row for the Gemini app, and its
-empty file was left out. Every web tool was switched off in the app's menu, and the window still showed
-a web search while it worked on the paper.
+attempt is eight runs, and one run is not an attempt. It was started, though, and every started attempt
+is in the files: `gemini-4-carbon-chat.jsonl` holds it as a lost attempt, with both replies under
+`unfinished`. The exam was stopped by hand before it could write that line, so the line was written
+afterwards from the desk's files: the two replies as they stand there, and the practice run of the first
+measured again, which gave the 1.2098 the app had been told. Every web tool was switched off in the
+app's menu, and the window still showed a web search while it worked on the paper.
 
 **Answers of a lost attempt were not kept.** Gemini 4 Hydrogen had given four answers in its second
 attempt and one in its third when the endpoint refused the next request. The exam wrote the turns of an
