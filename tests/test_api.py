@@ -89,6 +89,15 @@ def test_broken_outlines_are_refused_before_any_judge(setup, body):
     assert client.post("/v1/score", json=body, headers=key(client)).status_code == 422
 
 
+@pytest.mark.parametrize("number", ["NaN", "Infinity", "-Infinity", "1e400"])
+def test_numbers_json_cannot_hold_are_a_422_that_echoes_nothing(setup, number):
+    client, _ = setup
+    body = '{"points": [[0, 0], [1, 1], [' + number + ', 0]]}'
+    answer = client.post("/v1/score", content=body, headers={**key(client), "Content-Type": "application/json"})
+    assert answer.status_code == 422
+    assert "input" not in answer.json()["detail"][0]
+
+
 def test_a_body_over_the_limit_is_refused_even_without_a_length(setup):
     client, _ = setup
     big = json.dumps({"points": [[0.1, 0.1]] * 2000})

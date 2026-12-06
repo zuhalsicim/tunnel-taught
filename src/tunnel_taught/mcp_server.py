@@ -1,7 +1,7 @@
 """The tunnel as an MCP server: the task, both judges, the board and the notes, for any MCP client.
 
   uv run --group agent python -m tunnel_taught.mcp_server                    # stdio, judges on this machine
-  uv run --group agent python -m tunnel_taught.mcp_server --judge desk       # judges at the official desk
+  uv run --group agent python -m tunnel_taught.mcp_server --judge desk       # official score at the desk
   uv run --group agent python -m tunnel_taught.mcp_server --http --port 8765 # Streamable HTTP
 
 A coding agent can sit the exam through it: the server keeps the exam's rules for the client it serves,
@@ -110,7 +110,8 @@ def main() -> None:
     parser.add_argument("--http", action="store_true", help="Streamable HTTP instead of stdio")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
-    judge = judges.Desk() if args.judge == "desk" else judges.Local(args.device)
+    local = judges.Local(args.device)
+    judge = judges.Split(local, judges.Desk()) if args.judge == "desk" else local
     server = build(judge, None if args.free else exam.BUDGET)
     if args.http:
         server.run("streamable-http", host="127.0.0.1", port=args.port)

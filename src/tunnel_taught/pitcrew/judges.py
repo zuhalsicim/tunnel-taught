@@ -42,7 +42,8 @@ class Local:
 
 
 class Desk:
-    """Both judges at the official desk on Hugging Face. Its practice endpoint is the page's judge."""
+    """The official judge at the desk on Hugging Face. The desk has no practice route, because the practice
+    judge needs no card worth lending: `Split` pairs the desk with the practice judge of this machine."""
 
     def __init__(self, space: str = DESK, token: str | None = None):
         from gradio_client import Client
@@ -50,14 +51,8 @@ class Desk:
 
         self.client = Client(space, token=token or os.environ.get("HF_TOKEN") or get_token(), verbose=False)
 
-    def _call(self, api: str, task: Task, points: Polygon) -> dict:
-        return refused(task, points) or self.client.predict(json.dumps(points), api_name=api)
-
-    def practice(self, task: Task, points: Polygon) -> dict:
-        return self._call("/practice", task, points)
-
     def official(self, task: Task, points: Polygon) -> dict:
-        return self._call("/score", task, points)
+        return refused(task, points) or self.client.predict(json.dumps(points), api_name="/score")
 
 
 class StandIn:
@@ -92,7 +87,7 @@ class Split:
     """Practice on one judge, official on another: the scripts practise on this machine's card and score at
     the desk, so an official score needs no long run here."""
 
-    def __init__(self, practice: Judges, official: Judges):
+    def __init__(self, practice: Judges, official: Judges | Desk):
         self.practice_judge, self.official_judge = practice, official
 
     def practice(self, task: Task, points: Polygon) -> dict:
