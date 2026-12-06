@@ -11,6 +11,7 @@
     "typecheck": "tsc",
     "test": "vitest run --project fast",
     "test:slow": "vitest run --project slow",
+    "break-data": "node scripts/break-data.mjs ../results/break > src/data/break-in.json",
     "exam-data": "node scripts/exam-data.mjs ../results/exam ../results/exam_rescored.jsonl ../results/exam_board.json ../results/trial_official.json"
   },
   "devDependencies": {

@@ -14,6 +14,7 @@ import gradio as gr  # noqa: E402
 import spaces  # noqa: E402
 import uvicorn  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
+from spaces.zero import ZeroGPUMiddleware  # noqa: E402
 
 from tunnel_taught import api  # noqa: E402
 from tunnel_taught.pitcrew import judges, llm  # noqa: E402
@@ -56,11 +57,16 @@ keep = api.Secrets(
 model = llm.Chat("cerebras", "gpt-oss-120b") if os.environ.get("CEREBRAS_API_KEY") else None
 app = api.create(Card(), model, keep, trusted_hops=int(os.environ.get("TRUSTED_HOPS", "1")))
 
-with gr.Blocks(title="Tunnel-Taught API") as demo:
+with gr.Blocks(title="Tunnel-Taught API") as page:  # not "demo": the Space would launch that one itself
     gr.Markdown("# Tunnel-Taught API\nThe API is under `/v1`, its documentation under [/docs](/docs). "
                 "The rules and the challenge: [github.com/zuhalsicim/tunnel-taught](https://github.com/zuhalsicim/tunnel-taught).")
 
-app = gr.mount_gradio_app(app, demo, path="/")
+# The Space turns on server-side rendering, whose Node server takes port 7860 for itself when a page is mounted.
+app = gr.mount_gradio_app(app, page, path="/", ssr_mode=False)
+# A call that reaches a function marked spaces.GPU from a plain FastAPI route carries no visitor. This
+# middleware hands ZeroGPU the visitor's token that Hugging Face's proxy adds to each request, so every
+# visitor spends their own card time, as at the desk, and not an anonymous allowance that runs out at once.
+app = ZeroGPUMiddleware(app)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=7860, proxy_headers=False)
