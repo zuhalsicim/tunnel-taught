@@ -6,6 +6,18 @@ requires-python = ">=3.12"
 dependencies = ["numpy>=2.5.5", "warp-lang>=1.20.0"]
 
 [dependency-groups]
+agent = [
+    "gradio-client>=2.7.2",
+    "mcp[cli]>=2.3.0",
+    "opentelemetry-sdk>=1.46.1",
+    "pydantic>=2.14.4",
+]
+api = [
+    "cryptography>=51.0.1",
+    "fastapi>=0.165.2",
+    "httpx>=0.29.0",
+    "uvicorn>=0.55.0",
+]
 dev = ["hypothesis>=6.170.29", "pytest>=9.2.0", "ruff>=0.17.6"]
 # The search in scripts/winners_curse.py.
 study = ["cma>=4.6.0"]
