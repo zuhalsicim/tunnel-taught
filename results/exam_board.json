@@ -31,6 +31,20 @@
    "lost": 0
   },
   {
+   "designer": "gemini-3.8-flash-kaggle",
+   "attempts": 1,
+   "scored": 1,
+   "refused": 0,
+   "best": 1.140959,
+   "median": 1.140959,
+   "worst": 1.140959,
+   "saved": 0.248762,
+   "first_run": 1.23671,
+   "best_run": 1.167582,
+   "minutes": 3.5,
+   "lost": 0
+  },
+  {
    "designer": "claude-opus",
    "attempts": 3,
    "scored": 3,
@@ -171,6 +185,34 @@
    "lost": 0
   },
   {
+   "designer": "gemma-4-31b-kaggle",
+   "attempts": 1,
+   "scored": 1,
+   "refused": 0,
+   "best": 1.295839,
+   "median": 1.295839,
+   "worst": 1.295839,
+   "saved": 0.146785,
+   "first_run": 1.448763,
+   "best_run": 1.328877,
+   "minutes": 18.5,
+   "lost": 0
+  },
+  {
+   "designer": "gpt-oss-120b-kaggle",
+   "attempts": 1,
+   "scored": 1,
+   "refused": 0,
+   "best": 1.316311,
+   "median": 1.316311,
+   "worst": 1.316311,
+   "saved": 0.133306,
+   "first_run": 1.501895,
+   "best_run": 1.329827,
+   "minutes": 1.5,
+   "lost": 0
+  },
+  {
    "designer": "gpt-oss-120b",
    "attempts": 3,
    "scored": 3,
@@ -224,6 +266,14 @@
    "first_run": 3.08618,
    "best_run": 3.071339,
    "minutes": 1.7,
+   "lost": 0
+  },
+  {
+   "designer": "gpt-5.4-nano-2026-03-17-kaggle",
+   "attempts": 1,
+   "scored": 0,
+   "refused": 16,
+   "minutes": 0.3,
    "lost": 0
   },
   {

@@ -556,12 +556,12 @@ what the designer is told about each. `exam.score` takes the best practice run t
 runs that this repository's referee never saw. So before it scores, home runs the practice half again
 from the replies alone (`exam.replay`) and compares what it would have told the designer with what the
 other machine did tell it, word for word and answer by answer: "Drag 1.2098, area 1.621, length 3.10.
-Runs left: 7.", or a refusal and its reason. The feedback is all a designer learns in the exam. If the
-two machines differ below the fourth decimal, no designer can have seen it. If they differ in one word
-of the feedback, the designer sat another exam than the one home would score, and the attempt is a lost
-attempt: its line says where the machines differ and keeps the turns as they were sat. The turns of a
-scored line hold what home measured, and the best run is chosen from those. What the other machine
-measured stays in the line too, under `sat.drags`.
+Runs left: 7.", or a refusal and its reason. The feedback is all a designer learns in the exam. If one
+word of it differs, the designer sat another exam than the one home would score, and the attempt is a
+lost attempt: its line says where the machines differ and keeps the turns as they were sat. Each answer
+is confirmed before the next reply is played, because a difference can change how many answers an
+attempt takes. The replay runs on a processor, as the sitting did. The reason for that came with the
+first run and is told below.
 
 **What was measured before any model sat.** Three outlines of the trial went through the practice judge
 on Kaggle's cores and on the laptop's card: the bare cargo, Claude Fable's and Claude Opus's. Both
@@ -570,6 +570,57 @@ numpy 2.5.3 there and Python 3.15 and numpy 2.5.5 here. A run took 95 to 101 sec
 second here. Then a whole attempt was sat on the laptop's processor by a stand-in for a model, which
 answers with outlines of the trial and once with a sentence, and was run again on the card: nine
 answers, nine times the same feedback, and a score.
+
+**What the first run showed.** Four small models sat one attempt each on 6 December, in a version of the
+notebook that Kaggle's command line had pushed. The four attempts cost 14 cents of the allowance.
+
+| Row | Practice half on Kaggle | At home |
+|---|---|---|
+| gemini-3.8-flash-kaggle | 8 runs, best 1.168, 3 minutes of thinking | confirmed, official 1.141 |
+| gemma-4-31b-kaggle | 8 runs, best 1.329, 18 minutes | confirmed, official 1.296 |
+| gpt-oss-120b-kaggle | 8 runs, best 1.330, half a minute | confirmed, official 1.316 |
+| gpt-5.4-nano-2026-03-17-kaggle | 16 answers and no run: 15 outlines as large as the build box made the flow unstable, 1 was larger | confirmed, no score |
+
+The replay first ran on the laptop's card, and the card turned Gemma's attempt away. Its seventh answer
+had been told a drag of 1.3954, and the card said 1.3953. That was no rounding at an edge. Kaggle's
+processor had measured 1.395403 and the card measured 1.395340, apart by 0.00006. Of the 24 practice
+runs of this sitting, 22 differ between processor and card by less than a millionth, one by 0.000007,
+and this one. The three outlines measured before the sitting were all of the first kind.
+
+So the laptop's processor ran three of Gemma's outlines, the two that differ and one that does not. It
+gave Kaggle's numbers to the ninth decimal each time (1.395403131, 1.486650146, 1.448762851), under
+another operating system, another Python and another numpy. The card gave its own number twice over.
+The difference is between a processor and a graphics card, not between Kaggle and home, and it is not
+noise. Why the two devices part on some outlines and not on others was not looked into. In the replay
+that followed, the laptop's processor measured all 24 practice runs of the sitting as Kaggle's had, to
+the last digit of the number (`sat.drags` next to the turns of each line).
+
+The replay therefore runs on the device the attempt was sat on, which the line names, and the rule
+stays word for word. On the laptop's processor a practice run takes about a minute, and an outline
+that makes the flow unstable costs a run as well. Confirming an attempt of eight runs takes eight
+minutes, and the attempt without a score took longest, with fifteen such outlines. So
+`scripts/score_exam.py` runs the replays of a file side by side, one core each, and the official
+scores after them one at a time. Side by side on the laptop's card, three official scores had taken
+168 seconds each. One after another they took 62, 31 and 32, and those seconds are part of a line.
+The official score is measured on the card, as on every other route.
+What this route's designer practised against is a processor's tunnel, whose drag can differ from the
+card's in the fifth decimal. The official judge's own spread between grid positions was 0.004 to 0.014
+for these three rows, sixty to two hundred times that.
+
+The rows say little yet. Gemini 3.8 Flash came in third of nineteen with its one attempt on Kaggle,
+1.141, and had 1.150 and 1.165 at its maker's endpoint. gpt-oss-120b now has three hosts and three
+levels: a median of 1.207, a median of 1.342, and 1.316 in its one attempt here. One attempt ranks a
+shape and not a designer (entry 12). With these four lines the sitting has 70: 54 scored attempts,
+one that ended without a valid outline and 15 lost ones.
+
+**Two graphics cards agree.** On the same day a Tesla T4 on Kaggle ran the six official scores of the
+first trial again (`kaggle/second_card.py`, `results/referee_t4.jsonl`). The drag, the spread and the
+four grid positions of each shape make 36 numbers, and at the four decimals on record none differs from
+what the laptop's RTX 3050 had measured. For these six shapes the official score does not depend on
+which of the two cards measures it. The half of an attempt that depends on the device is the practice
+half, and the replay keeps that half on the device it was sat on. The T4 does 2,455 million cell updates
+a second in batches of sixteen, 3.3 times the laptop's card. The run came from a script that did not
+print its commit yet, so the first line of the file is read from the clone in the run's output.
 
 **What this route does not hold still.**
 
@@ -580,8 +631,9 @@ answers, nine times the same feedback, and a score.
   sends neither and gets the provider's default.
 - The conversation is kept by Kaggle's client (`kbench.chats`), not by this repository's code. The exam
   sees every reply and writes it down as it came.
-- "Minutes" on the board is the model's thinking on Kaggle and the tunnel's runs at home together. The
-  tunnel's 95 seconds a run on Kaggle are in no column: they are the machine's time, not the designer's.
+- "Minutes" on the board is the model's thinking on Kaggle and the official runs at home. The practice
+  runs are in no column: 95 seconds each on Kaggle and a minute each in the replay are the machines'
+  time, not the designer's.
 - A row's name is Kaggle's name for the model with `-kaggle` behind it, and the full name is in the
   line under `sat.model`. The same model by another route is another row, as it is for the two hosts of
   gpt-oss-120b.
@@ -590,5 +642,6 @@ answers, nine times the same feedback, and a score.
 **A task for Kaggle's own board.** `kaggle/exam_task.py` also defines the exam as a task in Kaggle's
 sense, `streamline_the_cargo`: the practice half of one attempt, with the share of the bare cargo's
 practice drag that the best outline removes as its score. Kaggle can run that for any of its models and
-keep a board of its own. It is a practice score on one grid position, so it is not this board's number,
-and the task is not published.
+keep a board of its own. It is a practice score on one grid position, so it is not this board's number.
+A run of the notebook writes the task's file next to the attempts. The notebook is private, and the
+task has not been made public.

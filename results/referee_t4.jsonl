@@ -1,0 +1,3 @@
+{"check": "what ran", "revision": "late-rows", "commit": "2f022ae8aec913f9c72ce1d42b84892a7903b6ac"}
+{"check": "d speed", "n": 12, "walls": "curved", "cell_updates_per_run": 921600000, "Tesla T4, batch 1": {"seconds": 0.53, "million_cell_updates_per_second": 1745, "simulations_per_minute": 113.6}, "Tesla T4, batch 16": {"seconds": 6.01, "million_cell_updates_per_second": 2455, "simulations_per_minute": 159.8}, "Tesla T4, batch 64": {"seconds": 24.01, "million_cell_updates_per_second": 2457, "simulations_per_minute": 159.9}, "x86_64, batch 1": {"seconds": 74.29, "million_cell_updates_per_second": 12, "simulations_per_minute": 0.8}}
+{"check": "f recorded scores on this card", "card": "Tesla T4", "numbers": 36, "largest_difference": 0.0}
