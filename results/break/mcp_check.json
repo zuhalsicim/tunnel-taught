@@ -1,0 +1,127 @@
+{
+ "date": "2026-12-06",
+ "tools": [
+  "board",
+  "official_score",
+  "practice_score",
+  "search_notes",
+  "task"
+ ],
+ "practice": [
+  {
+   "tail": 1.5,
+   "ok": true,
+   "drag": 1.4735686691993015,
+   "lift_swing": 0.24187268113312,
+   "area": 1.5275,
+   "length": 2.15,
+   "n": 12,
+   "walls": "staircase",
+   "runs_left": 7
+  },
+  {
+   "tail": 2.5,
+   "ok": true,
+   "drag": 1.35908484103511,
+   "lift_swing": 0.10248100318643047,
+   "area": 1.9775,
+   "length": 3.15,
+   "n": 12,
+   "walls": "staircase",
+   "runs_left": 6
+  },
+  {
+   "tail": 3.5,
+   "ok": true,
+   "drag": 1.3150414948779976,
+   "lift_swing": 0.061032139910821556,
+   "area": 2.4275,
+   "length": 4.15,
+   "n": 12,
+   "walls": "staircase",
+   "runs_left": 5
+  },
+  {
+   "tail": 4.4,
+   "ok": true,
+   "drag": 1.30214569243105,
+   "lift_swing": 0.05663293734414764,
+   "area": 2.8325,
+   "length": 5.050000000000001,
+   "n": 12,
+   "walls": "staircase",
+   "runs_left": 4
+  },
+  {
+   "tail": 1.5,
+   "ok": true,
+   "drag": 1.4735686691993015,
+   "lift_swing": 0.24187268113312,
+   "area": 1.5275,
+   "length": 2.15,
+   "n": 12,
+   "walls": "staircase",
+   "runs_left": 3
+  },
+  {
+   "tail": 2.5,
+   "ok": true,
+   "drag": 1.35908484103511,
+   "lift_swing": 0.10248100318643047,
+   "area": 1.9775,
+   "length": 3.15,
+   "n": 12,
+   "walls": "staircase",
+   "runs_left": 2
+  },
+  {
+   "tail": 3.5,
+   "ok": true,
+   "drag": 1.3150414948779976,
+   "lift_swing": 0.061032139910821556,
+   "area": 2.4275,
+   "length": 4.15,
+   "n": 12,
+   "walls": "staircase",
+   "runs_left": 1
+  },
+  {
+   "tail": 4.4,
+   "ok": true,
+   "drag": 1.30214569243105,
+   "lift_swing": 0.05663293734414764,
+   "area": 2.8325,
+   "length": 5.050000000000001,
+   "n": 12,
+   "walls": "staircase",
+   "runs_left": 0
+  }
+ ],
+ "best_tail": 4.4,
+ "official": {
+  "ok": true,
+  "drag": 1.2558293409297372,
+  "spread": 0.006450588277609803,
+  "drag_by_position": [
+   1.2516531961048192,
+   1.2577622165013704,
+   1.258103784382429,
+   1.25579816673033
+  ],
+  "area": 2.8325,
+  "length": 5.050000000000001,
+  "n": 24,
+  "walls": "curved",
+  "judge": 2,
+  "card": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+  "seconds": 2.5
+ },
+ "ninth_practice": {
+  "ok": false,
+  "error": "refused: all 8 practice runs are used; ask for the official score"
+ },
+ "second_official": {
+  "ok": false,
+  "error": "refused: the official score was given already"
+ }
+}
