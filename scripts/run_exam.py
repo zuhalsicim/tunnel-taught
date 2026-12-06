@@ -38,6 +38,7 @@ CEREBRAS = ("https://api.cerebras.ai/v1/chat/completions", "CEREBRAS_API_KEY", N
 # minutes on a free allowance are listed.
 HOSTED = {
     "gemini-3.8-flash": (GEMINI, "gemini-3.8-flash"),
+    "gemini-4-hydrogen": (GEMINI, "gemini-4-hydrogen"),
     "command-a-plus": (COHERE, "command-a-plus-05-2026"),
     "nemotron-3-ultra": (NVIDIA, "nvidia/nemotron-3-ultra-550b-a55b"),
     "deepseek-v4-pro": (HUGGING_FACE, "deepseek-ai/DeepSeek-V4-Pro"),
