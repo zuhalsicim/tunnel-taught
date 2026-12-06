@@ -4,6 +4,7 @@
   python scripts/run_exam.py gemini-3.8-flash --attempts 5 > results/exam/gemini-3.8-flash.jsonl
   python scripts/run_exam.py gemini-3.8-flash --first 5 --attempts 5 >> results/exam/gemini-3.8-flash.jsonl
   python scripts/run_exam.py my-name --desk desk/my-name --attempts 1 > results/exam/my-name.jsonl
+  python scripts/run_exam.py my-name --desk desk/my-name --practice-device cpu >> results/exam/my-name.jsonl
 
 Hosted models are reached over their OpenAI-style chat endpoints. Their keys are read from the environment
 and never written anywhere. With --desk the designer is a person or an agent: each question appears as a file
@@ -87,6 +88,8 @@ if __name__ == "__main__":
     parser.add_argument("--first", type=int, default=0, help="number of the first attempt, to add attempts to a file")
     parser.add_argument("--tasks", type=int, default=1)
     parser.add_argument("--desk", type=Path, help="folder through which a person or an agent answers")
+    parser.add_argument("--practice-device", help="device of the practice runs, such as cpu while the graphics card "
+                        "is shared; the official judge stays on the default device, as on every route")
     args = parser.parse_args()
     if not args.desk and args.designer not in ("random-search", *HOSTED):
         parser.error(f"no designer called {args.designer}")
@@ -103,14 +106,18 @@ if __name__ == "__main__":
             start = time.perf_counter()
             turns: list[exam.Turn] = []
             try:
-                result = exam.sit(task, sitter, turns=turns)
+                # `exam.sit` in two halves, so that each half can run on its own device.
+                result = exam.score(task, exam.practise(task, sitter, device=args.practice_device, turns=turns))
             except (OSError, KeyError, ValueError) as error:  # the endpoint failed or answered in another shape
                 # No "turns" in this line, so the board counts the attempt as lost. What the designer had
                 # answered until then is kept all the same.
                 result = {"ok": False, "error": f"{type(error).__name__}: {error}",
                           "unfinished": [asdict(turn) for turn in turns]}
+            # The device of the practice runs is named, so that a replay runs where the drags were measured
+            # (entry 15). Without the entry they ran on the default device.
+            where = {"practice_device": args.practice_device} if args.practice_device else {}
             print(json.dumps({"designer": args.designer, "task": number, "attempt": attempt,
-                              "seconds": round(time.perf_counter() - start, 1), **result}), flush=True)
+                              "seconds": round(time.perf_counter() - start, 1), **where, **result}), flush=True)
             if desk:
                 if "turns" in result:
                     outcome = (f"Official drag {result['drag']:.4f}. The bare cargo has {result['bare_drag']:.4f}."

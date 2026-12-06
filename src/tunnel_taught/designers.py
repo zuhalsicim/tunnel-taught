@@ -42,7 +42,12 @@ def desk(folder: Path, look: float = 1.0) -> Designer:
     that only one of two runs can do.
 
     The exam does not trust what lies in that folder afterwards: a question is put down as a new file and
-    never written through a name that is taken (`lay`), and only a plain file is an answer (`settled`)."""
+    never written through a name that is taken (`lay`), and only a plain file is an answer (`settled`).
+
+    A desk can also end its attempt: a plain file stopped.txt, holding the reason, stops the wait for an
+    answer with `Stopped`. A courier needs this when the app it carries answers for breaks down in the
+    middle of an attempt (DECISIONS.md, entry 18). The attempt is then lost, and what was answered until then
+    is kept with it."""
     try:
         folder.mkdir(parents=True)
     except FileExistsError:
@@ -51,7 +56,7 @@ def desk(folder: Path, look: float = 1.0) -> Designer:
     def designer(task: Task, paper: str, turns: list[Turn]) -> str:
         number = len(turns) + 1
         lay(folder / f"question-{number}.txt", turns[-1].feedback if turns else paper)
-        return settled(folder / f"answer-{number}.txt", look)
+        return settled(folder / f"answer-{number}.txt", look, folder / STOP)
 
     return designer
 
@@ -63,7 +68,40 @@ def lay(file: Path, text: str) -> None:
         new.write(text)
 
 
-def settled(answer: Path, look: float) -> str:
+STOP = "stopped.txt"
+STOP_BYTES = 1000  # of a reason, the exam keeps this much
+
+
+class Stopped(OSError):
+    """The desk ended its attempt before it answered."""
+
+
+def plain(file: Path) -> os.stat_result | None:
+    """The status of a plain file with one name; None for anything else, or for nothing."""
+    try:
+        status = file.lstat()
+    except FileNotFoundError:
+        return None
+    return status if stat.S_ISREG(status.st_mode) and status.st_nlink == 1 else None
+
+
+def stopped(stop: Path) -> None:
+    """Raises `Stopped` if `stop` is a plain file with one name, with the start of its text as the reason.
+    Like an answer, the reason is read only from the file that was looked at."""
+    status = plain(stop)
+    if status is None:
+        return
+    try:
+        with stop.open("rb") as file:
+            if not os.path.samestat(status, os.fstat(file.fileno())):
+                return
+            reason = file.read(STOP_BYTES).decode("utf-8", errors="replace").strip()
+    except FileNotFoundError:  # taken away between the look and the read
+        return
+    raise Stopped(f"stopped at the desk: {reason}")
+
+
+def settled(answer: Path, look: float, stop: Path | None = None) -> str:
     """The text of an answer file, once it holds something and has not changed for one look. An editor or a
     shell creates the file before the text is in it, so a file that is empty or still changing is no answer
     yet. A quiet file is the desk's rule for "finished" and not a proof of it: whoever writes with pauses
@@ -72,9 +110,11 @@ def settled(answer: Path, look: float) -> str:
     Only a plain file with one name is an answer. Through a link, or a second name of another file, the exam
     would read that file with its own rights and copy it into the record of the attempt. Under such a name
     it goes on waiting, as it does while the file is missing. Of an answer longer than the exam looks at,
-    the end is read."""
+    the end is read. A plain file `stop` ends the wait with `Stopped` and the start of its text."""
     seen = None
     while True:
+        if stop:
+            stopped(stop)
         now = None
         try:
             status = answer.lstat()

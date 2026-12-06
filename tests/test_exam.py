@@ -273,6 +273,29 @@ def test_of_an_answer_longer_than_the_exam_looks_at_the_end_is_read(tmp_path):
     assert len(reply) == designers.ANSWER_BYTES and tasks.read_answer(reply) == KITE
 
 
+def test_a_desk_can_end_its_attempt(tmp_path):
+    at_desk = designers.desk(tmp_path / "desk", look=0.01)
+    (tmp_path / "desk" / "answer-1.txt").write_text(answer(KITE), encoding="utf-8")
+    assert tasks.read_answer(at_desk(Task(), "PAPER", [])) == KITE
+    (tmp_path / "desk" / "stopped.txt").write_text("the app broke down\n", encoding="utf-8")
+    turn = exam.Turn(reply=answer(KITE), points=KITE, result=None, feedback="Drag 1.2000. Runs left: 7.")
+    with pytest.raises(designers.Stopped, match="^stopped at the desk: the app broke down$"):
+        at_desk(Task(), "PAPER", [turn])
+    assert (tmp_path / "desk" / "question-2.txt").exists()  # the question was put down before the stop
+
+
+def test_a_link_under_the_name_of_the_stop_file_does_not_stop(tmp_path):
+    reason = tmp_path / "reason.txt"
+    reason.write_text("not the desk's", encoding="utf-8")
+    at_desk = designers.desk(tmp_path / "desk", look=0.01)
+    try:
+        os.link(reason, tmp_path / "desk" / "stopped.txt")
+    except OSError:
+        pytest.skip("this account may not make such a link")
+    (tmp_path / "desk" / "answer-1.txt").write_text(answer(KITE), encoding="utf-8")
+    assert tasks.read_answer(at_desk(Task(), "PAPER", [])) == KITE
+
+
 def test_a_desk_that_is_already_there_is_turned_away(tmp_path):
     designers.desk(tmp_path / "desk")  # the first run takes the desk, also before any answer is on it
     with pytest.raises(FileExistsError):
