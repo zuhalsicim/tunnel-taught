@@ -1366,7 +1366,8 @@ What was built (`school/train_guesser.py`):
 - **In the page it is plain TypeScript** (`web/src/school.ts`), 121 lines, with no library.
   `web/tests/school.test.ts` holds the page's picture and guess against Python's on 12 held-out outlines:
   the same pixels, and guesses equal to four decimals. The same weights are exported as ONNX for anyone who
-  wants to run them elsewhere.
+  wants to run them elsewhere, on the Hub as
+  [ZuhalSicim/tunnel-taught-drag-guesser](https://huggingface.co/ZuhalSicim/tunnel-taught-drag-guesser).
 
 What it measured, on the 712 held-out outlines (`results/school/guesser.json`):
 

@@ -28,7 +28,7 @@ draw a body and read its drag a few seconds later.
   learned from 5,650 outlines the practice judge had scored, tells the page roughly what drag to expect
   before the tunnel starts; the page shows it next to the measured drag and how far it was off. On 712
   held-out outlines its median error is 2.1 %
-  ([entry 22](DECISIONS.md#22-the-drag-guesser-a-picture-model-that-guesses-before-the-tunnel-runs)).
+  ([entry 22](DECISIONS.md#22-the-drag-guesser-a-picture-model-that-guesses-before-the-tunnel-runs)). Weights: [tunnel-taught-drag-guesser](https://huggingface.co/ZuhalSicim/tunnel-taught-drag-guesser).
 - **Two judges** (`src/tunnel_taught/judge.py`). One run depends a little on where the body sits on
   the grid. The practice judge is one quick run. The official judge is the mean over four grid
   positions on a finer grid with curved walls, and it comes with its spread. Where the four differ by
