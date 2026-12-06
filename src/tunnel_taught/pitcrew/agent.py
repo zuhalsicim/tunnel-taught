@@ -122,8 +122,8 @@ def numbers_in(text: str) -> set[float]:
     found = {float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d+)?", text)}
     lowered = text.lower()
     found |= {float(v) for word, v in NUMBER_WORDS.items() if re.search(rf"\b{word}\b", lowered)}
-    for whole, word in re.findall(r"(\d+|\w+) and a half", lowered):
-        base = float(whole) if whole.isdigit() else NUMBER_WORDS.get(word or whole)
+    for whole in re.findall(r"(\w+) and a half", lowered):
+        base = float(whole) if whole.isdigit() else NUMBER_WORDS.get(whole)
         if base is not None:
             found.add(base + 0.5)
     return found
