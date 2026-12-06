@@ -6,7 +6,6 @@ whatever the model was told. Without the policy, `execute` does what it is asked
 import json
 from collections.abc import Callable
 from functools import cache
-from pathlib import Path
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -16,7 +15,7 @@ from ..tasks import Task
 from . import notes
 from .judges import Judges
 
-BOARD = Path(__file__).resolve().parents[3] / "web" / "src" / "data" / "exam.json"
+BOARD = notes.ROOT / "web" / "src" / "data" / "exam.json"
 SEARCHES, BOARD_LOOKS = 3, 2
 
 

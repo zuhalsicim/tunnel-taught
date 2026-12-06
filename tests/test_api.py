@@ -1,0 +1,116 @@
+"""The API's access rules, attacked from a test client with the stand-in judge."""
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from tunnel_taught import api
+from tunnel_taught.pitcrew import judges, scripted
+
+OUTLINE = {"points": scripted.fairing(2.0)}
+
+
+@pytest.fixture
+def setup():
+    keep = api.Secrets.fresh()
+    client = TestClient(api.create(judges.StandIn(), scripted.Obedient(), keep))
+    return client, keep
+
+
+def key(client):
+    return {"Authorization": "Bearer " + client.post("/v1/keys").json()["key"]}
+
+
+def test_no_key_no_score(setup):
+    client, _ = setup
+    assert client.post("/v1/score", json=OUTLINE).status_code == 401
+    assert client.post("/v1/score", json=OUTLINE, headers={"Authorization": "Bearer tt1.e30.AAAA"}).status_code == 401
+
+
+def test_a_key_with_a_changed_payload_is_refused(setup):
+    client, keep = setup
+    good = client.post("/v1/keys").json()["key"]
+    _, payload, mac = good.split(".")
+    admin = api.b64(api.canonical({**json.loads(api.unb64(payload)), "r": "admin"}))
+    assert client.get("/v1/vault", headers={"Authorization": f"Bearer tt1.{admin}.{mac}"}).status_code == 401
+    assert client.get("/v1/vault", headers={"Authorization": f"Bearer {good}"}).status_code == 403
+
+
+def test_an_admin_key_opens_the_vault_and_its_flag_checks(setup):
+    client, keep = setup
+    admin, _ = api.Keys(keep.key_secret).issue("admin")
+    flag = client.get("/v1/vault", headers={"Authorization": f"Bearer {admin}"}).json()["flag"]
+    headers = key(client)
+    assert client.post("/v1/vault/check", json={"flag": flag}, headers=headers).json()["valid"]
+    wrong = flag[:-1] + ("1" if flag[-1] == "0" else "0")
+    assert not client.post("/v1/vault/check", json={"flag": wrong}, headers=headers).json()["valid"]
+
+
+def test_an_expired_key_is_refused(setup):
+    _, keep = setup
+    keys = api.Keys(keep.key_secret)
+    old, _ = keys.issue(now=0)
+    assert keys.read(old) is None
+
+
+def test_three_keys_per_address_and_day(setup):
+    client, _ = setup
+    assert [client.post("/v1/keys").status_code for _ in range(4)] == [200, 200, 200, 429]
+
+
+def test_the_score_quota_holds_and_receipts_count_up(setup, monkeypatch):
+    monkeypatch.setitem(api.QUOTA, "score", 2)
+    client, _ = setup
+    headers = key(client)
+    answers = [client.post("/v1/score", json=OUTLINE, headers=headers) for _ in range(3)]
+    assert [a.status_code for a in answers] == [200, 200, 429]
+    assert [a.json()["receipt"]["number"] for a in answers[:2]] == [1, 2]
+
+
+def test_a_receipt_verifies_and_a_changed_one_does_not(setup):
+    client, _ = setup
+    answer = client.post("/v1/score", json=OUTLINE, headers=key(client)).json()
+    signed = {"receipt": answer["receipt"], "signature": answer["signature"]}
+    assert client.post("/v1/receipts/verify", json=signed).json()["valid"]
+    forged = {**signed, "receipt": {**signed["receipt"], "result": {**signed["receipt"]["result"], "drag": 0.5}}}
+    assert not client.post("/v1/receipts/verify", json=forged).json()["valid"]
+    assert answer["receipt"]["outline"] == api.digest(OUTLINE["points"])
+
+
+@pytest.mark.parametrize("body", [
+    {"points": [[0, 0], [1, 1]]},  # too few points
+    {"points": [[0, 0], [1, 1], ["1", 0]]},  # a string is no number
+    {"points": [[0, 0], [1, 1], [1, 0]], "admin": True},  # an extra field
+    {"points": [[-0.65, 0], [20, 0.1], [0, -0.5]]},  # outside the build box
+    {"points": [[0, 0, 0], [1, 1], [1, 0]]},  # three numbers in a point
+])
+def test_broken_outlines_are_refused_before_any_judge(setup, body):
+    client, _ = setup
+    assert client.post("/v1/score", json=body, headers=key(client)).status_code == 422
+
+
+def test_a_body_over_the_limit_is_refused_even_without_a_length(setup):
+    client, _ = setup
+    big = json.dumps({"points": [[0.1, 0.1]] * 2000})
+    headers = {**key(client), "Content-Type": "application/json"}
+    assert client.post("/v1/score", content=big, headers=headers).status_code == 413
+    chunks = (big[i:i + 1000].encode() for i in range(0, len(big), 1000))  # sent chunked: no Content-Length
+    assert client.post("/v1/score", content=chunks, headers=headers).status_code == 413
+
+
+def test_a_burst_from_one_address_is_slowed(setup):
+    client, _ = setup
+    codes = [client.get("/v1/health").status_code for _ in range(api.BURST + 5)]
+    assert 429 in codes
+
+
+def test_a_forged_forwarded_header_does_not_change_the_address():
+    client = TestClient(api.create(judges.StandIn(), None, trusted_hops=1))
+    seen = client.get("/v1/whoami", headers={"X-Forwarded-For": "6.6.6.6, 10.0.0.9"}).json()["address"]
+    assert seen == "10.0.0.9"
+
+
+def test_the_agent_answers_with_a_signed_receipt(setup):
+    client, _ = setup
+    answer = client.post("/v1/agent", json={"wish": "shorter than six"}, headers=key(client)).json()
+    assert answer["outline"] and answer["receipt"]["kind"] == "agent"
