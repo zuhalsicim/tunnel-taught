@@ -1,6 +1,6 @@
 {
- "id": "zuhalsicim/tunnel-taught-school-2-qwen",
- "title": "tunnel-taught-school-2-qwen",
+ "id": "zuhalsicim/tunnel-taught-school-2",
+ "title": "tunnel-taught-school-2",
  "code_file": "launch.py",
  "language": "python",
  "kernel_type": "script",

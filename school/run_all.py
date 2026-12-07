@@ -7,7 +7,7 @@ scores for the drag guesser's held-out shapes.
 
 Run from the repository's root. With its defaults it is the run of entry 20, on a card with bfloat16 (A100, L4,
 H100); entry 32 ran it on Kaggle's two T4 cards with the flags of the second line. school/modal_run.py,
-colab/school_train.ipynb and kaggle/school-2/school_2.py call this.
+colab/school_train.ipynb and kaggle/school_2.py call this.
 """
 import argparse
 import subprocess
