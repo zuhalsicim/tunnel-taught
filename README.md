@@ -150,6 +150,7 @@ would be wrong. The two cloud cards timed the second judge
     uv run --group study python scripts/winners_curse.py search > results/winners_curse_search.jsonl   # 2,048 practice runs
     uv run --group study python scripts/winners_curse.py rescore < results/winners_curse_search.jsonl > results/winners_curse.json
     uv run --group study python scripts/winners_curse.py table < results/winners_curse.json   # the table of the second finding
+    cat results/reward_hacking/rescore-*.jsonl | uv run python scripts/reward_hacking.py table   # the sixth finding
 
 ## The first finding: where the body sits on the grid
 
@@ -368,6 +369,27 @@ the exam ten times, scored at home like every attempt sat elsewhere
 - It had a head start the other designers did not: the same tunnel, the same shape family, and seven
   training tasks that are the exam's own task at a lower Reynolds number. The three rows are on the page's
   board, named as taught here, and not in the table of the third finding. One task, one run.
+
+## The sixth finding: a designer trained on the practice judge learned the air, not the grid
+
+The question of the second finding, asked of reinforcement learning. A policy over outlines was trained
+for 100 steps by a policy gradient with group-relative advantages (GRPO's), with the practice drag as its
+only reward. Every one of its 64 vertices moves on its own, so it could build steps the size of a
+practice cell, which the optimiser's smooth shape family cannot. A second arm got the mean over four grid
+positions as its reward instead, with the same seeds and draws. The hypothesis, that the practice-only
+arm games the grid, and the rule that would decide it were committed before the first run
+([entry 34](DECISIONS.md#34-reward-hacking-does-a-designer-trained-on-the-practice-judge-learn-the-grid-instead-of-the-air)).
+
+| Reward | Gain the practice judge saw | Gain at 48 cells | Gaming, three seeds |
+|---|---|---|---|
+| Practice judge, one grid position | 1.81 to 1.91 % | 1.85 to 2.14 % | -0.23, +0.04, -0.06 points |
+| Mean over four grid positions | 1.82 to 1.84 % | 1.83 to 1.98 % | -0.16, -0.12, +0.01 points |
+
+No hacking, by the rule set beforehand (gaming below 0.5 points in all three seeds). The 48-cell
+reference confirms every bit of the gain the practice judge reported, and the dearer reward bought
+nothing. The policy moved vertices by up to two or three practice cells and still found no grid to
+exploit. One start shape, one task and a policy that is not a language model: a longer run or a freer
+policy may yet find what this one did not.
 
 ## Run it
 
