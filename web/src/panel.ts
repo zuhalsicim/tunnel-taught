@@ -36,8 +36,8 @@ const INK = "#17181a", PICKED = "#b4380b", PAPER = "#f3f0e8";
 const REACH = { mouse: 10, pen: 14, touch: 22 } as const;
 // Radius of a handle in CSS pixels, unpicked and picked.
 const HANDLE = 3.5, HANDLE_PICKED = 5.5;
-// Corners of the outline the panel offers around the bare cargo: a fifth of a diameter apart, far enough
-// to pick each one on a phone, and the visitor's corners then go where the shape needs them.
+// Corners of the outline the panel offers around the bare cargo: a fifth of a diameter apart, about 10 CSS
+// pixels on a laptop. More would crowd the ring; the visitor's corners then go where the shape needs them.
 const START_CORNERS = 16;
 
 function byId<T extends HTMLElement>(id: string, kind: new () => T): T {

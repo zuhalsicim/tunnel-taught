@@ -2241,8 +2241,10 @@ flow tools and Victor: the answer comes while the hand still moves.
 - **Calm.** One quiet colour for the points that can move, the accent colour of the page for the picked
   point and its mirror partner, guides (the wind axis and the line to the cargo centre) only while a point
   moves, and no animation. The panel folds away (a `details` element); folded, the canvas is for the pen
-  alone. Around the bare cargo the panel offers 16 corners, a fifth of a diameter apart, so that each can
-  be picked with a finger; a finger reaches 22 pixels, a mouse 10. The canvas takes the keyboard focus,
+  alone. Around the bare cargo the panel offers 16 corners, a fifth of a diameter apart: about 10 pixels
+  on a laptop, about 3 on a phone. A press picks the nearest corner within reach, 22 pixels for a finger
+  and 10 for a mouse, so on a phone the first press around the bare cargo picks one of several close
+  corners; dragged out, they part. The canvas takes the keyboard focus,
   the picked point and every refusal are announced to screen readers, and every number field has a label.
 
 `web/tests/edit.test.ts` checks the steps, the mirror, the validity rules and how steps merge;
