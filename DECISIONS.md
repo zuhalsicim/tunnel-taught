@@ -1410,11 +1410,13 @@ What the tables say:
   it removes more drag on average and gives fewer shapes that do not run, but its best answer per task is
   not better. The gain in the exam is real on these ten attempts; the curve does not show where it came
   from, and a longer run would be the way to find out.
-- **No sign that it learned the practice judge's grid instead of the flow.** The official judge scored
-  the winners of the held-out tasks 1.23 % (supervised) and 1.37 % (reinforced) below the practice judge,
-  inside the range every kind of shape shows (entry 10, -1.1 to -1.8 %). A model that had found the
-  practice grid's blind spots would show a gap far outside it. In the exam the official score of its
-  final shapes is again 1.34 % (supervised) and 1.27 % (reinforced) below the practice one.
+- **No sign that it learned the practice judge's grid instead of the flow, and no proof either.** On the
+  exam's task the official judge scores its final shapes 1.34 % (supervised) and 1.27 % (reinforced) below
+  the practice judge. Entry 10 measured the same task under the same two judges: the optimiser's winners
+  1.1 to 1.2 % below, shapes drawn blind 1.5 % below with a standard deviation of 0.6. A shape picked
+  because the practice grid flatters it narrows the gap, as the optimiser's winners do; the model's shapes
+  narrow it less than they do. On the held-out training tasks the gap is 1.23 % and 1.37 %, without a
+  blind sample on the same tasks to set it against.
 
 What this does not show:
 
@@ -1423,7 +1425,8 @@ What this does not show:
   shapes as lessons. Seven of its 64 training tasks are the exam's own task at a Reynolds number of 50 or
   75 instead of 100, the closest neighbours there are. The row shows what a small model reaches when the
   tunnel teaches it, not that it designs better than the hosted models.
-- **One task.** The exam has one task, and the model was never measured on a second one.
+- **One exam task.** It sat the exam on its one task. On other tasks it was measured only as in the first
+  table, eight answers each on eight held-out training tasks, never in a full sitting.
 - **The best shape is the optimiser's level, not beyond it.** The lessons came from 16 generations of
   CMA-ES on each task. The model does not search; it writes the kind of shape it was shown and adjusts it
   with eight practice runs.

@@ -305,8 +305,9 @@ the exam ten times, scored at home like every attempt sat elsewhere
 - The reinforced model's median is the lowest on the board, and its worst attempt beats the median of
   every row but Claude Fable and Gemini 4 Neon. In 98 of the 100 pairs of a supervised and a reinforced
   attempt, the reinforced one is lower.
-- It did not learn the practice judge's grid. The official judge scored its shapes 1.3 % below the
-  practice judge, about the gap every kind of shape shows (entry 10).
+- There is no sign that it learned the practice judge's grid. On the exam's task the official judge
+  scores its final shapes 1.3 % below the practice judge, between the optimiser's winners (1.1 to 1.2 %)
+  and shapes drawn blind (1.5 %) on the same task (entry 10).
 - Its training reward did not climb over 202 steps, and the gain over the supervised stage is not
   explained by the curve. Ten attempts against ten show the gain; they do not show its cause.
 - It had a head start the other designers did not: the same tunnel, the same shape family, and seven
@@ -369,7 +370,7 @@ A score from Python:
 
 The exam over a fixed set of tasks with enough repeats for confidence intervals, and an open challenge to
 get a shape past the judge that only wins because of the grid. The first sitting is one task, and so is
-the taught model's: on a second task it has not been measured.
+the taught model's: beyond eight held-out training tasks, it has not been measured on another.
 
 ## Licence
 
