@@ -445,9 +445,13 @@ removed. The trainer is not one of the judge's dependencies; with the versions t
 exam's own task, and each answer is rewarded by both judges. The practice judge is quick and can in
 principle be gamed by a strong enough search; the official judge is what the board uses, so a model is
 evaluated there. On the Environments Hub the same environment is `tunnel-taught-exam`
-(`environments/tunnel_taught_exam`), for `verifiers` 0.5 and prime-rl:
+(`environments/tunnel_taught_exam`), for `verifiers` 0.5 and prime-rl. Neither is one of the judge's
+dependencies, and `verifiers` runs on Linux and macOS only. From a checkout, the way the `environment` job of
+the CI installs them (the package without its dependencies, so that it uses the judge of this checkout):
 
-    vf-run tunnel-taught-exam --env.taskset.exam true --env.taskset.task.judge official -r 8
+    uv pip install "verifiers==0.5.0"
+    uv pip install --no-deps -e environments/tunnel_taught_exam
+    uv run --no-sync vf-run tunnel-taught-exam --env.taskset.exam true --env.taskset.task.judge official -r 8
 
 ## Enter the open board
 
