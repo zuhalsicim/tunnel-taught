@@ -7,6 +7,7 @@ module scope, which ZeroGPU turns into weights that wait on disk for the worker.
 only on first use, which is inside that function; importing it here makes no CUDA context."""
 import json
 import time
+from pathlib import Path
 
 import gradio as gr
 import numpy as np
@@ -31,6 +32,9 @@ DRAWN = 5
 RANDOM = "A random task, drawn the same way"
 CHOICES = ["Task 0: the exam's own task"] + [f"Task {n}: drawn by the exam's rule" for n in range(1, DRAWN + 1)]
 DESK = "https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk"
+# One answer per fixed task, as this page showed it (record.py). It is on show before anybody asks, so a
+# visitor without card time left still sees the model at work.
+RECORDED = json.loads((Path(__file__).parent / "recorded.json").read_text(encoding="utf-8"))
 
 
 def exam_tasks() -> list[Task]:
@@ -124,11 +128,16 @@ def verdict(answer: dict) -> str:
     return "\n\n".join([found, judged, timing])
 
 
-def chosen(choice: str) -> tuple[Task, str]:
-    """The task a choice names, and its paper. A random task is drawn here, so the paper on show is the one
-    the model is asked."""
+def chosen(choice: str) -> tuple[Task, str, str, str, str, str]:
+    """The task a choice names, its paper, and the recorded answer to it, if there is one. A random task is
+    drawn here, so the paper on show is the one the model is asked."""
     task = tasks.sample(np.random.default_rng()) if choice == RANDOM else TASKS[CHOICES.index(choice)]
-    return task, exam.paper(task)
+    if choice not in RECORDED["answers"]:
+        return task, exam.paper(task), drawing(task, None), "", "", ""
+    picture, told, outline, reply = RECORDED["answers"][choice]
+    note = (f"*A recorded answer: seed {RECORDED['seed']}, asked on {RECORDED['date']}. The button asks the model "
+            "again and borrows a card.*")
+    return task, exam.paper(task), picture, f"{note}\n\n{told}", outline, reply
 
 
 def ask(task: Task, seed: float) -> tuple[str, str, str, str]:
@@ -162,20 +171,20 @@ with gr.Blocks(title="Tunnel-Taught: ask the taught designer") as demo:
         "[The code and every result](https://github.com/zuhalsicim/tunnel-taught) · "
         f"[The model]({'https://huggingface.co/' + ADAPTERS})"
     )
-    first, paper = chosen(CHOICES[0])
+    first, paper, shown_picture, shown_told, shown_outline, shown_reply = chosen(CHOICES[0])
     task = gr.State(first)
     with gr.Row():
         choice = gr.Dropdown([*CHOICES, RANDOM], value=CHOICES[0], label="Task")
         seed = gr.Number(value=0, precision=0, minimum=0, label="Seed")
     shown = gr.Textbox(paper, label="The paper the model reads", lines=12, interactive=False)
     button = gr.Button("Ask for an outline", variant="primary")
-    picture = gr.HTML(drawing(first, None))
-    told = gr.Markdown()
-    outline = gr.Textbox(label="The outline, as JSON", buttons=["copy"], interactive=False)
+    picture = gr.HTML(shown_picture)
+    told = gr.Markdown(shown_told)
+    outline = gr.Textbox(shown_outline, label="The outline, as JSON", buttons=["copy"], interactive=False)
     gr.Markdown(f"For the official score of an outline for task 0, paste it at the [official desk]({DESK}).")
-    reply = gr.Textbox(label="The model's reply, as it wrote it", lines=4, interactive=False)
+    reply = gr.Textbox(shown_reply, label="The model's reply, as it wrote it", lines=4, interactive=False)
 
-    choice.change(chosen, choice, [task, shown]).then(lambda task: drawing(task, None), task, picture)
+    choice.change(chosen, choice, [task, shown, picture, told, outline, reply])
     # One call at a time: two workers that compile the tunnel's kernel at once would share one cache folder.
     button.click(ask, [task, seed], [picture, told, outline, reply], api_name="ask", concurrency_limit=1)
 

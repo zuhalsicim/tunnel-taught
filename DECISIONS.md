@@ -1641,14 +1641,23 @@ bare cargo and of the body.
   supervised adapter already merged in (`school/train_designer.py`). So the page loads the base model at
   the revision of `school/designer.py`, merges `sft-adapter`, then merges `grpo-adapter`. The adapters are
   read at a fixed revision of their repository, and on the processor: under ZeroGPU a card seems to be
-  there at start-up, and peft would put the adapter's weights on it outside a call, which fails.
+  there at start-up, and peft would put the adapter's weights on it outside a call, which fails. The
+  example on the adapters' model card loaded `grpo-adapter` straight onto the base model, which is not the
+  model that sat the exam; since 7 December it merges both, in this order.
 - **The prompt and the sampling of the exam.** The paper is `exam.paper` as the first message, rendered
   with the model's chat template without thinking, and sampled at temperature 1 with up to 512 tokens, as
   in `school/designer.py`. The page shows that paper word for word.
 - **One answer, not an attempt.** In the exam the model has eight practice runs with feedback, and only
   its best shape goes to the official judge. Its ten recorded attempts took 68 to 102 seconds each on an
-  A10, a large part of a visitor's daily card time; one answer takes seconds. The page says so, and points to the
-  official desk for the score that counts on the exam's task.
+  A10, a large part of a visitor's daily card time; one answer takes seconds. The page says so, and points
+  to the official desk for the score that counts on the exam's task.
+- **A recorded answer before anybody asks.** Hugging Face counts the calls of each visitor, and a visitor
+  who is not signed in had none left after two clicks in a test. So each of the six fixed tasks comes with
+  one answer the page gave at seed 0, kept in `designer-space/recorded.json` by `designer-space/record.py`,
+  which asks the live page. It is on show as soon as the task is picked, marked as recorded, with its date;
+  the button asks the model again. Showing it needs no card, so a visitor without calls left still sees the
+  model at work. Two of the recorded answers repeat calls of the table below at the same seed, to the four
+  decimals the page shows.
 - **The practice judge on the card.** Warp runs inside the ZeroGPU call (entry 17), so the page uses the
   same judge the model was trained with, 12 cells per cargo diameter at one grid position, and names it as
   the practice judge. The bare cargo runs in the same batch as the body, so the share of drag removed
@@ -1681,6 +1690,6 @@ fairing it learned. Away from it the page shows its limits plainly: on task 3 it
 and left the second outside, and it broke an area limit and a length limit that a single answer cannot
 learn from. In the exam the feedback of a refused answer is what lets a designer correct it.
 
-What the page does not do: it gives no official score, it keeps no record of what was asked, and it is
-bound by the daily card time Hugging Face gives each visitor. A visitor who is not signed in runs out
-sooner; the page says so.
+What the page does not do: it gives no official score, it keeps no record of what was asked, and a new
+answer is bound by the calls Hugging Face allows each visitor a day. A visitor who is not signed in runs
+out sooner; the page says so, and the recorded answers stay on show.
