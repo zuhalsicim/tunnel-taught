@@ -1,5 +1,5 @@
 # The package at one commit of the public repository, so every answer names the code that gave it.
-tunnel-taught @ git+https://github.com/zuhalsicim/tunnel-taught@8dac7e7965748a53fc7c3db3c7056c0722aa9425
+tunnel-taught @ git+https://github.com/zuhalsicim/tunnel-taught@ca1e9c5c7a875e9f12da5d76a7df56c0007fb1b6
 # The versions in uv.lock at that commit. pip does not read the lock file and would take the newest.
 numpy==2.5.5
 warp-lang==1.20.0
