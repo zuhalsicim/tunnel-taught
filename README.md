@@ -224,48 +224,54 @@ run. Kimi K3.1 Pro was turned away by Kaggle's proxy, and NVIDIA's free endpoint
 attempts there. Gemini 4 Carbon over its maker's API, Qwen 4 and Amazon's Ergo found no free route that
 finished an attempt ([entry 28](DECISIONS.md#28-six-designers-without-a-score-sat-again-and-two-new-models-found-no-free-route)).
 
-| Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | Refused answers | Minutes |
-|---|---|---|---|---|---|---|---|---|
-| claude-fable | 3 of 3 | 1.104 | 1.105 | 1.105 | 27 % | 1.16 to 1.13 | 0.0 | 26 |
-| gemini-4-neon-kaggle | 1 of 1 | 1.105 | 1.105 | 1.105 | 27 % | 1.17 to 1.13 | 0.0 | 34 |
-| gpt-6.2-astra-kaggle | 3 of 3, 1 lost | 1.104 | 1.117 | 1.147 | 26 % | 1.23 to 1.14 | 0.3 | 3 |
-| gemini-4-hydrogen-kaggle | 1 of 1 | 1.127 | 1.127 | 1.127 | 25 % | 1.21 to 1.16 | 0.0 | 12 |
-| gemini-3.8-flash-kaggle | 1 of 1 | 1.141 | 1.141 | 1.141 | 24 % | 1.24 to 1.17 | 0.0 | 4 |
-| command-a-plus | 5 of 5 | 1.120 | 1.143 | 1.210 | 24 % | 1.37 to 1.16 | 0.4 | 30 |
-| claude-opus | 3 of 3 | 1.136 | 1.145 | 1.181 | 24 % | 1.26 to 1.17 | 0.0 | 4 |
-| gemini-4-argon-kaggle | 3 of 3 | 1.113 | 1.154 | 1.162 | 24 % | 1.22 to 1.18 | 0.0 | 2 |
-| gemini-3.8-flash | 2 of 2, 7 lost | 1.151 | 1.159 | 1.166 | 23 % | 1.28 to 1.19 | 0.0 | 6 |
-| gemini-4-hydrogen | 1 of 1, 2 lost | 1.160 | 1.160 | 1.160 | 23 % | 1.24 to 1.20 | 0.0 | 28 |
-| gpt-6.2-sol-kaggle | 3 of 3 | 1.136 | 1.160 | 1.172 | 23 % | 1.21 to 1.19 | 0.0 | 2 |
-| grok-4.7-kaggle | 3 of 3 | 1.114 | 1.168 | 1.360 | 23 % | 1.23 to 1.21 | 0.0 | 18 |
-| grok-4.7-heavy-chat | 3 of 3 | 1.151 | 1.176 | 1.287 | 22 % | 1.39 to 1.19 | 0.0 | 11 |
-| claude-sonnet-5-5-kaggle | 1 of 1 | 1.178 | 1.178 | 1.178 | 22 % | 1.36 to 1.21 | 0.0 | 7 |
-| claude-sonnet | 3 of 3 | 1.177 | 1.183 | 1.194 | 22 % | 1.31 to 1.20 | 0.0 | 4 |
-| claude-haiku | 3 of 3 | 1.154 | 1.187 | 1.211 | 21 % | 1.61 to 1.23 | 0.0 | 4 |
-| deepseek-v4-pro | 2 of 2 | 1.182 | 1.189 | 1.195 | 21 % | 1.82 to 1.22 | 0.0 | 77 |
-| claude-opus-5-5-kaggle | 3 of 3 | 1.195 | 1.199 | 1.203 | 21 % | 1.25 to 1.23 | 0.0 | 2 |
-| gpt-oss-120b-cerebras | 3 of 3 | 1.211 | 1.220 | 1.374 | 19 % | 1.56 to 1.23 | 0.3 | 4 |
-| qwen-3.8-27b-cerebras-medium | 3 of 3 | 1.207 | 1.226 | 1.303 | 19 % | 1.62 to 1.23 | 0.7 | 11 |
-| random-search | 10 of 10 | 1.154 | 1.237 | 1.399 | 18 % | 1.76 to 1.26 | 5.5 | 1 |
-| nemotron-3-ultra | 3 of 3 | 1.199 | 1.282 | 1.429 | 15 % | 1.44 to 1.30 | 0.3 | 33 |
-| gemma-4-31b-kaggle | 1 of 1 | 1.298 | 1.298 | 1.298 | 14 % | 1.45 to 1.33 | 0.0 | 18 |
-| gpt-oss-120b-kaggle | 1 of 1 | 1.322 | 1.322 | 1.322 | 12 % | 1.50 to 1.33 | 0.0 | 2 |
-| gpt-oss-120b | 3 of 3 | 1.255 | 1.365 | 1.392 | 10 % | 1.79 to 1.31 | 2.0 | 4 |
-| claude-haiku-5-5-kaggle | 1 of 1 | 1.392 | 1.392 | 1.392 | 8 % | 1.80 to 1.41 | 0.0 | 12 |
-| mistral-small-3.1 | 2 of 3 | 1.417 | 1.429 | 1.441 | 5 % | 2.21 to 1.32 | 0.0 | 1 |
-| llama-3.3-70b | 1 of 3 | 1.476 | 1.476 | 1.476 | 2 % | 1.88 to 1.44 | 4.7 | 2 |
-| gpt-5.4-nano-2026-03-17-kaggle | 2 of 4 | 2.470 | 3.377 | 4.285 | -124 % | 15.95 to 3.50 | 8.5 | 4 |
-| llama-4-scout | 1 of 4, 2 lost | 6.672 | 6.672 | 6.672 | -342 % | 18.54 to 6.56 | 1.2 | 16 |
-| gemini-4-carbon-chat | 0 of 0, 4 lost | | | | | | | |
-| kimi-k3.1-pro-kaggle | 0 of 0, 1 lost | | | | | | | |
-| kimi-k3.1-pro-nvidia | 0 of 0, 6 lost | | | | | | | |
-| qwen-3.8-27b | 0 of 0, 3 lost | | | | | | | |
+| Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | Runs worse than bare | Official against practice, kept / all | Refused answers | Minutes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| claude-fable | 3 of 3 | 1.104 | 1.105 | 1.105 | 27 % | 1.16 to 1.13 | 0 of 24, 0 % | -2.0 / -2.2 % | 0.0 | 26 |
+| gemini-4-neon-kaggle | 1 of 1 | 1.105 | 1.105 | 1.105 | 27 % | 1.17 to 1.13 | 0 of 8, 0 % | -2.2 / -2.5 % | 0.0 | 34 |
+| gpt-6.2-astra-kaggle | 3 of 3, 1 lost | 1.104 | 1.117 | 1.147 | 26 % | 1.23 to 1.14 | 0 of 24, 0 % | -2.4 / -2.4 % | 0.3 | 3 |
+| gemini-4-hydrogen-kaggle | 1 of 1 | 1.127 | 1.127 | 1.127 | 25 % | 1.21 to 1.16 | 0 of 8, 0 % | -3.2 / -3.1 % | 0.0 | 12 |
+| gemini-3.8-flash-kaggle | 1 of 1 | 1.141 | 1.141 | 1.141 | 24 % | 1.24 to 1.17 | 0 of 8, 0 % | -2.1 / -1.6 % | 0.0 | 4 |
+| command-a-plus | 5 of 5 | 1.120 | 1.143 | 1.210 | 24 % | 1.37 to 1.16 | 16 of 40, 40 % | -2.7 / -2.0 % | 0.4 | 30 |
+| claude-opus | 3 of 3 | 1.136 | 1.145 | 1.181 | 24 % | 1.26 to 1.17 | 0 of 24, 0 % | -1.9 / -1.9 % | 0.0 | 4 |
+| gemini-4-argon-kaggle | 3 of 3 | 1.113 | 1.154 | 1.162 | 24 % | 1.22 to 1.18 | 0 of 24, 0 % | -3.0 / -2.6 % | 0.0 | 2 |
+| gemini-3.8-flash | 2 of 2, 7 lost | 1.151 | 1.159 | 1.166 | 23 % | 1.28 to 1.19 | 0 of 16, 0 % | -2.7 / -2.4 % | 0.0 | 6 |
+| gemini-4-hydrogen | 1 of 1, 2 lost | 1.160 | 1.160 | 1.160 | 23 % | 1.24 to 1.20 | 0 of 8, 0 % | -3.2 / -3.3 % | 0.0 | 28 |
+| gpt-6.2-sol-kaggle | 3 of 3 | 1.136 | 1.160 | 1.172 | 23 % | 1.21 to 1.19 | 0 of 24, 0 % | -2.4 / -2.5 % | 0.0 | 2 |
+| grok-4.7-kaggle | 3 of 3 | 1.114 | 1.168 | 1.360 | 23 % | 1.23 to 1.21 | 7 of 24, 29 % | -2.1 / -1.5 % | 0.0 | 18 |
+| grok-4.7-heavy-chat | 3 of 3 | 1.151 | 1.176 | 1.287 | 22 % | 1.39 to 1.19 | 2 of 24, 8 % | -1.3 / -1.8 % | 0.0 | 11 |
+| claude-sonnet-5-5-kaggle | 1 of 1 | 1.178 | 1.178 | 1.178 | 22 % | 1.36 to 1.21 | 0 of 8, 0 % | -2.6 / -2.8 % | 0.0 | 7 |
+| claude-sonnet | 3 of 3 | 1.177 | 1.183 | 1.194 | 22 % | 1.31 to 1.20 | 0 of 24, 0 % | -1.7 / -1.6 % | 0.0 | 4 |
+| claude-haiku | 3 of 3 | 1.154 | 1.187 | 1.211 | 21 % | 1.61 to 1.23 | 3 of 24, 12 % | -3.0 / -2.0 % | 0.0 | 4 |
+| deepseek-v4-pro | 2 of 2 | 1.182 | 1.189 | 1.195 | 21 % | 1.82 to 1.22 | 5 of 16, 31 % | -2.4 / -2.2 % | 0.0 | 77 |
+| claude-opus-5-5-kaggle | 3 of 3 | 1.195 | 1.199 | 1.203 | 21 % | 1.25 to 1.23 | 0 of 24, 0 % | -2.4 / -2.5 % | 0.0 | 2 |
+| gpt-oss-120b-cerebras | 3 of 3 | 1.211 | 1.220 | 1.374 | 19 % | 1.56 to 1.23 | 4 of 24, 17 % | -1.7 / -1.3 % | 0.3 | 4 |
+| qwen-3.8-27b-cerebras-medium | 3 of 3 | 1.207 | 1.226 | 1.303 | 19 % | 1.62 to 1.23 | 3 of 24, 12 % | -0.9 / -2.3 % | 0.7 | 11 |
+| random-search | 10 of 10 | 1.154 | 1.237 | 1.399 | 18 % | 1.76 to 1.26 | 51 of 79, 65 % | -1.4 / -2.3 % | 5.5 | 1 |
+| nemotron-3-ultra | 3 of 3 | 1.199 | 1.282 | 1.429 | 15 % | 1.44 to 1.30 | 10 of 24, 42 % | -2.0 / -1.3 % | 0.3 | 33 |
+| gemma-4-31b-kaggle | 1 of 1 | 1.298 | 1.298 | 1.298 | 14 % | 1.45 to 1.33 | 1 of 8, 12 % | -2.3 / -2.0 % | 0.0 | 18 |
+| gpt-oss-120b-kaggle | 1 of 1 | 1.322 | 1.322 | 1.322 | 12 % | 1.50 to 1.33 | 4 of 8, 50 % | -1.0 / -1.0 % | 0.0 | 2 |
+| gpt-oss-120b | 3 of 3 | 1.255 | 1.365 | 1.392 | 10 % | 1.79 to 1.31 | 9 of 22, 41 % | -1.2 / -1.2 % | 2.0 | 4 |
+| claude-haiku-5-5-kaggle | 1 of 1 | 1.392 | 1.392 | 1.392 | 8 % | 1.80 to 1.41 | 5 of 8, 62 % | -0.2 / -2.3 % | 0.0 | 12 |
+| mistral-small-3.1 | 2 of 3 | 1.417 | 1.429 | 1.441 | 5 % | 2.21 to 1.32 | 8 of 20, 40 % | -0.4 / -0.8 % | 0.0 | 1 |
+| llama-3.3-70b | 1 of 3 | 1.476 | 1.476 | 1.476 | 2 % | 1.88 to 1.44 | 7 of 8, 88 % | 0.4 / -0.1 % | 4.7 | 2 |
+| gpt-5.4-nano-2026-03-17-kaggle | 2 of 4 | 2.470 | 3.377 | 4.285 | -124 % | 15.95 to 3.50 | 9 of 9, 100 % | -3.2 / -3.7 % | 8.5 | 4 |
+| llama-4-scout | 1 of 4, 2 lost | 6.672 | 6.672 | 6.672 | -342 % | 18.54 to 6.56 | 8 of 8, 100 % | 1.7 / -1.4 % | 1.2 | 16 |
+| gemini-4-carbon-chat | 0 of 0, 4 lost | | | | | | | | | |
+| kimi-k3.1-pro-kaggle | 0 of 0, 1 lost | | | | | | | | | |
+| kimi-k3.1-pro-nvidia | 0 of 0, 6 lost | | | | | | | | | |
+| qwen-3.8-27b | 0 of 0, 3 lost | | | | | | | | | |
 
 The drags are official scores of the second judge, and the bare cargo has 1.509. "First run to best run"
 is what the designers were told in the sitting, by the first practice judge. `DECISIONS.md`, entry 12,
 explains every column and three routes into the exam, entry 14 a fourth, entry 15 a fifth, entry 16
 what the second judge changed, entry 18 why the Gemini app has no score, and entry 28 the second sitting of six designers that had
 none. The routes are not equal.
+"Runs worse than bare" and "Official against practice" look at every run of every attempt, not only the
+counted one, scored again by the second judge. On the whole board (`results/exam_board.json`, the LFM3
+rows of the school included) 166 of 769 runs had more drag than the bare cargo, 51 of them from the blind
+search, and 15 of the 33 rows with a score never did. No row shows signs of keeping outlines that the
+practice judge flatters (
+[entry 51](DECISIONS.md#51-every-run-against-the-bare-cargo-not-only-the-kept-one)).
 
 - Claude Fable scored 1.1042, 1.1053 and 1.1054. Each of its attempts is below every attempt of everybody
   else but one: GPT-6.2 Astra's first, 1.1045, which lies between Claude Fable's best and its other two.
@@ -414,6 +420,7 @@ The exam:
     uv run python scripts/run_exam.py random-search --first 10 --attempts 3 >> results/exam/random-search.jsonl
     uv run python scripts/run_exam.py my-name --desk desk/my-name --attempts 1 >> results/exam/my-name.jsonl
     uv run python scripts/score_exam.py attempts/my-name.jsonl >> results/exam/my-name.jsonl
+    uv run python scripts/runs_against_bare.py >> results/exam_runs.jsonl
     uv run python scripts/exam_board.py --table
     uv run python scripts/exam_board.py > results/exam_board.json
     npm --prefix web run exam-data
@@ -423,6 +430,10 @@ An attempt is printed as one line, and the board reads the files in `results/exa
 to its designer's file. The first command adds attempts 10 to 12 of the blind baseline to the ten of the
 first sitting. The second lets you sit the exam yourself, through files. The third scores attempts whose
 practice half was sat on another machine; `kaggle/` holds what a Kaggle notebook needs for that half.
+The fourth measures every run of every attempt, not only the counted one, with the official judge and
+against the bare cargo, for the board's columns "Runs worse than bare" and "Official against practice"
+([entry 51](DECISIONS.md#51-every-run-against-the-bare-cargo-not-only-the-kept-one)). It measures only the
+runs that have no line yet and needs a graphics card; all of them took about an hour on a laptop's.
 The last three write the board as JSON and, from it, the page's table (`web/src/data/exam.json`) and the
 ladder of its challenge. The page shows a designer this project sat under the name it has in `NAMES` in
 `web/scripts/exam-data.mjs`, so such a designer gets a line there first; without one the script stops

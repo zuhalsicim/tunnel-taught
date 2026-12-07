@@ -2368,3 +2368,56 @@ width, on the graphics card and on the CPU.
 
 What it does not do: a keyboard alone cannot move the probe, the hint is a guess about the guesser and not
 about the tunnel, and the starting shapes do not change the number of corners afterwards.
+
+## 51. Every run against the bare cargo, not only the kept one
+
+The board shows one number per attempt: the official drag of the best of its eight practice runs. That
+says how good a designer's best guess was, and nothing about how often it made things worse on the way. A
+designer that puts a plate across the flow in five runs and a good outline in the sixth has the same row
+as one that improved its outline eight times in a row. So `scripts/runs_against_bare.py` measures every
+run that finished in the sitting, 857 of them, and the board gets two more columns.
+
+**Why every run, and why the official judge of this commit.** A run's own number in `results/exam` is
+the practice drag the designer was told, by the judge of the day it sat. The practice judge is coarse
+(entry 8), the first judge had weak spots that the second closed (entry 16), and the rows were sat under
+both. Counting those numbers would compare a coarse judge against itself on some rows and two judges on
+others. So every outline is scored again by today's official judge, the one that gives the board's
+drags (24 cells, curved walls, four grid positions; judge 2, unchanged since
+[#20](https://github.com/zuhalsicim/tunnel-taught/pull/20)), and by today's practice judge on the same
+outline. Each line of `results/exam_runs.jsonl` names the judge, so when the judge changes the board
+stops and asks for the runs to be measured again instead of mixing two judges.
+
+**What "worse" means.** The official drag of the outline is higher than the official drag of the bare
+cargo, 1.509, measured by the same judge on the same grid. The cargo has to sit inside every outline, so
+worse than bare is a shape that does more harm than no shape at all. A run the official judge does not
+score (its grid positions disagree, its flow breaks, or two of its edges lie on one another) is not
+counted either way: 88 of the 857, 55 of them because the positions disagreed.
+
+**What the second column says.** "Official against practice" is the official drag over today's practice
+drag of the same outline, minus one, as a median: first over the outlines the designer kept, then over
+all its runs. It is the quantity of entry 10. A designer that had learned where the coarse judge is easy
+to please would keep outlines that the official judge likes less than its other runs, so its first
+number would sit above its second.
+
+**What was measured.** `uv run --group study python scripts/runs_against_bare.py >> results/exam_runs.jsonl`
+on a laptop's RTX 3050, then `scripts/exam_board.py`:
+
+- Of 769 runs the official judge scored, 166 (21.6 %) had more drag than the bare cargo. Without the
+  blind search, 115 of 690 (16.7 %). The blind search had 51 of 79 (64.6 %).
+- 15 of the 33 rows with a score never made the cargo worse in any run, among them both taught LFM3
+  adapters (0 of 80 each), Claude Fable, GPT-6.2 Astra and Sol, Claude Opus and Sonnet, and all six
+  Gemini rows. Each of the 15 has a median below 1.2.
+- Being high on the board does not mean never worse. Command A+ (median 1.143) made 16 of its 40
+  runs worse than bare, Grok 4.7 over Kaggle 7 of 24, DeepSeek V4 Pro 5 of 16. Lower down, GPT-OSS-120B
+  through Kaggle had 4 of 8, Claude Haiku 5.5 through Kaggle 5 of 8, Llama 3.3 70B 7 of 8, and the
+  untaught LFM3 14 of 15. Every run of GPT-5.4 nano and Llama 4 Scout that was scored was worse.
+- The official judge put the drag of a run 1.7 % below the practice judge in the median over all 769,
+  about what entry 10 found for shapes nobody selected (1.5 %). Per row, the kept outlines and all runs
+  differ by 0.003 points in the median; the kept number is higher in 18 rows and lower in 14. No row
+  shows the pattern of keeping outlines the coarse judge flatters. Two rows have a kept number above
+  zero, Llama 3.3 70B (+0.4 %) and Llama 4 Scout (+1.7 %), each from the one attempt it had scored; the
+  outline Llama 4 Scout kept has more than four times the drag of the bare cargo.
+
+What it does not say: a run that is worse than bare can still be a good step of a search, because a
+designer may try something bold to learn from it. The column counts outcomes, not intentions. And a row
+with eight runs says less than a row with eighty.
