@@ -43,10 +43,15 @@ def start(card: int, into: str, *arguments: str, double: bool = False) -> subpro
 
 
 def wait(*processes: subprocess.Popen) -> None:
+    failed = []
     for process in processes:
         process.wait()
-        print(json.dumps({"finished": process.args[-1] if process.args else "", "code": process.returncode}),
-              flush=True)
+        name = process.args[-1] if process.args else ""
+        print(json.dumps({"finished": name, "code": process.returncode}), flush=True)
+        if process.returncode != 0:
+            failed.append((name, process.returncode))
+    if failed:
+        raise RuntimeError(f"descent step failed: {failed}")
 
 
 if MODE == "smoke":

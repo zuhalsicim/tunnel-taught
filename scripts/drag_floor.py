@@ -501,14 +501,30 @@ def board() -> dict[str, list[list[float] | None]]:
 
 def ends(files: list[str], last: int) -> dict[str, list[list[float]]]:
     """The start and the last `last` steps of every descent."""
-    out = {}
+    parsed = []
     for name in files:
-        rows = [json.loads(line) for line in Path(name).read_text(encoding="utf-8").splitlines()]
+        rows = [json.loads(line) for line in Path(name).read_text(encoding="utf-8").splitlines() if line.strip()]
+        if rows:
+            parsed.append((name, rows))
+    starts = [rows[0]["start"] for _, rows in parsed]
+    out = {}
+    for idx, (name, rows) in enumerate(parsed):
         start = rows[0]["start"]
-        out[f"{start}: start"] = rows[0]["points"]
+        label = f"{start} [{Path(name).stem}]" if starts.count(start) > 1 else start
+        if f"{label}: start" in out:
+            label = f"{label}#{idx}"
+        out[f"{label}: start"] = rows[0]["points"]
         for row in rows[-last:]:
-            out[f"{start}: step {row['step']}"] = row["points"]
+            out[f"{label}: step {row['step']}"] = row["points"]
     return out
+
+
+def _reference_summary(results: list[dict]) -> dict:
+    """Mean drag across positions when every position was stable, otherwise the failed results."""
+    if all(r.get("ok") and "drag" in r for r in results):
+        drags = [r["drag"] for r in results]
+        return {"ok": True, "drag": sum(drags) / len(drags), "drag_by_position": drags}
+    return {"ok": False, "results": results}
 
 
 def score(files: list[str]) -> None:
@@ -519,9 +535,9 @@ def score(files: list[str]) -> None:
     official = judge.official(TASK, outlines)
     reference = [tunnel.simulate(TASK, outlines, 48, "curved", None, offset) for offset in judge.POSITIONS[:2]]
     for k, name in enumerate(names):
-        ref = [runs[k]["drag"] for runs in reference]
+        ref_summary = _reference_summary([runs[k] for runs in reference])
         print(json.dumps({"shape": name, "points": outlines[k], "official": official[k],
-                          "reference_48": {"drag": sum(ref) / len(ref), "drag_by_position": ref}}), flush=True)
+                          "reference_48": ref_summary}), flush=True)
 
 
 def heights(files: list[str]) -> None:
@@ -535,9 +551,8 @@ def heights(files: list[str]) -> None:
         runs = [tunnel.simulate(task, list(shapes_.values()), judge.OFFICIAL_CELLS, "curved", None, offset)
                 for offset in judge.POSITIONS[:2]]
         for k, name in enumerate(shapes_):
-            drags = [run[k]["drag"] for run in runs]
-            print(json.dumps({"height": height, "shape": name, "drag": sum(drags) / len(drags),
-                              "drag_by_position": drags}), flush=True)
+            summary = _reference_summary([run[k] for run in runs])
+            print(json.dumps({"height": height, "shape": name, **summary}), flush=True)
 
 
 if __name__ == "__main__":
