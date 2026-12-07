@@ -1,0 +1,12 @@
+{"height": 10.0, "shape": "bare cargo", "ok": true, "drag": 1.5017180891121362, "drag_by_position": [1.5128003864404718, 1.4906357917838007]}
+{"height": 10.0, "shape": "long search, 2,048 tries", "ok": true, "drag": 1.0956689859364368, "drag_by_position": [1.1019237984683596, 1.0894141734045142]}
+{"height": 10.0, "shape": "best: step 60", "ok": true, "drag": 1.1178757402705237, "drag_by_position": [1.1249211603770224, 1.1108303201640248]}
+{"height": 10.0, "shape": "bare: step 110", "ok": true, "drag": 1.1148652262883214, "drag_by_position": [1.116863333208056, 1.1128671193685868]}
+{"height": 20.0, "shape": "bare cargo", "ok": true, "drag": 1.4781576989537322, "drag_by_position": [1.4863902960579474, 1.4699251018495167]}
+{"height": 20.0, "shape": "long search, 2,048 tries", "ok": true, "drag": 1.0599870014922554, "drag_by_position": [1.067117811858798, 1.0528561911257128]}
+{"height": 20.0, "shape": "best: step 60", "ok": true, "drag": 1.0785791616469704, "drag_by_position": [1.0857688546574191, 1.0713894686365215]}
+{"height": 20.0, "shape": "bare: step 110", "ok": true, "drag": 1.0773144996276915, "drag_by_position": [1.0789512956305534, 1.0756777036248295]}
+{"height": 40.0, "shape": "bare cargo", "ok": true, "drag": 1.4743044134318428, "drag_by_position": [1.4832679649175649, 1.4653408619461208]}
+{"height": 40.0, "shape": "long search, 2,048 tries", "ok": true, "drag": 1.058990141267775, "drag_by_position": [1.065112665423463, 1.0528676171120865]}
+{"height": 40.0, "shape": "best: step 60", "ok": true, "drag": 1.0796698456193163, "drag_by_position": [1.086952804254224, 1.0723868869844089]}
+{"height": 40.0, "shape": "bare: step 110", "ok": true, "drag": 1.0776002532421254, "drag_by_position": [1.0792032709845378, 1.0759972354997132]}
