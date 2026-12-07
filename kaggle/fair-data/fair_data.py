@@ -24,8 +24,7 @@ subprocess.run([sys.executable, "-m", "uv", "sync", "--quiet", "--locked", "--no
 OUT.mkdir(parents=True, exist_ok=True)
 RUN = [sys.executable, "-m", "uv", "run", "--quiet", "--locked", "--no-dev", "--group", "study", "python",
        "scripts/school_data.py", "search", "--no-lone-cargo", "--count", "32"]
-# The tunnel is held up by memory bandwidth more than by arithmetic, so one P100 (732 GB/s) does about the work
-# of Kaggle's two T4 cards (320 GB/s each).
+# Kaggle gives two T4 cards; on a machine with one, both halves share it.
 cards = subprocess.run(["nvidia-smi", "-L"], check=True, capture_output=True, text=True).stdout.splitlines()
 print(json.dumps({"cards": cards}), flush=True)
 jobs = []
