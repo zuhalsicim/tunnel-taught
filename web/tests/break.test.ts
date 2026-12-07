@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import page from "../break.html?raw";
+import renderer from "../src/break.ts?raw";
 import data from "../src/data/break-in.json";
 import { type BreakData, cards } from "../src/break.ts";
 
@@ -20,8 +21,10 @@ describe("the break-in page", () => {
     }
   });
 
-  it("writes the model's answer as text, never as markup", () => {
-    expect(page).not.toMatch(/innerHTML/);
+  it("writes what it shows as text, never as markup", () => {
+    // The renderer is where text reaches the page; the result files hold text written by models.
+    expect(renderer).toContain("textContent");
+    expect(renderer).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document.write/);
   });
 
   it("links back to the race", () => {

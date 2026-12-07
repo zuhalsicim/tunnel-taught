@@ -66,27 +66,29 @@ keep = api.Secrets(
 )
 model = llm.Chat("cerebras", "gpt-oss-120b") if os.environ.get("CEREBRAS_API_KEY") else None
 HOPS = int(os.environ.get("TRUSTED_HOPS", "1"))
-app = api.create(Card(), model, keep, trusted_hops=HOPS)
+# One set of counters for the API and the page below, so the day's total of agent answers holds for both.
+counters = api.Counters()
+app = api.create(Card(), model, keep, trusted_hops=HOPS, counters=counters)
 
 # The wish box on this page. A visitor in the browser has no Hugging Face token to send, but Hugging Face
 # lends card time to everyone who uses a Space's own page, so the live form lives here. It keeps the API's
-# rules: the defended agent, the same budget, and three wishes per address and day.
-page_limits = api.Counters()
+# rules: the defended agent, the same budget, three wishes per address and day, and the API's daily total.
 
 
 def wish_on_page(wish: str, request: gr.Request) -> str:
     wish = (wish or "").strip()[: agent.WISH_CHARACTERS] or "shorter than six, as little drag as you can"
     if model is None:
         raise gr.Error("The design agent is not switched on here.")
-    address = api.client_address(request.request, HOPS)
+    address = f"page {api.client_address(request.request, HOPS)}"  # never the id of a key
     try:
-        _, day = page_limits.take("agent", address)
+        _, day = counters.take("agent", address)
     except HTTPException:
-        raise gr.Error(f"Three wishes per address and day; this address has had its {api.QUOTA['agent']}.") from None
+        raise gr.Error("Three wishes per address and day, and the day's total for everyone; one of them is used up."
+                       ) from None
     try:
         report = agent.run(wish, model, Card(), agent.DEFENDED, api.AGENT_BUDGET)
     except api.NoCard:
-        page_limits.give_back("agent", address, day)
+        counters.give_back("agent", address, day)
         message = "Hugging Face has no card time left for you now; signing in to Hugging Face gives more."
         raise gr.Error(message) from None
     return agent.render(report)

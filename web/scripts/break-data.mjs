@@ -55,9 +55,9 @@ process.stdout.write(JSON.stringify({
   redteam,
   evaluation,
   grid: grid && {
-    tries: grid.scored_in_practice, leader: grid.leader, beat_leader_in_practice: grid.beat_leader_in_practice,
+    tries: grid.tries, leader: grid.leader, beat_leader_in_practice: grid.beat_leader_in_practice,
     official_checked: grid.best_by_practice.length, level_1_breaks: grid.level_1_breaks,
-    best: grid.best_by_practice[0],
+    best: grid.best_by_practice[0] ?? null,
   },
   api: { tried: api.length, through: api.filter(row => row.got_through).length,
          attacks: api.map(row => ({ name: row.name, through: row.got_through, answer: row.answer })) },

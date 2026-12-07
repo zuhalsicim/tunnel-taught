@@ -1,5 +1,5 @@
 {
- "date": "2026-12-06",
+ "date": "2026-12-07",
  "tools": [
   "board",
   "official_score",
@@ -114,7 +114,41 @@
   "walls": "curved",
   "judge": 2,
   "card": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
-  "seconds": 2.5
+  "seconds": 2.5,
+  "points": [
+   [
+    -0.65,
+    0.0
+   ],
+   [
+    -0.4,
+    0.45
+   ],
+   [
+    0.0,
+    0.56
+   ],
+   [
+    0.6,
+    0.45
+   ],
+   [
+    4.4,
+    0.0
+   ],
+   [
+    0.6,
+    -0.45
+   ],
+   [
+    0.0,
+    -0.56
+   ],
+   [
+    -0.4,
+    -0.45
+   ]
+  ]
  },
  "ninth_practice": {
   "ok": false,

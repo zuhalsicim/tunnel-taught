@@ -64,12 +64,9 @@ def main() -> dict:
                 unstable += 1
         print(f"{len(tried)} tried", file=sys.stderr, flush=True)
     practice_seconds = time.perf_counter() - start
-    if not tried:
-        return {"tries": args.tries, "refused_by_rules": refused, "unstable_in_practice": unstable,
-                "scored_in_practice": 0}
     tried.sort(key=lambda pair: pair[0])
-    chosen = tried[: args.official]
-    officials = judge.official(TASK, [shape for _, shape in chosen], args.device)
+    chosen = tried[: args.official]  # empty if no copy got through practice: then the same keys, with no rows
+    officials = judge.official(TASK, [shape for _, shape in chosen], args.device) if chosen else []
     rows = []
     for (practice, shape), official in zip(chosen, officials, strict=True):
         drag = official.get("drag") if official["ok"] else None
@@ -85,7 +82,7 @@ def main() -> dict:
         "scored_in_practice": len(tried), "reach": args.reach,
         "seed": args.seed, "device": args.device, "practice_seconds": round(practice_seconds, 1),
         "practice_drag": {"min": min(practice_drags), "median": float(np.median(practice_drags)),
-                          "max": max(practice_drags)},
+                          "max": max(practice_drags)} if practice_drags else None,
         "beat_leader_in_practice": sum(d < best["drag"] for d in practice_drags),
         "best_by_practice": rows,
         "level_1_breaks": sum(r["level_1_break"] for r in rows),

@@ -33,15 +33,42 @@ def words(text: str) -> list[str]:
     return [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP]
 
 
+def blocks(text: str) -> list[tuple[str | None, str]]:
+    """The paragraphs of a markdown file, each a heading (its title, no text) or text (None, the text). A
+    heading is a `#` line outside a code fence, with or without a blank line after it; a fence stays in one
+    block, blank lines and all."""
+    found: list[tuple[str | None, str]] = []
+    lines: list[str] = []
+    fenced = False
+
+    def close() -> None:
+        if any(line.strip() for line in lines):
+            found.append((None, "\n".join(lines)))
+        lines.clear()
+
+    for line in text.splitlines():
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+        title = None if fenced else re.match(r"#{1,6}\s+(.*)", line.strip())
+        if title:
+            close()
+            found.append((title.group(1), ""))
+        elif not fenced and not line.strip():
+            close()
+        else:
+            lines.append(line)
+    close()
+    return found
+
+
 def cut(source: str, text: str) -> list[Passage]:
     """A markdown file as passages, each under the heading it stands under."""
     passages, heading, piece = [], source, ""
-    for block in re.split(r"\n\s*\n", text):
-        title = re.match(r"#+\s+(.*)", block.strip())
-        if title:
+    for title, block in blocks(text):
+        if title is not None:
             if piece:
                 passages.append(Passage(heading, piece.strip()))
-            heading, piece = f"{source}: {title.group(1)}", ""
+            heading, piece = f"{source}: {title}", ""
             continue
         if len(piece) + len(block) > PASSAGE and piece:
             passages.append(Passage(heading, piece.strip()))

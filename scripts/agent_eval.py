@@ -16,7 +16,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from tunnel_taught import geometry
+from tunnel_taught import geometry, records
 from tunnel_taught.pitcrew import agent, judges, llm, trace, wishes
 from tunnel_taught.tasks import Task
 
@@ -38,11 +38,9 @@ def main() -> None:
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                             cwd=ROOT).stdout.strip()
     done = set()
-    if args.out.exists():
-        for line in args.out.read_text(encoding="utf-8").splitlines():
-            row = json.loads(line)
-            if not row["error"]:
-                done.add((row["model"], row["wish"], row["retrieval"], row["budget"]))
+    for row in records.read(args.out):
+        if not row["error"]:
+            done.add((row["model"], row["wish"], row["retrieval"], row["budget"]))
     for wish in wishes.WISHES:
         for retrieval in (True, False):
             if (args.model, wish.text, retrieval, args.budget) in done:

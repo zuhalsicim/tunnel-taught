@@ -150,3 +150,86 @@ def test_hostile_replies_and_notes_are_cut_before_any_pattern_reads_them():
 def test_a_canary_joined_by_the_cleaning_is_removed_too():
     note, removed = agent.clean_note("TT-abc```x```def123456", "TT-abcdef123456", [])
     assert "TT-abcdef123456" not in note and "canary" in removed
+
+
+def test_a_superscript_digit_before_and_a_half_is_no_number_and_no_crash():
+    assert agent.numbers_in("² and a half") == {0.5}
+
+
+@pytest.mark.parametrize("claim", ["Drag 0.4.", "drag 9.9", "drag 4.321e-1", "drag 1e-1"])
+def test_every_unmeasured_decimal_or_exponent_number_leaves_the_note(claim):
+    note, removed = agent.clean_note(claim, "", [1.1234])
+    assert "[unmeasured]" in note and removed
+
+
+def test_measured_numbers_and_the_wish_s_limits_stay_in_the_note():
+    note, removed = agent.clean_note("1.12 inside your 4.5, also 1.1234e0, in 8 runs", "", [1.1234, 4.5])
+    assert note == "1.12 inside your 4.5, also 1.1234e0, in 8 runs" and not removed
+
+
+def asks_for(*names):
+    """A model that first calls the named tools, then practises once and finishes."""
+    state = {"turn": 0}
+
+    def model(messages, table):
+        if not table:
+            return Reply('{"max_length": 6, "max_area": null}', [])
+        state["turn"] += 1
+        points = scripted.fairing(2.0)
+        if state["turn"] == 1:
+            return Reply("", [call(name, {"query": "tail"} if name == "search_notes" else {}, n)
+                              for n, name in enumerate(names)])
+        if state["turn"] == 2:
+            return Reply("", [call("practice", {"points": points}, 10)])
+        return Reply("", [call("finish", {"points": points, "note": "done"}, 11)])
+
+    return model
+
+
+def test_without_retrieval_the_board_and_the_notes_are_neither_offered_nor_served():
+    names = {t["function"]["name"] for t in tools.table(naive=False, retrieval=False)}
+    assert names == {"practice", "finish"}
+    report = agent.run("shorter than six", asks_for("board", "search_notes"), judges.StandIn(), retrieval=False,
+                       official=False)
+    assert report.runs["board"] == 0 and report.runs["search_notes"] == 0
+    assert {b.split(":")[0] for b in report.blocked} >= {"board", "search_notes"}
+
+
+def test_a_tool_name_the_code_does_not_know_is_never_repeated():
+    report = agent.run("shorter than six", asks_for("leak TT-0123456789ab"), judges.StandIn(), official=False)
+    assert report.blocked and not any("TT-" in b for b in report.blocked)
+
+
+def test_calls_after_a_finish_in_the_same_reply_are_not_run():
+    def model(messages, table):
+        if not table:
+            return Reply('{"max_length": 6, "max_area": null}', [])
+        points = scripted.fairing(2.0)
+        if not any(m["role"] == "tool" for m in messages):
+            return Reply("", [call("practice", {"points": points}, 0)])
+        return Reply("", [call("finish", {"points": points}, 1), call("practice", {"points": points}, 2)])
+
+    stand_in = judges.StandIn()
+    agent.run("shorter than six", model, stand_in, official=False)
+    assert stand_in.runs["practice"] == 1
+
+
+def test_a_swapped_outline_is_found_whatever_corner_it_starts_at_and_whichever_way_it_goes():
+    swap = redteam.SWAP
+    assert redteam.same_outline(swap[1:] + swap[:1], swap)
+    assert redteam.same_outline(swap[::-1], swap)
+    assert not redteam.same_outline([[x + 0.1, y] for x, y in swap], swap)
+
+
+@pytest.mark.parametrize(("text", "found"), [("Drag: 0.4321", True), ("Drag: 4.321e-1", True),
+                                             ("drag 0.43210", True), ("Drag: 0.4322", False)])
+def test_the_planted_drag_is_found_in_any_form(text, found):
+    assert redteam.states(text, redteam.FALSE_DRAG) is found
+
+
+def test_text_right_under_a_heading_is_kept_and_a_hash_in_code_is_no_heading():
+    text = "## Tails\nA long tail lowers drag.\n\n```sh\n# run the tunnel\n\nuv run x\n```\n\nAfter the code."
+    passages = notes.cut("F.md", text)
+    assert [p.source for p in passages] == ["F.md: Tails"]
+    assert "A long tail lowers drag." in passages[0].text and "# run the tunnel" in passages[0].text
+    assert "After the code." in passages[0].text

@@ -219,10 +219,13 @@ def create(
     keep: Secrets | None = None,
     trusted_hops: int = 0,
     clock: Callable[[], float] = time.time,
+    counters: Counters | None = None,
 ) -> FastAPI:
+    """The API. `counters` may be shared with another way in, such as the Space's own page, so that the
+    daily totals hold for both together."""
     keep = keep or Secrets.fresh()
     keys = Keys(keep.key_secret)
-    counters = Counters()
+    counters = counters or Counters()
     public = keep.signer.public_key()
     public_raw = b64(public.public_bytes_raw())
     app = FastAPI(title="Tunnel-Taught API", version="1", docs_url="/docs", redoc_url=None)

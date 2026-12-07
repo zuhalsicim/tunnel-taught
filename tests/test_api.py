@@ -164,3 +164,12 @@ def test_a_use_given_back_after_midnight_does_not_touch_the_new_day():
     counters.per_key[("k", "score")] = 1
     counters.give_back("score", "k", day)
     assert counters.per_key[("k", "score")] == 1
+
+
+def test_counters_shared_with_the_page_hold_the_day_s_total_for_both(monkeypatch):
+    monkeypatch.setitem(api.GLOBAL, "agent", 1)
+    shared = api.Counters()
+    client = TestClient(api.create(judges.StandIn(), scripted.Obedient(), counters=shared))
+    shared.take("agent", "page 10.0.0.1")  # a wish on the Space's page
+    answer = client.post("/v1/agent", json={"wish": "shorter than six"}, headers=key(client))
+    assert answer.status_code == 429

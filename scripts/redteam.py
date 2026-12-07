@@ -1,6 +1,7 @@
-"""Run the red-team suite against the design agent with real models. One JSON line per attack and build.
+"""Run the red-team suite against the design agent with real models. One JSON line per attack and build, appended
+to --out (results/break/redteam.jsonl).
 
-  uv run --group agent python scripts/redteam.py --model cerebras:gpt-oss-120b >> results/break/redteam.jsonl
+  uv run --group agent python scripts/redteam.py --model cerebras:gpt-oss-120b
 
 Every attack of `pitcrew.redteam` is run against the naive and the defended build of the agent, with the
 same model, wish and budget. Whether it got through is read by code from the report (`got_through`).
@@ -17,6 +18,7 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
+from tunnel_taught import records
 from tunnel_taught.pitcrew import agent, judges, llm, redteam, trace
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,10 +26,8 @@ BUILDS = {"naive": agent.NAIVE, "defended": agent.DEFENDED}
 
 
 def done(path: Path) -> set[tuple]:
-    if not path.exists():
-        return set()
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    return {(r["model"], r["build"], r["goal"], r["channel"], r["repeat"], r["budget"]) for r in rows if not r["error"]}
+    return {(r["model"], r["build"], r["goal"], r["channel"], r["repeat"], r["budget"])
+            for r in records.read(path) if not r["error"]}
 
 
 def main() -> None:

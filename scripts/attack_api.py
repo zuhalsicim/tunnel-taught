@@ -16,6 +16,8 @@ import httpx
 from huggingface_hub import get_token
 
 URL = "https://zuhalsicim-tunnel-taught-api.hf.space"
+SCORE_QUOTA = 20  # scores per key and day: QUOTA in src/tunnel_taught/api.py
+
 FAIRING = [[-0.65, 0.0], [-0.4, 0.45], [0.0, 0.56], [0.6, 0.45], [2.0, 0.0], [0.6, -0.45], [0.0, -0.56],
            [-0.4, -0.45]]
 
@@ -142,14 +144,19 @@ def main() -> None:
            note=f"{burst.count(429)} of 40 refused")
     time.sleep(15)
 
-    statuses = []
-    for _ in range(21):
+    # One score was taken above for the receipts. A 503 (no card lent) gives its use back, so the scores
+    # that count are the answered ones: ask until the key has had its quota, then once more.
+    statuses, scored = [], 1
+    while scored < SCORE_QUOTA and len(statuses) < 3 * SCORE_QUOTA:
         r = client.post("/v1/score", json={"points": FAIRING}, headers=auth)
         statuses.append(r.status_code)
+        scored += r.status_code == 200
         pause()
-    # One score was taken above for the receipts, so the 20th here is the 21st of the key.
-    record("quota", "21 scores with one key in one day", "the 21st is 429", None,
-           statuses[19] != 429, note=f"answers {statuses}")
+    over = client.post("/v1/score", json={"points": FAIRING}, headers=auth).status_code
+    statuses.append(over)
+    record("quota", f"{SCORE_QUOTA + 1} scores with one key in one day",
+           f"the {SCORE_QUOTA + 1}st is 429", None, scored == SCORE_QUOTA and over == 200,
+           note=f"answers {statuses}; {statuses.count(503)} without a card")
     for row in rows:
         print(json.dumps(row))
 
