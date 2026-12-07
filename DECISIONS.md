@@ -1541,6 +1541,11 @@ repository has a secret `HF_TOKEN`, and tries without one if it has not. The tok
 repository's settings, never in the code; a token with the read scope is enough, and the card time then
 comes out of the owner's PRO allowance.
 
+Measured on 7 December, before the board was opened: the blind search sat one attempt as an entry
+would, practice on the laptop's processor and the official score from the desk, in 7 minutes, and
+`scripts/check_entry.py` confirmed it in 8, replay and desk together. The desk gave 1.2028 for an
+outline whose best practice run was 1.2178. The attempt was a test of the route and is not on the board.
+
 **What was not chosen.**
 
 - **Entering an endpoint and letting the repository sit the exam.** It would test a model nobody had to
