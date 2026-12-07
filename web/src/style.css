@@ -1,10 +1,15 @@
 :root { --paper: #f3f0e8; --ink: #17181a; --soft: #6b6a66; --rule: #cfcabd; --you: #b4380b; --cold: #1f4e9c; --better: #1d6b45; --worse: #8c4527; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif; }
+a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 2px; }
+a:hover { color: var(--you); text-decoration-color: var(--you); }
 main { max-width: 1000px; margin: 0 auto; padding: 14px 20px 40px; }
 h1 { font: 600 28px/1.1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; margin: 0 0 4px; letter-spacing: -0.01em; }
 .lede { margin: 0 0 10px; max-width: 84ch; font-size: 14.5px; color: #2c2d30; }
 .stage { position: relative; border: 1px solid var(--ink); background: #fff; }
+@media (min-width: 761px) and (max-height: 820px) {
+  .stage { max-width: min(100%, 106vh); margin: 0 auto; }
+}
 canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
 #view { position: relative; }
 #flow { position: absolute; left: 0; top: 0; pointer-events: none; }
@@ -41,8 +46,10 @@ button:disabled:hover { background: transparent; color: var(--ink); }
 /* On a narrow screen the board scrolls sideways inside its own box and the page does not. */
 .board { min-width: 0; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: nowrap; }
-th { text-align: left; font-weight: 400; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); padding: 0 0 6px; border-bottom: 1px solid var(--ink); }
+th { text-align: left; font-weight: 400; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); padding: 0 14px 6px 0; border-bottom: 1px solid var(--ink); }
+th:last-child { padding-right: 0; }
 td { padding: 5px 12px 5px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; white-space: normal; }
+td:last-child { padding-right: 0; }
 td.d, th.d { text-align: right; padding-right: 14px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: nowrap; }
 td.g { color: var(--soft); text-align: right; padding-right: 14px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: nowrap; }
 td.g.better { color: var(--better); }
@@ -52,6 +59,15 @@ tr.bare td { background: rgba(23, 24, 26, 0.045); border-top: 1px solid var(--in
 tr.active td:first-child { box-shadow: inset 3px 0 0 var(--you); padding-left: 8px; }
 tr.you td { color: var(--you); font-weight: 600; }
 td button { padding: 1px 8px; font-size: 13px; }
+.hall-table td:first-child { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13.5px; white-space: nowrap; }
+.hall-table td:nth-child(2) { white-space: nowrap; }
+.hall-table td:nth-child(3) { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+@media (max-width: 640px) {
+  .race-table th:nth-child(3), .race-table td:nth-child(3),
+  .race-table th:nth-child(4), .race-table td:nth-child(4) { display: none; }
+  .race-table td, .race-table th { padding-right: 10px; }
+  .race-table td:last-child, .race-table th:last-child { padding-right: 0; text-align: right; }
+}
 .board-foot { margin-top: 10px; }
 .board-toggle { font-size: 13px; color: var(--soft); border-color: var(--rule); }
 .board-toggle:hover { border-color: var(--ink); }
