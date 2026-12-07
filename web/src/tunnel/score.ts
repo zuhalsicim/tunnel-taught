@@ -4,7 +4,13 @@ import type { Score } from "./types.ts";
  * Mean drag over the second half of the run, over whole shedding periods where there are any.
  * `recorded` of `total` samples have been written so far.
  */
-export function scoreRun(drag: Float64Array, lift: Float64Array, recorded: number, total: number): Score | null {
+export function scoreRun(
+  drag: Float64Array,
+  lift: Float64Array,
+  recorded: number,
+  total: number,
+  pressure?: Float64Array,
+): Score | null {
   const half = Math.floor(0.5 * total);
   if (recorded - half < 2) return null;
 
@@ -30,8 +36,14 @@ export function scoreRun(drag: Float64Array, lift: Float64Array, recorded: numbe
   // A swing below 0.01 is ripple, not shedding, and has no periods to cut at.
   const shedding = crossings > 3 && swing > 0.01;
   const from = shedding ? first : half, to = shedding ? last : recorded - 1;
+  const totalDrag = meanBetween(drag, from, to);
+  const pressureDrag = pressure ? meanBetween(pressure, from, to) : 0;
   return {
-    drag: meanBetween(drag, from, to), liftMean: meanBetween(lift, from, to), liftSwing: swing,
+    drag: totalDrag,
+    pressureDrag,
+    frictionDrag: totalDrag - pressureDrag,
+    liftMean: meanBetween(lift, from, to),
+    liftSwing: swing,
     done: recorded >= total,
   };
 }

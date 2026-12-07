@@ -55,12 +55,12 @@ function buildTunnel(
 
   const { STORAGE, UNIFORM, COPY_SRC, COPY_DST, MAP_READ } = GPUBufferUsage;
   const WORD = 4;   // bytes in an f32 or u32
-  const ROW_BYTES = 2 * WORD * ny;
+  const ROW_BYTES = 4 * WORD * ny;
   // The probe copies a few cells out of the first buffer: it holds the state after every whole block.
   const stateA = device.createBuffer({ size: 9 * WORD * cells, usage: STORAGE | COPY_DST | COPY_SRC });
   const stateB = device.createBuffer({ size: 9 * WORD * cells, usage: STORAGE | COPY_DST });
   const solidBuffer = device.createBuffer({ size: WORD * cells, usage: STORAGE | COPY_DST });
-  const forceBuffer = device.createBuffer({ size: 2 * WORD * cells, usage: STORAGE | COPY_DST });
+  const forceBuffer = device.createBuffer({ size: 4 * WORD * cells, usage: STORAGE | COPY_DST });
   const rowsBuffer = device.createBuffer({ size: ROW_BYTES, usage: STORAGE | COPY_SRC });
   const paramsBuffer = device.createBuffer({ size: 40, usage: UNIFORM | COPY_DST });
   // The pressure picture (see probe.ts): the averaged density excess per cell, its mean over the edge rows per
@@ -168,7 +168,7 @@ function buildTunnel(
   // What the shaders read per cell: bit 0 says solid, bits 1 to 8 are the links that end at a wall.
   const solid = new Uint32Array(cells);
   const walls = new Uint16Array(cells);
-  const drag = new Float64Array(blocks), lift = new Float64Array(blocks);
+  const drag = new Float64Array(blocks), lift = new Float64Array(blocks), pressureDrag = new Float64Array(blocks);
   // `run` counts restarts, so that a read-back from before a restart can be told apart and dropped.
   let queued = 0, recorded = 0, run = 0, blownUp = false, lost = false;
   void device.lost.then(() => { lost = true; });
@@ -230,13 +230,15 @@ function buildTunnel(
       staging.mapAsync(GPUMapMode.READ).then(() => {
         if (startedIn === run) {
           const rows = new Float32Array(staging.getMappedRange());
-          let fx = 0, fy = 0;
+          let fx = 0, fy = 0, fxp = 0;
           for (let j = 0; j < ny; j++) {
-            fx += rows[2 * j];
-            fy += rows[2 * j + 1];
+            fx += rows[4 * j];
+            fy += rows[4 * j + 1];
+            fxp += rows[4 * j + 2];
           }
           drag[slot] = fx / block * forceToCoefficient;
           lift[slot] = fy / block * forceToCoefficient;
+          pressureDrag[slot] = fxp / block * forceToCoefficient;
           recorded = Math.max(recorded, slot + 1);
           if (!Number.isFinite(drag[slot])) blownUp = true;
         }
@@ -335,7 +337,7 @@ function buildTunnel(
     }
   }
 
-  const score = (): Score | null => scoreRun(drag, lift, recorded, blocks);
+  const score = (): Score | null => scoreRun(drag, lift, recorded, blocks, pressureDrag);
   const health = (): Health => (lost ? "lost" : blownUp ? "unstable" : "ok");
 
   setShape(null);

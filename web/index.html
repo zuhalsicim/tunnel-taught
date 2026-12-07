@@ -53,6 +53,13 @@
             <p class="sub" id="status">starting the tunnel</p>
             <p class="sub small" id="guess"></p>
           </div>
+          <div class="drag-split" id="drag-split" hidden>
+            <div class="split-bar" aria-hidden="true">
+              <span class="split-pressure" id="split-pressure-bar"></span>
+              <span class="split-friction" id="split-friction-bar"></span>
+            </div>
+            <p class="sub small split-text" id="split-text"></p>
+          </div>
         </div>
         <div class="hud-controls">
           <div class="hud-group">
@@ -133,6 +140,7 @@
           <section class="challenge" aria-live="polite">
             <h2>Can you beat the AI?</h2>
             <p id="to-beat"></p>
+            <p id="unlock-status" class="unlock-status"></p>
             <p id="rank-practice"></p>
             <p id="rank-official"></p>
             <div class="tools">

@@ -48,7 +48,7 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
   // Per cell, the links that end at a wall, one bit per direction (see `wallLinks`).
   const walls = new Uint16Array(cells);
   const EAST = 1 << 1, NORTH = 1 << 2, WEST = 1 << 3, SOUTH = 1 << 4, NE = 1 << 5, NW = 1 << 6, SW = 1 << 7, SE = 1 << 8;
-  const drag = new Float64Array(steps), lift = new Float64Array(steps);
+  const drag = new Float64Array(steps), lift = new Float64Array(steps), pressureDrag = new Float64Array(steps);
   // The density averaged over about one shedding period, for the pressure picture and the probe.
   const meanDensity = new Float64Array(cells);
   const edge = edgeRows(config);
@@ -110,7 +110,9 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
 
     // Stream: every population is pulled from the cell it left. Where a wall ends the link to that
     // cell, the opposite population of this cell comes back instead, and twice its momentum goes to the body.
-    let fx = 0, fy = 0;
+    // The isotropic equilibrium portion 2 * w_o * (rho - 1) * cx_o is the pressure (form) drag; the remainder
+    // is viscous skin friction.
+    let fx = 0, fy = 0, fxp = 0;
     const last = nx - 1;
     for (let i = 0; i < nx; i++) {
       const west = i > 0, east = i < last;
@@ -119,19 +121,22 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
         if (solid[k]) continue;
         const below = j === 0 ? ny - 1 : j - 1, above = j === ny - 1 ? 0 : j + 1;
         const wall = walls[k];
+        const drho = wall !== 0
+          ? g0[k] + g1[k] + g2[k] + g3[k] + g4[k] + g5[k] + g6[k] + g7[k] + g8[k] - 1
+          : 0;
         let v: number;
         f0[k] = g0[k];
         if (wall & SOUTH) { v = g4[k]; f2[k] = v; fy -= 2 * v; } else f2[k] = g2[i * ny + below];
         if (wall & NORTH) { v = g2[k]; f4[k] = v; fy += 2 * v; } else f4[k] = g4[i * ny + above];
         if (west) {
-          if (wall & WEST) { v = g3[k]; f1[k] = v; fx -= 2 * v; } else f1[k] = g1[k - ny];
-          if (wall & SW) { v = g7[k]; f5[k] = v; fx -= 2 * v; fy -= 2 * v; } else f5[k] = g5[(i - 1) * ny + below];
-          if (wall & NW) { v = g6[k]; f8[k] = v; fx -= 2 * v; fy += 2 * v; } else f8[k] = g8[(i - 1) * ny + above];
+          if (wall & WEST) { v = g3[k]; f1[k] = v; fx -= 2 * v; fxp -= 2 * W1 * drho; } else f1[k] = g1[k - ny];
+          if (wall & SW) { v = g7[k]; f5[k] = v; fx -= 2 * v; fy -= 2 * v; fxp -= 2 * W5 * drho; } else f5[k] = g5[(i - 1) * ny + below];
+          if (wall & NW) { v = g6[k]; f8[k] = v; fx -= 2 * v; fy += 2 * v; fxp -= 2 * W5 * drho; } else f8[k] = g8[(i - 1) * ny + above];
         } else { f1[k] = g1[k]; f5[k] = g5[k]; f8[k] = g8[k]; }   // placeholders: the inlet rule below sets them
         if (east) {
-          if (wall & EAST) { v = g1[k]; f3[k] = v; fx += 2 * v; } else f3[k] = g3[k + ny];
-          if (wall & SE) { v = g8[k]; f6[k] = v; fx += 2 * v; fy -= 2 * v; } else f6[k] = g6[(i + 1) * ny + below];
-          if (wall & NE) { v = g5[k]; f7[k] = v; fx += 2 * v; fy += 2 * v; } else f7[k] = g7[(i + 1) * ny + above];
+          if (wall & EAST) { v = g1[k]; f3[k] = v; fx += 2 * v; fxp += 2 * W1 * drho; } else f3[k] = g3[k + ny];
+          if (wall & SE) { v = g8[k]; f6[k] = v; fx += 2 * v; fy -= 2 * v; fxp += 2 * W5 * drho; } else f6[k] = g6[(i + 1) * ny + below];
+          if (wall & NE) { v = g5[k]; f7[k] = v; fx += 2 * v; fy += 2 * v; fxp += 2 * W5 * drho; } else f7[k] = g7[(i + 1) * ny + above];
         } else { f3[k] = g3[k]; f6[k] = g6[k]; f7[k] = g7[k]; }   // placeholders: the outlet rule below sets them
       }
     }
@@ -153,6 +158,7 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
     if (t < steps) {
       drag[t] = fx * forceToCoefficient;
       lift[t] = fy * forceToCoefficient;
+      pressureDrag[t] = fxp * forceToCoefficient;
     }
     t++;
     if (Number.isNaN(fx)) blownUp = true;
@@ -224,7 +230,7 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
       false, cp, config);
   }
 
-  const score = (): Score | null => scoreRun(drag, lift, Math.min(t, steps), steps);
+  const score = (): Score | null => scoreRun(drag, lift, Math.min(t, steps), steps, pressureDrag);
   const health = (): Health => (blownUp ? "unstable" : "ok");
 
   setShape(null);

@@ -41,4 +41,12 @@ describe("the score of a run", () => {
     expect(scoreRun(ramp, sine(50), TOTAL / 2 + 1, TOTAL)).toBeNull();
     expect(scoreRun(ramp, sine(50), TOTAL / 2 + 2, TOTAL)?.done).toBe(false);
   });
+
+  it("splits total drag cleanly into pressureDrag and frictionDrag over the same window", () => {
+    const pressure = samples(step => 0.6 * (step / 1000));
+    const score = scoreRun(ramp, sine(50), TOTAL, TOTAL, pressure);
+    expect(score?.pressureDrag).toBeCloseTo(1.8, 9);
+    expect(score?.frictionDrag).toBeCloseTo(1.2, 9);
+    expect((score?.pressureDrag ?? 0) + (score?.frictionDrag ?? 0)).toBeCloseTo(score?.drag ?? 0, 12);
+  });
 });

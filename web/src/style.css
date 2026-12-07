@@ -28,6 +28,12 @@ canvas#view:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; 
 .hud-meta { flex: 1 1 180px; min-width: 0; }
 .hud-meta .sub { margin: 0 0 2px; min-height: 1.35em; }
 .hud-meta .sub:empty { display: none; }
+.drag-split { flex: 1 0 100%; margin-top: 4px; }
+.drag-split[hidden] { display: none; }
+.split-bar { display: flex; height: 6px; width: 100%; max-width: 340px; background: var(--rule); overflow: hidden; margin-bottom: 4px; }
+.split-pressure { display: block; height: 100%; background: var(--cold); transition: width 120ms linear; }
+.split-friction { display: block; height: 100%; background: #8c6d46; transition: width 120ms linear; }
+.split-text { margin: 0; font-variant-numeric: tabular-nums; }
 .hud-controls { display: flex; flex-direction: column; gap: 8px; }
 .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .hud-group .label { margin: 0; min-width: 72px; }
@@ -63,7 +69,10 @@ td.g.baseline { font-family: inherit; font-size: 12px; letter-spacing: 0.04em; t
 tr.bare td { background: rgba(23, 24, 26, 0.045); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
 tr.active td:first-child { box-shadow: inset 3px 0 0 var(--you); padding-left: 8px; }
 tr.you td { color: var(--you); font-weight: 600; }
+tr.locked td:first-child { color: var(--soft); }
 td button { padding: 1px 8px; font-size: 13px; }
+td button.locked-btn { border-color: var(--rule); color: var(--soft); opacity: 0.72; }
+td button.locked-btn:hover { background: transparent; color: var(--soft); }
 .hall-table td:first-child { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13.5px; white-space: nowrap; }
 .hall-table td:nth-child(2) { white-space: nowrap; }
 .hall-table td:nth-child(3) { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
@@ -73,7 +82,9 @@ td button { padding: 1px 8px; font-size: 13px; }
   .race-table td, .race-table th { padding-right: 10px; }
   .race-table td:last-child, .race-table th:last-child { padding-right: 0; text-align: right; }
 }
-.board-foot { margin-top: 10px; }
+.board-foot { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.board-unlock-note { font-variant-numeric: tabular-nums; }
+.unlock-status { color: var(--ink); font-size: 14px; padding: 6px 8px; background: rgba(23, 24, 26, 0.045); border-left: 2px solid var(--cold); }
 .board-toggle { font-size: 13px; color: var(--soft); border-color: var(--rule); }
 .board-toggle:hover { border-color: var(--ink); }
 .challenge { margin-top: 0; padding-top: 10px; border-top: 1px solid var(--ink); }

@@ -1,4 +1,4 @@
-import { renderBoard, type Entry } from "./board.ts";
+import { isUnlocked, renderBoard, unlockSummary, type Entry } from "./board.ts";
 import { askDesk, DESK_PAGE, placeOf, readShapeLink, shapeLink, type Rung } from "./challenge.ts";
 import challenge from "./data/challenge.json";
 import exam from "./data/exam.json";
@@ -41,6 +41,11 @@ const progressBar = byId("prog", HTMLElement);
 const shapeLabel = byId("who", HTMLElement);
 const dragNumber = byId("drag", HTMLElement);
 const statusLine = byId("status", HTMLElement);
+const dragSplit = byId("drag-split", HTMLElement);
+const splitPressureBar = byId("split-pressure-bar", HTMLElement);
+const splitFrictionBar = byId("split-friction-bar", HTMLElement);
+const splitText = byId("split-text", HTMLElement);
+const unlockStatusLine = byId("unlock-status", HTMLElement);
 const importButton = byId("import-design", HTMLButtonElement);
 const exportButton = byId("export-design", HTMLButtonElement);
 const importFileInput = byId("import-file", HTMLInputElement);
@@ -194,7 +199,27 @@ let boardExpanded = false;
 // True while a shape the visitor has just drawn, or opened from a link, is being measured: its final drag
 // goes on the board under this name.
 let awaitingResult = false;
+let awaitingOwn = false;
 let yoursName = "You";
+const UNLOCK_STORAGE_KEY = "tunnel-taught:best-own-drag";
+function readBestOwnDrag(): number | null {
+  try {
+    const raw = localStorage.getItem(UNLOCK_STORAGE_KEY);
+    if (!raw) return null;
+    const value = Number(raw);
+    return Number.isFinite(value) && value > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+function saveBestOwnDrag(drag: number): void {
+  try {
+    localStorage.setItem(UNLOCK_STORAGE_KEY, String(drag));
+  } catch {
+    // Private browsing or blocked storage: unlocks still persist for the current session.
+  }
+}
+let bestOwnDrag: number | null = readBestOwnDrag();
 // The visitor's shape the official desk is working on, while the call is out.
 let askingFor: Entry | null = null;
 let field: Field = "swirl";
@@ -259,6 +284,7 @@ function load(outline: Outline | null, name: string): void {
   shapeLabel.textContent = name;
   dragNumber.textContent = "–";
   statusLine.textContent = "measuring";
+  dragSplit.hidden = true;
   guessed = guesser ? guess(guesser, picture(outline)) : null;
   guessLine.textContent = guessed === null ? "" : "The school's guess before the run: " + guessed.toFixed(3);
   syncChallenge();
@@ -290,11 +316,32 @@ function loadFromElsewhere(next: Shape): void {
  */
 function awaitRow(next: Shape): void {
   awaitingResult = next.entry !== null && yours?.points !== next.outline;
+  awaitingOwn = next.own;
   yoursName = next.entry ?? "You";
+}
+
+function syncUnlockStatus(newlyUnlocked: readonly Entry[] = []): void {
+  const { unlocked, total, next } = unlockSummary(entries, bare, bestOwnDrag);
+  if (newlyUnlocked.length > 0) {
+    const hardest = newlyUnlocked.reduce((best, item) => item.drag < best.drag ? item : best);
+    const tail = next
+      ? ` Next to unlock: ${next.name} (${next.drag.toFixed(3)}).`
+      : " All designer shapes are now unlocked.";
+    unlockStatusLine.textContent = `Unlocked ${newlyUnlocked.length} ${newlyUnlocked.length === 1 ? "shape" : "shapes"} (down to ${hardest.name}). ${unlocked} of ${total} unlocked.${tail}`;
+    return;
+  }
+  if (unlocked === 0) {
+    unlockStatusLine.textContent = `0 of ${total} designer shapes unlocked. Measure a shape of your own to start unlocking the leaderboard.`;
+  } else if (next) {
+    unlockStatusLine.textContent = `${unlocked} of ${total} designer shapes unlocked (your best: ${bestOwnDrag!.toFixed(3)}). Beat ${next.drag.toFixed(3)} to unlock ${next.name}.`;
+  } else {
+    unlockStatusLine.textContent = `All ${total} designer shapes unlocked (your best: ${bestOwnDrag!.toFixed(3)}).`;
+  }
 }
 
 function showBoard(): void {
   renderBoard(boardBody, entries, yours, bare, entry => {
+    if (!isUnlocked(entry, bare, yours, bestOwnDrag)) return;
     dismissHint();
     activeEntryId = entry.id;
     const mine = entry === yours;
@@ -309,6 +356,7 @@ function showBoard(): void {
     }
   }, {
     activeId: activeEntryId,
+    bestOwnDrag,
     expanded: boardExpanded,
     foot: boardFoot,
     onToggleExpand: () => {
@@ -332,12 +380,28 @@ function roughDrag(): number | null {
 function book(drag: number): void {
   booked = true;
   panel.measured(shape, drag);
+  let newlyUnlocked: Entry[] = [];
+  if (awaitingOwn && shape !== null) {
+    const prev = bestOwnDrag;
+    if (prev === null || drag < prev) {
+      newlyUnlocked = entries.filter(entry =>
+        entry !== bare && (prev === null || prev > entry.drag) && drag <= entry.drag,
+      );
+      bestOwnDrag = drag;
+      saveBestOwnDrag(drag);
+    }
+  }
+  awaitingOwn = false;
   if (awaitingResult) {
     awaitingResult = false;
     yours = { id: "you", name: yoursName, drag, official: null, repeats: null, points: shape };
     activeEntryId = yours.id;
     showBoard();
+    syncUnlockStatus(newlyUnlocked);
     showChallenge(yours);
+  } else if (newlyUnlocked.length > 0) {
+    showBoard();
+    syncUnlockStatus(newlyUnlocked);
   }
 }
 
@@ -350,20 +414,31 @@ function report(): void {
   // While a point moves the tunnel still runs the shape before the move: its number is not this shape's.
   if (panel.previewing()) {
     dragNumber.textContent = "–";
+    dragSplit.hidden = true;
     statusLine.textContent = "let go of the point to measure this shape";
     return;
   }
   if (tunnel.health() === "unstable") {
+    dragSplit.hidden = true;
     statusLine.textContent = "The flow became unstable for this shape. That happens to tall ones; try a lower one.";
     return;
   }
   if (!score) {
+    dragSplit.hidden = true;
     const rough = roughDrag();
     if (rough !== null) dragNumber.textContent = "~" + rough.toFixed(2);
     statusLine.textContent = "letting the flow settle, the number is rough";
     return;
   }
   dragNumber.textContent = score.drag.toFixed(3);
+  const pShare = score.drag > 0 ? Math.max(0, Math.min(100, (score.pressureDrag / score.drag) * 100)) : 50;
+  const fShare = 100 - pShare;
+  splitPressureBar.style.width = pShare.toFixed(1) + "%";
+  splitFrictionBar.style.width = fShare.toFixed(1) + "%";
+  const wake = score.liftSwing > 0.01 ? " · Shedding ±" + score.liftSwing.toFixed(2) : " · Steady wake";
+  splitText.textContent = "Pressure " + score.pressureDrag.toFixed(2) + " (" + Math.round(pShare) + " %) · Friction "
+    + score.frictionDrag.toFixed(2) + " (" + Math.round(fShare) + " %)" + wake;
+  dragSplit.hidden = false;
   const change = 100 * (score.drag / bare.drag - 1);
   const versusCargo = Math.abs(change) < 0.05
     ? "same as the bare cargo"
@@ -663,6 +738,7 @@ function frame(now: number): void {
 
 byId("note", HTMLElement).textContent = exam.note + computedOn;
 showBoard();
+syncUnlockStatus();
 // A link from "Copy text and link" carries a shape, not a score: the tunnel measures it again here.
 const sharedShape = readShapeLink(location.hash, TUNNEL);
 if (sharedShape) {

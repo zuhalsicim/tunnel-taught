@@ -6,12 +6,13 @@ struct Params { nx: u32, ny: u32, u: f32, omP: f32, omM: f32, p0: f32, p1: f32, 
 @group(0) @binding(1) var<storage, read> src: array<f32>;
 @group(0) @binding(2) var<storage, read_write> dst: array<f32>;
 @group(0) @binding(3) var<storage, read> solid: array<u32>;   // bit 0: solid cell; bit d: a wall ends link d
-@group(0) @binding(4) var<storage, read_write> force: array<vec2<f32>>;
+@group(0) @binding(4) var<storage, read_write> force: array<vec4<f32>>;
 
 const CX = array<i32, 9>(0, 1, 0, -1, 0, 1, -1, -1, 1);
 const CY = array<i32, 9>(0, 0, 1, 0, -1, 1, 1, -1, -1);
 const OPP = array<u32, 9>(0u, 3u, 4u, 1u, 2u, 7u, 8u, 5u, 6u);
 const W0 = 4.0 / 9.0; const W1 = 1.0 / 9.0; const W5 = 1.0 / 36.0;
+const WEIGHTS = array<f32, 9>(W0, W1, W1, W1, W1, W5, W5, W5, W5);
 
 @compute @workgroup_size(8, 8)
 fn step(@builtin(global_invocation_id) id: vec3<u32>) {
@@ -23,7 +24,12 @@ fn step(@builtin(global_invocation_id) id: vec3<u32>) {
   let n = nx * ny;
   let i = i32(id.x); let j = i32(id.y);
   var h: array<f32, 9>;
-  var f = vec2<f32>(0.0);
+  var f = vec4<f32>(0.0);
+  var srcDrho = 0.0;
+  if ((cell & 0x1FEu) != 0u) {
+    srcDrho = src[k] + src[n + k] + src[2u * n + k] + src[3u * n + k] + src[4u * n + k]
+      + src[5u * n + k] + src[6u * n + k] + src[7u * n + k] + src[8u * n + k];
+  }
   h[0] = src[k];
   for (var q = 1u; q < 9u; q++) {
     let si = i - CX[q];
@@ -33,7 +39,8 @@ fn step(@builtin(global_invocation_id) id: vec3<u32>) {
     if (((cell >> o) & 1u) != 0u) {                                    // wall: the population comes back
       let v = src[o * n + k];
       h[q] = v;
-      f += 2.0 * v * vec2<f32>(f32(CX[o]), f32(CY[o]));               // momentum handed to the body
+      let cxo = f32(CX[o]);
+      f += vec4<f32>(2.0 * v * cxo, 2.0 * v * f32(CY[o]), 2.0 * WEIGHTS[o] * srcDrho * cxo, 0.0);
     } else {
       h[q] = src[q * n + u32(sj) * nx + u32(si)];
     }

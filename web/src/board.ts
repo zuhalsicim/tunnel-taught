@@ -34,6 +34,8 @@ export interface Entry {
 export interface BoardOptions {
   /** Entry id currently loaded in the tunnel, highlighted on the table. */
   activeId?: string | null;
+  /** Lowest practice drag the visitor has measured on a shape of their own, or null before their first run. */
+  bestOwnDrag?: number | null;
   /** When false, collapses long leaderboards to top entries plus bare cargo, active, and visitor rows. */
   expanded?: boolean;
   /** Container for the "Show all / Show top" toggle button. */
@@ -43,6 +45,39 @@ export interface BoardOptions {
 }
 
 const COMPACT_TOP = 12;
+
+/**
+ * Whether a leaderboard row's outline is unlocked to view. Bare cargo and the visitor's own row are always
+ * visible; every other designer unlocks once the visitor has measured an own shape with drag <= its drag.
+ */
+export function isUnlocked(
+  entry: Entry,
+  bare: Entry,
+  yours: Entry | null,
+  bestOwnDrag: number | null,
+): boolean {
+  if (entry === bare || entry === yours) return true;
+  return bestOwnDrag !== null && bestOwnDrag <= entry.drag;
+}
+
+/** Counts unlocked non-bare designers and identifies the easiest still-locked designer right ahead. */
+export function unlockSummary(
+  entries: readonly Entry[],
+  bare: Entry,
+  bestOwnDrag: number | null,
+): { unlocked: number; total: number; next: Entry | null } {
+  const designers = entries.filter(entry => entry !== bare);
+  let unlocked = 0;
+  let next: Entry | null = null;
+  for (const entry of designers) {
+    if (bestOwnDrag !== null && bestOwnDrag <= entry.drag) {
+      unlocked++;
+    } else if (!next || entry.drag > next.drag) {
+      next = entry;
+    }
+  }
+  return { unlocked, total: designers.length, next };
+}
 
 /**
  * Fills the table body. `yours` is the visitor's own shape, highlighted among the entries.
@@ -56,7 +91,7 @@ export function renderBoard(
   onShow: (entry: Entry) => void,
   options: BoardOptions = {},
 ): void {
-  const { activeId = null, expanded = true, foot, onToggleExpand } = options;
+  const { activeId = null, bestOwnDrag = null, expanded = true, foot, onToggleExpand } = options;
   const ranked = yours ? [...entries, yours] : [...entries];
   ranked.sort((a, b) => a.drag - b.drag);
 
@@ -83,16 +118,26 @@ export function renderBoard(
       ? "g baseline"
       : change < 0 ? "g better" : change > 0 ? "g worse" : "g";
 
-    const isActive = activeId !== null && entry.id === activeId;
+    const unlocked = isUnlocked(entry, bare, yours, bestOwnDrag);
+    const isActive = unlocked && activeId !== null && entry.id === activeId;
     const show = document.createElement("button");
     show.dataset.entryId = entry.id;
-    show.textContent = isActive ? "showing" : "show";
-    if (isActive) show.setAttribute("aria-pressed", "true");
-    show.addEventListener("click", () => onShow(entry));
+    if (unlocked) {
+      show.textContent = isActive ? "showing" : "show";
+      if (isActive) show.setAttribute("aria-pressed", "true");
+      show.addEventListener("click", () => onShow(entry));
+    } else {
+      show.className = "locked-btn";
+      show.disabled = true;
+      show.textContent = "locked";
+      show.title = `Beat ${entry.drag.toFixed(3)} in this tunnel to unlock this shape`;
+      show.setAttribute("aria-label", `Locked: beat ${entry.drag.toFixed(3)} to unlock ${entry.name}`);
+    }
 
     const row = document.createElement("tr");
     if (entry === yours) row.classList.add("you");
     if (entry === bare) row.classList.add("bare");
+    if (!unlocked) row.classList.add("locked");
     if (isActive) {
       row.classList.add("active");
       row.setAttribute("aria-current", "true");
@@ -116,6 +161,13 @@ export function renderBoard(
   }
 
   if (foot) {
+    const { unlocked, total, next } = unlockSummary(entries, bare, bestOwnDrag);
+    const note = document.createElement("span");
+    note.className = "small board-unlock-note";
+    note.textContent = next
+      ? `${unlocked} of ${total} shapes unlocked · next: ${next.name} (${next.drag.toFixed(3)})`
+      : `All ${total} designer shapes unlocked`;
+
     if (canCollapse && onToggleExpand) {
       const toggle = document.createElement("button");
       toggle.className = "board-toggle";
@@ -123,10 +175,10 @@ export function renderBoard(
         ? `Show top ${COMPACT_TOP}`
         : `Show all ${ranked.length} rows (${ranked.length - visible.length} more)`;
       toggle.addEventListener("click", onToggleExpand);
-      foot.replaceChildren(toggle);
+      foot.replaceChildren(toggle, note);
       if (focusedToggle) toggle.focus({ preventScroll: true });
     } else {
-      foot.replaceChildren();
+      foot.replaceChildren(note);
     }
   }
 }
