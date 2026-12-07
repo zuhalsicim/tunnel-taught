@@ -1574,3 +1574,55 @@ in Kaggle's queue as long. Qwen 4 has no row yet.
 The sitting now has 109 lines: 75 attempts with a score of judge 2, eight that ended without one, and
 26 lost ones. Four of the eight were scored when they were sat and lost their score to the rule of entry
 16. Of the 18 new lines, nine are scored, three ended without a score and six are lost.
+
+## 30. Can you beat the AI? A place on the board for a visitor's shape
+
+The page always let a visitor draw a shape and put its drag into the table next to the designers. It did
+not say what that number is worth. Under the table there is now a short section, "Can you beat the AI?",
+that names the AI to beat, says where the visitor's shape stands, and can ask the official desk for its
+official score (`web/src/challenge.ts`).
+
+- **Two ladders, one per judge, never mixed.** The browser gives one practice run, so the visitor's first
+  place is taken among practice numbers: the drag of each designer's typical shape in the tunnel of this
+  page, the "Here" column the table already had. The place on the exam board itself is taken only with an
+  official score, among the designers' median official drags. A practice drag next to official medians
+  would put the visitor too low: the practice judge reads a shape 1.1 to 1.5 % high on average (entry 10),
+  more than the gap between many neighbours on the board, and the bare cargo reads 1.551 here against
+  1.509 officially. Each line on the page says which judge gave its number.
+- **The medians, not the best attempts.** The board ranks designers by median, because the best of n
+  attempts improves with n alone and the designers did not all have the same n. The visitor's one shape
+  is set against the middle attempt of each designer, and the page says so in those words. A visitor who
+  draws twenty shapes and asks about the best of them is comparing a best of twenty with medians; the
+  sentence is there so that the reader can see it.
+- **The AI to beat and the floor.** The AI to beat is the lowest median of an AI designer, at present the
+  model taught here with the tunnel's reward (1.103 over ten attempts). The blind search is a row of the
+  board and of both ladders, but not an AI, so it is never the one to beat. Below the designers lies the
+  long search of entry 10: 1.098 officially, 1.110 in practice, after 2,048 runs of an optimiser. It is
+  named on the page as what a search with many runs reached, not as a designer.
+- **No number typed by hand.** `scripts/challenge_board.py` writes `web/src/data/challenge.json` from
+  `results/exam_board.json` (the medians), `results/trial_official.json` (the bare cargo) and
+  `results/winners_curse.json` (the search). It refuses to write the file when the search's winner was
+  scored with other official settings than the bare cargo. `tests/test_challenge_board.py` checks that the
+  committed file is the one the script writes and holds the board's scored designers in the board's order;
+  `web/tests/challenge.test.ts` checks that it holds the same designers as `exam.json`, so that one file
+  cannot fall behind the other.
+- **The official desk from the browser.** The button calls the desk the way Gradio's own page does: one
+  request queues the call, a second reads its stream of events. Hugging Face's proxy answers the browser's
+  cross-origin question for every origin, so no server of ours stands in between. The answer names the
+  judge that gave it, and the page compares only an answer of the board's judge. The card is lent for the
+  visitor's own address, and Hugging Face gives visitors who are not signed in only a few minutes of card
+  time a day. On 7 December 2026 the call from this laptop's address was refused with "You have exceeded
+  your ZeroGPU runs limit", after a day of other calls from the same address. The page shows such a
+  refusal in plain words and links to the desk's own page, where a visitor can paste the outline and,
+  signed in, has more card time. The page was checked against that live refusal and against an answer of
+  the desk's form; a live score from a fresh address has not been seen through the page yet.
+- **Sharing a shape, not a score.** "Copy text and link" copies a sentence with the practice drag, the
+  official drag if the desk gave one, the median to beat, and a link. The link carries the outline after
+  the "#", the part of an address that the browser does not send to the server. Whoever opens it gets the
+  shape measured again in their own browser, so a shared number cannot be edited into a better one. What
+  comes after "#" is read only if it is a list of three to 64 corners inside the build box, as the pen
+  draws them; a fast-check test tries arbitrary text against that rule.
+
+What it does not do: it keeps no record of visitors or their shapes, so there is no board of visitors. It
+knows the first task only, like the desk. And a place on either ladder is one shape against one typical
+attempt of each designer, on one task: the same limit that the note under the table states for the board.

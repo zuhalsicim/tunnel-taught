@@ -27,6 +27,11 @@ was trained, its results, the head start it had, and code to run it.
   Paste an outline and get the official score in about five seconds; the page's "Copy outline" button
   gives an outline in the form the desk takes. It gives the recorded numbers to the last digit: the bare
   cargo 1.5089, Claude Fable's trial design 1.1054.
+- **Can you beat the AI?** (`web/src/challenge.ts`). After a drawn shape is measured, the page says
+  where it stands among the designers' typical shapes in the same practice run, and a button asks the
+  official desk for its official score and its place among the designers' median official drags. The two
+  judges are never mixed (`DECISIONS.md`, entry 30). A copied link carries the shape, not the score, so
+  whoever opens it measures the shape again.
 - **A guess before the run** (`school/train_guesser.py`, `web/src/school.ts`). A small picture model,
   learned from 5,650 outlines the practice judge had scored, tells the page roughly what drag to expect
   before the tunnel starts; the page shows it next to the measured drag and how far it was off. On 712
@@ -343,11 +348,14 @@ The exam:
     uv run python scripts/run_exam.py my-name --desk desk/my-name --attempts 1 >> results/exam/my-name.jsonl
     uv run python scripts/score_exam.py attempts/my-name.jsonl >> results/exam/my-name.jsonl
     uv run python scripts/exam_board.py --table
+    uv run python scripts/exam_board.py > results/exam_board.json
+    uv run python scripts/challenge_board.py
 
 An attempt is printed as one line, and the board reads the files in `results/exam`, so each line is added
 to its designer's file. The first command adds attempts 10 to 12 of the blind baseline to the ten of the
 first sitting. The second lets you sit the exam yourself, through files. The third scores attempts whose
 practice half was sat on another machine; `kaggle/` holds what a Kaggle notebook needs for that half.
+The last two write the board as JSON and, from it, the ladder of the page's challenge.
 
 The browser tunnel, with Node 24:
 

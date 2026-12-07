@@ -29,6 +29,10 @@ td.d, th.d { text-align: right; padding-right: 14px; font-family: ui-monospace, 
 td.g { color: var(--soft); text-align: right; padding-right: 14px; }
 tr.you td { color: var(--you); font-weight: 600; }
 td button { padding: 1px 8px; font-size: 13px; }
+.challenge { margin-top: 22px; padding-top: 10px; border-top: 1px solid var(--ink); max-width: 78ch; }
+.challenge h2 { font: 600 20px/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; margin: 0 0 6px; }
+.challenge p { margin: 0 0 8px; }
+.challenge p:empty { display: none; }
 .note { margin-top: 22px; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--soft); font-size: 13px; max-width: 78ch; }
 .source { margin-top: 8px; color: var(--soft); font-size: 13px; }
 .source a { color: inherit; }
