@@ -142,14 +142,11 @@ let guessed: number | null = null;
 const panel = attachPanel(viewCanvas, projection, TUNNEL, tunnel, guesser, {
   commit: step => {
     load(step.outline, step.name);
-    awaitingResult = step.entry !== null;
-    yoursName = step.entry ?? "You";
+    awaitRow(step);
   },
   restore: step => {
     load(step.outline, step.name);
-    // The shape that already has the visitor's row keeps it, with its official score and any call still out.
-    awaitingResult = step.entry !== null && yours?.points !== step.outline;
-    yoursName = step.entry ?? "You";
+    awaitRow(step);
   },
 });
 
@@ -199,9 +196,17 @@ function syncChallenge(): void {
  */
 function loadFromElsewhere(next: Shape): void {
   load(next.outline, next.name);
-  awaitingResult = next.entry !== null;
-  yoursName = next.entry ?? "You";
+  awaitRow(next);
   panel.record(next);
+}
+
+/**
+ * Whether the shape just loaded gets the visitor's row once it is measured. A shape with an entry name does,
+ * except the one that has the row already: it keeps it, with its official score and any call still out.
+ */
+function awaitRow(next: Shape): void {
+  awaitingResult = next.entry !== null && yours?.points !== next.outline;
+  yoursName = next.entry ?? "You";
 }
 
 function showBoard(): void {
@@ -209,7 +214,8 @@ function showBoard(): void {
     const mine = entry === yours;
     loadFromElsewhere({
       outline: entry.points, name: mine && entry.name === "You" ? "Your shape" : entry.name,
-      label: "showed " + (mine ? "your shape" : entry.name), own: mine, entry: null,
+      label: "showed " + (mine ? "your shape" : entry.name), own: mine && entry.name === "You",
+      entry: mine ? entry.name : null,
     });
   });
 }

@@ -195,6 +195,11 @@ export function attachPanel(
     showStep(step, false);
   }
 
+  /** The guess for the step on show, after a move that left it as it was. */
+  function guessCurrent(): void {
+    guessed = guesser ? guess(guesser, picture(history.current()?.outline ?? null)) : null;
+  }
+
   function queueGuess(): void {
     if (!guesser || guessQueued) return;
     guessQueued = true;
@@ -246,6 +251,7 @@ export function attachPanel(
     move = null;
     // A move that ends where it began, or that the lock held in place, is no step and no new run.
     if (!done || sameCorners(done.outline, done.before)) {
+      guessCurrent();
       showNumbers();
       return;
     }
@@ -263,7 +269,7 @@ export function attachPanel(
     if (!move) return;
     if (move.pointer !== null && canvas.hasPointerCapture(move.pointer)) canvas.releasePointerCapture(move.pointer);
     move = null;
-    guessed = guesser ? guess(guesser, picture(history.current()?.outline ?? null)) : null;
+    guessCurrent();
     say.textContent = "Move cancelled.";
     showPoint();
     showNumbers();
