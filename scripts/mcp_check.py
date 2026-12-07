@@ -27,9 +27,9 @@ async def main() -> dict:
             answer = (await client.call_tool("practice_score", {"points": scripted.fairing(tail)})).structured_content
             runs.append({"tail": tail, **answer})
         best = min((r for r in runs if r.get("ok")), key=lambda r: r["drag"])
-        official = (await client.call_tool("official_score", {"points": scripted.fairing(best["tail"])}))
+        official = (await client.call_tool("official_score", {}))  # the server scores the best run
         ninth = (await client.call_tool("practice_score", {"points": scripted.fairing(2.0)})).structured_content
-        second = (await client.call_tool("official_score", {"points": scripted.fairing(2.0)})).structured_content
+        second = (await client.call_tool("official_score", {})).structured_content
     return {"date": datetime.now(UTC).strftime("%Y-%m-%d"), "tools": tools, "practice": runs,
             "best_tail": best["tail"], "official": official.structured_content,
             "ninth_practice": ninth, "second_official": second}

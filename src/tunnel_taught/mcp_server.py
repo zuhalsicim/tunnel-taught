@@ -5,9 +5,10 @@
   uv run --group agent python -m tunnel_taught.mcp_server --http --port 8765 # Streamable HTTP
 
 A coding agent can sit the exam through it: the server keeps the exam's rules for the client it serves,
-eight practice runs and one official score, and refuses more in code (entry 23 of DECISIONS.md). With
-`--free` it is a plain workbench without those limits."""
+eight practice runs and one official score of the best of them, and refuses more in code (entry 23 of
+DECISIONS.md). With `--free` it is a plain workbench without those limits."""
 import argparse
+import threading
 from typing import Annotated, Any
 
 from mcp.server.mcpserver import MCPServer
@@ -25,12 +26,16 @@ Outline = Annotated[list[Point], Field(min_length=3, max_length=64,
 
 
 class Exam:
-    """The exam's limits for one server process, which serves one client over stdio."""
+    """The exam's limits for one server process, which serves one client over stdio. The SDK runs plain
+    tools in worker threads, so the check, the run and the count happen under one lock: two calls at once
+    cannot both take the last run."""
 
     def __init__(self, budget: int | None):
         self.budget = budget
         self.practice = 0
         self.official = 0
+        self.best: tuple[list, float] | None = None  # the outline of the best practice run and its drag
+        self.lock = threading.Lock()
 
     def take_practice(self) -> str | None:
         if self.budget is not None and self.practice >= self.budget:
@@ -40,7 +45,14 @@ class Exam:
     def take_official(self) -> str | None:
         if self.budget is not None and self.official >= 1:
             return "refused: the official score was given already"
+        if self.budget is not None and self.best is None:
+            return "refused: no practice run has gone through yet"
         return None
+
+    def ran(self, points: list, result: dict) -> None:
+        self.practice += exam.went_through_the_tunnel(result)
+        if result.get("ok") and (self.best is None or result["drag"] < self.best[1]):
+            self.best = (points, result["drag"])
 
 
 def build(judge: judges.Judges, budget: int | None = exam.BUDGET) -> MCPServer:
@@ -62,24 +74,34 @@ def build(judge: judges.Judges, budget: int | None = exam.BUDGET) -> MCPServer:
     def practice_score(points: Outline) -> dict[str, Any]:
         """Run the outline once in the quick practice tunnel (12 cells per cargo diameter). Returns its drag,
         area and length, or the rule it breaks. A refused outline costs no run."""
-        refusal = sitting.take_practice()
-        if refusal:
-            return {"ok": False, "error": refusal}
-        result = judge.practice(TASK, [list(p) for p in points])
-        sitting.practice += exam.went_through_the_tunnel(result)
-        left = None if budget is None else budget - sitting.practice
+        outline = [list(p) for p in points]
+        with sitting.lock:
+            refusal = sitting.take_practice()
+            if refusal:
+                return {"ok": False, "error": refusal}
+            result = judge.practice(TASK, outline)
+            sitting.ran(outline, result)
+            left = None if budget is None else budget - sitting.practice
         return {**{k: v for k, v in result.items() if k != "lift_mean"}, "runs_left": left}
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True))
-    def official_score(points: Outline) -> dict[str, Any]:
+    def official_score(points: Outline | None = None) -> dict[str, Any]:
         """The score that counts: 24 cells per diameter, curved walls, the mean of four grid positions and
-        their spread. Slow; in the exam it is given once."""
-        refusal = sitting.take_official()
-        if refusal:
-            return {"ok": False, "error": refusal}
-        result = judge.official(TASK, [list(p) for p in points])
-        sitting.official += 1
-        return result
+        their spread. Slow. In the exam it is given once, for the outline of your best practice run, as the
+        exam scores it; send no points. Only a server started with --free scores the points you send."""
+        with sitting.lock:
+            refusal = sitting.take_official()
+            if refusal:
+                return {"ok": False, "error": refusal}
+            if budget is not None:
+                outline = sitting.best[0]
+            elif points is None:
+                return {"ok": False, "error": "refused: send the outline to score"}
+            else:
+                outline = [list(p) for p in points]
+            result = judge.official(TASK, outline)
+            sitting.official += 1  # only measured outlines get here: the best practice run passed the rules
+        return {**result, "points": outline}
 
     @server.tool(annotations=read_only)
     def board(limit: Annotated[int, Field(ge=1, le=30)] = 10) -> list[dict[str, Any]]:
