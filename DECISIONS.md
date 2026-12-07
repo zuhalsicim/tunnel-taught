@@ -1658,15 +1658,18 @@ bare cargo and of the body.
   the button asks the model again. Showing it needs no card, so a visitor without calls left still sees the
   model at work. Two of the recorded answers repeat calls of the table below at the same seed, to the four
   decimals the page shows.
-- **The processor when the calls are used up.** A second button asks the same model and the same
-  practice judge on the Space's processor, which needs no card time. It runs in a process of its own
-  (`designer-space/processor.py`), started fresh with the Space and fed one question at a time: ZeroGPU
-  forks its card workers from the web process, and Warp started there for the processor would be started
-  in every worker forked after it. The process keeps its own Warp kernel cache for the same reason. When a
-  call on the card is refused for lack of calls, the page says so and points to the button and to signing
-  in. On 7 December an answer on the processor took 99 to 100 seconds: the model wrote for 14.4 and 14.5
-  seconds, the tunnel ran for 84.6 and 84.5. The bare cargo of the exam's task came out at 1.5513 there,
-  as on the card. The model may write for at most 150 seconds on the processor.
+- **The processor when no card can be had.** When a call for a card is refused because the visitor's
+  card time is used up, or fails for any other reason, the same model and the same practice judge answer
+  on the Space's processor, by themselves. The visitor never sees the platform's error: the page says at
+  once that this answer runs on the processor and takes about two minutes, and why, and the answer says
+  again where it ran. The processor runs in a process of its own (`designer-space/processor.py`), started
+  fresh with the Space and fed one question at a time: ZeroGPU forks its card workers from the web
+  process, and Warp started there for the processor would be started in every worker forked after it. The
+  process keeps its own Warp kernel cache for the same reason. A lock for the card and one for the
+  processor keep each to one question at a time, so a visitor waiting for the processor does not hold up
+  one who gets a card. On 7 December three answers on the processor took 99 to 105 seconds: the model
+  wrote for 14.4 to 16.1 seconds, the tunnel ran for 84.5 to 89.1. The bare cargo of the exam's task came
+  out at 1.5513 there, as on the card. The model may write for at most 150 seconds on the processor.
 - **Why no sign-in button.** ZeroGPU tells who a visitor is from a header that the page at
   huggingface.co adds to each call (`X-IP-Token` in the `spaces` package), not from a Gradio login. A
   sign-in button on the page would not give a visitor more calls, so the page links its address at
