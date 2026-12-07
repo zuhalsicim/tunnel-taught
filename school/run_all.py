@@ -2,12 +2,13 @@
 scores for the drag guesser's held-out shapes.
 
   python school/run_all.py --out designer --tar designer.tar --where "Colab"
-  python school/run_all.py --out designer --tar designer.tar --where "Kaggle (2x NVIDIA T4)" --no-lone-cargo \
-      --data results/school/fair --dtype float16 --tunnel cuda:1 --sit-on cuda:0,cuda:1 --no-guesser
+  python school/run_all.py --out qwen --tar qwen.tar --where "Kaggle (NVIDIA T4)" --model Qwen/Qwen3.5-4B \
+      --name qwen3.5-4b --suffix -fair --data results/school/fair --no-lone-cargo --dtype float16 --batch 2 \
+      --lm cuda:1 --tunnel cuda:1 --sit-on cuda:1 --no-guesser
 
 Run from the repository's root. With its defaults it is the run of entry 20, on a card with bfloat16 (A100, L4,
-H100); entry 32 ran it on Kaggle's two T4 cards with the flags of the second line. school/modal_run.py,
-colab/school_train.ipynb and kaggle/school_2.py call this.
+H100); entry 32 ran it once per student, each on one of Kaggle's two T4 cards, as in the second line.
+school/modal_run.py, colab/school_train.ipynb and kaggle/school_2.py call this.
 """
 import argparse
 import subprocess
