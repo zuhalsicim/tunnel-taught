@@ -2213,8 +2213,8 @@ flow tools and Victor: the answer comes while the hand still moves.
   and its number is labelled as the school's guess; on release the tunnel measures. While a point moves
   the tunnel still holds the shape before the move, so every number of the tunnel on the page reads "–"
   until the moved shape has its own: the page never shows a drag next to a shape it does not belong to. A
-  small plot shows the drag of the run, one mean per pixel column (step by step the drag rings with the
-  pressure waves of the start), with the averaged second half shaded.
+  small plot shows the run: faintly the drag as it swings with the vortices the body sheds, and bold, from
+  the middle of the run where the averaging starts, the mean so far, which settles onto the number.
 - **Steps that are exactly what they say.** The step sizes are printed in the panel: 0.01 cargo diameters,
   0.1 with Shift, 0.001 with Alt. Coordinates are held in thousandths as the pen writes them, and a nudge
   is added in whole thousandths, so ten nudges of 0.01 give exactly 0.1 more and not 0.1 plus the rounding

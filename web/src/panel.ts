@@ -289,6 +289,8 @@ export function attachPanel(
   }
 
   function grab(event: PointerEvent): boolean {
+    // A second finger while the first one drags: the press is taken, so the pen does not start, and ignored.
+    if (move && move.pointer !== null) return true;
     const index = handleAt(event);
     if (index === null) {
       // A press beside every handle is the pen's; the pick is let go.
@@ -298,8 +300,6 @@ export function attachPanel(
       }
       return false;
     }
-    // A second finger while the first one drags: the press is taken, so the pen does not start, and ignored.
-    if (move && move.pointer !== null) return true;
     finishNudge();
     try {
       canvas.setPointerCapture(event.pointerId);
@@ -482,41 +482,51 @@ export function attachPanel(
     const total = Math.floor(tunnel.steps / tunnel.stepsPerSample);
     // During a move the tunnel still runs the shape before it: its curve is not this shape's.
     if (move || have < 2) return;
-    // One point per pixel column: the mean of the drag over the last fortieth of the run before it. Step
-    // by step the drag rings with the pressure waves of the start, far faster than it settles, and the
-    // running mean shows the settling and not the ringing.
+    // Two lines, one point per pixel column. Faint: the drag over the last fortieth of the run, which
+    // swings with the vortices the body sheds. Bold, from the middle of the run: the mean since the middle,
+    // which is what the number will be, settling as the run goes on.
     // The first tenth is the flow starting up, far above where it settles: it would squash the rest.
-    const from = Math.floor(total / 10);
+    const from = Math.floor(total / 10), half = Math.floor(total / 2);
     const perColumn = (total - from) / width;
     const span = Math.max(1, Math.round(total / 40));
-    const means: number[] = [];
+    const recent: number[] = [], settled: (number | null)[] = [];
+    let sinceHalf = 0, counted = 0, next = half;
     for (let column = 0; column < width; column++) {
       const end = Math.min(have, from + Math.floor((column + 1) * perColumn));
       if (end <= from + Math.floor(column * perColumn)) break;
       const start = Math.max(0, end - span);
       let sum = 0;
       for (let i = start; i < end; i++) sum += tunnel.dragSamples[i];
+      for (; next < end; next++, counted++) sinceHalf += tunnel.dragSamples[next];
       // An unstable run leaves numbers that are not numbers: nothing is drawn for it.
-      if (!Number.isFinite(sum)) return;
-      means.push(sum / (end - start));
+      if (!Number.isFinite(sum) || !Number.isFinite(sinceHalf)) return;
+      recent.push(sum / (end - start));
+      settled.push(counted > 0 ? sinceHalf / counted : null);
     }
-    if (means.length < 2) return;
-    let low = Math.min(...means), high = Math.max(...means);
+    if (recent.length < 2) return;
+    let low = Math.min(...recent), high = Math.max(...recent);
     const pad = Math.max(0.02, 0.1 * (high - low));
     low -= pad;
     high += pad;
     const yOf = (v: number) => height - (v - low) / (high - low) * height;
     // The drag is the mean over the second half of the run: that part is shaded.
     settleCtx!.fillStyle = "rgba(23,24,26,0.06)";
-    settleCtx!.fillRect((Math.floor(total / 2) - from) / perColumn, 0, width, height);
-    settleCtx!.beginPath();
-    means.forEach((mean, column) => {
-      if (column) settleCtx!.lineTo(column + 0.5, yOf(mean));
-      else settleCtx!.moveTo(column + 0.5, yOf(mean));
-    });
-    settleCtx!.lineWidth = 2;
-    settleCtx!.strokeStyle = INK;
-    settleCtx!.stroke();
+    settleCtx!.fillRect((half - from) / perColumn, 0, width, height);
+    const line = (values: (number | null)[], style: string, lineWidth: number) => {
+      settleCtx!.beginPath();
+      let drawing = false;
+      values.forEach((value, column) => {
+        if (value === null) return;
+        if (drawing) settleCtx!.lineTo(column + 0.5, yOf(value));
+        else settleCtx!.moveTo(column + 0.5, yOf(value));
+        drawing = true;
+      });
+      settleCtx!.lineWidth = lineWidth;
+      settleCtx!.strokeStyle = style;
+      settleCtx!.stroke();
+    };
+    line(recent, "rgba(23,24,26,0.3)", 1.5);
+    line(settled, INK, 3);
     const drag = history.current()?.drag;
     if (drag != null) {
       settleCtx!.setLineDash([6, 5]);
