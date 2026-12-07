@@ -15,7 +15,11 @@
    "first_run": 1.126442,
    "best_run": 1.11754,
    "minutes": 1.2,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-07",
+   "by": "zuhalsicim",
+   "own": true
   },
   {
    "designer": "claude-fable",
@@ -29,7 +33,11 @@
    "first_run": 1.155313,
    "best_run": 1.129655,
    "minutes": 25.7,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gemini-4-neon-kaggle",
@@ -43,7 +51,11 @@
    "first_run": 1.173698,
    "best_run": 1.132143,
    "minutes": 33.5,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gpt-6.2-astra-kaggle",
@@ -57,7 +69,11 @@
    "first_run": 1.226319,
    "best_run": 1.144797,
    "minutes": 2.8,
-   "lost": 1
+   "lost": 1,
+   "judge": 2,
+   "date": "2026-12-07",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "lfm3-1.7b-sft",
@@ -71,7 +87,11 @@
    "first_run": 1.167312,
    "best_run": 1.129106,
    "minutes": 1.1,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-07",
+   "by": "zuhalsicim",
+   "own": true
   },
   {
    "designer": "gemini-4-hydrogen-kaggle",
@@ -85,7 +105,11 @@
    "first_run": 1.208006,
    "best_run": 1.164215,
    "minutes": 11.9,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gemini-3.8-flash-kaggle",
@@ -99,7 +123,11 @@
    "first_run": 1.23671,
    "best_run": 1.167582,
    "minutes": 3.5,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "command-a-plus",
@@ -113,7 +141,11 @@
    "first_run": 1.369179,
    "best_run": 1.163801,
    "minutes": 30.0,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "claude-opus",
@@ -127,7 +159,11 @@
    "first_run": 1.257668,
    "best_run": 1.169991,
    "minutes": 4.0,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gemini-4-argon-kaggle",
@@ -141,7 +177,11 @@
    "first_run": 1.223699,
    "best_run": 1.184551,
    "minutes": 2.4,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gemini-3.8-flash",
@@ -155,7 +195,11 @@
    "first_run": 1.277647,
    "best_run": 1.191727,
    "minutes": 6.3,
-   "lost": 7
+   "lost": 7,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gemini-4-hydrogen",
@@ -169,7 +213,11 @@
    "first_run": 1.238916,
    "best_run": 1.198303,
    "minutes": 28.1,
-   "lost": 2
+   "lost": 2,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gpt-6.2-sol-kaggle",
@@ -183,7 +231,11 @@
    "first_run": 1.208361,
    "best_run": 1.192993,
    "minutes": 1.9,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "grok-4.7-kaggle",
@@ -197,7 +249,11 @@
    "first_run": 1.231079,
    "best_run": 1.207144,
    "minutes": 18.5,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "grok-4.7-heavy-chat",
@@ -211,7 +267,11 @@
    "first_run": 1.388022,
    "best_run": 1.194042,
    "minutes": 11.3,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "claude-sonnet-5-5-kaggle",
@@ -225,7 +285,11 @@
    "first_run": 1.364097,
    "best_run": 1.207637,
    "minutes": 7.2,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "claude-sonnet",
@@ -239,7 +303,11 @@
    "first_run": 1.307604,
    "best_run": 1.20496,
    "minutes": 3.8,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "claude-haiku",
@@ -253,7 +321,11 @@
    "first_run": 1.609652,
    "best_run": 1.225311,
    "minutes": 4.2,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "deepseek-v4-pro",
@@ -267,7 +339,11 @@
    "first_run": 1.81929,
    "best_run": 1.221688,
    "minutes": 76.7,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "claude-opus-5-5-kaggle",
@@ -281,7 +357,11 @@
    "first_run": 1.253734,
    "best_run": 1.22981,
    "minutes": 1.7,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gpt-oss-120b-cerebras",
@@ -295,7 +375,11 @@
    "first_run": 1.557963,
    "best_run": 1.229062,
    "minutes": 3.9,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "qwen-3.8-27b-cerebras-medium",
@@ -309,7 +393,11 @@
    "first_run": 1.615843,
    "best_run": 1.226031,
    "minutes": 11.3,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-07",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "random-search",
@@ -323,7 +411,11 @@
    "first_run": 1.760438,
    "best_run": 1.256463,
    "minutes": 0.8,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "nemotron-3-ultra",
@@ -337,7 +429,11 @@
    "first_run": 1.43982,
    "best_run": 1.298982,
    "minutes": 32.8,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gemma-4-31b-kaggle",
@@ -351,7 +447,11 @@
    "first_run": 1.448763,
    "best_run": 1.328877,
    "minutes": 18.5,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gpt-oss-120b-kaggle",
@@ -365,7 +465,11 @@
    "first_run": 1.501895,
    "best_run": 1.329827,
    "minutes": 1.5,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gpt-oss-120b",
@@ -379,7 +483,11 @@
    "first_run": 1.788899,
    "best_run": 1.308559,
    "minutes": 3.9,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "claude-haiku-5-5-kaggle",
@@ -393,7 +501,11 @@
    "first_run": 1.797215,
    "best_run": 1.405204,
    "minutes": 11.8,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "mistral-small-3.1",
@@ -407,7 +519,11 @@
    "first_run": 2.207769,
    "best_run": 1.320084,
    "minutes": 1.4,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "llama-3.3-70b",
@@ -421,7 +537,11 @@
    "first_run": 1.876107,
    "best_run": 1.438033,
    "minutes": 1.7,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "lfm3-1.7b",
@@ -435,7 +555,11 @@
    "first_run": 3.947651,
    "best_run": 1.55133,
    "minutes": 1.9,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-07",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gpt-5.4-nano-2026-03-17-kaggle",
@@ -449,7 +573,11 @@
    "first_run": 15.949605,
    "best_run": 3.500324,
    "minutes": 3.9,
-   "lost": 0
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-07",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "llama-4-scout",
@@ -463,31 +591,51 @@
    "first_run": 18.543495,
    "best_run": 6.562949,
    "minutes": 15.8,
-   "lost": 2
+   "lost": 2,
+   "judge": 2,
+   "date": "2026-12-07",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "gemini-4-carbon-chat",
    "attempts": 0,
    "scored": 0,
-   "lost": 4
+   "lost": 4,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "kimi-k3.1-pro-kaggle",
    "attempts": 0,
    "scored": 0,
-   "lost": 1
+   "lost": 1,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "kimi-k3.1-pro-nvidia",
    "attempts": 0,
    "scored": 0,
-   "lost": 6
+   "lost": 6,
+   "judge": 2,
+   "date": "2026-12-07",
+   "by": "zuhalsicim",
+   "own": false
   },
   {
    "designer": "qwen-3.8-27b",
    "attempts": 0,
    "scored": 0,
-   "lost": 3
+   "lost": 3,
+   "judge": 2,
+   "date": "2026-12-06",
+   "by": "zuhalsicim",
+   "own": false
   }
  ]
 }

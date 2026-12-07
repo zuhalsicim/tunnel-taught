@@ -138,6 +138,18 @@ def settled(answer: Path, look: float, stop: Path | None = None) -> str:
         time.sleep(look)
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect is answered with its own HTTP error. Following it would send the key in the request's
+    headers to whatever address the endpoint names, plain http included."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+# The opener for chat endpoints: a question with a key goes to the address it was given and nowhere else.
+STAY = urllib.request.build_opener(_NoRedirect)
+
+
 def chat_model(url: str, model: str, key: str, timeout: float = 300.0, max_tokens: int | None = None,
                effort: str | None = None) -> Designer:
     """A language model behind an OpenAI-style chat endpoint. The model sees the paper, then its own
@@ -155,7 +167,7 @@ def chat_model(url: str, model: str, key: str, timeout: float = 300.0, max_token
         request = urllib.request.Request(url, body, headers)
         for attempt in range(RETRIES):
             try:
-                with urllib.request.urlopen(request, timeout=timeout) as response:
+                with STAY.open(request, timeout=timeout) as response:
                     # A model that spends its whole length on thinking sends a message without content.
                     # That is no answer, and not a fault of the line.
                     return json.load(response)["choices"][0]["message"].get("content") or ""

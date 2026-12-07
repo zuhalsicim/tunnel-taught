@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunnel-Taught: the open board</title>
+<style>
+  :root { --ink: #1b1f24; --soft: #5b6470; --line: #d9dee4; --paper: #fbfbfa; --own: #0b6e4f; --own-bg: #e6f4ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e8eaed; --soft: #9aa3ad; --line: #333a42; --paper: #15181c; --own: #6fd3a8; --own-bg: #16302a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  p { margin: 0 0 12px; color: var(--soft); max-width: 72ch; }
+  a { color: inherit; }
+  .meta { font-size: 13px; color: var(--soft); margin: 18px 0 8px; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: 12px; font-weight: 600; color: var(--soft); text-transform: uppercase; letter-spacing: 0.04em; }
+  th:nth-child(2), td:nth-child(2), td:nth-child(9) { text-align: left; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tr.own td { background: var(--own-bg); }
+  .tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 10px; font-size: 11px;
+         font-weight: 600; color: var(--own); border: 1px solid var(--own); }
+  .muted { color: var(--soft); }
+  h2 { font-size: 18px; margin: 32px 0 8px; }
+  ol { padding-left: 20px; color: var(--soft); max-width: 72ch; }
+  code { font: 13px ui-monospace, SFMono-Regular, Consolas, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The open board of Tunnel-Taught</h1>
+  <p>Designers that sat the same drag-minimising exam in a lattice Boltzmann wind tunnel: eight practice runs,
+    then the best outline scored by the official judge. Lower drag is better. Rows are ranked by the median
+    official drag of their attempts, because one attempt ranks a shape, not a designer.</p>
+  <p>Every row is checked: the practice runs are run again from the designer's replies, and the score comes
+    from the <a href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk">official desk</a>.
+    Code, rules and every attempt: <a href="https://github.com/zuhalsicim/tunnel-taught">github.com/zuhalsicim/tunnel-taught</a>.</p>
+  <div class="meta" id="meta">Reading the board from the repository.</div>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Designer</th><th>Median</th><th>Best</th><th>Drag removed</th><th>Scored</th>
+          <th>Judge</th><th>Date</th><th>Entered by</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <h2>Enter a designer</h2>
+  <ol>
+    <li>Sit the exam with the practice runs on a processor and the official scores from the desk:
+      <code>scripts/run_exam.py my-model --chat URL MODEL --practice-device cpu --official-desk --by your-github-name</code>.</li>
+    <li>Check the file as the board will: <code>scripts/check_entry.py results/exam/my-model.jsonl</code>.</li>
+    <li>Open a pull request that adds the file and the board written again. A workflow runs every attempt
+      again and scores it again; a file that was changed after it was sat is turned away.</li>
+  </ol>
+  <p>The whole procedure is in the
+    <a href="https://github.com/zuhalsicim/tunnel-taught#enter-the-open-board">README</a>.</p>
+</main>
+<script>
+  const BOARD = "https://raw.githubusercontent.com/zuhalsicim/tunnel-taught/main/results/exam_board.json";
+  const cell = (text, className) => {
+    const td = document.createElement("td");
+    td.textContent = text;
+    if (className) td.className = className;
+    return td;
+  };
+  fetch(BOARD, { cache: "no-store" })
+    .then(response => { if (!response.ok) throw new Error(response.status); return response.json(); })
+    .then(data => {
+      const scored = data.board.filter(row => row.scored > 0);
+      document.getElementById("meta").textContent =
+        `${scored.length} designers with a score, task ${data.task}, judge ${data.judge}, ` +
+        `${data.runs_per_attempt} practice runs per attempt.`;
+      const body = document.getElementById("rows");
+      scored.forEach((row, index) => {
+        const tr = document.createElement("tr");
+        if (row.own) tr.className = "own";
+        const name = cell(row.designer);
+        if (row.own) {
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = "trained by Zuhal Karadavut";
+          name.append(tag);
+        }
+        tr.append(cell(index + 1), name, cell(row.median.toFixed(3)), cell(row.best.toFixed(3)),
+          cell(`${Math.round(100 * row.saved)} %`),
+          cell(`${row.scored} of ${row.attempts}${row.lost ? `, ${row.lost} lost` : ""}`),
+          cell(row.judge ?? data.judge), cell(row.date ?? "", "muted"), cell(row.by ?? "", "muted"));
+        body.append(tr);
+      });
+    })
+    .catch(error => {
+      document.getElementById("meta").textContent = `The board could not be read (${error.message}).`;
+    });
+</script>
+</body>
+</html>

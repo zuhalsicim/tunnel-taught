@@ -38,6 +38,8 @@ Web side (the tunnel in the browser), with Node 24:
 - Every pull request is also read by CodeQL, by a dependency review that stops a known-vulnerable
   package, and by two review bots, CodeRabbit and Macroscope. A finding is fixed or answered in its
   thread, not waved through.
+- A pull request that enters a designer on the open board also has to pass the check `board`, which runs
+  every attempt of the entry again with the code of `main` (README, "Enter the open board").
 - A pull request that changes the page gets a built copy of it from Vercel, so a change can be tried
   before it is merged. The link in the pull request opens for whoever is signed in to the project's
   Vercel account, and the copies ask search engines not to list them (`web/vercel.json`). The page itself

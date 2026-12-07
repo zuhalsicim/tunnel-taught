@@ -149,7 +149,7 @@ def test_a_chat_model_is_sent_the_paper_and_the_turns_in_order(monkeypatch):
         sent.update(json.loads(request.data), url=request.full_url, key=request.get_header("Authorization"))
         return io.BytesIO(json.dumps({"choices": [{"message": {"content": answer(KITE)}}]}).encode())
 
-    monkeypatch.setattr(designers.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(designers.STAY, "open", fake_urlopen)
     turn = exam.Turn(reply="", points=None, result=None, feedback="No outline found.")
     model = designers.chat_model("https://example.test/v1/chat/completions", "some-model", "secret")
     reply = model(Task(), "PAPER", [turn])
@@ -171,7 +171,7 @@ def test_a_chat_model_that_only_thought_has_given_no_answer(monkeypatch):
         thought = {"finish_reason": "length", "message": {"role": "assistant", "reasoning": "Let me think."}}
         return io.BytesIO(json.dumps({"choices": [thought]}).encode())
 
-    monkeypatch.setattr(designers.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(designers.STAY, "open", fake_urlopen)
     model = designers.chat_model("https://example.test/v1/chat/completions", "some-model", "secret")
     assert model(Task(), "PAPER", []) == ""
 
@@ -185,7 +185,7 @@ def test_a_chat_model_tries_again_when_the_endpoint_is_busy_or_the_line_drops(mo
             raise failures.pop(0)
         return io.BytesIO(json.dumps({"choices": [{"message": {"content": answer(KITE)}}]}).encode())
 
-    monkeypatch.setattr(designers.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(designers.STAY, "open", fake_urlopen)
     monkeypatch.setattr(designers, "WAIT", 0.0)
     model = designers.chat_model("https://example.test/v1/chat/completions", "some-model", "secret")
     assert tasks.read_answer(model(Task(), "PAPER", [])) == KITE and not failures
@@ -195,10 +195,19 @@ def test_a_chat_model_gives_up_on_a_refused_key(monkeypatch):
     def fake_urlopen(request, timeout):
         raise designers.urllib.error.HTTPError("https://example.test", 401, "Unauthorized", None, None)
 
-    monkeypatch.setattr(designers.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(designers.STAY, "open", fake_urlopen)
     model = designers.chat_model("https://example.test/v1/chat/completions", "some-model", "wrong")
     with pytest.raises(designers.urllib.error.HTTPError):
         model(Task(), "PAPER", [])
+
+
+def test_a_chat_model_does_not_follow_a_redirect_with_its_key():
+    # A redirect would carry the Authorization header to the address the endpoint names.
+    handlers = [handler for handler in designers.STAY.handlers
+                if isinstance(handler, designers.urllib.request.HTTPRedirectHandler)]
+    request = designers.urllib.request.Request("https://example.test/v1", b"{}", {"Authorization": "Bearer key"})
+    assert handlers and all(handler.redirect_request(request, None, 302, "Found", {}, "http://elsewhere.test/")
+                            is None for handler in handlers)
 
 
 def test_a_designer_at_a_desk_gets_its_questions_as_files_and_answers_with_files(tmp_path):
