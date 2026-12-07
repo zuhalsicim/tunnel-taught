@@ -2,6 +2,7 @@
 name = "tunnel-taught-exam"
 version = "0.1.0"
 description = "Design a body for cargo in a lattice Boltzmann wind tunnel; the reward is the drag it removes (single-turn)."
+readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 tags = ["single-turn", "physics", "design", "simulation", "train", "eval"]
@@ -9,7 +10,7 @@ tags = ["single-turn", "physics", "design", "simulation", "train", "eval"]
 # installs this version.
 dependencies = [
     "verifiers>=0.5.0,<0.6",
-    "tunnel-taught @ git+https://github.com/zuhalsicim/tunnel-taught@COMMIT",
+    "tunnel-taught @ git+https://github.com/zuhalsicim/tunnel-taught@454cfac5c843fb35d6583f8cb72bf2a50f277788",
 ]
 
 [build-system]

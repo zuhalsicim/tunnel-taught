@@ -19,7 +19,7 @@ shapes found honestly, the official judge measures 1.1 to 1.5 % less drag than t
 more than the air.
 
 A tiny random model writes no outlines, so every reward is -1 and the tunnel never runs; it only shows that the
-pipeline holds together. A practice run of the full tunnel takes a second or so on a graphics card and minutes on
+pipeline holds together. A practice run of the full tunnel takes seconds on a graphics card and minutes on
 a laptop's processor, and the official judge about thirty times as long.
 """
 import argparse
