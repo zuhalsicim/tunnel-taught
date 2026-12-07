@@ -363,8 +363,8 @@ STARTS = {"best": best_known, "bare": bare}
 
 def settings(argv: list[str]) -> dict:
     """key=value pairs from the command line over the defaults of a descent at the official grid."""
-    out = {"cells": judge.OFFICIAL_CELLS, "steps": 60, "spin_up": 4.0, "settle": 3000, "memory": 2000,
-           "window": 4000, "segment": 100, "step": 0.02, "end_step": 0.004, "smooth": 2.0, "momentum": 0.7, "hours": 0.0}
+    out = {"cells": judge.OFFICIAL_CELLS, "steps": 60, "spin_up": 4.0, "settle": 4000, "memory": 3000,
+           "window": 8000, "segment": 100, "step": 0.02, "end_step": 0.004, "smooth": 2.0, "momentum": 0.7, "hours": 0.0}
     for item in argv:
         key, value = item.split("=")
         out[key] = type(out[key])(value)
