@@ -209,8 +209,13 @@ def against_bare(records: list[dict], measured: dict[tuple[int, int], dict]) -> 
         raise ValueError(f"{len(runs) - len(there)} of {len(runs)} runs are not measured")
     scored = [measured[run] for run in runs if measured[run]["ok"]]
     row = {"measured_runs": len(scored), "worse_runs": sum(line["worse"] for line in scored)}
-    kept = {(record["attempt"], turn) for record in records if record["ok"]
-            for turn, points in finished_runs(record) if points == record["points"]}
+    # One kept run per attempt: the one `score` chose, the first of the lowest practice drag. A designer that
+    # answered its best outline again must not count that attempt twice.
+    def practice_drag(run: tuple[int, list], turns: list[dict]) -> float:
+        return turns[run[0]]["result"]["drag"]
+
+    kept = {(record["attempt"], min(finished_runs(record), key=lambda run: practice_drag(run, record["turns"]))[0])
+            for record in records if record["ok"]}
     gaps = {run: measured[run]["drag"] / measured[run]["practice_again"] - 1 for run in runs
             if measured[run]["ok"] and measured[run].get("practice_again")}
     if any(run in kept for run in gaps):

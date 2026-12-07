@@ -361,5 +361,8 @@ def test_every_finished_run_is_counted_against_the_bare_cargo_and_a_half_measure
     assert (row["worse_runs"], row["measured_runs"]) == (1, 2)
     assert row["gap_kept"] == pytest.approx(-0.01) and row["gap_all"] == pytest.approx((-0.2 - 0.01) / 2)
     assert exam.against_bare([record], {}) == {}
+    again = record | {"attempt": 1, "turns": record["turns"] + [{"points": kept, "result": {"ok": True, "drag": 1.0}}]}
+    lines = measured | {(1, turn): line for (_, turn), line in measured.items()} | {(1, 5): run(0.5)}
+    assert exam.against_bare([again], lines)["gap_kept"] == pytest.approx(-0.01)  # the first of the two counts
     with pytest.raises(ValueError, match="1 of 3"):
         exam.against_bare([record], {key: line for key, line in measured.items() if key != (0, 4)})

@@ -51,11 +51,12 @@ def table(rows: list[dict]) -> str:
              "|---|---|---|---|---|---|---|---|---|---|---|"]
     for row in rows:
         counted = f"{row['scored']} of {row['attempts']}" + (f", {row['lost']} lost" if row["lost"] else "")
-        if not row["scored"]:
-            lines.append(f"| {row['designer']} | {counted} | | | | | | | | | |")
-            continue
         worse, runs = row.get("worse_runs"), row.get("measured_runs")
         worse = f"{worse} of {runs}, {round(100 * worse / runs)} %" if runs else ""
+        if not row["scored"]:
+            cells = [row["designer"], counted, "", "", "", "", "", worse, "", "", ""]
+            lines.append("|" + "|".join(f" {cell} " if cell else " " for cell in cells) + "|")
+            continue
         gap = f"{100 * row['gap_kept']:.1f} / {100 * row['gap_all']:.1f} %" if "gap_kept" in row else ""
         lines.append(f"| {row['designer']} | {counted} | {row['best']:.3f} | {row['median']:.3f} | "
                      f"{row['worst']:.3f} | {round(100 * row['saved'])} % | {row['first_run']:.2f} to "
@@ -93,11 +94,19 @@ if __name__ == "__main__":
                for name, records in attempts.items()}
     rows = [row | minutes[row["designer"]] | {"lost": lost[row["designer"]], "judge": judge.VERSION}
             | entries[row["designer"]] for row in rows]
-    measured = {}
+    measured, stale = {}, set()
     for line in map(json.loads, (ROOT / "results/exam_runs.jsonl").read_text(encoding="utf-8").splitlines()):
-        if line["judge"] == judge.VERSION and line["task"] == args.task:
+        if line["task"] != args.task:
+            continue
+        if line["judge"] == judge.VERSION:
             measured.setdefault(line["designer"], {})[line["attempt"], line["turn"]] = line
+        else:
+            stale.add(line["designer"])
     for row in rows:
+        # Runs that only an earlier judge measured are no unmeasured row: their columns would vanish unnoticed.
+        if row["designer"] in stale and row["designer"] not in measured:
+            sys.exit(f"{row['designer']}: its runs were measured by an earlier judge, not by judge {judge.VERSION}. "
+                     "Run scripts/runs_against_bare.py first.")
         try:
             row |= exam.against_bare(attempts[row["designer"]], measured.get(row["designer"], {}))
         except ValueError as error:
