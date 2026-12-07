@@ -36,7 +36,7 @@ from tunnel_taught.tasks import Task  # noqa: E402
 
 wp.config.log_level = wp.LOG_WARNING
 DESK_WAIT = 600  # seconds between two questions to an official desk that gave no answer
-DESK_PATIENCE = 144  # a day of them: ZeroGPU fills up a visitor's allowance for its cards again within a day
+DESK_PATIENCE = 24 * 3600  # seconds: ZeroGPU fills up a visitor's allowance for its cards again within a day
 # Endpoint: address, name of its key in the environment, answer length to ask for (None: the endpoint's own).
 GEMINI = ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "GEMINI_API_KEY", None)
 COHERE = ("https://api.cohere.ai/compatibility/v1/chat/completions", "COHERE_API_KEY", None)
@@ -102,15 +102,19 @@ def safe_for_a_key(url: str) -> bool:
 def scored_at_desk(task: Task, practised: dict, measure: exam.Measure, label: str) -> tuple[dict, float]:
     """`exam.score` at the official desk, asked again while the desk gives no answer, such as when the
     allowance for its card is used up. The designer is not asked again: its practice is over, and a desk
-    that is away is no fault of the attempt. Returns the result and the seconds spent waiting."""
-    waited = 0.0
-    for _ in range(DESK_PATIENCE):
+    that is away is no fault of the attempt. Returns the result and the seconds spent waiting for the desk:
+    its failed questions and the pauses between them."""
+    # A deadline on the clock, not a number of tries: a question can itself take minutes before it fails.
+    begun = time.monotonic()
+    while True:
+        tried = time.monotonic()
         try:
-            return exam.score(task, practised, measure=measure), waited
+            return exam.score(task, practised, measure=measure), tried - begun
         except entry.DeskError as error:
+            if time.monotonic() + DESK_WAIT > begun + DESK_PATIENCE:
+                break
             print(f"{label}: {error}. Asking the desk again in {DESK_WAIT // 60} minutes.", file=sys.stderr, flush=True)
             time.sleep(DESK_WAIT)
-            waited += DESK_WAIT
     # Not a lost attempt: the practice half is printed, whole, so that nothing the designer did is gone.
     sys.exit(f"{label}: the desk gave no answer for a day. The practice half of the attempt:\n{json.dumps(practised)}")
 
