@@ -138,15 +138,19 @@ def settled(answer: Path, look: float, stop: Path | None = None) -> str:
         time.sleep(look)
 
 
-def chat_model(url: str, model: str, key: str, timeout: float = 300.0, max_tokens: int | None = None) -> Designer:
+def chat_model(url: str, model: str, key: str, timeout: float = 300.0, max_tokens: int | None = None,
+               effort: str | None = None) -> Designer:
     """A language model behind an OpenAI-style chat endpoint. The model sees the paper, then its own
     answers and the exam's feedback in turn, and nothing else. max_tokens is only sent when given: some
-    endpoints cut an answer short by default, others refuse a length above their own limit."""
+    endpoints cut an answer short by default, others refuse a length above their own limit. So is effort,
+    the endpoint's reasoning_effort, for a model that at its default thinks past its whole answer length
+    (DECISIONS.md, entry 28)."""
 
     def designer(task: Task, paper: str, turns: list[Turn]) -> str:
         messages = school.conversation(paper, [turn.reply for turn in turns], [turn.feedback for turn in turns])
         length = {"max_tokens": max_tokens} if max_tokens else {}
-        body = json.dumps({"model": model, "messages": messages, **length}).encode()
+        thinking = {"reasoning_effort": effort} if effort else {}
+        body = json.dumps({"model": model, "messages": messages, **length, **thinking}).encode()
         headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
         request = urllib.request.Request(url, body, headers)
         for attempt in range(RETRIES):
