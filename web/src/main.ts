@@ -29,6 +29,9 @@ function byId<T extends HTMLElement>(id: string, kind: new () => T): T {
   return element;
 }
 
+const stageBox = byId("stage", HTMLElement);
+const stageHint = byId("stage-hint", HTMLElement);
+const designDetails = byId("design", HTMLDetailsElement);
 const viewCanvas = byId("view", HTMLCanvasElement);
 const flowCanvas = byId("flow", HTMLCanvasElement);
 const progressBar = byId("prog", HTMLElement);
@@ -37,6 +40,7 @@ const dragNumber = byId("drag", HTMLElement);
 const statusLine = byId("status", HTMLElement);
 const copyButton = byId("copy", HTMLButtonElement);
 const boardBody = byId("board", HTMLElement);
+const boardFoot = byId("board-foot", HTMLElement);
 const guessLine = byId("guess", HTMLElement);
 const practiceLine = byId("rank-practice", HTMLElement);
 const officialLine = byId("rank-official", HTMLElement);
@@ -154,18 +158,26 @@ let guessed: number | null = null;
 // onto the board when it is measured, as a shape drawn with the pen does.
 const panel = attachPanel(viewCanvas, projection, TUNNEL, tunnel, guesser, school?.weights ?? null, {
   commit: step => {
+    dismissHint();
+    activeEntryId = null;
     load(step.outline, step.name);
     awaitRow(step);
+    showBoard();
   },
   restore: step => {
+    dismissHint();
+    activeEntryId = step.outline === null ? bare.id : null;
     load(step.outline, step.name);
     awaitRow(step);
+    showBoard();
   },
 });
 
 let shape: Outline | null = null;
 let label = "Bare cargo";
 let yours: Entry | null = null;
+let activeEntryId: string | null = bare.id;
+let boardExpanded = false;
 // True while a shape the visitor has just drawn, or opened from a link, is being measured: its final drag
 // goes on the board under this name.
 let awaitingResult = false;
@@ -176,6 +188,14 @@ let field: Field = "swirl";
 
 // Whether the finished run of the shape on show has been booked: in the panel's history and on the board.
 let booked = false;
+
+function dismissHint(): void {
+  stageHint.hidden = true;
+}
+
+designDetails.addEventListener("toggle", () => {
+  if (designDetails.open) dismissHint();
+});
 
 function load(outline: Outline | null, name: string): void {
   shape = outline;
@@ -224,12 +244,26 @@ function awaitRow(next: Shape): void {
 
 function showBoard(): void {
   renderBoard(boardBody, entries, yours, bare, entry => {
+    dismissHint();
+    activeEntryId = entry.id;
     const mine = entry === yours;
     loadFromElsewhere({
       outline: entry.points, name: mine && entry.name === "You" ? "Your shape" : entry.name,
       label: "showed " + (mine ? "your shape" : entry.name), own: mine && entry.name === "You",
       entry: mine ? entry.name : null,
     });
+    showBoard();
+    if (stageBox.getBoundingClientRect().top < 0) {
+      stageBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, {
+    activeId: activeEntryId,
+    expanded: boardExpanded,
+    foot: boardFoot,
+    onToggleExpand: () => {
+      boardExpanded = !boardExpanded;
+      showBoard();
+    },
   });
 }
 
@@ -250,6 +284,7 @@ function book(drag: number): void {
   if (awaitingResult) {
     awaitingResult = false;
     yours = { id: "you", name: yoursName, drag, official: null, repeats: null, points: shape };
+    activeEntryId = yours.id;
     showBoard();
     showChallenge(yours);
   }
@@ -373,11 +408,16 @@ shareButton.addEventListener("click", () => {
 });
 
 const pen = attachPen(viewCanvas, projection, TUNNEL, outline => {
+  dismissHint();
+  activeEntryId = null;
   loadFromElsewhere({ outline, name: "Your shape", label: "drew a new outline", own: true, entry: "You" });
+  showBoard();
 }, event => panel.grab(event));
 
 byId("clear", HTMLButtonElement).addEventListener("click", () => {
+  activeEntryId = bare.id;
   loadFromElsewhere({ outline: null, name: "Bare cargo", label: "bare cargo", own: false, entry: null });
+  showBoard();
 });
 byId("again", HTMLButtonElement).addEventListener("click", () => load(shape, label));
 // The official desk reads the outline as JSON: [[x, y], ...] in cargo diameters, as the tunnel has it.
@@ -505,9 +545,12 @@ showBoard();
 // A link from "Copy text and link" carries a shape, not a score: the tunnel measures it again here.
 const sharedShape = readShapeLink(location.hash, TUNNEL);
 if (sharedShape) {
+  dismissHint();
+  activeEntryId = null;
   loadFromElsewhere({
     outline: sharedShape, name: "Shared shape", label: "opened a shared shape", own: false, entry: "Shared shape",
   });
+  showBoard();
 } else {
   loadFromElsewhere({ outline: null, name: "Bare cargo", label: "bare cargo", own: false, entry: null });
 }

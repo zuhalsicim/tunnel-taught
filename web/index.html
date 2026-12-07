@@ -21,13 +21,14 @@
   </head>
   <body>
     <main>
-      <nav class="tabs"><a href="./" aria-current="page">Race it</a><a href="./break.html">Break it</a></nav>
+      <nav class="tabs"><a href="./" aria-current="page">Race it</a><a href="./break.html">Break it</a><a class="byline" href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut &#8599;</a></nav>
       <h1>Wrap the cargo. Least drag wins.</h1>
       <p class="lede">The round cargo has to go through the wind tunnel. Draw one closed outline around it and the tunnel measures the drag of what you built. Below is a typical shape of every designer that has sat the exam so far: language models and a blind random search, each with eight tunnel runs per attempt.</p>
 
-      <div class="stage">
+      <div class="stage" id="stage">
         <canvas id="flow" width="1200" height="600" hidden></canvas>
         <canvas id="view" width="1200" height="600" aria-label="Wind tunnel. Draw a closed outline inside the dashed box, or move the points of the outline: Tab picks a point, the arrow keys move it." aria-describedby="step-size"></canvas>
+        <p class="stage-hint" id="stage-hint">Draw around the cargo, or pick a preset below</p>
         <div class="bar"><i id="prog"></i></div>
       </div>
       <div class="field-row">
@@ -41,8 +42,40 @@
         <p class="sub small probe" id="probe">Point at the tunnel, or tap it, to read the flow there.</p>
       </div>
 
-      <details class="design" id="design" open>
-        <summary>Design: move the points of the outline</summary>
+      <section class="hud" aria-label="Live drag readout and quick controls">
+        <div class="hud-readout">
+          <div class="hud-head">
+            <p class="label" id="who">Bare cargo</p>
+            <div class="num" id="drag">–</div>
+          </div>
+          <div class="hud-meta">
+            <p class="sub" id="status">starting the tunnel</p>
+            <p class="sub small" id="guess"></p>
+          </div>
+        </div>
+        <div class="hud-controls">
+          <div class="hud-group">
+            <span class="label">Start from</span>
+            <div class="tools">
+              <button id="start-teardrop">Teardrop</button>
+              <button id="start-ellipse">Ellipse</button>
+              <button id="start-wedge">Wedge</button>
+              <button id="start-airfoil">Airfoil</button>
+            </div>
+          </div>
+          <div class="hud-group">
+            <span class="label">Tunnel</span>
+            <div class="tools">
+              <button id="clear">Bare cargo</button>
+              <button id="again">Run again</button>
+              <button id="copy" disabled>Copy outline</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <details class="design" id="design">
+        <summary>Design: move points, airfoil sliders &amp; history</summary>
         <div class="design-body">
           <section aria-label="The picked point">
             <p class="label" id="point-name" aria-live="polite">No point picked</p>
@@ -61,11 +94,17 @@
             <p class="sub small" id="step-size"></p>
             <p class="sub say" id="design-say" role="status"></p>
           </section>
-          <section aria-label="Drag of this shape">
+          <section aria-label="Drag settling and airfoil sliders">
             <p class="label">Drag of this shape</p>
             <p class="pair"><span>School's guess</span> <b id="design-guess">–</b></p>
             <p class="pair"><span>Tunnel</span> <b id="design-drag">–</b></p>
             <canvas id="settle" width="480" height="120" role="img" aria-label="The drag over the run as the flow settles. The shaded part is averaged into the number."></canvas>
+            <div class="foil">
+              <p class="label">Airfoil shape</p>
+              <label>Thickness <input id="foil-thickness" type="range"> <output id="foil-thickness-value" for="foil-thickness"></output></label>
+              <label>Camber <input id="foil-camber" type="range"> <output id="foil-camber-value" for="foil-camber"></output></label>
+              <label>Camber at <input id="foil-camber-at" type="range"> <output id="foil-camber-at-value" for="foil-camber-at"></output></label>
+            </div>
           </section>
           <section aria-label="History of moves">
             <p class="label">History</p>
@@ -75,53 +114,30 @@
             </div>
             <ol id="history"></ol>
           </section>
-          <section class="start" aria-label="Start from a shape">
-            <p class="label">Start from</p>
-            <div class="tools">
-              <button id="start-teardrop">Teardrop</button>
-              <button id="start-ellipse">Ellipse</button>
-              <button id="start-wedge">Wedge</button>
-              <button id="start-airfoil">Airfoil</button>
-            </div>
-            <div class="foil">
-              <label>Thickness <input id="foil-thickness" type="range"> <output id="foil-thickness-value" for="foil-thickness"></output></label>
-              <label>Camber <input id="foil-camber" type="range"> <output id="foil-camber-value" for="foil-camber"></output></label>
-              <label>Camber at <input id="foil-camber-at" type="range"> <output id="foil-camber-at-value" for="foil-camber-at"></output></label>
-            </div>
-          </section>
         </div>
       </details>
 
       <div class="row">
-        <section>
-          <p class="label" id="who">Bare cargo</p>
-          <div class="num" id="drag">–</div>
-          <p class="sub" id="status">starting the tunnel</p>
-          <p class="sub" id="guess"></p>
-          <div class="tools">
-            <button id="clear">Bare cargo</button>
-            <button id="again">Run again</button>
-            <button id="copy" disabled>Copy outline</button>
-          </div>
-        </section>
+        <aside class="sidebar">
+          <section class="challenge" aria-live="polite">
+            <h2>Can you beat the AI?</h2>
+            <p id="to-beat"></p>
+            <p id="rank-practice"></p>
+            <p id="rank-official"></p>
+            <div class="tools">
+              <button id="official" disabled>Get the official score</button>
+              <button id="share" disabled>Copy a link to this shape</button>
+            </div>
+          </section>
+        </aside>
         <section class="board">
           <table>
             <thead><tr><th>Designer</th><th class="d">Here</th><th class="d">Official</th><th class="d">Best of n</th><th class="d">vs cargo</th><th></th></tr></thead>
             <tbody id="board"></tbody>
           </table>
+          <div class="board-foot" id="board-foot"></div>
         </section>
       </div>
-
-      <section class="challenge" aria-live="polite">
-        <h2>Can you beat the AI?</h2>
-        <p id="to-beat"></p>
-        <p id="rank-practice"></p>
-        <p id="rank-official"></p>
-        <div class="tools">
-          <button id="official" disabled>Get the official score</button>
-          <button id="share" disabled>Copy a link to this shape</button>
-        </div>
-      </section>
 
       <p class="note" id="note"></p>
       <p class="note">This page is the practice judge. For the official score of a shape, copy its outline and paste it at the <a href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk">official desk</a>: the same judge as the board, on a graphics card at Hugging Face, in a few seconds.</p>
