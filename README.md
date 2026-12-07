@@ -374,9 +374,11 @@ the result before it gets a row. The board is shown at
 
        uv run python scripts/check_entry.py results/exam/my-model.jsonl
        uv run python scripts/exam_board.py > results/exam_board.json
+       npm --prefix web ci && npm --prefix web run exam-data   # the page's data, written from the board
 
-3. Open a pull request that adds `results/exam/my-model.jsonl` and the new `results/exam_board.json`, and
-   nothing else (the ordinary checks may also ask for the page's data files, written from the board).
+3. Open a pull request that adds `results/exam/my-model.jsonl`, the new `results/exam_board.json` and
+   the page's data files written from it (`web/src/data/`), and nothing else. The page shows an entry
+   under the name it was entered with.
 
 The workflow `board` then runs every attempt again from the replies alone and asks the desk for every
 score again, with the code of `main`. An entry stands only if both find what the file says: a feedback
