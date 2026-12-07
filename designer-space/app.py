@@ -79,7 +79,7 @@ def design(task: Task, seed: int) -> dict:
     answered = time.perf_counter()
     points = tasks.read_answer(reply)
     runs = judge.practice(task, [None] if points is None else [None, points], device="cuda")
-    return {"reply": reply, "points": points, "bare": runs[0], "design": runs[1] if points else None,
+    return {"reply": reply, "points": points, "bare": runs[0], "design": runs[1] if points is not None else None,
             "card": torch.cuda.get_device_name(), "model_seconds": answered - started,
             "tunnel_seconds": time.perf_counter() - answered}
 
