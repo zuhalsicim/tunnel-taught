@@ -43,6 +43,13 @@ was trained, its results, the head start it had, and code to run it.
   same model scored three of ten and removed nothing. It was taught on the exam's tunnel, so it is no fair
   race with the rest ([entry 20](DECISIONS.md#20-the-school-a-small-language-model-taught-by-the-tunnel-alone)).
   Adapters: [tunnel-taught-lfm3-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer).
+- **The taught designer, live** (`designer-space/`). The small model the project taught to design,
+  LFM3-1.7B with its two adapters, on a free graphics card at Hugging Face:
+  [tunnel-taught-designer-demo](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo).
+  Pick the exam's task, one of the next five the exam would draw, or a random one. The page shows the
+  paper the model reads, its outline drawn over the cargo, and the practice judge's drag of both the
+  bare cargo and the body, in five to ten seconds
+  ([entry 28](DECISIONS.md#28-the-taught-designer-as-a-web-page)).
 - **Two judges** (`src/tunnel_taught/judge.py`). One run depends a little on where the body sits on
   the grid. The practice judge is one quick run. The official judge is the mean over four grid
   positions on a finer grid with curved walls, and it comes with its spread. Where the four differ by

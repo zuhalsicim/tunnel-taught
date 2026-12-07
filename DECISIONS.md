@@ -1626,3 +1626,61 @@ official score (`web/src/challenge.ts`).
 What it does not do: it keeps no record of visitors or their shapes, so there is no board of visitors. It
 knows the first task only, like the desk. And a place on either ladder is one shape against one typical
 attempt of each designer, on one task: the same limit that the note under the table states for the board.
+## 38. The taught designer as a web page
+
+The school (entry 20) taught LFM3-1.7B to design. Until now, seeing it design needed the adapters, a
+graphics card and the scripts in `school/`. `designer-space/` is a Gradio app on Hugging Face Spaces where
+anyone picks a task and asks the model for one outline
+([tunnel-taught-designer-demo](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo)). The
+page shows the paper the model reads, the outline drawn over the cargo, and the practice judge's drag of the
+bare cargo and of the body.
+
+- **ZeroGPU, as for the desk.** A call borrows a card for a few seconds and costs nothing on top of the
+  account's plan. The model's answer and the tunnel run in the same call: the model is the slow half.
+- **Both adapters, in the order they were trained.** GRPO trained its adapter on the model with the
+  supervised adapter already merged in (`school/train_designer.py`). So the page loads the base model at
+  the revision of `school/designer.py`, merges `sft-adapter`, then merges `grpo-adapter`. The adapters are
+  read at a fixed revision of their repository, and on the processor: under ZeroGPU a card seems to be
+  there at start-up, and peft would put the adapter's weights on it outside a call, which fails.
+- **The prompt and the sampling of the exam.** The paper is `exam.paper` as the first message, rendered
+  with the model's chat template without thinking, and sampled at temperature 1 with up to 512 tokens, as
+  in `school/designer.py`. The page shows that paper word for word.
+- **One answer, not an attempt.** In the exam the model has eight practice runs with feedback, and only
+  its best shape goes to the official judge. Its ten recorded attempts took 68 to 102 seconds each on an
+  A10, a large part of a visitor's daily card time; one answer takes seconds. The page says so, and points to the
+  official desk for the score that counts on the exam's task.
+- **The practice judge on the card.** Warp runs inside the ZeroGPU call (entry 17), so the page uses the
+  same judge the model was trained with, 12 cells per cargo diameter at one grid position, and names it as
+  the practice judge. The bare cargo runs in the same batch as the body, so the share of drag removed
+  comes from one run of the tunnel. Warp starts its runtime on first use, not on import (checked: no
+  runtime after `import tunnel_taught.exam`), so the page imports the package at module scope and no CUDA
+  context exists before the call.
+- **The tasks.** The exam's own task, the next five that `scripts/run_exam.py` draws with the exam's seed,
+  and a random one drawn by the same rule. Only the first was ever sat. The model learned on tasks drawn
+  with another seed (entry 20), so the other five are new to it.
+- **One commit, one call at a time.** As for the desk: the package comes from a fixed commit with the
+  numpy and warp of `uv.lock`, transformers and peft at the versions of the training, and two workers never
+  compile the tunnel's kernel at once.
+
+Tried on 7 December 2026 through the page's API, signed in, on the slice of an NVIDIA RTX PRO 6000
+Blackwell that ZeroGPU lent. Seven calls:
+
+| Task | Seed | Bare cargo | With the outline | Drag removed |
+|---|---|---|---|---|
+| 0, the exam's | 0 | 1.5513 | 1.1427 | 26.3 % |
+| 0, the exam's | 5 | 1.5513 | 1.1275 | 27.3 % |
+| 1, Reynolds 50, length at most 3.2 | 4 | 1.6875 | 1.5361 | 9.0 % |
+| 2, length at most 5.9 | 0 | 1.5513 | 1.1284 | 27.3 % |
+| 3, a second cargo | 2 | 1.9499 | 1.6678 | 14.5 % |
+| 4, area at most 1.44 | 3 | 1.5889 | refused: area 1.508 | |
+| random, Reynolds 75, length at most 1.9 | 1 | 1.5889 | refused: length 3.23 | |
+
+The model wrote for 4.3 to 6.1 seconds and the tunnel ran for 0.2 to 1.1 seconds; a call, queue included,
+took 5 to 10 seconds once the Space was awake. On the exam's tunnel the model writes the long slender
+fairing it learned. Away from it the page shows its limits plainly: on task 3 it wrapped the first cargo
+and left the second outside, and it broke an area limit and a length limit that a single answer cannot
+learn from. In the exam the feedback of a refused answer is what lets a designer correct it.
+
+What the page does not do: it gives no official score, it keeps no record of what was asked, and it is
+bound by the daily card time Hugging Face gives each visitor. A visitor who is not signed in runs out
+sooner; the page says so.

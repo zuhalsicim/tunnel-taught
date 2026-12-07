@@ -1,0 +1,8 @@
+# The package at one commit of the public repository, so a drag names the code that gave it.
+tunnel-taught @ git+https://github.com/zuhalsicim/tunnel-taught@052bf9653c540f6bc5bca3d8bc6e94cf7798e8f5
+# The versions in uv.lock at that commit. pip does not read the lock file and would take the newest.
+numpy==2.5.5
+warp-lang==1.20.0
+# The versions the adapters were trained with (school/modal_run.py). torch is the one ZeroGPU provides.
+transformers==5.26.0
+peft==0.22.0
