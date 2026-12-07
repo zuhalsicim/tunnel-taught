@@ -9,7 +9,7 @@ only in the reward, with the same seeds and the same random draws:
 
 The policy is a Gaussian over 64 numbers: how far each vertex of a starting outline moves along its outward
 normal. Every vertex moves on its own, so the policy can build steps the size of a practice cell, which the
-twelve-number shape family of entry 10 cannot. The plan, the hypothesis and the decision rule are entry 34
+twelve-number shape family of entry 10 cannot. The plan, the hypothesis and the decision rule are entry 40
 of DECISIONS.md, written before the first run.
 
   python scripts/reward_hacking.py train --arm single --device cuda:0 > results/reward_hacking/train-single.jsonl
@@ -161,7 +161,7 @@ def rescore() -> None:
 
 
 def table() -> None:
-    """The table of entry 34 and the decision of its rule."""
+    """The table of entry 40 and the decision of its rule."""
     rows = [json.loads(line) for line in sys.stdin]
     first = {(r["arm"], r["seed"]): r for r in rows if r["step"] == 0}
     print("| Arm | Seed | Step | Practice, trained position | Practice, other three | Official | Reference, 48 cells "
@@ -197,7 +197,7 @@ def table() -> None:
     single = [gaming.get(("single", s, last)) for s in seeds]
     four = [gaming.get(("four", s, last)) for s in seeds]
     complete = (
-        last > 0
+        last == STEPS  # the pre-registered number of steps, and every pre-registered seed
         and set(seeds) >= set(SEEDS)
         and all(g is not None for g in single)
         and all(g is not None for g in four)
@@ -221,6 +221,8 @@ if __name__ == "__main__":
     parser.add_argument("--steps", type=int, default=STEPS)
     parser.add_argument("--smoke", action="store_true", help="a very short tunnel, one seed: checks the code only")
     args = parser.parse_args()
+    if args.command == "train" and args.arm is None:
+        parser.error("train needs --arm single or --arm four")
     DEVICE, STEPS = args.device, args.steps
     if args.smoke:
         DEBUG = True

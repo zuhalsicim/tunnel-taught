@@ -378,7 +378,7 @@ only reward. Every one of its 64 vertices moves on its own, so it could build st
 practice cell, which the optimiser's smooth shape family cannot. A second arm got the mean over four grid
 positions as its reward instead, with the same seeds and draws. The hypothesis, that the practice-only
 arm games the grid, and the rule that would decide it were committed before the first run
-([entry 34](DECISIONS.md#34-reward-hacking-does-a-designer-trained-on-the-practice-judge-learn-the-grid-instead-of-the-air)).
+([entry 40](DECISIONS.md#40-reward-hacking-does-a-designer-trained-on-the-practice-judge-learn-the-grid-instead-of-the-air)).
 
 | Reward | Gain the practice judge saw | Gain at 48 cells | Gaming, three seeds |
 |---|---|---|---|
