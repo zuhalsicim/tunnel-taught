@@ -204,6 +204,8 @@ def main() -> None:
                         help="answers per forward pass; lower on a small card, the step stays the same size")
     parser.add_argument("--checkpointing", action="store_true",
                         help="recompute activations in the backward pass: less memory, slower steps")
+    parser.add_argument("--generation-batch", type=int, default=None,
+                        help="answers generated at once in GRPO, whole groups; all of a step by default")
     parser.add_argument("--epochs", type=float, default=2.0)
     parser.add_argument("--sft-steps", type=int, default=-1, help="stop the supervised stage early (a probe)")
     parser.add_argument("--steps", type=int, default=200, help="GRPO steps")
@@ -276,7 +278,7 @@ def main() -> None:
         train_dataset=papers(tokenizer, drawn, tried, learn, rng),
         args=GRPOConfig(output_dir=str(args.out / "grpo"), max_steps=args.steps, learning_rate=2e-5,
                         per_device_train_batch_size=batch, gradient_accumulation_steps=accumulation,
-                        num_generations=SAMPLES,
+                        num_generations=SAMPLES, generation_batch_size=args.generation_batch,
                         max_completion_length=512, temperature=SAMPLING["temperature"], top_p=SAMPLING["top_p"],
                         top_k=SAMPLING["top_k"], repetition_penalty=SAMPLING["repetition_penalty"],
                         mask_truncated_completions=True, logging_steps=1, gradient_checkpointing=args.checkpointing,

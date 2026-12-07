@@ -23,11 +23,14 @@ OUT = Path("/kaggle/working")
 # The newest versions on 7 December 2026, as in entry 20. torch is the one Kaggle brings; the first line names it.
 PACKAGES = ["trl==1.19.0", "transformers==5.26.0", "peft==0.22.0", "trackio==0.46.0", "datasets", "accelerate",
             "warp-lang==1.20.0", "cma"]
-# The model, its row on the board, the answers per forward pass that fit a T4's 15 GB, whether activations are
-# recomputed to fit, and the stages that sit. Qwen3.5-4B ran out of memory in GRPO with 2 answers and no recomputing:
-# its 248,320-word vocabulary makes the logits of two answers alone about 3 GB.
-STUDENTS = {"lfm3": ("LiquidAI/LFM3-1.7B", "lfm3-1.7b", 8, False, "sft,grpo"),
-            "qwen": ("Qwen/Qwen3.5-4B", "qwen3.5-4b", 1, True, "base,sft,grpo")}
+# The model, its row on the board, the stages that sit, and what it takes to fit a T4's 15 GB. LFM3-1.7B trains as
+# in entry 20, 8 answers per pass. Qwen3.5-4B ran out of memory in GRPO twice on the test runs: with 2 answers per
+# pass its 248,320-word vocabulary makes the logits of two answers alone about 3 GB, so it takes one answer per pass
+# and recomputes activations; and generating all 64 answers of a step at once needs 2.2 GB more than is left, so it
+# generates 16 at a time (two prompts, whole groups). Every step still holds 64 answers.
+STUDENTS = {"lfm3": ("LiquidAI/LFM3-1.7B", "lfm3-1.7b", "sft,grpo", ["--batch", "8"]),
+            "qwen": ("Qwen/Qwen3.5-4B", "qwen3.5-4b", "base,sft,grpo",
+                     ["--batch", "1", "--checkpointing", "--generation-batch", "16"])}
 
 parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 parser.add_argument("students", nargs="+", choices=STUDENTS)
@@ -46,7 +49,7 @@ print(json.dumps({"students": args.students, "commit": commit.strip(), "torch": 
 subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv"], check=False)
 jobs = []
 for number, (student, hours) in enumerate(zip(args.students, args.hours, strict=True)):
-    model, name, batch, checkpointing, sit = STUDENTS[student]
+    model, name, sit, fit = STUDENTS[student]
     # Each student sees only its own card, as cuda:0: a trainer that sees two cards in one process wraps the
     # model in DataParallel, and SFTTrainer refuses that.
     card = "cuda:0"
@@ -54,9 +57,9 @@ for number, (student, hours) in enumerate(zip(args.students, args.hours, strict=
     jobs.append((student, log, subprocess.Popen(
         [sys.executable, "school/run_all.py", "--out", str(OUT / student), "--tar", str(OUT / f"{student}.tar"),
          "--where", "Kaggle (NVIDIA T4)", "--model", model, "--name", name, "--suffix=-fair",
-         "--data", "results/school/fair", "--no-lone-cargo", "--dtype", "float16", "--batch", str(batch),
+         "--data", "results/school/fair", "--no-lone-cargo", "--dtype", "float16", *fit,
          "--lm", card, "--tunnel", card, "--sit", sit, "--sit-on", card, "--no-guesser",
-         "--steps", str(args.steps), "--hours", str(hours), *(["--checkpointing"] if checkpointing else []), *more],
+         "--steps", str(args.steps), "--hours", str(hours), *more],
         cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
         env={**os.environ, "CUDA_VISIBLE_DEVICES": str(number), "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
              "TOKENIZERS_PARALLELISM": "false",
