@@ -106,7 +106,19 @@ def no_bare_cargo(line):
     del line["bare_drag"]
 
 
+def not_a_number(line):
+    # JSON as Python reads it can carry NaN, and NaN is no further from any number than the tolerance.
+    line["drag"] = math.nan
+
+
+def extra_field(line):
+    # A field this machine does not write, with a value that reads like a missing one.
+    line["turns"][0]["extra"] = None
+
+
 @pytest.mark.parametrize(("tamper", "complaint"), [
+    (not_a_number, "the file has drag nan"),
+    (extra_field, "answer 1: the file has extra"),
     (lower_drag, "the file has drag"),
     (lower_practice_drag, "the file has practice_drag"),
     (lower_told_drag, "was told"),
@@ -168,22 +180,23 @@ def test_a_name_must_be_fit_for_the_board(honest, name):
 
 
 def test_a_pull_request_that_adds_one_entry_and_the_board_is_an_entry():
-    diff = "A\tresults/exam/my-model.jsonl\nM\tresults/exam_board.json\nM\tweb/src/data/exam.json\n"
-    assert entry.changes(diff) == "results/exam/my-model.jsonl"
+    files = "added\tresults/exam/my-model.jsonl\nmodified\tresults/exam_board.json\nmodified\tweb/src/data/exam.json\n"
+    assert entry.changes(files) == "results/exam/my-model.jsonl"
 
 
-@pytest.mark.parametrize(("diff", "complaint"), [
-    ("A\tresults/exam/my-model.jsonl\nM\tscripts/check_entry.py\n", "scripts/check_entry.py"),
-    ("A\tresults/exam/my-model.jsonl\nM\t.github/workflows/board.yml\n", "board.yml"),
-    ("M\tresults/exam/claude-fable.jsonl\n", "claude-fable"),
-    ("D\tresults/exam/claude-fable.jsonl\nA\tresults/exam/my-model.jsonl\n", "claude-fable"),
-    ("A\tresults/exam/My Model.jsonl\n", "My Model"),
-    ("A\tresults/exam/a.jsonl\nA\tresults/exam/b.jsonl\n", "adds 2"),
-    ("M\tresults/exam_board.json\n", "adds 0"),
+@pytest.mark.parametrize(("files", "complaint"), [
+    ("added\tresults/exam/my-model.jsonl\nmodified\tscripts/check_entry.py\n", "scripts/check_entry.py"),
+    ("added\tresults/exam/my-model.jsonl\nmodified\t.github/workflows/board.yml\n", "board.yml"),
+    ("modified\tresults/exam/claude-fable.jsonl\n", "claude-fable"),
+    ("removed\tresults/exam/claude-fable.jsonl\nadded\tresults/exam/my-model.jsonl\n", "claude-fable"),
+    ("renamed\tresults/exam/my-model.jsonl\n", "renamed"),
+    ("added\tresults/exam/My Model.jsonl\n", "My Model"),
+    ("added\tresults/exam/a.jsonl\nadded\tresults/exam/b.jsonl\n", "adds 2"),
+    ("modified\tresults/exam_board.json\n", "adds 0"),
 ])
-def test_a_pull_request_that_changes_anything_else_is_no_entry(diff, complaint):
+def test_a_pull_request_that_changes_anything_else_is_no_entry(files, complaint):
     with pytest.raises(entry.Rejected, match=complaint):
-        entry.changes(diff)
+        entry.changes(files)
 
 
 def test_the_desk_is_read_from_its_event_stream(monkeypatch):

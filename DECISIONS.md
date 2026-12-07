@@ -1527,10 +1527,11 @@ tests in `tests/test_entry.py` tamper with an honest entry in these ways and exp
 **Why the check runs the code of `main` and not the pull request's.** A workflow on `pull_request` runs
 the workflow and the code of the pull request, so an entry could bring a checker that accepts it. The
 board check runs on `pull_request_target`, which takes both from `main`. It never runs anything from
-the pull request: it first refuses a pull request that changes anything besides one new file under
-`results/exam/` and the files written from the board, and then takes those files in as data, read by
-`json.loads`. Its token can only read. The ordinary checks of `ci.yml` still run on the pull request as
-on any other.
+the pull request and never checks out its branch: it reads the list of the pull request's files through
+GitHub's API, refuses a pull request that changes anything besides one new file under `results/exam/`
+and the files written from the board, and only then downloads the entry and the board as text, which
+`json.loads` reads. Its token can only read. The ordinary checks of `ci.yml` still run on the pull
+request as on any other.
 
 **What it costs: nothing.** Replaying an attempt is eight practice runs on a processor, a minute or two
 each on a runner; the attempts of a file are replayed side by side, one per core. A public repository's

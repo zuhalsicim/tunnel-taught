@@ -123,7 +123,9 @@ for (const row of board.board) {
   if (!row.scored) continue;
   // An entry of the open board (DECISIONS.md, entry 34) is shown under the name it was entered with: its
   // entrant cannot add one here, because an entry changes no code. The owner's own rows still need a name.
-  const name = NAMES[row.designer] ?? (row.by && row.by !== OWNER ? row.designer : null);
+  // Object.hasOwn: a designer called "constructor" must not find the name of Object's own.
+  const name = Object.hasOwn(NAMES, row.designer) ? NAMES[row.designer]
+    : (row.by && row.by !== OWNER ? row.designer : null);
   if (!name) throw new Error("no name on the page for " + row.designer);
   // The board's median is over the attempts with a score, and so is the middle one here: an attempt without a
   // score has no outline that the page could put into its tunnel.

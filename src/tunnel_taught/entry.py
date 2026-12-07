@@ -5,6 +5,7 @@ An entry is one file of attempts, as `scripts/run_exam.py` writes them with `--p
 outlines are scored again at the official desk. The entry stands only if both find what the file says.
 The rules are entry 34 of DECISIONS.md."""
 import json
+import math
 import re
 import urllib.request
 from datetime import date
@@ -81,17 +82,17 @@ def desk(token: str | None = None, url: str = DESK, timeout: float = 900.0) -> e
     return measure
 
 
-def changes(diff: str) -> str:
-    """The entry file of a pull request, from `git diff --name-status --no-renames` against `main`.
-    A pull request that adds anything but one entry file, or changes anything but that and the files
-    written from the board, is turned away."""
+def changes(files: str) -> str:
+    """The entry file of a pull request, from the list of its files that GitHub gives: one line per file,
+    its status and its path, apart by a tab. A pull request that adds anything but one entry file, or
+    changes anything but that and the files written from the board, is turned away."""
     entries = []
-    for line in diff.splitlines():
+    for line in files.splitlines():
         status, _, path = line.partition("\t")
-        if status == "A" and path.startswith("results/exam/") and path.endswith(".jsonl") \
+        if status == "added" and path.startswith("results/exam/") and path.endswith(".jsonl") \
                 and NAME.fullmatch(path.removeprefix("results/exam/").removesuffix(".jsonl")):
             entries.append(path)
-        elif status in ("A", "M") and path in WRITTEN_FROM_THE_BOARD:
+        elif status in ("added", "modified") and path in WRITTEN_FROM_THE_BOARD:
             continue
         else:
             raise Rejected(f"an entry adds one file under results/exam/ and writes the board again; "
@@ -164,7 +165,8 @@ def confirm(task: Task, line: dict, device: str = "cpu", budget: int = exam.BUDG
     for number, (here, there) in enumerate(zip(again["turns"], line["turns"], strict=True), 1):
         if here != there:
             # The feedback agreed; then a number behind it differs, such as a drag past the fourth decimal.
-            field = next(key for key in sorted(set(here) | set(there)) if here.get(key) != there.get(key))
+            field = next(key for key in sorted(set(here) | set(there))
+                         if (key in here) != (key in there) or here.get(key) != there.get(key))
             raise Rejected(f"{label}, answer {number}: the file has {field} {there.get(field)!r}, "
                            f"and this machine finds {here.get(field)!r}")
     for key in ("runs", "answers"):
@@ -183,7 +185,8 @@ def compare(line: dict, scored: dict) -> None:
         claimed, measured = line.get(key), scored.get(key)
         if (claimed is None) != (measured is None):
             raise Rejected(f"{label}: the file has {key} {claimed!r}, and the official judge {measured!r}")
-        if measured is not None and (type(claimed) not in (int, float) or abs(claimed - measured) > TOLERANCE):
+        if measured is not None and (type(claimed) not in (int, float) or not math.isfinite(claimed)
+                                     or abs(claimed - measured) > TOLERANCE):
             raise Rejected(f"{label}: the file has {key} {claimed!r}, and the official judge {measured:.6f}")
 
 

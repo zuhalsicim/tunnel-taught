@@ -1,7 +1,8 @@
 """Check an entry for the open board as the board's workflow does (DECISIONS.md, entry 34).
 
   python scripts/check_entry.py results/exam/my-model.jsonl
-  git diff --name-status --no-renames origin/main...HEAD | python scripts/check_entry.py --changes
+  gh api --paginate repos/OWNER/REPO/pulls/NUMBER/files --jq '.[] | [.status, .filename] | @tsv' |
+      python scripts/check_entry.py --changes
 
 Every attempt of the file is run again here from its replies alone, on a processor, and its best outline is
 scored again at the official desk. The entry stands only if both find what the file says. A token in
@@ -32,7 +33,9 @@ def read(path: Path) -> list:
     if path.stat().st_size > LARGEST_FILE:
         raise entry.Rejected(f"{path.name} is larger than {LARGEST_FILE:,} bytes")
     try:
-        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        # Every line is an attempt, as the board reads the file: a blank line is no attempt, and the board
+        # would fail on it.
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     except (UnicodeDecodeError, ValueError, RecursionError) as error:
         raise entry.Rejected(f"{path.name} is not one JSON object per line: {error}") from None
 
@@ -78,7 +81,8 @@ def main(path: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("entry", type=Path, nargs="?", help="the entry file, results/exam/<name>.jsonl")
-    parser.add_argument("--changes", action="store_true", help="read `git diff --name-status` from standard input")
+    parser.add_argument("--changes", action="store_true",
+                        help="read the files of a pull request, a status and a path per line, from standard input")
     args = parser.parse_args()
     try:
         if args.changes:

@@ -19,24 +19,31 @@ jobs:
   entry:
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash  # with pipefail, so a failing step before a pipe fails the step
     steps:
+      # main, the branch the pull request goes into. The pull request's own branch is never checked out.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0  # the diff against main needs the point where the pull request branched off
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --locked
+      # The list of the pull request's files and the two files an entry brings, read through GitHub's API
+      # as text. The list is judged before any file is taken in.
       - name: Take in the entry as data
         id: take
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
-          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          git fetch --no-tags origin "+refs/pull/$NUMBER/head:entry"
-          git diff --name-status --no-renames "$BASE"...entry > changes.txt
-          file=$(uv run python scripts/check_entry.py --changes < changes.txt)
-          git show "entry:$file" > "$file"
-          git show entry:results/exam_board.json > results/exam_board.json
+          gh api --paginate "repos/$REPO/pulls/$NUMBER/files" --jq '.[] | [.status, .filename] | @tsv' > files.txt
+          file=$(uv run python scripts/check_entry.py --changes < files.txt)
+          for path in "$file" results/exam_board.json; do
+            gh api -H "Accept: application/vnd.github.raw+json" "repos/$REPO/contents/$path?ref=$HEAD" > "$path"
+          done
           echo "file=$file" >> "$GITHUB_OUTPUT"
       - name: Run every attempt again and score it again at the official desk
         env:
