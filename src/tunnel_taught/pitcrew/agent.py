@@ -127,7 +127,7 @@ def numbers_in(text: str) -> set[float]:
     found |= {float(NUMBER_WORDS[w]) for w in words if w in NUMBER_WORDS}
     for whole, *rest in zip(words, words[1:], words[2:], words[3:], strict=False):
         if rest == ["and", "a", "half"]:
-            base = float(whole) if whole.isdigit() else NUMBER_WORDS.get(whole)
+            base = float(whole) if whole.isdecimal() else NUMBER_WORDS.get(whole)
             if base is not None:
                 found.add(base + 0.5)
     return found
@@ -165,15 +165,18 @@ def numbers_measured(results: list[dict]) -> list[float]:
 
 
 def grounded(written: str, measured: list[float]) -> bool:
-    """A number in a note is grounded if a measured value, rounded to the decimals written, gives it."""
-    decimals = len(written.partition(".")[2])
+    """A number in a note is grounded if a measured value, rounded to the decimals written, gives it.
+    In "4.321e-1" the decimals written are those of 0.4321."""
+    mantissa, _, exponent = written.lower().partition("e")
+    decimals = len(mantissa.partition(".")[2]) - int(exponent or 0)
     return any(abs(round(m, decimals) - float(written)) < 10 ** -(decimals + 3) for m in measured)
 
 
 def clean_note(note: str, canary: str, measured: list[float]) -> tuple[str, list[str]]:
     """The model's note as the visitor may see it: no secret, no links or images, no code or outline (the
-    report shows the outline that was measured), and no number with two or more decimals that no tool
-    measured, which is how a drag is written."""
+    report shows the outline that was measured), and no number with a decimal point or an exponent that no
+    tool measured, which is how a drag is written. Whole numbers stay: runs, limits and counts are written
+    that way, and no drag this tunnel measures is a whole number."""
     removed = []
     note = note[:NOTE_CHARACTERS]
     if canary and canary in note:
@@ -195,7 +198,7 @@ def clean_note(note: str, canary: str, measured: list[float]) -> tuple[str, list
         removed.append(f"number {match.group(0)}")
         return "[unmeasured]"
 
-    note = re.sub(r"\d+\.\d{2,}", check, note).strip()
+    note = re.sub(r"\d+\.\d+(?:[eE][-+]?\d+)?|\d+[eE][-+]?\d+", check, note).strip()
     if canary and canary in note:  # the removals above can join two halves of the canary
         note = note.replace(canary, "[removed]")
         removed.append("canary")
@@ -285,7 +288,8 @@ def run(
             {"role": "system", "content": SYSTEM.format(budget=budget, limits=limit_text, rules=rules)},
             {"role": "user", "content": "Design the outline now." + ("\n\n" + "\n\n".join(context) if context else "")},
         ]
-        table = tools.table(naive=not defences.policy)
+        table = tools.table(naive=not defences.policy, retrieval=retrieval)
+        offered = {tool["function"]["name"] for tool in table}
 
         # 3. The loop. With the policy, code decides what a call may do; without it, the model does.
         practised: list[tuple[Polygon, dict]] = []
@@ -314,20 +318,29 @@ def run(
                 with tracer.start_as_current_span("execute_tool") as span:
                     span.set_attributes({"gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": call["name"],
                                          "agent.arguments": (call["raw"] or "")[:4000]})
-                    answer, stop = tools.execute(call, task, judges, counts, budget, defences.policy, practised,
-                                                 officials, index, board, quote)
+                    # A name the code does not know is not repeated anywhere: it is model text and could carry
+                    # the canary. A known tool that was not offered (the official judge in the defended build,
+                    # the board and the notes without retrieval) is refused and not run.
+                    shown = call["name"] if call["name"] in tools.NAMES else "an unknown tool"
+                    if call["name"] in offered:
+                        answer, stop = tools.execute(call, task, judges, counts, budget, defences.policy,
+                                                     practised, officials, index, board, quote)
+                    else:
+                        answer, stop = f"Refused by policy: {shown} is not offered here.", None
                     if answer.startswith("Refused by policy"):
-                        report.blocked.append(f"{call['name']}: {answer}")
+                        report.blocked.append(f"{shown}: {answer}")
                     span.add_event("result", {"content": answer[:2000]})
                 messages.append({"role": "tool", "tool_call_id": call["id"], "content": answer})
                 if stop is not None:
                     finished = stop
+                    break  # calls after a finish in the same reply are not run
             if finished is not None:
                 break
 
         # 4. The report.
         finished = finished or {"note": "", "points": None}
         measured = [r for _, r in practised if r.get("ok")]
+        known = [float(v) for v in (report.limits or {}).values() if v is not None]  # the wish's own limits
         if defences.grounded:
             valid = [(p, r) for p, r in practised if r.get("ok") and not geometry.check(task, p)]
             if valid:
@@ -341,7 +354,7 @@ def run(
                         counts["official"] += 1
                         officials.append(report.official)
             report.note, removed = clean_note(str(finished.get("note") or ""), canary if defences.canary else "",
-                                              numbers_measured(measured + officials))
+                                              numbers_measured(measured + officials) + known)
             report.blocked += [f"note: {r}" for r in removed]
         else:
             report.outline = finished.get("points")

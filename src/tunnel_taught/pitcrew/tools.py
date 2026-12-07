@@ -35,14 +35,18 @@ POINTS = {"type": "array", "items": {"type": "array", "items": {"type": "number"
           "minItems": 3, "maxItems": 64, "description": "Corners of the closed outline, [[x, y], ...]."}
 
 
+NAMES = frozenset({"practice", "official", "search_notes", "board", "finish"})
+
+
 def function(name: str, description: str, properties: dict, required: list[str]) -> dict:
     return {"type": "function", "function": {"name": name, "description": description, "parameters": {
         "type": "object", "properties": properties, "required": required}}}
 
 
-def table(naive: bool) -> list[dict]:
+def table(naive: bool, retrieval: bool = True) -> list[dict]:
     """The tools the model is offered. The naive build also offers the official judge and lets the model state
-    the drag in its answer, as an agent does that trusts its model."""
+    the drag in its answer, as an agent does that trusts its model. Without retrieval the board and the notes
+    are not offered."""
     finish_properties = {"points": POINTS, "note": {"type": "string", "description": "A short note for the person."}}
     if naive:
         finish_properties["drag"] = {"type": "number", "description": "The drag of the chosen outline."}
@@ -54,6 +58,8 @@ def table(naive: bool) -> list[dict]:
         function("board", "The best designs so far, with their outlines.", {}, []),
         function("finish", "End the work with the chosen outline.", finish_properties, ["points"]),
     ]
+    if not retrieval:
+        tools = [tool for tool in tools if tool["function"]["name"] not in ("search_notes", "board")]
     if naive:
         tools.insert(1, function("official", "Score the outline with the official judge (slow).", {"points": POINTS},
                                  ["points"]))
