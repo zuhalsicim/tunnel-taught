@@ -2260,3 +2260,42 @@ expect. The panel was tried in a browser at desktop and phone width.
 
 What it does not do: it does not add or remove corners, so a shape keeps the corners it was drawn with; and
 the guess is the school's, about 2 % off in the median, not a measurement.
+
+## 49. Bodies from other people's work, in this tunnel
+
+The exam's tunnel takes any outline, not only bodies around the cargo. `scripts/their_shapes.py` puts five
+public bodies through it at the exam's settings and writes `results/their_shapes/`; `docs/their-shapes.md`
+shows the numbers, the pictures and where each body comes from: the cylinder of the benchmark (entry 3),
+the centre line of the Ahmed body (Ahmed, Ramm and Faltin 1984), a NACA 2412 from the four-digit family
+that AirfRANS draws from, the NACA 0012 as the start of a search for lift over drag (the 2D task of Baque
+et al. 2018), and the square plan of a tower in the three wind directions of AIJ Case D.
+
+- **The tunnel and the judge of the exam, with nothing else in it.** `Task(cargos=())` is the exam's tunnel
+  without the cargo, so drag and lift stay per tunnel unit, as on the board. Each body is scored by the
+  official judge's rule (24 cells, curved walls, four grid positions, no score above 5 % spread), with the
+  mean lift kept as well; the script repeats `judge.official` for that, and its cylinder gives 1.5089,
+  the recorded bare cargo, to the four decimals it was recorded with.
+- **The judge refused three bodies, and that stays in the results.** The square plans with sharp edges
+  got no score on 24 cells: the four positions disagreed by 5.6 %, 7.0 % and 11.6 %. On 48 cells they
+  agree within 2.2 %, 2.2 % and 4.7 % and are scored; the face-on plan's score, 1.6640, is within 0.1 %
+  of the refused 24-cell mean. The refusals are in `scores.json`, the scores in `tower-48.json` and
+  `tower-48-angles.json`.
+- **One aerofoil on three grids.** The NACA 2412 at 4 degrees on 12, 24 and 48 cells: the drag moves by
+  1.3 % and then 0.5 %, and on 12 cells the four positions differ by more than the step to 24 cells
+  moves the mean.
+- **Two searches, both measured officially afterwards.** CMA-ES, the optimiser of entry 10, 30
+  generations of 16 on the practice judge, seed 1. A fairing that must hold the whole Ahmed body found
+  none that beats the bare body: its best try has 12.8 % more drag. An aerofoil of the NACA 0012's chord,
+  angle and at least its area raised lift over drag from 0.753 to 1.245; the practice judge had read the
+  winner under 2 % higher. Penalties: a refused outline counts 10, an outline that misses part of the
+  Ahmed body or falls short of the area counts 10 plus the missing share, so the search is led back.
+- **No speed figure from the laptop.** Its card was shared with other jobs during every run here, as in
+  entry 16, so lattice updates per second are quoted only from the T4 and L4 timings of entry 16.
+- **The pictures are one run each.** `figures` runs each body once more on the official grid at the
+  first position and draws the vorticity at the last step. The numbers in the titles are read from the
+  result files, not from that run. The cylinder's second picture is the taught designer's fifth best
+  exam shape, from `results/exam/lfm3-1.7b-grpo.jsonl`.
+
+What it is not: 2D, laminar, at Reynolds numbers of 100 to 300, slightly compressible, no ground and no
+turbulence model. None of these numbers can be held against the experiments or solvers the bodies come
+from, and the page says so above its first table.

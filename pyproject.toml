@@ -19,8 +19,8 @@ api = [
     "uvicorn>=0.55.0",
 ]
 dev = ["hypothesis>=6.170.29", "pytest>=9.2.0", "ruff>=0.17.6"]
-# The search in scripts/winners_curse.py.
-study = ["cma>=4.6.0"]
+# The searches in scripts/winners_curse.py and scripts/their_shapes.py, and the pictures of the latter.
+study = ["cma>=4.6.0", "matplotlib>=3.11.2"]
 
 [tool.uv]
 # A plain `uv sync` installs what the whole test suite imports: the agent, the MCP server and the API.
