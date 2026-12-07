@@ -98,22 +98,37 @@ def practise(
     return {"runs": runs, "answers": len(turns), "turns": [asdict(turn) for turn in turns]}
 
 
+# The official judge for one outline, None for the bare cargo: `judge.official` here, or the official desk.
+Measure = Callable[[Polygon | None], dict]
+
+
 def score(
-    task: Task, practised: dict, device: str | None = None, official_cells: int = judge.OFFICIAL_CELLS
+    task: Task,
+    practised: dict,
+    device: str | None = None,
+    official_cells: int = judge.OFFICIAL_CELLS,
+    measure: Measure | None = None,
 ) -> dict:
-    """The second half: the best practice run of `practise` is scored by the official judge."""
+    """The second half: the best practice run of `practise` is scored by the official judge.
+
+    `measure` puts the official judge somewhere else, such as the official desk (`entry.desk`). Without it
+    the judge runs here, on `device` with `official_cells`."""
     counted = [turn for turn in practised["turns"] if turn["result"] and turn["result"]["ok"]]
     if not counted:
         return {"ok": False, "error": "no valid outline", "judge": judge.VERSION, **practised}
     best = min(counted, key=lambda turn: turn["result"]["drag"])
-    official = judge.official(task, [best["points"]], device, official_cells)[0]
+    if measure is None:
+        official = judge.official(task, [best["points"]], device, official_cells)[0]
+    else:
+        official = measure(best["points"])
     kept = {"points": best["points"], "practice_drag": best["result"]["drag"]}
     if not official["ok"]:
         # The finer tunnel can lose a flow that the practice run got through, and its grid positions can
         # disagree about a body. Then the attempt has no score, and its line keeps what the judge said.
         return {**official, **kept, "judge": judge.VERSION, **practised}
     return {"ok": True, **kept, "drag": official["drag"], "spread": official["spread"],
-            "bare_drag": bare_cargo(task, device, official_cells), "judge": judge.VERSION, **practised}
+            "bare_drag": bare_cargo(task, device, official_cells) if measure is None else measure(None)["drag"],
+            "judge": judge.VERSION, **practised}
 
 
 def sit(

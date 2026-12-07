@@ -5,10 +5,17 @@
   python scripts/run_exam.py gemini-3.8-flash --first 5 --attempts 5 >> results/exam/gemini-3.8-flash.jsonl
   python scripts/run_exam.py my-name --desk desk/my-name --attempts 1 > results/exam/my-name.jsonl
   python scripts/run_exam.py my-name --desk desk/my-name --practice-device cpu >> results/exam/my-name.jsonl
+  python scripts/run_exam.py my-model --chat https://my.host/v1/chat/completions my-model-id
+      --practice-device cpu --official-desk --by my-github-name > results/exam/my-model.jsonl   (one line)
 
 Hosted models are reached over their OpenAI-style chat endpoints. Their keys are read from the environment
 and never written anywhere. With --desk the designer is a person or an agent: each question appears as a file
 in a folder per task and attempt, the answer is saved next to it, and result.txt tells the outcome.
+With --chat the designer is any model behind an OpenAI-style chat endpoint; its key is read from CHAT_API_KEY.
+
+An entry for the open board (DECISIONS.md, entry 34) runs its practice on a processor, takes its official
+scores from the official desk instead of a graphics card of its own, and names who entered it with --by.
+scripts/check_entry.py then checks the file as the board's workflow will.
 """
 import argparse
 import json
@@ -16,13 +23,14 @@ import os
 import sys
 import time
 from dataclasses import asdict
+from datetime import date
 from pathlib import Path
 
 import numpy as np
 import warp as wp
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from tunnel_taught import designers, exam, judge, tasks  # noqa: E402
+from tunnel_taught import designers, entry, exam, judge, tasks  # noqa: E402
 from tunnel_taught.tasks import Task  # noqa: E402
 
 wp.config.log_level = wp.LOG_WARNING
@@ -58,10 +66,13 @@ def exam_tasks(count: int) -> list[Task]:
     return [Task()] + [tasks.sample(rng) for _ in range(count - 1)]
 
 
-def designer(name: str, attempt: int, desk: Path | None) -> exam.Designer:
-    """The designer for one attempt. `desk` is the folder of that attempt, for a designer who answers through files."""
+def designer(name: str, attempt: int, desk: Path | None, chat: list[str] | None = None) -> exam.Designer:
+    """The designer for one attempt. `desk` is the folder of that attempt, for a designer who answers through
+    files; `chat` the address and model name of an endpoint that is not among the hosted ones."""
     if desk:
         return designers.desk(desk)
+    if chat:
+        return designers.chat_model(chat[0], chat[1], os.environ.get("CHAT_API_KEY", ""))
     if name == "random-search":
         return designers.random_search(seed=attempt)
     (url, key, length), model = HOSTED[name]
@@ -83,31 +94,46 @@ def narrated(designer: exam.Designer, label: str) -> exam.Designer:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("designer", help=f"random-search, {', '.join(HOSTED)}, or any name together with --desk")
+    parser.add_argument("designer", help=f"random-search, {', '.join(HOSTED)}, "
+                        "or any name together with --desk or --chat")
     parser.add_argument("--attempts", type=int, default=3)
     parser.add_argument("--first", type=int, default=0, help="number of the first attempt, to add attempts to a file")
     parser.add_argument("--tasks", type=int, default=1)
     parser.add_argument("--desk", type=Path, help="folder through which a person or an agent answers")
     parser.add_argument("--practice-device", help="device of the practice runs, such as cpu while the graphics card "
                         "is shared; the official judge stays on the default device, as on every route")
+    parser.add_argument("--chat", nargs=2, metavar=("URL", "MODEL"),
+                        help="a model behind an OpenAI-style chat endpoint; its key is read from CHAT_API_KEY")
+    parser.add_argument("--official-desk", action="store_true",
+                        help="official scores from the official desk on Hugging Face, not from a card here; "
+                        "a token in HF_TOKEN gives more card time than the allowance for visitors")
+    parser.add_argument("--by", help="GitHub name of whoever enters the designer on the open board")
     args = parser.parse_args()
-    if not args.desk and args.designer not in ("random-search", *HOSTED):
+    if args.desk and args.chat:
+        parser.error("a designer answers at a desk or at an endpoint, not both")
+    if not (args.desk or args.chat) and args.designer not in ("random-search", *HOSTED):
         parser.error(f"no designer called {args.designer}")
+    measure = entry.desk(os.environ.get("HF_TOKEN")) if args.official_desk else None
+    entered = {"entry": {"by": args.by, "date": date.today().isoformat()}} if args.by else {}
     for number, task in enumerate(exam_tasks(args.tasks)):
+        if args.official_desk and number:
+            parser.error("the official desk scores the first task only")
         # Before anybody sits: a task whose bare cargo the official judge gives no drag ends the run here,
         # and not after a designer has used its runs or a desk has been laid out. `score` reads the same number.
-        exam.bare_cargo(task, None, judge.OFFICIAL_CELLS)
+        if measure is None:
+            exam.bare_cargo(task, None, judge.OFFICIAL_CELLS)
         for attempt in range(args.first, args.first + args.attempts):
             label = f"{args.designer}, task {number}, attempt {attempt}"
             # A task of its own folder: the answers to one task must never be read as answers to the next.
             desk = args.desk / f"task-{number}" / f"attempt-{attempt}" if args.desk else None
             # Made outside the try: a desk in use or a missing key ends the run and is no lost attempt.
-            sitter = narrated(designer(args.designer, attempt, desk), label)
+            sitter = narrated(designer(args.designer, attempt, desk, args.chat), label)
             start = time.perf_counter()
             turns: list[exam.Turn] = []
             try:
                 # `exam.sit` in two halves, so that each half can run on its own device.
-                result = exam.score(task, exam.practise(task, sitter, device=args.practice_device, turns=turns))
+                practised = exam.practise(task, sitter, device=args.practice_device, turns=turns)
+                result = exam.score(task, practised, measure=measure)
             except (OSError, KeyError, ValueError) as error:  # the endpoint failed or answered in another shape
                 # No "turns" in this line, so the board counts the attempt as lost. What the designer had
                 # answered until then is kept all the same.
@@ -117,7 +143,8 @@ if __name__ == "__main__":
             # (entry 15). Without the entry they ran on the default device.
             where = {"practice_device": args.practice_device} if args.practice_device else {}
             print(json.dumps({"designer": args.designer, "task": number, "attempt": attempt,
-                              "seconds": round(time.perf_counter() - start, 1), **where, **result}), flush=True)
+                              "seconds": round(time.perf_counter() - start, 1), **where, **entered, **result}),
+                  flush=True)
             if desk:
                 if "turns" in result:
                     outcome = (f"Official drag {result['drag']:.4f}. The bare cargo has {result['bare_drag']:.4f}."
