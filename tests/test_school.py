@@ -18,6 +18,16 @@ def test_the_training_tasks_are_drawn_again_alike_and_never_hold_the_exams_task(
     assert Task() in [tasks.sample(rng) for _ in range(200)]
 
 
+
+def test_without_the_lone_cargo_no_training_task_shares_the_exams_cargo_at_any_reynolds_number() -> None:
+    fair = school.training_tasks(200, lone_cargo=False)
+    assert fair == school.training_tasks(200, lone_cargo=False)
+    assert all(len(task.cargos) > 1 for task in fair)
+    # Every task drawn with the lone cargo allowed that has more than one cargo is drawn here too, in order.
+    allowed = [task for task in school.training_tasks(600) if len(task.cargos) > 1]
+    assert fair == allowed[:200]
+    # Entry 20's draw held the exam's task at other Reynolds numbers; this one cannot.
+    assert any(task.cargos == Task().cargos for task in school.training_tasks(64))
 @pytest.mark.parametrize("seed", range(20))
 def test_an_answer_of_the_school_reads_back_as_the_outline_it_carries(seed: int) -> None:
     rng = np.random.default_rng(seed)

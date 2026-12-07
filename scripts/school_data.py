@@ -1,11 +1,13 @@
 """The school's data, made by the tunnel alone. One JSON line per batch of runs.
 
   python scripts/school_data.py search --first 0 --count 32 > search-0.jsonl
+  python scripts/school_data.py search --first 0 --count 32 --no-lone-cargo > fair/search-0.jsonl
   python scripts/school_data.py shapes --part 0 --parts 2 > shapes-0.jsonl
   python scripts/school_data.py official < shapes-0.jsonl > official-0.jsonl
 
 search: an optimiser (CMA-ES) looks for low practice drag on the training tasks of `school.training_tasks`,
-never on the task of the exam. Its outlines are what the designer first learns to write.
+never on the task of the exam. Its outlines are what the designer first learns to write. With --no-lone-cargo
+no task has the exam's cargo either (entry 32 of DECISIONS.md).
 
 shapes: outlines in the standard tunnel, scored by the practice judge, for the drag guesser to learn from:
 shapes of the family drawn at random, free shapes drawn by hand rules, the outlines of a long search and
@@ -34,8 +36,9 @@ PENALTY = 10.0  # what the optimiser is told for an outline the judge refuses or
 HELD_OUT = 10  # every tenth outline of `shapes`
 
 
-def search(first: int, count: int, device: str | None) -> None:
-    for number, task in enumerate(school.training_tasks(first + count)[first:], start=first):
+def search(first: int, count: int, device: str | None, lone_cargo: bool = True) -> None:
+    drawn = school.training_tasks(first + count, lone_cargo=lone_cargo)
+    for number, task in enumerate(drawn[first:], start=first):
         bare = judge.practice(task, [None], device)[0]
         print(json.dumps({"task": number, "bare": bare}), flush=True)
         low, high = shapes.bounds(task.x_min, task.x_max)
@@ -149,9 +152,11 @@ if __name__ == "__main__":
     parser.add_argument("--parts", type=int, default=1)
     parser.add_argument("--limit", type=int, default=200)
     parser.add_argument("--device", default=None)
+    parser.add_argument("--no-lone-cargo", dest="lone_cargo", action="store_false",
+                        help="search: leave out every task with the exam's cargo")
     args = parser.parse_args()
     if args.what == "search":
-        search(args.first, args.count, args.device)
+        search(args.first, args.count, args.device, args.lone_cargo)
     elif args.what == "shapes":
         shapes_part(args.part, args.parts, args.device)
     else:

@@ -32,13 +32,18 @@ REFUSED = -0.5
 UNSTABLE = -0.5
 
 
-def training_tasks(count: int, seed: int = TRAINING_SEED) -> list[Task]:
-    """`count` tasks drawn the way the exam draws them, never the exam's own task (the standard tunnel)."""
+def training_tasks(count: int, seed: int = TRAINING_SEED, lone_cargo: bool = True) -> list[Task]:
+    """`count` tasks drawn the way the exam draws them, never the exam's own task (the standard tunnel).
+
+    With `lone_cargo=False` no task has the exam's cargo either: the lone circle at the origin is left out at
+    every Reynolds number and with every limit, so each task carries two or three cargos. Entry 20 learned
+    with the lone cargo allowed, and seven of its tasks were the exam's task at Reynolds 50 or 75; entry 32
+    learned without it."""
     rng = np.random.default_rng(seed)
     drawn: list[Task] = []
     while len(drawn) < count:
         task = tasks.sample(rng)
-        if task != Task():
+        if task != Task() and (lone_cargo or task.cargos != Task().cargos):
             drawn.append(task)
     return drawn
 
