@@ -148,8 +148,11 @@ def rules(name: str, lines: list, today: date) -> None:
             raise Rejected(f"{where}: entry.date {sat} is not between {OPENED} and today")
         entrants.add(entry["by"])
         if "turns" not in line:  # a lost attempt: it counts as lost, and there is nothing to run again
+            unfinished = line.get("unfinished", [])
             if line.get("ok") is not False or not isinstance(line.get("error"), str) \
-                    or not set(line) <= HEAD | {"ok", "error", "unfinished"}:
+                    or not set(line) <= HEAD | {"ok", "error", "unfinished"} \
+                    or not isinstance(unfinished, list) or len(unfinished) > 2 * exam.BUDGET \
+                    or not all(map(_turn_ok, unfinished)):
                 raise Rejected(f"{where}: a lost attempt holds ok false, its error and what was answered, "
                                f"and nothing else")
             continue
@@ -185,8 +188,13 @@ def confirm(task: Task, line: dict, device: str = "cpu", budget: int = exam.BUDG
 
 
 def compare(line: dict, scored: dict) -> None:
-    """Raises Rejected unless the score in the file is the one the official judge gives, within TOLERANCE."""
+    """Raises Rejected unless the score in the file is the one the official judge gives, within TOLERANCE,
+    and the file holds no field besides those."""
     label = f"attempt {line['attempt']}"
+    # Every other field is one the board or the page could read, and nothing here would have checked it.
+    unchecked = set(line) - set(scored) - HEAD
+    if unchecked:
+        raise Rejected(f"{label}: the file has fields the exam does not write: {sorted(unchecked)}")
     for key in ("ok", "points", "practice_drag", "error"):
         if line.get(key) != scored.get(key):
             raise Rejected(f"{label}: the file has {key} {line.get(key)!r}, and the official judge {scored.get(key)!r}")
@@ -205,8 +213,4 @@ def check(task: Task, line: dict, measure: exam.Measure, device: str = "cpu", bu
         return line
     scored = exam.score(task, confirm(task, line, device, budget), measure=measure)
     compare(line, scored)
-    # Every other field is one the board or the page could read, and nothing here has checked it.
-    unchecked = set(line) - set(scored) - HEAD
-    if unchecked:
-        raise Rejected(f"attempt {line['attempt']}: the file has fields the exam does not write: {sorted(unchecked)}")
     return scored

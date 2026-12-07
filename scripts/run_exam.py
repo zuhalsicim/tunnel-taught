@@ -23,7 +23,7 @@ import os
 import sys
 import time
 from dataclasses import asdict
-from datetime import date
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -121,10 +121,14 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.desk and args.chat:
         parser.error("a designer answers at a desk or at an endpoint, not both")
+    # The key goes with every question. Over plain http it would cross the network readable on the way.
+    if args.chat and not args.chat[0].startswith(("https://", "http://localhost", "http://127.0.0.1")):
+        parser.error("--chat takes an https address, or a plain http one on this machine")
     if not (args.desk or args.chat) and args.designer not in ("random-search", *HOSTED):
         parser.error(f"no designer called {args.designer}")
     measure = entry.desk(os.environ.get("HF_TOKEN")) if args.official_desk else None
-    entered = {"entry": {"by": args.by, "date": date.today().isoformat()}} if args.by else {}
+    # The day in UTC, as the check reads it: a local date can be a day ahead of the checker's.
+    entered = {"entry": {"by": args.by, "date": datetime.now(UTC).date().isoformat()}} if args.by else {}
     for number, task in enumerate(exam_tasks(args.tasks)):
         if args.official_desk and number:
             parser.error("the official desk scores the first task only")

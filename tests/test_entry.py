@@ -142,6 +142,13 @@ def test_a_tampered_entry_is_turned_away(honest, tamper, complaint):
         check(line)
 
 
+def test_the_comparison_alone_turns_away_an_unchecked_field(honest):
+    # scripts/check_entry.py replays side by side and then calls compare, not check.
+    scored = check(honest)
+    with pytest.raises(entry.Rejected, match="practice_again"):
+        entry.compare(changed(honest, practice_again=1.0), scored)
+
+
 def lost(line: dict, **fields) -> dict:
     """A lost attempt of the same entry: the endpoint broke off, as run_exam.py writes it."""
     head = {key: copy.deepcopy(line[key]) for key in ("designer", "task", "seconds", "practice_device", "entry")}
@@ -181,6 +188,8 @@ def changed(line: dict, **fields) -> dict:
     (lambda h: [lost(h, practice_again=1.0)], "a lost attempt holds"),
     (lambda h: [lost(h, ok=True)], "a lost attempt holds"),
     (lambda h: [lost(h, error=None)], "a lost attempt holds"),
+    (lambda h: [lost(h, unfinished=None)], "a lost attempt holds"),
+    (lambda h: [lost(h, unfinished=[{"reply": None}])], "a lost attempt holds"),
 ])
 def test_an_entry_that_breaks_a_rule_is_turned_away_before_anything_runs(honest, lines, complaint):
     with pytest.raises(entry.Rejected, match=complaint):
