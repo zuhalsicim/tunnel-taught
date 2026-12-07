@@ -131,9 +131,10 @@ export function attachStudio(
 
   // ---- Studio state.
   let openingOutline: Point[] = cargoOutline(START_CORNERS);
+  let openingName: string | null = null;
   let designName: string | null = null;
   let bestGhost: { outline: Outline; drag: number } | null = null;
-  let stack: Point[][] = [cloneOutline(openingOutline)];
+  let stack: { outline: Point[]; name: string | null }[] = [{ outline: cloneOutline(openingOutline), name: null }];
   let cursor = 0;
   let outline: Point[] = cloneOutline(openingOutline);
   let partners: number[] | null = mirrorPartners(outline);
@@ -201,11 +202,12 @@ export function attachStudio(
     if (picked !== null && picked >= outline.length) picked = null;
   }
 
-  function pushSnapshot(next: Point[]): void {
+  function pushSnapshot(next: Point[], nextName: string | null = designName): void {
     stack = stack.slice(0, cursor + 1);
-    stack.push(cloneOutline(next));
+    stack.push({ outline: cloneOutline(next), name: nextName });
     cursor = stack.length - 1;
     outline = cloneOutline(next);
+    designName = nextName;
     foilPreview = null;
     hoveredCorner = null;
     hoveredEdge = null;
@@ -898,7 +900,8 @@ export function attachStudio(
   function doUndo(): void {
     if (cursor <= 0) return;
     cursor--;
-    outline = cloneOutline(stack[cursor]);
+    outline = cloneOutline(stack[cursor].outline);
+    designName = stack[cursor].name;
     hoveredCorner = null;
     hoveredEdge = null;
     syncSymmetry(false);
@@ -911,7 +914,8 @@ export function attachStudio(
   function doRedo(): void {
     if (cursor >= stack.length - 1) return;
     cursor++;
-    outline = cloneOutline(stack[cursor]);
+    outline = cloneOutline(stack[cursor].outline);
+    designName = stack[cursor].name;
     hoveredCorner = null;
     hoveredEdge = null;
     syncSymmetry(false);
@@ -960,12 +964,12 @@ export function attachStudio(
   resetButton.addEventListener("click", () => {
     picked = null;
     say.textContent = "Reset to the shape you opened with.";
-    pushSnapshot(openingOutline);
+    pushSnapshot(openingOutline, openingName);
   });
   bareButton.addEventListener("click", () => {
     picked = null;
     say.textContent = "Reset to a 16-point ring around the bare cargo.";
-    pushSnapshot(cargoOutline(START_CORNERS));
+    pushSnapshot(cargoOutline(START_CORNERS), null);
   });
   zoomInButton.addEventListener("click", () => {
     zoom = Math.min(8, zoom * 1.4);
@@ -1010,14 +1014,14 @@ export function attachStudio(
       say.textContent = result.error;
       return false;
     }
-    if (result.design.name) designName = result.design.name;
+    const nextName = result.design.name ?? designName;
     zoom = 1;
     camX = boxCenterX;
     camY = 0;
     picked = 0;
     hoveredCorner = null;
     hoveredEdge = null;
-    pushSnapshot(result.design.points);
+    pushSnapshot(result.design.points, nextName);
     const labelPart = result.design.name ? result.design.name + " " : "";
     say.textContent = `Imported ${labelPart}(${result.design.points.length} points).`;
     return true;
@@ -1119,9 +1123,10 @@ export function attachStudio(
     open(initial, best, name = null) {
       importToken++;
       openingOutline = initial ? cloneOutline(initial) : cargoOutline(START_CORNERS);
-      designName = name && name !== "Bare cargo" ? name : null;
+      openingName = name && name !== "Bare cargo" ? name : null;
+      designName = openingName;
       bestGhost = best;
-      stack = [cloneOutline(openingOutline)];
+      stack = [{ outline: cloneOutline(openingOutline), name: openingName }];
       cursor = 0;
       outline = cloneOutline(openingOutline);
       foilPreview = null;
