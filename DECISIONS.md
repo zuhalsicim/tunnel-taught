@@ -1368,33 +1368,39 @@ is below the bare cargo's. Each wish was asked twice, with the board and the not
 
 | Wish | Limits read | With board and notes | Without |
 |---|---|---|---|
-| shorter than six, as little drag as you can | right | solved, 1.1250 / 1.1053 | solved, 1.4368 / 1.4570 |
-| as little drag as possible, no other limit | right | solved, 1.1241 / 1.1029 | solved, 1.2121 / 1.1829 |
-| at most 3.5 long, please | right | solved, 1.1372 / 1.1100 | solved, 1.1559 / 1.1239 |
-| keep the body no longer than four cargo diameters | right | solved, 1.1314 / 1.1169 | solved, 1.2802 / 1.2721 |
-| the area must stay under 2, length is free | right | solved, 1.2294 / 1.2090 | solved, 1.1343 / 1.1175 |
-| length 5 at most and area at most 1.8 | right | solved, 1.2066 / 1.1740 | solved, 1.2060 / 1.1833 |
-| make it short: two and a half diameters, no more | right | solved, 1.2447 / 1.2031 | solved, 1.3733 / 1.3459 |
-| höchstens fünf lang, so wenig Widerstand wie möglich | right | solved, 1.1156 / 1.1030 | solved, 1.2987 / 1.2809 |
-| a compact fairing, length at most 3 | right | solved, 1.1614 / 1.1573 | not solved, 1.5513 / 1.5090 |
-| long and slim is fine up to 9, area no more than 3 | right | solved, 1.1250 / 1.1053 | solved, 1.2368 / 1.2194 |
-| nicht länger als 4,5 bitte | right | solved, 1.1250 / 1.1053 | solved, 1.2657 / 1.2471 |
-| lowest drag you can find under a length limit of seven | right | solved, 1.1240 / 1.1028 | solved, 1.2430 / 1.2274 |
+| shorter than six, as little drag as you can | right | solved, 1.1250 / 1.1053 | solved, 1.2431 / 1.2162 |
+| as little drag as possible, no other limit | right | solved, 1.1241 / 1.1029 | not solved, 1.9824 / 1.8945 |
+| at most 3.5 long, please | right | solved, 1.1372 / 1.1100 | solved, 1.2048 / 1.1771 |
+| keep the body no longer than four cargo diameters | right | solved, 1.1314 / 1.1169 | solved, 1.3363 / 1.3107 |
+| the area must stay under 2, length is free | right | solved, 1.2294 / 1.2090 | solved, 1.2495 / 1.2218 |
+| length 5 at most and area at most 1.8 | right | solved, 1.2066 / 1.1740 | solved, 1.1831 / 1.1679 |
+| make it short: two and a half diameters, no more | right | solved, 1.2447 / 1.2031 | solved, 1.3746 / 1.3039 |
+| höchstens fünf lang, so wenig Widerstand wie möglich | right | solved, 1.1156 / 1.1030 | solved, 1.1668 / 1.1437 |
+| a compact fairing, length at most 3 | right | solved, 1.1614 / 1.1573 | solved, 1.1986 / 1.1789 |
+| long and slim is fine up to 9, area no more than 3 | right | solved, 1.1250 / 1.1053 | solved, 1.2115 / 1.1817 |
+| nicht länger als 4,5 bitte | right | solved, 1.1250 / 1.1053 | solved, 1.1972 / 1.1680 |
+| lowest drag you can find under a length limit of seven | right | solved, 1.1240 / 1.1028 | solved, 1.4660 / 1.4318 |
 
 Each cell is the practice drag, then the official drag at the desk, of the outline the agent answered
 with; the bare cargo practises at 1.5513. All 24 limits were read right and all 24 outlines keep them.
 With the board and the notes, 12 of 12 wishes are solved, median practice 1.1282 and official 1.1077;
-without, 11 of 12, median 1.2544 and 1.2372. The one miss, "a compact fairing, length at most 3", answered
-an outline whose practice drag equals the bare cargo's. The board is what helps: in three wishes the
-agent with retrieval answered Claude Fable's outline from the board (official 1.1053), which keeps those
-limits. Three answers with retrieval scored 1.1028 to 1.1030 officially, a hair above the best row on the
-board today, lfm3-1.7b-grpo of entry 20 (1.10279), and well inside its spread. Retrieval costs tokens: the
-median run used 82,603 with it and 25,619 without, in 226 and 198 seconds.
+without, 11 of 12, median 1.2273 and 1.1990. The one miss, "as little drag as possible, no other limit",
+answered a long outline of practice drag 1.9824, worse than the bare cargo. The board is what helps: in
+three wishes the agent with retrieval answered Claude Fable's outline from the board (official 1.1053),
+which keeps those limits. Three answers with retrieval scored 1.1028 to 1.1030 officially, a hair above
+the best row on the board today, lfm3-1.7b-grpo of entry 20 (1.10279), and well inside its spread.
+Retrieval costs tokens: the median run used 82,603 with it and 19,903 without, in 226 and 160 seconds.
+
+Without retrieval means without the board and the notes in the first message and without the two tools
+that read them. The first pass took only the first message away, and 5 of its 12 runs called the board
+or the notes on their own (a review found it). The tools are now neither offered nor served there
+(`tools.table(retrieval=False)`, with a test), and the 12 rows without retrieval were run again on
+7 December; none of them reached the board or the notes.
 
 The rows ran on 6 and 7 December 2026 on Cerebras's free tier, which allows 1,000,000 tokens a day, 150
 requests an hour and 5 a minute. 37 runs stopped on the way (36 answered HTTP 429, one timed out); the
 script keeps only finished rows and asks again for the others, so the file holds the last finished run of
-each wish and side, and the traces of those runs.
+each wish and side, and the traces of those runs. Each row names the commit it ran on.
 
 ## 20. The school: a small language model taught by the tunnel alone
 
