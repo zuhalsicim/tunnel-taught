@@ -1,4 +1,9 @@
 {
+ "rows": {
+  "base": "lfm3-1.7b",
+  "sft": "lfm3-1.7b-sft",
+  "grpo": "lfm3-1.7b-grpo"
+ },
  "held_out_tasks": {
   "base": {
    "tasks": 8,
@@ -102,5 +107,6 @@
   75.0,
   75.0
  ],
+ "training_tasks_with_the_exams_cargo": 30,
  "grpo_below_sft_pairs": 0.98
 }
