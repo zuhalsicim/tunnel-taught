@@ -29,6 +29,12 @@ draw a body and read its drag a few seconds later.
   before the tunnel starts; the page shows it next to the measured drag and how far it was off. On 712
   held-out outlines its median error is 2.1 %
   ([entry 22](DECISIONS.md#22-the-drag-guesser-a-picture-model-that-guesses-before-the-tunnel-runs)). Weights: [tunnel-taught-drag-guesser](https://huggingface.co/ZuhalSicim/tunnel-taught-drag-guesser).
+- **A small model taught by the tunnel** (`school/`). LFM3-1.7B by Liquid AI, shown an optimiser's best
+  shapes on tasks of its own and then rewarded with nothing but the practice judge's drag, sits the exam
+  like every other designer. Its ten attempts have the lowest median on the board, 1.103; as it comes, the
+  same model scored three of ten and removed nothing. It was taught on the exam's tunnel, so it is no fair
+  race with the rest ([entry 20](DECISIONS.md#20-the-school-a-small-language-model-taught-by-the-tunnel-alone)).
+  Adapters: [tunnel-taught-lfm3-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer).
 - **Two judges** (`src/tunnel_taught/judge.py`). One run depends a little on where the body sits on
   the grid. The practice judge is one quick run. The official judge is the mean over four grid
   positions on a finer grid with curved walls, and it comes with its spread. Where the four differ by
@@ -74,6 +80,7 @@ Every number comes from a script in `scripts/` and is stored in `results/`.
 | Same case: Strouhal number | 0.302 | 0.295 to 0.305 |
 | Official judge against a grid twice as fine | 0.3 to 0.9 % high | six shapes; 0.3 to 2.1 % between grid positions |
 | Drag guesser against the practice judge, held-out outlines | 2.1 % median error, 9.7 % at the 90th percentile | 712 outlines; on free loops alone 3.5 % and 12.5 %; rank correlation 0.997 |
+| LFM3-1.7B taught by the tunnel, exam | median 1.103, all ten attempts scored | as it comes: 3 of 10 scored, median 1.523; bare cargo 1.509 |
 | Browser solver against the Python solver | 1.5514 against 1.5513 | bare cargo, single precision on WebGPU |
 | Speed on a laptop graphics card (RTX 3050, 4 GB) | 746 million cell updates per second | 27 times the laptop's processor; first judge |
 | Speed on a Kaggle graphics card (Tesla T4) | 2,269 million cell updates per second | in batches of 16; second judge (the first: 2,455) |
@@ -280,6 +287,32 @@ from a tunnel twice as long. And the designers of this sitting practised against
 The board is not a ranking of models. It is one task, five attempts or fewer per model, and five routes into
 the exam that give a designer different amounts of time to think and, in one of them, tools.
 
+## The fifth finding: a small model taught by the tunnel leads the board, with a head start
+
+A language model of 1.7 billion parameters, small enough to train on one rented card in about four
+hours, was taught by the tunnel alone: first the best shapes an optimiser found on tasks drawn like the
+exam's, then a reinforcement stage whose only reward was the drag the practice judge measured. It then sat
+the exam ten times, scored at home like every attempt sat elsewhere
+([entry 20](DECISIONS.md#20-the-school-a-small-language-model-taught-by-the-tunnel-alone)).
+
+| Row | Attempts scored | Best | Median | Worst | Drag removed, median |
+|---|---|---|---|---|---|
+| LFM3-1.7B as it comes | 3 of 10 | 1.509 | 1.523 | 4.910 | -1 % |
+| taught: supervised | 10 of 10 | 1.109 | 1.117 | 1.129 | 26 % |
+| taught: + tunnel reward | 10 of 10 | 1.102 | 1.103 | 1.110 | 27 % |
+| Claude Fable, for comparison | 3 of 3 | 1.104 | 1.105 | 1.105 | 27 % |
+
+- The reinforced model's median is the lowest on the board, and its worst attempt beats the median of
+  every row but Claude Fable and Gemini 4 Neon. In 98 of the 100 pairs of a supervised and a reinforced
+  attempt, the reinforced one is lower.
+- It did not learn the practice judge's grid. The official judge scored its shapes 1.3 % below the
+  practice judge, about the gap every kind of shape shows (entry 10).
+- Its training reward did not climb over 202 steps, and the gain over the supervised stage is not
+  explained by the curve. Ten attempts against ten show the gain; they do not show its cause.
+- It had a head start the other designers did not: the same tunnel, the same shape family, and seven
+  training tasks that are the exam's own task at a lower Reynolds number. The three rows are on the page's
+  board, named as taught here, and not in the table of the third finding. One task, one run.
+
 ## Run it
 
 The judge, with [uv](https://docs.astral.sh/uv/):
@@ -334,10 +367,9 @@ A score from Python:
 
 ## What comes next
 
-The exam over a fixed set of tasks with enough repeats for confidence intervals, a small language model
-that is trained with the tunnel's drag as its only reward, and an open challenge to get a shape past
-the judge that only wins because of the grid. The first sitting is one task. The other two have not
-started.
+The exam over a fixed set of tasks with enough repeats for confidence intervals, and an open challenge to
+get a shape past the judge that only wins because of the grid. The first sitting is one task, and so is
+the taught model's: on a second task it has not been measured.
 
 ## Licence
 
