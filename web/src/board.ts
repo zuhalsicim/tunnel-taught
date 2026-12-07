@@ -67,6 +67,13 @@ export function renderBoard(
     ))
     : ranked;
 
+  const focusedShowId = document.activeElement instanceof HTMLButtonElement && body.contains(document.activeElement)
+    ? document.activeElement.dataset.entryId ?? null
+    : null;
+  const focusedToggle = Boolean(
+    foot && document.activeElement instanceof HTMLButtonElement && foot.contains(document.activeElement),
+  );
+
   body.replaceChildren(...visible.map(entry => {
     // Whole per cent, so a shape within half a per cent of the cargo reads "0 %" and not "−0 %".
     const change = Math.round(100 * (entry.drag / bare.drag - 1));
@@ -78,6 +85,7 @@ export function renderBoard(
 
     const isActive = activeId !== null && entry.id === activeId;
     const show = document.createElement("button");
+    show.dataset.entryId = entry.id;
     show.textContent = isActive ? "showing" : "show";
     if (isActive) show.setAttribute("aria-pressed", "true");
     show.addEventListener("click", () => onShow(entry));
@@ -101,6 +109,12 @@ export function renderBoard(
     return row;
   }));
 
+  if (focusedShowId !== null) {
+    const replacement = [...body.querySelectorAll<HTMLButtonElement>("button[data-entry-id]")]
+      .find(button => button.dataset.entryId === focusedShowId);
+    replacement?.focus({ preventScroll: true });
+  }
+
   if (foot) {
     if (canCollapse && onToggleExpand) {
       const toggle = document.createElement("button");
@@ -110,6 +124,7 @@ export function renderBoard(
         : `Show all ${ranked.length} rows (${ranked.length - visible.length} more)`;
       toggle.addEventListener("click", onToggleExpand);
       foot.replaceChildren(toggle);
+      if (focusedToggle) toggle.focus({ preventScroll: true });
     } else {
       foot.replaceChildren();
     }
