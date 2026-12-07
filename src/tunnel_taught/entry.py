@@ -22,6 +22,8 @@ MOST_ATTEMPTS = 10
 # The first day of the open board. An entry dated before it was not sat for the open board.
 OPENED = date(2026, 12, 7)
 NAME = re.compile(r"[a-z0-9][a-z0-9.-]{0,62}")
+# Names the page gives to rows of its own: "cargo" is the bare cargo every drag is compared with.
+RESERVED = frozenset({"cargo"})
 ENTRANT = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}")  # a GitHub user name
 LONGEST_REPLY = 200_000  # characters; the longest reply of the sitting so far was below 60,000
 # What an entry's pull request may change besides its own file: the board, and the files of the page that
@@ -116,6 +118,8 @@ def rules(name: str, lines: list, today: date) -> None:
     """The rules every line of an entry keeps before anything is run. Raises Rejected with the first broken one."""
     if not NAME.fullmatch(name):
         raise Rejected(f"{name!r} is no name for the board: small letters, digits, dots and dashes, up to 63")
+    if name in RESERVED:
+        raise Rejected(f"{name!r} is no name for the board: the page uses it for a row of its own")
     if not 1 <= len(lines) <= MOST_ATTEMPTS:
         raise Rejected(f"an entry holds 1 to {MOST_ATTEMPTS} attempts, and this one {len(lines)}")
     seen, entrants = set(), set()

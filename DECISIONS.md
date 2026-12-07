@@ -1702,7 +1702,11 @@ desk, and name yourself:
     uv run python scripts/check_entry.py results/exam/my-model.jsonl      # the same check as the workflow
     uv run python scripts/exam_board.py > results/exam_board.json
 
-The endpoint's key is read from `CHAT_API_KEY` and written nowhere. A person or an agent can sit with
+The endpoint's key is read from `CHAT_API_KEY` and written nowhere. It goes only to an https address, or
+to plain http on the entrant's own machine, and a redirect is not followed, since it would carry the key
+along. If the desk gives no answer when an attempt is to be scored, its allowance used up for instance,
+the attempt is not lost: its practice is kept and the desk is asked again every ten minutes, for up to a
+day, without asking the designer again. A person or an agent can sit with
 `--desk` as before (entry 13). The attempts of an entry are the ones in the file: an entrant can sit ten
 times and send the best three, so the board's rule that a row's median counts more than its best is
 also the rule here, and the row says how many attempts it has.

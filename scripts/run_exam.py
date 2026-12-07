@@ -22,6 +22,7 @@ import json
 import os
 import sys
 import time
+import urllib.parse
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -34,6 +35,8 @@ from tunnel_taught import designers, entry, exam, judge, tasks  # noqa: E402
 from tunnel_taught.tasks import Task  # noqa: E402
 
 wp.config.log_level = wp.LOG_WARNING
+DESK_WAIT = 600  # seconds between two questions to an official desk that gave no answer
+DESK_PATIENCE = 144  # a day of them: ZeroGPU fills up a visitor's allowance for its cards again within a day
 # Endpoint: address, name of its key in the environment, answer length to ask for (None: the endpoint's own).
 GEMINI = ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "GEMINI_API_KEY", None)
 COHERE = ("https://api.cohere.ai/compatibility/v1/chat/completions", "COHERE_API_KEY", None)
@@ -90,6 +93,28 @@ def designer(name: str, attempt: int, desk: Path | None, chat: list[str] | None 
                                 effort=REASONING.get(name))
 
 
+def safe_for_a_key(url: str) -> bool:
+    """Whether a key may go to this address: over https, or over plain http to this machine only."""
+    parts = urllib.parse.urlsplit(url)
+    return parts.scheme == "https" or (parts.scheme == "http" and parts.hostname in ("localhost", "127.0.0.1", "::1"))
+
+
+def scored_at_desk(task: Task, practised: dict, measure: exam.Measure, label: str) -> tuple[dict, float]:
+    """`exam.score` at the official desk, asked again while the desk gives no answer, such as when the
+    allowance for its card is used up. The designer is not asked again: its practice is over, and a desk
+    that is away is no fault of the attempt. Returns the result and the seconds spent waiting."""
+    waited = 0.0
+    for _ in range(DESK_PATIENCE):
+        try:
+            return exam.score(task, practised, measure=measure), waited
+        except entry.DeskError as error:
+            print(f"{label}: {error}. Asking the desk again in {DESK_WAIT // 60} minutes.", file=sys.stderr, flush=True)
+            time.sleep(DESK_WAIT)
+            waited += DESK_WAIT
+    # Not a lost attempt: the practice half is printed, whole, so that nothing the designer did is gone.
+    sys.exit(f"{label}: the desk gave no answer for a day. The practice half of the attempt:\n{json.dumps(practised)}")
+
+
 def narrated(designer: exam.Designer, label: str) -> exam.Designer:
     """The same designer, with one line on the terminal for every answer the exam has judged. A slow endpoint
     and a stuck one look the same without it."""
@@ -122,8 +147,11 @@ if __name__ == "__main__":
     if args.desk and args.chat:
         parser.error("a designer answers at a desk or at an endpoint, not both")
     # The key goes with every question. Over plain http it would cross the network readable on the way.
-    if args.chat and not args.chat[0].startswith(("https://", "http://localhost", "http://127.0.0.1")):
+    if args.chat and not safe_for_a_key(args.chat[0]):
         parser.error("--chat takes an https address, or a plain http one on this machine")
+    if args.by and (not entry.NAME.fullmatch(args.designer) or args.designer in entry.RESERVED):
+        parser.error(f"{args.designer!r} is no name for the open board: small letters, digits, dots and dashes, "
+                     f"and none of {sorted(entry.RESERVED)}")
     if not (args.desk or args.chat) and args.designer not in ("random-search", *HOSTED):
         parser.error(f"no designer called {args.designer}")
     measure = entry.desk(os.environ.get("HF_TOKEN")) if args.official_desk else None
@@ -142,12 +170,15 @@ if __name__ == "__main__":
             desk = args.desk / f"task-{number}" / f"attempt-{attempt}" if args.desk else None
             # Made outside the try: a desk in use or a missing key ends the run and is no lost attempt.
             sitter = narrated(designer(args.designer, attempt, desk, args.chat), label)
-            start = time.perf_counter()
+            start, waited = time.perf_counter(), 0.0
             turns: list[exam.Turn] = []
             try:
                 # `exam.sit` in two halves, so that each half can run on its own device.
                 practised = exam.practise(task, sitter, device=args.practice_device, turns=turns)
-                result = exam.score(task, practised, measure=measure)
+                if measure is None:
+                    result, waited = exam.score(task, practised), 0.0
+                else:
+                    result, waited = scored_at_desk(task, practised, measure, label)
             except (OSError, KeyError, ValueError) as error:  # the endpoint failed or answered in another shape
                 # No "turns" in this line, so the board counts the attempt as lost. What the designer had
                 # answered until then is kept all the same.
@@ -157,7 +188,7 @@ if __name__ == "__main__":
             # (entry 15). Without the entry they ran on the default device.
             where = {"practice_device": args.practice_device} if args.practice_device else {}
             print(json.dumps({"designer": args.designer, "task": number, "attempt": attempt,
-                              "seconds": round(time.perf_counter() - start, 1), **where, **entered, **result}),
+                              "seconds": round(time.perf_counter() - start - waited, 1), **where, **entered, **result}),
                   flush=True)
             if desk:
                 if "turns" in result:

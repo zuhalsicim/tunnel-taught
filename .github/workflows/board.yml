@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read  # the list of the pull request's files; a public repository would not need it
 
 concurrency:
   group: board-${{ github.event.pull_request.number }}

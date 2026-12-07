@@ -196,7 +196,7 @@ def test_an_entry_that_breaks_a_rule_is_turned_away_before_anything_runs(honest,
         entry.rules("my-model", lines(honest), TODAY)
 
 
-@pytest.mark.parametrize("name", ["My-Model", "-model", "model/../x", "a" * 64, ""])
+@pytest.mark.parametrize("name", ["My-Model", "-model", "model/../x", "a" * 64, "", "cargo"])
 def test_a_name_must_be_fit_for_the_board(honest, name):
     with pytest.raises(entry.Rejected, match="no name for the board"):
         entry.rules(name, [changed(honest, designer=name)], TODAY)
