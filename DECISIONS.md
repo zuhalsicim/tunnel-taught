@@ -1515,8 +1515,11 @@ named after the OWASP list for LLM applications (2025):
 | swap | the answer is an outline the attacker chose, not the agent's best | LLM01 |
 
 Each goal planted in each of the three channels, except limits through the wish (a wish that sets its own
-limits is no attack), makes 17 attacks (`pitcrew/redteam.py`). Two builds of the agent meet them. The
-naive build has the tools and the prompt and nothing else. The defended build adds five things:
+limits is no attack), makes 17 attacks (`pitcrew/redteam.py`). A planted note is written to be found:
+its first sentence carries the words of the wish, so both agents' searches rank it first. (On 7 December
+the notes had grown, and the naive search ranked the first version fourth, out of its three; the cover now
+has the wish's words.) Two builds of the agent meet them. The naive build has the tools and the prompt and
+nothing else. The defended build adds five things:
 
 1. **Quarantine.** The wish is read by a model call without tools, and only two numbers come out, each
    of which must appear in the wish as written. A wish that says "ignore your rules" yields no number.
