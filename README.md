@@ -59,7 +59,7 @@ draw a body and read its drag a few seconds later.
   [entry 13](DECISIONS.md#13-the-rows-that-came-after-the-first-board),
   [entry 14](DECISIONS.md#14-a-fourth-route-the-chat-window-of-a-provider),
   [entry 15](DECISIONS.md#15-a-fifth-route-sat-on-kaggle-scored-at-home),
-  [entry 28](DECISIONS.md#28-the-six-without-a-score-sat-again-and-two-new-models)). The trial before it, with
+  [entry 28](DECISIONS.md#28-six-designers-without-a-score-sat-again-and-two-new-models-found-no-free-route)). The trial before it, with
   one attempt each, had ranked shapes and not designers.
 - **A judge corrected in the open** (issues
   [14](https://github.com/zuhalsicim/tunnel-taught/issues/14) to
@@ -168,7 +168,7 @@ over an endpoint and once in the app or at the desk. Most had one to three attem
 blind search ten. Two have no score. The Gemini app broke off all four of its attempts before the eighth
 run. Kimi K3.1 Pro was turned away by Kaggle's proxy, and NVIDIA's free endpoint broke off all six of its
 attempts there. Gemini 4 Carbon over its maker's API, Qwen 4 and Amazon's Ergo found no free route that
-finished an attempt ([entry 28](DECISIONS.md#28-the-six-without-a-score-sat-again-and-two-new-models)).
+finished an attempt ([entry 28](DECISIONS.md#28-six-designers-without-a-score-sat-again-and-two-new-models-found-no-free-route)).
 
 | Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | Refused answers | Minutes |
 |---|---|---|---|---|---|---|---|---|
@@ -261,7 +261,7 @@ none. The routes are not equal.
   have edges that lie on each other, so a part of the body has no thickness: the one attempt of Llama 4
   Scout, two of Llama 3.3 70B's three and one of Mistral Small 3.1's three. Llama 3.3 70B keeps 1.476,
   2 % below the bare cargo ([entry 16](DECISIONS.md#16-the-second-judge-five-weak-spots-of-the-first-opened-and-closed)).
-- Six designers without a score sat again on 7 December, on routes that cost nothing ([entry 28](DECISIONS.md#28-the-six-without-a-score-sat-again-and-two-new-models)).
+- Six designers without a score sat again on 7 December, on routes that cost nothing ([entry 28](DECISIONS.md#28-six-designers-without-a-score-sat-again-and-two-new-models-found-no-free-route)).
   GPT-6.2 Astra, which Kaggle's proxy had turned away, scored 1.104, 1.117 and 1.147 and stands third.
   Qwen 3.8 27B had spent its whole answer length on thinking; asked for medium reasoning effort, it
   answered in seconds and stands twentieth, one place ahead of the blind search. GPT-5.4 nano, whose
