@@ -244,7 +244,8 @@ officialButton.addEventListener("click", async () => {
   officialLine.textContent = "Asking the official desk on Hugging Face. A desk that has slept takes about a minute "
     + "to wake.";
   const answer = await askDesk(asked.points);
-  askingFor = null;
+  // A call for a newer shape may have started meanwhile; its marker is its own to clear.
+  if (askingFor === asked) askingFor = null;
   // A new shape may have been measured meanwhile, and then its own lines have replaced these.
   if (yours !== asked) {
     syncChallenge();
