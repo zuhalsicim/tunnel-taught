@@ -51,7 +51,7 @@ was trained, its results, the head start it had, and code to run it.
   bare cargo and the body, in five to ten seconds. Each fixed task also shows a recorded answer that
   needs no card, and a visitor past Hugging Face's daily allowance is answered on the Space's processor, in
   about two minutes
-  ([entry 28](DECISIONS.md#28-the-taught-designer-as-a-web-page)).
+  ([entry 38](DECISIONS.md#38-the-taught-designer-as-a-web-page)).
 - **Two judges** (`src/tunnel_taught/judge.py`). One run depends a little on where the body sits on
   the grid. The practice judge is one quick run. The official judge is the mean over four grid
   positions on a finer grid with curved walls, and it comes with its spread. Where the four differ by

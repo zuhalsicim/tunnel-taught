@@ -1668,6 +1668,9 @@ bare cargo and of the body.
   process keeps its own Warp kernel cache for the same reason. The card and the processor are two events
   with a queue each, one question at a time in each; the processor's event follows the card's and does
   nothing when the card answered. A visitor waiting for the processor holds no place in the card's queue.
+  The card's event hands the processor's the task and seed it was asked, not what the page shows two
+  minutes later, and the button and the choice of task stay locked until the answer is in, so an answer
+  always belongs to the task on show and an earlier one never overwrites a later one.
   A question that fails on the processor is answered with the error, and the process waits for the next.
   The seed is kept below 2^32, inside what torch takes. On 7 December three answers on the processor took 99 to 105 seconds: the model
   wrote for 14.4 to 16.1 seconds, the tunnel ran for 84.5 to 89.1. The bare cargo of the exam's task came
