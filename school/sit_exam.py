@@ -33,6 +33,7 @@ if __name__ == "__main__":
     parser.add_argument("model", help="folder or Hub name of the model")
     parser.add_argument("name", help="the designer's name on the board")
     parser.add_argument("--attempts", type=int, default=10)
+    parser.add_argument("--first", type=int, default=0, help="the first attempt's number")
     parser.add_argument("--dtype", default="bfloat16")
     parser.add_argument("--lm", default="cuda:0")
     parser.add_argument("--tunnel", default="cuda:0")
@@ -40,7 +41,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     model, tokenizer = load(args.model, getattr(torch, args.dtype), args.lm)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True)
-    for number in range(args.attempts):
+    for number in range(args.first, args.first + args.attempts):
         sitter = designer(model, tokenizer, seed=number)
         thinking = 0.0
 
@@ -62,6 +63,10 @@ if __name__ == "__main__":
         on_card = args.tunnel.startswith("cuda")
         sat = {"where": args.where, "device": "cuda" if on_card else "cpu",
                "card": torch.cuda.get_device_name(args.tunnel) if on_card else None,
+               # The card the language model answered on. On ROCm, PyTorch names AMD cards "cuda" as well,
+               # and torch.version.hip says which stack it is.
+               "lm_card": torch.cuda.get_device_name(args.lm) if args.lm.startswith("cuda") else None,
+               "hip": torch.version.hip,
                "model": args.model, "commit": commit.stdout.strip(), "judge": judge.VERSION,
                "thinking_seconds": round(thinking, 1), "python": platform.python_version(), "numpy": np.__version__,
                "warp": wp.__version__, "torch": torch.__version__, "transformers": transformers.__version__}
