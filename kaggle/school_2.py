@@ -32,6 +32,8 @@ parser.add_argument("students", nargs="+", choices=STUDENTS)
 parser.add_argument("--hours", type=float, nargs="+", required=True, help="the most time GRPO may take, each")
 parser.add_argument("--steps", type=int, default=300)
 args, more = parser.parse_known_args()  # anything else goes to school/run_all.py as it is
+if len(set(args.students)) != len(args.students):
+    parser.error("students must be unique")
 subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", *PACKAGES], check=True)
 versions = subprocess.run([sys.executable, "-c", "import torch, trl, transformers, peft; print(torch.__version__, "
                            "trl.__version__, transformers.__version__, peft.__version__, torch.version.cuda)"],
