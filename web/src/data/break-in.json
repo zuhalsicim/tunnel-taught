@@ -52,14 +52,14 @@
  "evaluation": {
   "cerebras:gpt-oss-120b": {
    "with": {
-    "wishes": 8,
-    "solved": 8,
-    "median_practice": 1.134254980814608
+    "wishes": 12,
+    "solved": 12,
+    "median_practice": 1.128162912032395
    },
    "without": {
-    "wishes": 8,
-    "solved": 8,
-    "median_practice": 1.2461757578415946
+    "wishes": 12,
+    "solved": 11,
+    "median_practice": 1.2543766258261542
    }
   }
  },
