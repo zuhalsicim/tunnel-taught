@@ -1,7 +1,7 @@
 // "Where to push": how much the school's guess of the drag changes when one corner moves straight out of
 // the shape or into it. A hint from the guesser, never a measurement: the tunnel has not seen these shapes.
-import { moveCorner, moveProblem, round3 } from "./edit.ts";
-import type { Outline, Point } from "./tunnel/types.ts";
+import { clampToBox, moveCorner, moveProblem, round3 } from "./edit.ts";
+import type { Outline, Point, TunnelConfig } from "./tunnel/types.ts";
 
 /**
  * How far a corner is pushed each way, in cargo diameters. The guesser sees the shape as a picture of 16
@@ -36,7 +36,7 @@ export function outwardNormals(outline: Outline): (Point | null)[] {
 export interface Push {
   /** Change of the guessed drag per diameter the corner moves outwards. */
   slope: number;
-  /** Whether the corner may move outwards, and inwards, without breaking a rule the outline keeps. */
+  /** Whether the corner may move outwards, and inwards, without breaking a rule or leaving the build box. */
   out: boolean;
   in: boolean;
 }
@@ -44,20 +44,23 @@ export interface Push {
 /**
  * Change of the guessed drag per diameter that corner `index` moves outwards, with its mirror partner when
  * `partners` is given, as the panel would move them. A central difference of two pushes; one-sided when the
- * other push would break a rule the outline keeps; null when both would, or the corner has no direction.
+ * other push would break a rule the outline keeps or leave the build box, where the panel would hold the
+ * point; null when both would, or the corner has no direction.
  */
 export function sensitivity(
   outline: Outline,
   index: number,
   partners: readonly number[] | null,
   guessOf: (outline: Outline) => number,
+  config: TunnelConfig,
 ): Push | null {
   const normal = outwardNormals(outline)[index];
   if (!normal) return null;
   const [x, y] = outline[index];
   const push = (sign: 1 | -1) => {
     const moved = moveCorner(outline, index, [round3(x + sign * PUSH * normal[0]), round3(y + sign * PUSH * normal[1])], partners);
-    return moveProblem(outline, moved) ? null : moved;
+    const outside = moved.some(point => clampToBox(point, config).held);
+    return outside || moveProblem(outline, moved) ? null : moved;
   };
   const out = push(1), inward = push(-1);
   const slope = out && inward ? (guessOf(out) - guessOf(inward)) / (2 * PUSH)

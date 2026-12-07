@@ -2,12 +2,12 @@
 // shape of 32 corners needs 64 of them. One corner at a time, so a newer shape stops an older job at once.
 import { sensitivity, type Push } from "./hint.ts";
 import { guess, picture, readGuesser, type Guesser } from "./school.ts";
-import type { Outline } from "./tunnel/types.ts";
+import type { Outline, TunnelConfig } from "./tunnel/types.ts";
 
 /** What the page sends: the guesser's numbers once, then a job for each shape. */
 export type HintRequest =
   | { weights: Float32Array }
-  | { job: number; outline: Outline; partners: number[] | null };
+  | { job: number; outline: Outline; partners: number[] | null; config: TunnelConfig };
 
 /** What comes back: what the guesser says about pushing one corner. */
 export interface HintAnswer {
@@ -19,13 +19,13 @@ export interface HintAnswer {
 let model: Guesser | null = null;
 let latest = 0;
 
-function work(job: number, outline: Outline, partners: number[] | null, index: number): void {
+function work(job: number, outline: Outline, partners: number[] | null, config: TunnelConfig, index: number): void {
   if (job !== latest || !model || index >= outline.length) return;
   const guesser = model;
-  const value = sensitivity(outline, index, partners, shape => guess(guesser, picture(shape)));
+  const value = sensitivity(outline, index, partners, shape => guess(guesser, picture(shape)), config);
   postMessage({ job, index, value } satisfies HintAnswer);
   // The next corner after a turn of the event loop, where a message about a newer shape can arrive.
-  setTimeout(() => work(job, outline, partners, index + 1), 0);
+  setTimeout(() => work(job, outline, partners, config, index + 1), 0);
 }
 
 addEventListener("message", (event: MessageEvent<HintRequest>) => {
@@ -35,5 +35,5 @@ addEventListener("message", (event: MessageEvent<HintRequest>) => {
     return;
   }
   latest = request.job;
-  work(request.job, request.outline, request.partners, 0);
+  work(request.job, request.outline, request.partners, request.config, 0);
 });

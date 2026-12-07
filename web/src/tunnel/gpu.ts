@@ -320,8 +320,11 @@ function buildTunnel(
     encoder.copyBufferToBuffer(meanBuffer, (j * nx + i) * WORD, staging, POPULATION_WORDS * WORD, WORD);
     encoder.copyBufferToBuffer(referenceBuffer, i * WORD, staging, (POPULATION_WORDS + 1) * WORD, WORD);
     device.queue.submit([encoder.finish()]);
+    const startedIn = run;
     try {
       await staging.mapAsync(GPUMapMode.READ);
+      // A new shape meanwhile: these cells belong to the old flow and the old body. The next read is near.
+      if (startedIn !== run) throw new Error("The shape changed during the read.");
       const values = new Float32Array(staging.getMappedRange()).slice();
       staging.unmap();
       const isSolid = (di: number, dj: number) => (solid[row(dj) * nx + column(di)] & 1) === 1;

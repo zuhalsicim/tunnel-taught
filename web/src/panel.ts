@@ -407,8 +407,16 @@ export function attachPanel(
     // Near is near on the screen: the same few pixels on a phone as on a wide monitor.
     const pixels = projection.scale / density();
     const result = snapPoint(target, gridStep(pixels), SNAP_PIXELS / pixels);
-    // A refused snap leaves the point and the guides, without marking a line it did not reach.
-    snapped = moveTo(result.point) ? result : { ...result, x: null, y: null, circle: false };
+    moveTo(result.point);
+    // The guides mark only what the point reached: a refused move, the box or the mirror lock (which keeps a
+    // point on the axis there) can leave it off the line or the circle it was snapped to.
+    const [ax, ay] = move.outline[move.index];
+    snapped = {
+      ...result,
+      x: ax === result.x ? result.x : null,
+      y: ay === result.y ? result.y : null,
+      circle: result.circle && ax === result.point[0] && ay === result.point[1],
+    };
   }
 
   // Pressing or letting go of Ctrl mid-drag snaps, or frees, the point where the pointer is.
@@ -617,7 +625,7 @@ export function attachPanel(
   function startFrom(kind: StartKind, key: string | null): void {
     cancelMove();
     preview = null;
-    const label = kind === "airfoil" ? "started from " + nacaName(foil()) : "started from a " + kind;
+    const label = kind === "airfoil" ? "started from " + nacaName(foil()) : "started from " + (kind === "ellipse" ? "an " : "a ") + kind;
     const step = history.push(
       { outline: startShape(kind, foil()), name: "Your shape", label, own: true, entry: "You" },
       performance.now(),
@@ -630,16 +638,20 @@ export function attachPanel(
   }
 
   for (const kind of Object.keys(starts) as StartKind[]) starts[kind].addEventListener("click", () => startFrom(kind, null));
-  for (const slider of Object.values(sliders)) {
+  for (const [name, slider] of Object.entries(sliders)) {
     // While the slider moves the airfoil is drawn and guessed; let go, it goes into the tunnel.
     slider.addEventListener("input", () => {
       cancelMove();
+      // The airfoil may have fewer corners than the shape whose corner was picked.
+      picked = null;
+      showPoint();
       showSliders();
       preview = startShape("airfoil", foil());
       showNumbers();
       queueGuess();
     });
-    slider.addEventListener("change", () => startFrom("airfoil", "airfoil"));
+    // Steps of one slider in a row are one step; another slider starts a new one.
+    slider.addEventListener("change", () => startFrom("airfoil", "airfoil " + name));
   }
 
   // ---- Where to push.
@@ -662,7 +674,7 @@ export function attachPanel(
     if (hintFor && hintFor.outline === outline && hintFor.partners === partners) return;
     hintFor = { outline, partners };
     hints = outline.map(() => undefined);
-    worker.postMessage({ job: ++hintJob, outline, partners } satisfies HintRequest);
+    worker.postMessage({ job: ++hintJob, outline, partners, config } satisfies HintRequest);
     showHint();
   }
 
@@ -681,7 +693,7 @@ export function attachPanel(
     }
     if (!pushBox.checked && worker) {
       // An empty outline ends the job the worker is on.
-      worker.postMessage({ job: ++hintJob, outline: [], partners: null } satisfies HintRequest);
+      worker.postMessage({ job: ++hintJob, outline: [], partners: null, config } satisfies HintRequest);
       hintFor = null;
       hints = [];
     }

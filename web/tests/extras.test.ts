@@ -71,14 +71,14 @@ describe("where to push", () => {
 
   it("measures the change per diameter pushed out, here of the area", () => {
     // Pushing a corner of a square out along the diagonal grows the area by half the diagonal per unit.
-    expect(sensitivity(square, 2, null, area)!.slope).toBeCloseTo(Math.SQRT2, 1);
-    expect(sensitivity(square, 2, null, outline => -area(outline))!.slope).toBeCloseTo(-Math.SQRT2, 1);
-    expect(sensitivity(square, 2, null, area)).toMatchObject({ out: true, in: true });
+    expect(sensitivity(square, 2, null, area, TUNNEL)!.slope).toBeCloseTo(Math.SQRT2, 1);
+    expect(sensitivity(square, 2, null, outline => -area(outline), TUNNEL)!.slope).toBeCloseTo(-Math.SQRT2, 1);
+    expect(sensitivity(square, 2, null, area, TUNNEL)).toMatchObject({ out: true, in: true });
   });
 
   it("moves the mirror partner too when the lock is on, as a drag would", () => {
     const ring = cargoOutline(16);
-    const alone = sensitivity(ring, 3, null, area)!, paired = sensitivity(ring, 3, [0, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], area)!;
+    const alone = sensitivity(ring, 3, null, area, TUNNEL)!, paired = sensitivity(ring, 3, [0, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], area, TUNNEL)!;
     expect(paired.slope).toBeCloseTo(2 * alone.slope, 1);
   });
 
@@ -88,7 +88,7 @@ describe("where to push", () => {
     const value = sensitivity(ring, 4, null, outline => {
       seen.push(outline);
       return area(outline);
-    });
+    }, TUNNEL);
     expect(value!.slope).toBeGreaterThan(0);
     // Inwards is closed, so the hint never points that way.
     expect(value).toMatchObject({ out: true, in: false });
@@ -99,9 +99,15 @@ describe("where to push", () => {
     expect(PUSH).toBeGreaterThan(1 / 16);
   });
 
+  it("never points out of the build box, where the panel would hold the point", () => {
+    const { xMax } = TUNNEL;
+    const atEdge: Point[] = [[xMax - 2, -1], [xMax, -1], [xMax, 1], [xMax - 2, 1]];
+    expect(sensitivity(atEdge, 2, null, area, TUNNEL)).toMatchObject({ out: false, in: true });
+  });
+
   it("has nothing to say about a corner with no outward direction", () => {
     // Its two neighbours lie on top of each other.
-    expect(sensitivity([[0, 0], [1, 0], [2, 1], [1, 0]], 2, null, area)).toBeNull();
+    expect(sensitivity([[0, 0], [1, 0], [2, 1], [1, 0]], 2, null, area, TUNNEL)).toBeNull();
   });
 
   it("shades from a plain handle to deep blue", () => {

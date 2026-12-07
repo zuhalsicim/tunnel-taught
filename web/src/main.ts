@@ -405,14 +405,14 @@ let probeMarked = false;
 let probeOut = false, probeAsked = -Infinity;
 
 function showField(): void {
+  // A radio may have been ticked before the page was ready to listen.
+  field = (Object.keys(fieldInputs) as Field[]).find(name => fieldInputs[name].checked) ?? field;
   fieldKey.textContent = FIELD_KEYS[field];
   probeAsked = -Infinity;
 }
-for (const [name, input] of Object.entries(fieldInputs) as [Field, HTMLInputElement][]) {
+for (const input of Object.values(fieldInputs)) {
   input.addEventListener("change", () => {
-    if (!input.checked) return;
-    field = name;
-    showField();
+    if (input.checked) showField();
   });
 }
 showField();
