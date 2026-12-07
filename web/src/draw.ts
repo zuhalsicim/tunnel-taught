@@ -12,12 +12,17 @@ const MIN_SPACING = 0.04;
 // A stroke with fewer points is a click or a slip, not an outline.
 const MIN_POINTS = 8;
 
-/** Lets the visitor draw on the canvas and hands every finished stroke over as a closed outline. */
+/**
+ * Lets the visitor draw on the canvas and hands every finished stroke over as a closed outline.
+ * `yieldTo` is asked first on every press: when another tool on the canvas takes the press, the pen draws
+ * nothing until the next one.
+ */
 export function attachPen(
   canvas: HTMLCanvasElement,
   projection: Projection,
   config: TunnelConfig,
   onOutline: (outline: Point[]) => void,
+  yieldTo: (event: PointerEvent) => boolean,
 ): Pen {
   let stroke: Point[] | null = null;
 
@@ -35,6 +40,7 @@ export function attachPen(
   };
 
   canvas.addEventListener("pointerdown", event => {
+    if (yieldTo(event)) return;
     try {
       canvas.setPointerCapture(event.pointerId);
     } catch {

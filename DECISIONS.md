@@ -2186,3 +2186,68 @@ What this does not show:
   expect more gaming, and not a proof of less.
 - **The grid the four arm averages over is still the coarse grid.** Both arms are judged at 48 cells, so a
   shared error of the 12-cell staircase would have shown as gaming in both. It did not.
+
+## NN. The Design panel: move the corners of a shape by hand, exactly
+
+A visitor could draw one stroke and get its drag. To improve a shape they had to draw it again, and no hand
+draws the same stroke twice, so a change of 0.01 in the drag could not be told from the wobble of the pen.
+The page now has a Design panel under the tunnel (`web/src/panel.ts`, geometry in `web/src/edit.ts`). The
+corners of the shape on show are handles: drag one, or pick it and type x and y, or its distance r and
+angle θ from the cargo centre. Every finished move goes into the tunnel and onto the board as the
+visitor's shape, the same shape that "Copy outline", the official score and the shared link use.
+
+**What other tools taught.** Before building it we looked at twenty tools that edit shapes or show a flow:
+drawing and CAD tools (Figma, Inkscape, Onshape), maths tools (GeoGebra, Desmos), tldraw, cubic-bezier.com
+and Bret Victor's essays on immediate feedback, and flow tools (Daniel Schroeder's lattice Boltzmann page,
+NASA FoilSim, Autodesk Flow Design, WindSim). The editors have precise handles, exact numbers and undo, but
+no solver; the flow tools have a solver, but shapes from a menu, a few sliders or a free brush, and no
+record of what each change did to the drag. None had both, with the drag of every step kept. From the
+editors the panel takes their conventions, so that a hand that knows them finds them here: arrow keys move
+the picked point and Shift makes the step ten times larger (Figma, Inkscape), Tab walks from point to point
+(Inkscape's node tool), the picked point has another colour than the rest, a whole drag is one undo step
+(tldraw), and the canvas and the number fields always show the same point (GeoGebra, Desmos). From the
+flow tools and Victor: the answer comes while the hand still moves.
+
+- **A guess while the point moves, the tunnel when it is let go.** A tunnel run takes seconds, a drag
+  takes a fraction of one. During the move the school's guesser (entry 22) reads the shape once a frame
+  and its number is labelled as the school's guess; on release the tunnel measures. While a point moves
+  the tunnel still holds the shape before the move, so every number of the tunnel on the page reads "–"
+  until the moved shape has its own: the page never shows a drag next to a shape it does not belong to. A
+  small plot shows the drag of the run, one mean per pixel column (step by step the drag rings with the
+  pressure waves of the start), with the averaged second half shaded.
+- **Steps that are exactly what they say.** The step sizes are printed in the panel: 0.01 cargo diameters,
+  0.1 with Shift, 0.001 with Alt. Coordinates are held in thousandths as the pen writes them, and a nudge
+  is added in whole thousandths, so ten nudges of 0.01 give exactly 0.1 more and not 0.1 plus the rounding
+  of ten binary additions. A property test checks this for every coordinate the build box can hold. Alt
+  with an arrow is the browser's back and forward; the panel holds it while the canvas has the focus.
+- **The outline stays valid, and an invalid one is not locked.** A point is held inside the build box,
+  and a move is refused, with a sentence saying why, when it would make the outline cross itself or cut
+  into the cargo. The rule is: the panel never breaks a rule that the shape keeps. Several designers'
+  shapes on the board cut into the cargo or cross themselves (the cargo is solid in either case, and the
+  official judge allows both), so a stricter panel could not edit them at all. Their shapes can be edited,
+  and an edit that mends them is kept.
+- **Mirror lock.** For a shape that is symmetric about the wind axis, as 17 of the 22 typical shapes on
+  the board with the least drag are, the lock is on: one edit moves the point and its mirror image, and a
+  point on the axis stays on it. The partner of a point is found by its mirror image, within 0.0015. For a
+  shape that is not symmetric the lock cannot be turned on.
+- **History.** Every finished move is one step with its drag ("step 7: 1.112 → 1.104"). A whole drag is one
+  step; nudges of one point in a row, each within a second of the last, are one step; a typed number is
+  its own. Undo and redo (Ctrl+Z, Ctrl+Shift+Z) and a click in the list go back to any step, and Escape
+  cancels a drag or a nudge in progress. A shape drawn with the pen or opened from the board is a step
+  too, so going back past it is possible.
+- **The ghost of the best.** A faint dashed outline shows the visitor's best measured shape so far, with
+  its drag, behind the one being edited. Only shapes of the visitor's own count; a designer's shape opened
+  from the board does not.
+- **Calm.** One quiet colour for the points that can move, the accent colour of the page for the picked
+  point and its mirror partner, guides (the wind axis and the line to the cargo centre) only while a point
+  moves, and no animation. The panel folds away (a `details` element); folded, the canvas is for the pen
+  alone. Around the bare cargo the panel offers 16 corners, a fifth of a diameter apart, so that each can
+  be picked with a finger; a finger reaches 22 pixels, a mouse 10. The canvas takes the keyboard focus,
+  the picked point and every refusal are announced to screen readers, and every number field has a label.
+
+`web/tests/edit.test.ts` checks the steps, the mirror, the validity rules and how steps merge;
+`web/tests/panel.test.ts` checks that every element the scripts look up is in the page, of the kind they
+expect. The panel was tried in a browser at desktop and phone width.
+
+What it does not do: it does not add or remove corners, so a shape keeps the corners it was drawn with; and
+the guess is the school's, about 2 % off in the median, not a measurement.

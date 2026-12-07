@@ -27,9 +27,41 @@
 
       <div class="stage">
         <canvas id="flow" width="1200" height="600" hidden></canvas>
-        <canvas id="view" width="1200" height="600" aria-label="Wind tunnel. Draw a closed outline inside the dashed box."></canvas>
+        <canvas id="view" width="1200" height="600" aria-label="Wind tunnel. Draw a closed outline inside the dashed box, or move the points of the outline: Tab picks a point, the arrow keys move it." aria-describedby="step-size"></canvas>
         <div class="bar"><i id="prog"></i></div>
       </div>
+
+      <details class="design" id="design" open>
+        <summary>Design: move the points of the outline</summary>
+        <div class="design-body">
+          <section aria-label="The picked point">
+            <p class="label" id="point-name" aria-live="polite">No point picked</p>
+            <div class="fields">
+              <label>x <input id="point-x" type="number" step="0.001" inputmode="decimal" disabled></label>
+              <label>y <input id="point-y" type="number" step="0.001" inputmode="decimal" disabled></label>
+              <label>r <input id="point-r" type="number" step="0.001" min="0" inputmode="decimal" disabled></label>
+              <label>θ° <input id="point-t" type="number" step="0.1" inputmode="decimal" disabled></label>
+            </div>
+            <label class="check"><input id="mirror" type="checkbox" checked> Mirror about the wind axis</label>
+            <p class="sub small" id="step-size"></p>
+            <p class="sub say" id="design-say" role="status"></p>
+          </section>
+          <section aria-label="Drag of this shape">
+            <p class="label">Drag of this shape</p>
+            <p class="pair"><span>School's guess</span> <b id="design-guess">–</b></p>
+            <p class="pair"><span>Tunnel</span> <b id="design-drag">–</b></p>
+            <canvas id="settle" width="480" height="120" role="img" aria-label="The drag over the run as the flow settles. The shaded part is averaged into the number."></canvas>
+          </section>
+          <section aria-label="History of moves">
+            <p class="label">History</p>
+            <div class="tools">
+              <button id="undo" aria-keyshortcuts="Control+Z" disabled>Undo</button>
+              <button id="redo" aria-keyshortcuts="Control+Shift+Z" disabled>Redo</button>
+            </div>
+            <ol id="history"></ol>
+          </section>
+        </div>
+      </details>
 
       <div class="row">
         <section>

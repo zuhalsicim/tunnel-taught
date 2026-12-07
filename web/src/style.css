@@ -9,6 +9,7 @@ canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: 
 #view { position: relative; }
 #flow { position: absolute; left: 0; top: 0; pointer-events: none; }
 #flow[hidden] { display: none; }
+canvas#view:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
 .bar { height: 3px; background: var(--rule); }
 .bar i { display: block; height: 100%; width: 0; background: var(--ink); }
 .row { display: grid; grid-template-columns: 1fr 1.7fr; gap: 26px; margin-top: 16px; }
@@ -44,3 +45,29 @@ td button { padding: 1px 8px; font-size: 13px; }
 .cards h2 { font: 600 18px/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; margin: 0 0 6px; }
 .cards section { border-top: 1px solid var(--ink); padding-top: 8px; }
 td { white-space: normal; padding-right: 12px; }
+/* The Design panel: quiet, one line of numbers per thing, no motion. */
+.design { margin-top: 12px; border-bottom: 1px solid var(--rule); }
+.design summary { cursor: pointer; padding: 4px 0; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+.design summary:focus-visible { outline: 2px solid var(--you); }
+.design-body { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 26px; padding: 6px 0 14px; }
+@media (max-width: 760px) { .design-body { grid-template-columns: 1fr; gap: 14px; } }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin-bottom: 8px; }
+.fields label { display: flex; align-items: baseline; gap: 6px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.fields input { width: 100%; min-width: 0; font: 15px ui-monospace, "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; color: var(--ink); background: #fff; border: 1px solid var(--rule); padding: 4px 6px; }
+.fields input:focus { outline: 2px solid var(--you); outline-offset: -1px; }
+.fields input:disabled { background: transparent; }
+.check { display: flex; align-items: center; gap: 6px; }
+.check input { accent-color: var(--you); width: 16px; height: 16px; }
+.small { font-size: 13px; color: var(--soft); }
+.say { color: var(--you); }
+.pair { display: flex; justify-content: space-between; margin: 0 0 4px; max-width: 240px; }
+.pair b { font: 600 20px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+#design-drag { color: var(--you); }
+#settle { width: 100%; max-width: 240px; height: auto; cursor: default; border-bottom: 1px solid var(--rule); margin-top: 6px; }
+#history { list-style: none; margin: 8px 0 0; padding: 0; max-height: 9.5em; overflow-y: auto; font-variant-numeric: tabular-nums; }
+#history button { width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--rule); padding: 3px 4px; font: 13px ui-monospace, "Cascadia Mono", Consolas, monospace; display: flex; justify-content: space-between; gap: 10px; }
+#history button span { font-family: ui-sans-serif, "Segoe UI", sans-serif; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#history button:hover span { color: inherit; }
+#history button[aria-current] { color: var(--you); font-weight: 600; }
+.design button:disabled { opacity: 0.4; cursor: default; }
+.design button:disabled:hover { background: transparent; color: var(--ink); }
