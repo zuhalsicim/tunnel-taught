@@ -1688,7 +1688,9 @@ bare cargo and of the body.
   context exists before the call.
 - **The tasks.** The exam's own task, the next five that `scripts/run_exam.py` draws with the exam's seed,
   and a random one drawn by the same rule. Only the first was ever sat. The model learned on tasks drawn
-  with another seed (entry 20), so the other five are new to it.
+  with another seed (entry 20), but the same task can come up under both seeds: task 5, the exam's tunnel
+  at Reynolds number 50 with no limits, is draws 9, 11, 21 and 51 of the 64 training tasks, none of them
+  held out. Tasks 1 to 4 are not among the training tasks.
 - **One commit, one call at a time.** As for the desk: the package comes from a fixed commit with the
   numpy and warp of `uv.lock`, transformers and peft at the versions of the training, and two workers never
   compile the tunnel's kernel at once.
