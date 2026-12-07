@@ -18,7 +18,7 @@ REVISION = "drag-floor"
 REPO = "tunnel-taught"
 OUT = Path.cwd()
 # "smoke" runs two steps of each descent and nothing after them, to time one step on these cards.
-MODE = "smoke"
+MODE = "full"
 
 clone = Path(tempfile.mkdtemp()) / REPO
 subprocess.run(["git", "clone", "--quiet", f"https://github.com/zuhalsicim/{REPO}", str(clone)], check=True)
@@ -55,8 +55,8 @@ if MODE == "smoke":
     sys.exit()
 
 wait(start(0, "check.jsonl", "check", double=True))
-best = start(0, "descent_best.jsonl", "descend", "best", "steps=60", "step=0.02", "end_step=0.003")
-bare = start(1, "descent_bare.jsonl", "descend", "bare", "steps=110", "step=0.05", "end_step=0.003")
+best = start(0, "descent_best.jsonl", "descend", "best", "steps=60", "step=0.02", "end_step=0.003", "hours=7")
+bare = start(1, "descent_bare.jsonl", "descend", "bare", "steps=110", "step=0.05", "end_step=0.003", "hours=8")
 wait(best)
 wait(start(0, "memory.jsonl", "memory"))
 wait(bare)
