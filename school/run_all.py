@@ -1,10 +1,10 @@
 """Everything the designer needs on one graphics card: training, the exam for each stage, and official scores
 for the drag guesser's held-out shapes.
 
-  python school/run_all.py --out designer --tar designer.tar
+  python school/run_all.py --out designer --tar designer.tar --where "Colab"
 
 Run from the repository's root, on a card with bfloat16 (A100, L4, H100). school/modal_run.py and
-colab/school_train.ipynb call this; the Kaggle kernel does the same on two T4 cards (kaggle/school-train).
+colab/school_train.ipynb call this.
 """
 import argparse
 import subprocess
@@ -25,6 +25,8 @@ def failed(note: Path, code: int) -> None:
     if code:
         note.write_text(f"exit status {code}\n", encoding="utf-8")
         print(f"{note.name}: exit status {code}", file=sys.stderr, flush=True)
+    else:  # a note left by an earlier run in the same folder is no longer true
+        note.unlink(missing_ok=True)
 
 
 def main() -> None:
@@ -34,7 +36,7 @@ def main() -> None:
     parser.add_argument("--steps", type=int, default=300, help="GRPO steps")
     parser.add_argument("--hours", type=float, default=4.0, help="the most time GRPO may take")
     parser.add_argument("--smoke", action="store_true", help="a few minutes, to find mistakes early")
-    parser.add_argument("--where", default="Kaggle notebook", help="the machine, as the board names it")
+    parser.add_argument("--where", required=True, help="the machine, as the board names it")
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -45,8 +47,13 @@ def main() -> None:
         judging = subprocess.Popen([sys.executable, "scripts/school_data.py", "official", "--limit",
                                     "12" if args.smoke else "240", "--device", "cuda:0"],
                                    stdin=subprocess.PIPE, stdout=scored, cwd=ROOT)
-        judging.stdin.write(b"".join(path.read_bytes() for path in shapes))
-        judging.stdin.close()
+        # A scorer that stops early closes its end of the pipe. Its exit status is collected below, and the
+        # training goes on.
+        try:
+            judging.stdin.write(b"".join(path.read_bytes() for path in shapes))
+            judging.stdin.close()
+        except BrokenPipeError:
+            pass
         # One card for the language model and the tunnel.
         card = ["--dtype", "bfloat16", "--lm", "cuda:0", "--tunnel", "cuda:0"]
         subprocess.run([sys.executable, "school/train_designer.py", "--data", "results/school", "--out", str(out),

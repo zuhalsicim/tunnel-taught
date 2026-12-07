@@ -24,7 +24,9 @@ TRAINING_SEED = 7
 VERTICES = 24
 DECIMALS = 2
 # What an answer earns in reinforcement learning when it brings no drag back. A design that saves nothing
-# earns 0, the best designs of the exam about 0.27 (entry 12); these are below anything the tunnel gives.
+# earns 0, the best designs of the exam about 0.27 (entry 12). A shape that runs earns less than a refused
+# one only with more than 1.5 times the bare cargo's drag, and less than no outline with more than twice it;
+# entry 20 was trained with these values.
 NO_OUTLINE = -1.0
 REFUSED = -0.5
 UNSTABLE = -0.5

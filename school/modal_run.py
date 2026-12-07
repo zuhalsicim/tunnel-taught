@@ -11,6 +11,7 @@ goes there. Weights are put on the Hub from here.
 """
 import argparse
 import subprocess
+import tempfile
 from pathlib import Path
 
 import modal
@@ -26,10 +27,13 @@ app = modal.App(APP, image=image)
 # GRPO's time. The timeout is the most a run may cost.
 @app.function(gpu="A10", timeout=7 * 3600, cpu=2, memory=24576)
 def train(revision: str, steps: int, hours: float, smoke: bool) -> bytes:
-    repo, tar = Path("/root/tunnel-taught"), Path("/root/designer.tar")
+    # Modal may hand a second call to a container that is still warm from the first: each call works in a
+    # folder of its own.
+    work = Path(tempfile.mkdtemp(prefix="school-"))
+    repo, tar, out = work / "tunnel-taught", work / "designer.tar", work / "designer"
     subprocess.run(["git", "clone", "--quiet", "https://github.com/zuhalsicim/tunnel-taught", str(repo)], check=True)
     subprocess.run(["git", "checkout", "--quiet", revision], cwd=repo, check=True)
-    subprocess.run(["python", "school/run_all.py", "--out", "/root/designer", "--tar", str(tar), "--steps", str(steps),
+    subprocess.run(["python", "school/run_all.py", "--out", str(out), "--tar", str(tar), "--steps", str(steps),
                     "--hours", str(hours), "--where", "Modal (NVIDIA A10)", *(["--smoke"] if smoke else [])],
                    cwd=repo, check=True)
     return tar.read_bytes()

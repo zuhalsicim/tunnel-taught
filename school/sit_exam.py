@@ -1,6 +1,6 @@
 """The trained designer sits the exam: the practice half of each attempt, as one JSON line.
 
-  python school/sit_exam.py designer/model lfm3-1.7b-grpo --attempts 10 > attempts/lfm3-1.7b-grpo.jsonl
+  python school/sit_exam.py designer/model lfm3-1.7b-grpo --where Colab > attempts/lfm3-1.7b-grpo.jsonl
 
 The lines are those of kaggle/attempt.py, so scripts/score_exam.py runs every attempt again at home from its
 replies alone and scores it with the official judge, as for every other designer that sat elsewhere.
@@ -33,10 +33,10 @@ if __name__ == "__main__":
     parser.add_argument("model", help="folder or Hub name of the model")
     parser.add_argument("name", help="the designer's name on the board")
     parser.add_argument("--attempts", type=int, default=10)
-    parser.add_argument("--dtype", default="float16")
+    parser.add_argument("--dtype", default="bfloat16")
     parser.add_argument("--lm", default="cuda:0")
-    parser.add_argument("--tunnel", default="cuda:1")
-    parser.add_argument("--where", default="Kaggle notebook", help="the machine, as the board names it")
+    parser.add_argument("--tunnel", default="cuda:0")
+    parser.add_argument("--where", required=True, help="the machine, as the board names it")
     args = parser.parse_args()
     model, tokenizer = load(args.model, getattr(torch, args.dtype), args.lm)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True)

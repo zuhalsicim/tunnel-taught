@@ -11,7 +11,7 @@ Three stages, each measured on eight training tasks that the model never learns 
 3. Reinforcement (GRPO): it writes eight outlines for a paper, the practice judge runs them, and the share of
    the bare cargo's drag an outline removed is its reward. Nothing else is rewarded.
 
-The language model sits on the first card and the tunnel on the second. Every number is written to the
+The language model and the tunnel share one card unless --lm and --tunnel name two. Every number is written to the
 folder given with --out, next to the weights. Entry 20 of DECISIONS.md has the choices and the results.
 """
 import argparse
@@ -183,7 +183,7 @@ def official_check(drawn, numbers, device: str, stage: str, folder: Path) -> dic
 
 
 class Deadline(TrainerCallback):
-    """Ends training after `hours`, at the end of a step. Kaggle stops a session after twelve hours, and the
+    """Ends training after `hours`, at the end of a step. A rented card stops at its time limit, and the
     weights and the measurements that follow training must still fit inside it."""
 
     def __init__(self, hours: float) -> None:
@@ -200,9 +200,9 @@ def main() -> None:
     parser.add_argument("--data", type=Path, required=True, help="folder with search-*.jsonl")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--model", default=BASE)
-    parser.add_argument("--dtype", default="float16", help="float16 on a T4, bfloat16 on newer cards")
+    parser.add_argument("--dtype", default="bfloat16", help="float16 on a card without bfloat16 (T4)")
     parser.add_argument("--lm", default="cuda:0", help="card of the language model")
-    parser.add_argument("--tunnel", default="cuda:1", help="card of the practice judge")
+    parser.add_argument("--tunnel", default="cuda:0", help="card of the practice judge")
     parser.add_argument("--epochs", type=float, default=2.0)
     parser.add_argument("--steps", type=int, default=200, help="GRPO steps")
     parser.add_argument("--hours", type=float, default=7.0, help="the most time GRPO may take")

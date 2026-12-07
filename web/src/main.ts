@@ -77,8 +77,10 @@ async function openBackend(): Promise<Backend> {
 
 const { tunnel, paintFlow, computedOn } = await openBackend();
 
-// The school's drag guesser (school/train_guesser.py). The page works without it if the file does not come.
-const guesser: Guesser | null = await fetch("./school/guesser.bin")
+// The school's drag guesser (school/train_guesser.py). The page works without it if the file does not come,
+// and does not wait for it longer than a few seconds: the tunnel must not hang on a stalled download.
+const GUESSER_WAIT_MS = 5000;
+const guesser: Guesser | null = await fetch("./school/guesser.bin", { signal: AbortSignal.timeout(GUESSER_WAIT_MS) })
   .then(response => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.statusText))))
   .then(bytes => readGuesser(new Float32Array(bytes)))
   .catch(() => null);
