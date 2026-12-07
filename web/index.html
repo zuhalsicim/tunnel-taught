@@ -67,7 +67,8 @@
           <div class="hud-group">
             <span class="label">Tunnel</span>
             <div class="tools">
-              <button id="clear">Bare cargo</button>
+              <button id="open-studio" class="primary">Design studio</button>
+              <button id="clear" title="Reset tunnel to bare cargo">Reset</button>
               <button id="again">Run again</button>
               <button id="copy" disabled>Copy outline</button>
             </div>
@@ -145,6 +146,98 @@
       <p class="note">The project also taught a small open model, LFM3-1.7B, to design with the tunnel as its only teacher. <a href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo">Ask it for an outline</a>: pick a task, read the paper it reads, and see its shape and drag next to the bare cargo.</p>
       <p class="source">Every answer, the code and the method: <a href="https://github.com/zuhalsicim/tunnel-taught">github.com/zuhalsicim/tunnel-taught</a> &middot; Built by <a href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut</a> (<a href="https://x.com/zuhalsicim">X</a>, <a href="https://bsky.app/profile/zuhalsicimkaradavut.com">Bluesky</a>, <a href="https://www.linkedin.com/in/zuhal-sicim-70908b167/">LinkedIn</a>)</p>
     </main>
+
+    <dialog class="studio" id="studio" aria-labelledby="studio-title">
+      <div class="studio-shell">
+        <header class="studio-head">
+          <div class="studio-title-wrap">
+            <h2 id="studio-title">Design studio</h2>
+            <p class="small">Drag any point, click an edge to add one, scroll to zoom, drag empty space to pan.</p>
+          </div>
+          <div class="studio-meter">
+            <div class="studio-meter-top">
+              <span class="label">School's drag guess</span>
+              <b id="studio-guess">–</b>
+              <span class="small" id="studio-count">16 / 64 points</span>
+            </div>
+            <div class="studio-gauge" aria-hidden="true">
+              <div class="studio-gauge-fill" id="studio-gauge-fill"></div>
+              <div class="studio-gauge-ai" id="studio-gauge-ai"></div>
+              <div class="studio-gauge-marker" id="studio-gauge-marker" hidden></div>
+            </div>
+            <p class="studio-gauge-status" id="studio-gauge-status" aria-live="polite"></p>
+          </div>
+          <button id="studio-close" class="studio-close" type="button" aria-label="Close design studio">&times;</button>
+        </header>
+
+        <div class="studio-body">
+          <div class="studio-canvas-wrap">
+            <canvas id="studio-canvas" tabindex="0" aria-label="Precision cargo fairing canvas. Drag points, click an edge to insert a point, Tab picks points, arrow keys nudge, Delete removes."></canvas>
+            <div class="studio-canvas-bar">
+              <button id="studio-zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+              <button id="studio-zoom-fit" type="button">Fit</button>
+              <button id="studio-zoom-in" type="button" aria-label="Zoom in">+</button>
+              <span class="small studio-zoom-label" id="studio-zoom-label">100 %</span>
+            </div>
+          </div>
+
+          <aside class="studio-side">
+            <section class="studio-group">
+              <p class="label" id="studio-point-name" aria-live="polite">No point picked</p>
+              <div class="fields">
+                <label>x <input id="studio-x" type="number" step="0.001" inputmode="decimal" disabled></label>
+                <label>y <input id="studio-y" type="number" step="0.001" inputmode="decimal" disabled></label>
+                <label>r <input id="studio-r" type="number" step="0.001" min="0" inputmode="decimal" disabled></label>
+                <label>θ° <input id="studio-t" type="number" step="0.1" inputmode="decimal" disabled></label>
+              </div>
+              <div class="tools">
+                <button id="studio-add" type="button">Add point</button>
+                <button id="studio-delete" type="button" disabled>Delete point</button>
+                <button id="studio-smooth" type="button">Smooth</button>
+              </div>
+              <p class="sub small say studio-say" id="studio-say" role="status"></p>
+            </section>
+
+            <section class="studio-group">
+              <p class="label">Guides &amp; precision</p>
+              <label class="check"><input id="studio-mirror" type="checkbox" checked> Mirror about wind axis</label>
+              <label class="check"><input id="studio-snap" type="checkbox"> Snap to grid &amp; clearance ring</label>
+              <label class="check"><input id="studio-push" type="checkbox"> Where to push (guesser hint)</label>
+              <p class="small studio-push-say" id="studio-push-say"></p>
+              <p class="small studio-keys">Arrows nudge 0.01 (Shift 0.1, Alt 0.001). Delete removes picked point.</p>
+            </section>
+
+            <section class="studio-group">
+              <p class="label">Start from</p>
+              <div class="tools">
+                <button id="studio-start-teardrop" type="button">Teardrop</button>
+                <button id="studio-start-ellipse" type="button">Ellipse</button>
+                <button id="studio-start-wedge" type="button">Wedge</button>
+                <button id="studio-start-airfoil" type="button">Airfoil</button>
+              </div>
+              <div class="foil studio-foil">
+                <label>Thickness <input id="studio-foil-thickness" type="range"> <output id="studio-foil-thickness-value" for="studio-foil-thickness"></output></label>
+                <label>Camber <input id="studio-foil-camber" type="range"> <output id="studio-foil-camber-value" for="studio-foil-camber"></output></label>
+                <label>Camber at <input id="studio-foil-camber-at" type="range"> <output id="studio-foil-camber-at-value" for="studio-foil-camber-at"></output></label>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <footer class="studio-foot">
+          <div class="tools">
+            <button id="studio-undo" type="button" disabled>Undo</button>
+            <button id="studio-redo" type="button" disabled>Redo</button>
+            <button id="studio-reset" type="button">Reset</button>
+            <button id="studio-bare" type="button">Bare ring</button>
+          </div>
+          <div class="tools">
+            <button id="studio-cancel" type="button">Cancel</button>
+            <button id="studio-apply" type="button" class="primary">Test in wind tunnel</button>
+          </div>
+        </footer>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
     <!-- Cloudflare Web Analytics -->
     <script

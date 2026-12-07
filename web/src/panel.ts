@@ -30,6 +30,8 @@ export interface Panel {
   previewing(): boolean;
   /** Whether the pointer press is on a handle; if so, the panel takes it and the pen draws nothing. */
   grab(event: PointerEvent): boolean;
+  /** The visitor's lowest-drag measured shape so far, if any. */
+  best(): { outline: Outline; drag: number } | null;
   /** The ghost of the best shape, the outline, its handles and, while a corner moves, the guides. */
   paint(ctx: CanvasRenderingContext2D): void;
 }
@@ -957,6 +959,7 @@ export function attachPanel(
       showHistory();
     },
     previewing: () => preview !== null || (move !== null && !sameCorners(move.outline, move.before)),
+    best: () => history.best(),
     grab,
     paint,
   };

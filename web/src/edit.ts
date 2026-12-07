@@ -205,6 +205,123 @@ export function moveCorner(outline: Outline, index: number, to: Point, partners:
   return next;
 }
 
+/**
+ * Inserts a new corner at the midpoint of edge `edgeIndex -> edgeIndex + 1`.
+ * When `partners` is given (mirror lock), also inserts the mirrored midpoint on the partner edge so the
+ * outline stays symmetric about the wind axis.
+ */
+export function insertCorner(
+  outline: Outline,
+  edgeIndex: number,
+  partners: readonly number[] | null,
+  maxVertices: number,
+): { outline: Point[]; picked: number } | { error: string } {
+  const n = outline.length;
+  if (edgeIndex < 0 || edgeIndex >= n) return { error: "Pick an edge first." };
+  const nextIdx = (edgeIndex + 1) % n;
+  const a = outline[edgeIndex], b = outline[nextIdx];
+  const mid: Point = [round3((a[0] + b[0]) / 2) + 0, round3((a[1] + b[1]) / 2) + 0];
+
+  const inserts: { after: number; point: Point }[] = [{ after: edgeIndex, point: mid }];
+  if (partners) {
+    const pA = partners[edgeIndex], pB = partners[nextIdx];
+    const isMirrorSelfEdge = pA === nextIdx && pB === edgeIndex;
+    if (isMirrorSelfEdge) {
+      inserts[0] = { after: edgeIndex, point: [mid[0], 0] };
+    } else if ((pB + 1) % n === pA) {
+      inserts.push({ after: pB, point: [mid[0], 0 - mid[1]] });
+    } else if ((pA + 1) % n === pB) {
+      inserts.push({ after: pA, point: [mid[0], 0 - mid[1]] });
+    }
+  }
+  if (n + inserts.length > maxVertices) {
+    return { error: `An outline can have at most ${maxVertices} points.` };
+  }
+
+  // Insert in descending index order so earlier indices do not shift.
+  const next = outline.map((p): Point => [p[0], p[1]]);
+  const sorted = [...inserts].sort((u, v) => v.after - u.after);
+  for (const ins of sorted) {
+    next.splice(ins.after + 1, 0, ins.point);
+  }
+  const problem = moveProblem(outline, next);
+  if (problem) return { error: problem };
+  const addedBefore = inserts.filter(ins => ins.after < edgeIndex).length;
+  return { outline: next, picked: edgeIndex + 1 + addedBefore };
+}
+
+/**
+ * Removes corner `index` (and its mirror partner when `partners` is given and distinct), provided at least
+ * three corners remain and no rule is broken.
+ */
+export function removeCorner(
+  outline: Outline,
+  index: number,
+  partners: readonly number[] | null,
+): { outline: Point[]; picked: number | null } | { error: string } {
+  const n = outline.length;
+  if (index < 0 || index >= n) return { error: "Pick a point first." };
+  const drop = new Set<number>([index]);
+  if (partners && partners[index] >= 0) drop.add(partners[index]);
+  if (n - drop.size < 3) return { error: "An outline needs at least three points." };
+  const next = outline.filter((_, k) => !drop.has(k)).map((p): Point => [p[0], p[1]]);
+  const problem = moveProblem(outline, next);
+  if (problem) return { error: problem };
+  return { outline: next, picked: next.length > 0 ? Math.min(index, next.length - 1) : null };
+}
+
+/**
+ * One gentle fairing pass: moves each corner `strength` of the way toward the midpoint of its two neighbours,
+ * clamped to the build box and respecting mirror symmetry when `partners` is given. Corners whose move would
+ * cut into the cargo or cross the outline are left in place.
+ */
+export function smoothOutline(
+  outline: Outline,
+  config: TunnelConfig,
+  partners: readonly number[] | null,
+  strength = 0.25,
+): { outline: Point[]; changed: boolean } {
+  const n = outline.length;
+  if (n < 3) return { outline: outline.map(p => [p[0], p[1]]), changed: false };
+  const target = outline.map((p, k): Point => {
+    const prev = outline[(k - 1 + n) % n];
+    const next = outline[(k + 1) % n];
+    const mx = (prev[0] + next[0]) / 2;
+    const my = (prev[1] + next[1]) / 2;
+    const raw: Point = [round3(p[0] + strength * (mx - p[0])) + 0, round3(p[1] + strength * (my - p[1])) + 0];
+    const clamped = clampToBox(raw, config).point;
+    if (partners && partners[k] === k) return [clamped[0], 0];
+    return clamped;
+  });
+  // Enforce exact mirror pairing before testing legality.
+  if (partners) {
+    for (let k = 0; k < n; k++) {
+      const p = partners[k];
+      if (p > k) {
+        const ax = round3((target[k][0] + target[p][0]) / 2) + 0;
+        const ay = round3((target[k][1] - target[p][1]) / 2) + 0;
+        const clamped = clampToBox([ax, ay], config).point;
+        target[k] = clamped;
+        target[p] = [clamped[0], 0 - clamped[1]];
+      }
+    }
+  }
+  if (!moveProblem(outline, target)) {
+    return { outline: target, changed: !sameCorners(outline, target) };
+  }
+  // Fallback: apply per-corner (and mirror partner) only where legal, so safe corners still fair cleanly.
+  let current = outline.map((p): Point => [p[0], p[1]]);
+  const done = new Set<number>();
+  for (let k = 0; k < n; k++) {
+    if (done.has(k)) continue;
+    done.add(k);
+    if (partners && partners[k] >= 0) done.add(partners[k]);
+    const candidate = moveCorner(current, k, target[k], partners);
+    if (!moveProblem(current, candidate)) current = candidate;
+  }
+  return { outline: current, changed: !sameCorners(outline, current) };
+}
+
 /** What a step of the history holds besides its time: the shape, and how the page names it. */
 export interface Shape {
   /** Null for the bare cargo. */

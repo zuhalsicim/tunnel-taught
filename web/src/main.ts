@@ -10,6 +10,7 @@ import { makeCpuTunnel } from "./tunnel/cpu.ts";
 import { makeGpuTunnel } from "./tunnel/gpu.ts";
 import { cellAt, type Field, type FlowSample } from "./tunnel/probe.ts";
 import { guess, picture, readGuesser, type Guesser } from "./school.ts";
+import { attachStudio } from "./studio.ts";
 import type { Outline, Point, Tunnel } from "./tunnel/types.ts";
 import { context2d, makeCpuFlowPainter, makeProjection, paintOverlay } from "./view.ts";
 
@@ -32,6 +33,7 @@ function byId<T extends HTMLElement>(id: string, kind: new () => T): T {
 const stageBox = byId("stage", HTMLElement);
 const stageHint = byId("stage-hint", HTMLElement);
 const designDetails = byId("design", HTMLDetailsElement);
+const openStudioButton = byId("open-studio", HTMLButtonElement);
 const viewCanvas = byId("view", HTMLCanvasElement);
 const flowCanvas = byId("flow", HTMLCanvasElement);
 const progressBar = byId("prog", HTMLElement);
@@ -201,6 +203,39 @@ function dismissHint(): void {
 
 designDetails.addEventListener("toggle", () => {
   if (designDetails.open) dismissHint();
+});
+
+// The precision Design Studio pop-up: zoomed-in CAD editing in peace while the tunnel pauses.
+const bestPracticeAi = entries
+  .filter(entry => entry !== bare && !NOT_AI.has(entry.id))
+  .reduce((best, entry) => entry.drag < best.drag ? entry : best);
+
+const studio = attachStudio(
+  TUNNEL,
+  guesser,
+  school?.weights ?? null,
+  {
+    bare: bare.drag,
+    bestAi: bestPracticeAi.drag,
+    bestAiName: bestPracticeAi.name,
+    search: challenge.search.practice,
+  },
+  {
+    apply: (outline, stepLabel) => {
+      dismissHint();
+      activeEntryId = null;
+      loadFromElsewhere({ outline, name: "Your shape", label: stepLabel, own: true, entry: "You" });
+      showBoard();
+      if (stageBox.getBoundingClientRect().top < 0) {
+        stageBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    },
+  },
+);
+
+openStudioButton.addEventListener("click", () => {
+  dismissHint();
+  studio.open(shape, panel.best());
 });
 
 function load(outline: Outline | null, name: string): void {
@@ -531,6 +566,10 @@ function paintProbe(): void {
 }
 
 function frame(now: number): void {
+  if (studio.isOpen()) {
+    requestAnimationFrame(frame);
+    return;
+  }
   const health = tunnel.health();
   if (health === "lost") {
     statusLine.textContent = "The graphics device was reset. Reload the page.";
