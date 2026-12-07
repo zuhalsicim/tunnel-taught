@@ -34,6 +34,7 @@ def main() -> None:
     parser.add_argument("--steps", type=int, default=300, help="GRPO steps")
     parser.add_argument("--hours", type=float, default=4.0, help="the most time GRPO may take")
     parser.add_argument("--smoke", action="store_true", help="a few minutes, to find mistakes early")
+    parser.add_argument("--where", default="Kaggle notebook", help="the machine, as the board names it")
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -53,10 +54,11 @@ def main() -> None:
                         *(["--smoke"] if args.smoke else [])], **run)
         (out / "attempts").mkdir(exist_ok=True)
         for model, name in MODELS:
-            where = model if "/" in model else str(out / model)
+            weights = model if "/" in model else str(out / model)
             with (out / "attempts" / f"{name}.jsonl").open("w") as lines:
-                code = subprocess.run([sys.executable, "school/sit_exam.py", where, name, "--attempts",
-                                       "1" if args.smoke else "10", *card], stdout=lines, cwd=ROOT).returncode
+                code = subprocess.run([sys.executable, "school/sit_exam.py", weights, name, "--attempts",
+                                       "1" if args.smoke else "10", "--where", args.where, *card],
+                                      stdout=lines, cwd=ROOT).returncode
             failed(out / "attempts" / f"{name}.failed", code)
         failed(out / "official-mixed.failed", judging.wait())
     trackio = Path.home() / ".cache" / "huggingface" / "trackio"

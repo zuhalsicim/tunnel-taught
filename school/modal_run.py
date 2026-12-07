@@ -30,7 +30,8 @@ def train(revision: str, steps: int, hours: float, smoke: bool) -> bytes:
     subprocess.run(["git", "clone", "--quiet", "https://github.com/zuhalsicim/tunnel-taught", str(repo)], check=True)
     subprocess.run(["git", "checkout", "--quiet", revision], cwd=repo, check=True)
     subprocess.run(["python", "school/run_all.py", "--out", "/root/designer", "--tar", str(tar), "--steps", str(steps),
-                    "--hours", str(hours), *(["--smoke"] if smoke else [])], cwd=repo, check=True)
+                    "--hours", str(hours), "--where", "Modal (NVIDIA A10)", *(["--smoke"] if smoke else [])],
+                   cwd=repo, check=True)
     return tar.read_bytes()
 
 

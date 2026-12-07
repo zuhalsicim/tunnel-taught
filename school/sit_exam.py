@@ -36,6 +36,7 @@ if __name__ == "__main__":
     parser.add_argument("--dtype", default="float16")
     parser.add_argument("--lm", default="cuda:0")
     parser.add_argument("--tunnel", default="cuda:1")
+    parser.add_argument("--where", default="Kaggle notebook", help="the machine, as the board names it")
     args = parser.parse_args()
     model, tokenizer = load(args.model, getattr(torch, args.dtype), args.lm)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True)
@@ -59,7 +60,7 @@ if __name__ == "__main__":
                        "unfinished": [asdict(turn) for turn in turns]}
         # Home replays on a card of its own; which card of this machine ran the tunnel does not matter.
         on_card = args.tunnel.startswith("cuda")
-        sat = {"where": "Kaggle notebook", "device": "cuda" if on_card else "cpu",
+        sat = {"where": args.where, "device": "cuda" if on_card else "cpu",
                "card": torch.cuda.get_device_name(args.tunnel) if on_card else None,
                "model": args.model, "commit": commit.stdout.strip(), "judge": judge.VERSION,
                "thinking_seconds": round(thinking, 1), "python": platform.python_version(), "numpy": np.__version__,
