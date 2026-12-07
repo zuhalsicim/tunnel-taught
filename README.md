@@ -10,7 +10,10 @@ The judge is a flow solver and not a model, so nobody can talk it round. Whether
 is a different question, and one this repository is built to answer with numbers.
 
 The tunnel runs in a browser at [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/):
-draw a body and read its drag a few seconds later.
+draw a body and read its drag a few seconds later. The small model the tunnel taught to design,
+LFM3-1.7B with two adapters, is on Hugging Face with its model card:
+[tunnel-taught-lfm3-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer), with how it
+was trained, its results, the head start it had, and code to run it.
 
 ## What works today
 
