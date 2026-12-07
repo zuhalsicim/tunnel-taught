@@ -429,7 +429,9 @@ A score from Python:
 
 Train a model against the tunnel. The reward function takes what TRL's `GRPOTrainer` passes it, the
 completions and the dataset's `task` column, and returns the share of the bare cargo's drag each answer
-removed:
+removed. The trainer is not one of the judge's dependencies; with the versions the school used:
+
+    uv run --with trl==1.19.0 --with transformers==5.26.0 --with peft==0.22.0 --with datasets python
 
     from datasets import Dataset
     from trl import GRPOConfig, GRPOTrainer

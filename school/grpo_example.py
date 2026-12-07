@@ -1,4 +1,4 @@
-"""The smallest training run against the tunnel: TRL's GRPO, rewarded by the practice judge, checked by the
+r"""The smallest training run against the tunnel: TRL's GRPO, rewarded by the practice judge, checked by the
 official one.
 
 One T4, the taught model's base:
@@ -7,7 +7,7 @@ One T4, the taught model's base:
 
 A processor, to see the pipeline run:
 
-  python school/grpo_example.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --dtype float32
+  python school/grpo_example.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --dtype float32 \
       --lm cpu --tunnel cpu --tasks 4 --generations 2 --answer-tokens 32
 
 Everything about the exam comes from `tunnel_taught.environment`: the prompts, the parser inside the reward and

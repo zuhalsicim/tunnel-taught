@@ -28,6 +28,7 @@ values, and a Task has tuples and None in it.
   reward(completions=[answer], task=[rows[0]["task"]])         # what a GRPO trainer calls
 """
 import json
+import threading
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from functools import cache
@@ -37,6 +38,10 @@ from .tasks import Task
 
 PRACTICE, OFFICIAL = "practice", "official"
 JUDGES = (PRACTICE, OFFICIAL)
+# One run of the tunnel at a time per process. The tunnel records its steps as a Warp graph, and Warp refuses a
+# second recording while one is in progress; a trainer that scores rollouts on several threads (verifiers does)
+# would otherwise lose rewards to that error. A batch is already one run for all its shapes, so little is lost.
+TUNNEL = threading.Lock()
 
 
 def encode(task: Task) -> str:
@@ -72,9 +77,10 @@ def exam_rows() -> list[dict[str, object]]:
 def bare_drag(task: Task, judge_name: str, device: str | None) -> float:
     """Drag of the cargo alone under one judge: what a design of the task is compared with. Each judge is
     compared with itself; the official one is the number the board divides by (`exam.bare_cargo`)."""
-    if judge_name == OFFICIAL:
-        return exam.bare_cargo(task, device, judge.OFFICIAL_CELLS)
-    bare = judge.practice(task, [None], device)[0]
+    with TUNNEL:
+        if judge_name == OFFICIAL:
+            return exam.bare_cargo(task, device, judge.OFFICIAL_CELLS)
+        bare = judge.practice(task, [None], device)[0]
     if not bare["ok"]:
         raise RuntimeError(f"the practice judge gives the bare cargo of this task no drag: {bare['error']}")
     return bare["drag"]
@@ -91,12 +97,13 @@ def judged(
     outlines = [tasks.read_answer(text) for text in texts]
     runnable = [k for k, points in enumerate(outlines) if points is not None]
     shapes = [outlines[k] for k in runnable]
-    if not runnable:
-        results = []
-    elif judge_name == PRACTICE:
-        results = judge.practice(task, shapes, device)
-    else:
-        results = judge.official(task, shapes, device, judge.OFFICIAL_CELLS)
+    with TUNNEL:
+        if not runnable:
+            results = []
+        elif judge_name == PRACTICE:
+            results = judge.practice(task, shapes, device)
+        else:
+            results = judge.official(task, shapes, device, judge.OFFICIAL_CELLS)
     results = dict(zip(runnable, results, strict=True))
     # The bare cargo is run only if a design is compared with it: under the official judge it costs as much
     # as four designs, and a batch of answers that all failed needs no comparison.

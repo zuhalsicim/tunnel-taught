@@ -2,6 +2,7 @@
 reward is the board's "saved" under the judge it names, for every answer in the order it came."""
 import json
 import math
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -84,3 +85,13 @@ def test_answers_that_never_ran_are_rewarded_without_running_the_bare_cargo(monk
     reward = environment.reward_function("official", device="cpu")
     texts = ["no idea", answer(OUTSIDE)]
     assert reward(completions=texts, task=[environment.encode(SMALL)] * 2) == [school.NO_OUTLINE, school.REFUSED]
+
+
+def test_answers_judged_on_several_threads_at_once_all_get_their_reward() -> None:
+    # A trainer may score rollouts on threads; the tunnel's Warp graph must not be recorded twice at once.
+    reward = environment.reward_function("practice", device="cpu")
+    code = environment.encode(SMALL)
+    alone = reward(completions=[answer(KITE)], task=[code])
+    with ThreadPoolExecutor(4) as pool:
+        together = list(pool.map(lambda _: reward(completions=[answer(KITE)], task=[code]), range(4)))
+    assert together == [alone] * 4
