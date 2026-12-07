@@ -35,7 +35,7 @@ was trained, its results, the head start it had, and code to run it.
 - **The Design panel** (`web/src/panel.ts`). The corners of the shape on show are handles: drag one,
   nudge it with the arrow keys by a step the panel names, or type its coordinates. The school's guess
   answers while a point moves and the tunnel measures when it is let go; every move is a step of a
-  history with its drag, and a faint outline shows the best shape so far (`DECISIONS.md`, entry NN).
+  history with its drag, and a faint outline shows the best shape so far (`DECISIONS.md`, entry 46).
 - **A guess before the run** (`school/train_guesser.py`, `web/src/school.ts`). A small picture model,
   learned from 5,650 outlines the practice judge had scored, tells the page roughly what drag to expect
   before the tunnel starts; the page shows it next to the measured drag and how far it was off. On 712

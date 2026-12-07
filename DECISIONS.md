@@ -2187,7 +2187,7 @@ What this does not show:
 - **The grid the four arm averages over is still the coarse grid.** Both arms are judged at 48 cells, so a
   shared error of the 12-cell staircase would have shown as gaming in both. It did not.
 
-## NN. The Design panel: move the corners of a shape by hand, exactly
+## 46. The Design panel: move the corners of a shape by hand, exactly
 
 A visitor could draw one stroke and get its drag. To improve a shape they had to draw it again, and no hand
 draws the same stroke twice, so a change of 0.01 in the drag could not be told from the wobble of the pen.
