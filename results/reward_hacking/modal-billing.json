@@ -1,0 +1,58 @@
+[
+ {
+  "object_id": "ap-PUgFnSzRhBUjy1cksMvA4x",
+  "description": "tunnel-taught-reward-hacking",
+  "environment": "main",
+  "interval_start": "2026-12-07T11:00:00",
+  "resource": "Network Egress",
+  "cost": "0.00004254"
+ },
+ {
+  "object_id": "ap-PUgFnSzRhBUjy1cksMvA4x",
+  "description": "tunnel-taught-reward-hacking",
+  "environment": "main",
+  "interval_start": "2026-12-07T11:00:00",
+  "resource": "Memory",
+  "cost": "0.02290007"
+ },
+ {
+  "object_id": "ap-PUgFnSzRhBUjy1cksMvA4x",
+  "description": "tunnel-taught-reward-hacking",
+  "environment": "main",
+  "interval_start": "2026-12-07T11:00:00",
+  "resource": "CPU",
+  "cost": "0.03385925"
+ },
+ {
+  "object_id": "ap-PUgFnSzRhBUjy1cksMvA4x",
+  "description": "tunnel-taught-reward-hacking",
+  "environment": "main",
+  "interval_start": "2026-12-07T11:00:00",
+  "resource": "A100-40GB",
+  "cost": "0.39176705"
+ },
+ {
+  "object_id": "ap-PUgFnSzRhBUjy1cksMvA4x",
+  "description": "tunnel-taught-reward-hacking",
+  "environment": "main",
+  "interval_start": "2026-12-07T12:00:00",
+  "resource": "Memory",
+  "cost": "0.12799999"
+ },
+ {
+  "object_id": "ap-PUgFnSzRhBUjy1cksMvA4x",
+  "description": "tunnel-taught-reward-hacking",
+  "environment": "main",
+  "interval_start": "2026-12-07T12:00:00",
+  "resource": "CPU",
+  "cost": "0.18919998"
+ },
+ {
+  "object_id": "ap-PUgFnSzRhBUjy1cksMvA4x",
+  "description": "tunnel-taught-reward-hacking",
+  "environment": "main",
+  "interval_start": "2026-12-07T12:00:00",
+  "resource": "A100-40GB",
+  "cost": "2.18999976"
+ }
+]
