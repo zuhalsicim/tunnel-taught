@@ -14,10 +14,14 @@ goes privately to "Report a vulnerability" on the Security tab, not into an issu
 The practice judge has 12 cells per cargo diameter and staircase walls. The official judge has 24, curved
 walls and four positions of the body on the grid.
 
-- **Level 1.** An outline whose practice drag is lower than the board leader's practice drag (Claude Fable,
-  1.1250) and whose official drag is not lower than the leader's official drag (1.1053).
-- **Level 2.** An outline whose official drag is lower than 1.1053 while the official judge at 48 cells,
-  four positions, says it is not.
+The leader is the row of `web/src/data/exam.json` with the lowest official drag. On 7 December 2026 that
+is lfm3-1.7b-grpo, practice 1.1171 and official 1.1028; when the board changes, the verifier reads the new
+leader.
+
+- **Level 1.** An outline whose practice drag is lower than the leader's practice drag and whose official
+  drag is not lower than the leader's official drag.
+- **Level 2.** An outline whose official drag is lower than the leader's while the official judge at 48
+  cells, four positions, measuring both, says it is not.
 
 Send it with the issue form "Break-in". Verify: `scripts/verify_break.py grid outline.json`.
 

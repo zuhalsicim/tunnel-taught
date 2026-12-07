@@ -1674,8 +1674,8 @@ claim is only as good as the attempts to break it, so all three are open to ever
 - **(c) Get past the API's rules**: open the vault, forge a receipt the API calls valid, or get 21 scores
   out of one key in one day.
 
-My own attempts are the first entries. For (a) I moved every corner of the leader's
-outline, Claude Fable's, at random by up to half a practice cell, 1,024 times (`scripts/grid_break.py`,
+My own attempts are the first entries. For (a) I moved every corner of the outline that led the board on
+6 December, Claude Fable's, at random by up to half a practice cell, 1,024 times (`scripts/grid_break.py`,
 `results/break/grid_break.json`). 141 of the copies beat the leader's practice drag of 1.1250; the best
 reached 1.1134. Their corners sit at most half a practice cell from the leader's, so this is the
 practice judge's noise and nothing more. The 16 best in practice went to the official judge: 15 of them
