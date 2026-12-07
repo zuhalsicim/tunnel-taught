@@ -364,7 +364,7 @@ STARTS = {"best": best_known, "bare": bare}
 def settings(argv: list[str]) -> dict:
     """key=value pairs from the command line over the defaults of a descent at the official grid."""
     out = {"cells": judge.OFFICIAL_CELLS, "steps": 60, "spin_up": 4.0, "settle": 3000, "memory": 2000,
-           "window": 4000, "segment": 100, "step": 0.02, "end_step": 0.004, "smooth": 2.0, "momentum": 0.7}
+           "window": 4000, "segment": 100, "step": 0.02, "end_step": 0.004, "smooth": 2.0, "momentum": 0.7, "hours": 0.0}
     for item in argv:
         key, value = item.split("=")
         out[key] = type(out[key])(value)
@@ -395,7 +395,9 @@ def descend(start: str, argv: list[str]) -> None:
                           by_position.tolist(), "gradient": g.tolist(),
                           "theta": theta.tolist(), "points": rounded(theta), "seconds": round(time.time() - clock, 1),
                           "settings": s}), flush=True)
-        if k == s["steps"]:
+        # A time budget (hours > 0) ends the descent early with the step it has, so a session with a
+        # time limit keeps its output.
+        if k == s["steps"] or (s["hours"] and time.time() - clock > 3600.0 * s["hours"]):
             break
         # One step: the sides move by at most `step` diameters, along the smoothed gradient; nose and
         # tail by at most `step` each. The step shrinks geometrically to end_step.
