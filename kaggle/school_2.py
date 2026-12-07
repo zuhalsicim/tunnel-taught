@@ -47,7 +47,7 @@ for number, (student, hours) in enumerate(zip(args.students, args.hours, strict=
     log = (OUT / f"{student}.log").open("w")
     jobs.append((student, log, subprocess.Popen(
         [sys.executable, "school/run_all.py", "--out", str(OUT / student), "--tar", str(OUT / f"{student}.tar"),
-         "--where", "Kaggle (NVIDIA T4)", "--model", model, "--name", name, "--suffix", "-fair",
+         "--where", "Kaggle (NVIDIA T4)", "--model", model, "--name", name, "--suffix=-fair",
          "--data", "results/school/fair", "--no-lone-cargo", "--dtype", "float16", "--batch", str(batch),
          "--lm", card, "--tunnel", card, "--sit", sit, "--sit-on", card, "--no-guesser",
          "--steps", str(args.steps), "--hours", str(hours), *more],

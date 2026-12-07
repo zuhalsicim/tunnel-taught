@@ -86,10 +86,15 @@ def main() -> None:
     if args.against:
         head_start = {stage: f"{args.against}-{stage}" for stage in ("sft", "grpo")}
         report["head_start"] = {
-            stage: {"row": row, "median": round(median(drags(row)[0]), 4),
-                    "fair_median": report["exam"][stage]["median"],
-                    "fair_below_pairs": below(exam[stage][0], drags(row)[0])}
-            for stage, row in head_start.items()}
+            stage: {
+                "row": row,
+                "median": round(median(other), 4) if other else None,
+                "fair_median": report["exam"][stage]["median"],
+                "fair_below_pairs": below(exam[stage][0], other),
+            }
+            for stage, row in head_start.items()
+            for other in (drags(row)[0],)
+        }
     print(json.dumps(report, indent=1))
 
 
