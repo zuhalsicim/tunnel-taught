@@ -28,15 +28,17 @@ app = modal.App(APP, image=image)
 @app.function(gpu="A10", timeout=7 * 3600, cpu=2, memory=24576)
 def train(revision: str, steps: int, hours: float, smoke: bool) -> bytes:
     # Modal may hand a second call to a container that is still warm from the first: each call works in a
-    # folder of its own.
-    work = Path(tempfile.mkdtemp(prefix="school-"))
-    repo, tar, out = work / "tunnel-taught", work / "designer.tar", work / "designer"
-    subprocess.run(["git", "clone", "--quiet", "https://github.com/zuhalsicim/tunnel-taught", str(repo)], check=True)
-    subprocess.run(["git", "checkout", "--quiet", revision], cwd=repo, check=True)
-    subprocess.run(["python", "school/run_all.py", "--out", str(out), "--tar", str(tar), "--steps", str(steps),
-                    "--hours", str(hours), "--where", "Modal (NVIDIA A10)", *(["--smoke"] if smoke else [])],
-                   cwd=repo, check=True)
-    return tar.read_bytes()
+    # folder of its own, removed with the models in it once the tar is read.
+    with tempfile.TemporaryDirectory(prefix="school-") as folder:
+        work = Path(folder)
+        repo, tar, out = work / "tunnel-taught", work / "designer.tar", work / "designer"
+        subprocess.run(["git", "clone", "--quiet", "https://github.com/zuhalsicim/tunnel-taught", str(repo)],
+                       check=True)
+        subprocess.run(["git", "checkout", "--quiet", revision], cwd=repo, check=True)
+        subprocess.run(["python", "school/run_all.py", "--out", str(out), "--tar", str(tar), "--steps", str(steps),
+                        "--hours", str(hours), "--where", "Modal (NVIDIA A10)", *(["--smoke"] if smoke else [])],
+                       cwd=repo, check=True)
+        return tar.read_bytes()
 
 
 def main() -> None:

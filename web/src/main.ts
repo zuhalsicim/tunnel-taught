@@ -79,11 +79,22 @@ const { tunnel, paintFlow, computedOn } = await openBackend();
 
 // The school's drag guesser (school/train_guesser.py). The page works without it if the file does not come,
 // and does not wait for it longer than a few seconds: the tunnel must not hang on a stalled download.
+// An AbortController and a timer, which every browser with top-level await has; AbortSignal.timeout is newer.
 const GUESSER_WAIT_MS = 5000;
-const guesser: Guesser | null = await fetch("./school/guesser.bin", { signal: AbortSignal.timeout(GUESSER_WAIT_MS) })
-  .then(response => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.statusText))))
-  .then(bytes => readGuesser(new Float32Array(bytes)))
-  .catch(() => null);
+async function loadGuesser(): Promise<Guesser | null> {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), GUESSER_WAIT_MS);
+  try {
+    const response = await fetch("./school/guesser.bin", { signal: stop.signal });
+    if (!response.ok) return null;
+    return readGuesser(new Float32Array(await response.arrayBuffer()));
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+const guesser = await loadGuesser();
 let guessed: number | null = null;
 
 let shape: Outline | null = null;
