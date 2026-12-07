@@ -45,12 +45,12 @@ def test_the_school_shows_a_model_the_chat_every_language_model_on_the_board_saw
             return b'{"choices": [{"message": {"content": "ok"}}]}'
 
     turns = [exam.Turn("first", None, None, "No outline found."), exam.Turn("", None, None, "Refused: no.")]
-    original = designers.urllib.request.urlopen
-    designers.urllib.request.urlopen = Endpoint
+    original = designers.STAY.open
+    designers.STAY.open = Endpoint
     try:
         designers.chat_model("http://x", "m", "k")(Task(), "the paper", turns)
     finally:
-        designers.urllib.request.urlopen = original
+        designers.STAY.open = original
     assert seen == [school.conversation("the paper", ["first", ""], ["No outline found.", "Refused: no."])]
 
 

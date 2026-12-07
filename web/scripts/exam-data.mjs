@@ -9,6 +9,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+// The board's rows that were sat before the board was open name her as their entrant (results/exam_entries.json).
+const OWNER = "zuhalsicim";
 const NAMES = {
   "claude-fable": "Claude Fable",
   "claude-opus": "Claude Opus",
@@ -122,7 +124,12 @@ for (const row of board.board) {
       + " attempts, its file holds " + scored.length + " of " + attempts.length + "." + AGAIN);
   }
   if (!row.scored) continue;
-  if (!NAMES[row.designer]) throw new Error("no name on the page for " + row.designer);
+  // An entry of the open board (DECISIONS.md, entry 34) is shown under the name it was entered with: its
+  // entrant cannot add one here, because an entry changes no code. The owner's own rows still need a name.
+  // Object.hasOwn: a designer called "constructor" must not find the name of Object's own.
+  const open = Boolean(row.by) && row.by !== OWNER;
+  const name = Object.hasOwn(NAMES, row.designer) ? NAMES[row.designer] : (open ? row.designer : null);
+  if (!name) throw new Error("no name on the page for " + row.designer);
   // The board's median is over the attempts with a score, and so is the middle one here: an attempt without a
   // score has no outline that the page could put into its tunnel.
   const middle = scored[Math.floor(scored.length / 2)];
@@ -130,9 +137,11 @@ for (const row of board.board) {
   const quick = "practice_again" in middle ? middle.practice_again : middle.practice_drag;
   if (quick === null) throw new Error(row.designer + ": the quick tunnel does not finish its middle outline, and the page cannot show that.");
   entries.push({
-    id: row.designer, name: NAMES[row.designer], drag: round(quick),
+    id: row.designer, name, drag: round(quick),
     official: { drag: round(middle.drag), spread: round(middle.spread) },
     repeats: { attempts: attempts.length, best: round(scored[0].drag) }, points: middle.points,
+    // The page's descriptions count the designers this project sat; an open entry comes on top.
+    ...(open ? { open: true } : {}),
   });
 }
 

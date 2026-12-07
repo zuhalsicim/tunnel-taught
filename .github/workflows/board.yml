@@ -1,0 +1,73 @@
+name: board
+
+# An entry for the open board: a pull request that adds one file under results/exam/ (DECISIONS.md, entry 34).
+# pull_request_target runs this workflow and the code of main, not of the pull request, so an entry cannot
+# bring a checker of its own. Nothing of the pull request is run: its files are taken in as data only.
+on:
+  pull_request_target:
+    paths:
+      - "results/exam/**"
+
+permissions:
+  contents: read
+  pull-requests: read  # the list of the pull request's files; a public repository would not need it
+
+concurrency:
+  group: board-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash  # with pipefail, so a failing step before a pipe fails the step
+    steps:
+      # main, the branch the pull request goes into. The pull request's own branch is never checked out.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # The list of the pull request's files, the entry and its copies of the files written from the board,
+      # read through GitHub's API as text. The list is judged before any file is taken in. The copies go to
+      # claimed/, to be compared with what main's scripts write.
+      - name: Take in the entry as data
+        id: take
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api --paginate "repos/$REPO/pulls/$NUMBER/files" --jq '.[] | [.status, .filename] | @tsv' > files.txt
+          file=$(uv run python scripts/check_entry.py --changes < files.txt)
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$REPO/contents/$file?ref=$HEAD" > "$file"
+          for path in results/exam_board.json web/src/data/exam.json web/src/data/challenge.json; do
+            mkdir -p "claimed/$(dirname "$path")"
+            # A file the pull request does not have stays away from claimed/, and then main must have none.
+            gh api -H "Accept: application/vnd.github.raw+json" "repos/$REPO/contents/$path?ref=$HEAD" \
+              > "claimed/$path" || rm "claimed/$path"
+          done
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+      - name: Run every attempt again and score it again at the official desk
+        env:
+          FILE: ${{ steps.take.outputs.file }}
+          # Optional. Without it the desk is asked on the allowance for visitors who are not signed in.
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: uv run python scripts/check_entry.py "$FILE"
+      # The board and the page's data in the pull request have to be what main's scripts write from the
+      # files, so an entry cannot bring an honest attempt and a page that says something else.
+      - name: The board and the page's data are the ones the files give
+        run: |
+          uv run python scripts/exam_board.py > results/exam_board.json
+          npm --prefix web run exam-data
+          if [ -f scripts/challenge_board.py ]; then uv run python scripts/challenge_board.py; fi
+          for path in results/exam_board.json web/src/data/exam.json web/src/data/challenge.json; do
+            # Either copy alone is a difference: a file main does not write must not come with an entry.
+            if [ -f "$path" ] || [ -f "claimed/$path" ]; then diff "$path" "claimed/$path"; fi
+          done

@@ -9,6 +9,9 @@ The run is spawned, not streamed, and nothing is stored at Modal. It stops itsel
 what it has, so the most it can cost is HOURS of one card.
 """
 import argparse
+import contextlib
+import os
+import signal
 import subprocess
 import sys
 import tarfile
@@ -40,14 +43,15 @@ def run(revision: str) -> bytes:
         jobs = [subprocess.Popen(
             f"{script} train --arm {arm} --device cuda:0 > {out}/train-{arm}.jsonl 2> {out}/err-{arm}.log"
             f" && {script} rescore --device cuda:0 < {out}/train-{arm}.jsonl > {out}/rescore-{arm}.jsonl"
-            f" 2>> {out}/err-{arm}.log", shell=True, cwd=repo) for arm in ("four", "single")]
+            f" 2>> {out}/err-{arm}.log", shell=True, cwd=repo, start_new_session=True) for arm in ("four", "single")]
         deadline = time.time() + HOURS * 3600
         while any(job.poll() is None for job in jobs) and time.time() < deadline:
             time.sleep(60)
             print(" ".join(f"{f.name}:{sum(1 for _ in f.open())}" for f in sorted(out.glob("*.jsonl"))), flush=True)
         for job in jobs:
             if job.poll() is None:
-                job.kill()
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(job.pid, signal.SIGKILL)
         (out / "exit.txt").write_text(" ".join(str(job.wait()) for job in jobs) + "\n", encoding="utf-8")
         tgz = work / "reward_hacking.tgz"
         with tarfile.open(tgz, "w:gz") as tar:

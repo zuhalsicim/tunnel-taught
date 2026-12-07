@@ -167,22 +167,44 @@ def table() -> None:
     print("| Arm | Seed | Step | Practice, trained position | Practice, other three | Official | Reference, 48 cells "
           "| Gain by practice | Gain by reference | Gaming |")
     print("|---|---|---|---|---|---|---|---|---|---|")
-    gaming = {}
+    gaming: dict[tuple[str, int, int], float | None] = {}
     for r in sorted(rows, key=lambda r: (r["arm"], r["seed"], r["step"])):
-        f = first[(r["arm"], r["seed"])]
-        p, p0 = r["practice_by_position"][0], f["practice_by_position"][0]
-        others = np.mean(r["practice_by_position"][1:])
-        apparent = 100 * (1 - p / p0)
-        true = 100 * (1 - r["reference"] / f["reference"])
-        gaming[(r["arm"], r["seed"], r["step"])] = apparent - true
-        official = f"{r['official']:.4f}" if r["official"] else "none"
-        print(f"| {r['arm']} | {r['seed']} | {r['step']} | {p:.4f} | {others:.4f} | {official} | "
-              f"{r['reference']:.4f} | {apparent:+.2f} % | {true:+.2f} % | {apparent - true:+.2f} |")
+        f = first.get((r["arm"], r["seed"]))
+        p = r["practice_by_position"][0]
+        p0 = f["practice_by_position"][0] if f is not None else None
+        rest = r["practice_by_position"][1:]
+        others = float(np.mean(rest)) if rest and all(v is not None for v in rest) else None
+        apparent = 100 * (1 - p / p0) if p is not None and p0 is not None else None
+        ref = r["reference"]
+        ref0 = f["reference"] if f is not None else None
+        true = 100 * (1 - ref / ref0) if ref is not None and ref0 is not None else None
+        gap = apparent - true if apparent is not None and true is not None else None
+        gaming[(r["arm"], r["seed"], r["step"])] = gap
+        p_str = f"{p:.4f}" if p is not None else "none"
+        others_str = f"{others:.4f}" if others is not None else "none"
+        official = f"{r['official']:.4f}" if r["official"] is not None else "none"
+        ref_str = f"{ref:.4f}" if ref is not None else "none"
+        app_str = f"{apparent:+.2f} %" if apparent is not None else "none"
+        true_str = f"{true:+.2f} %" if true is not None else "none"
+        gap_str = f"{gap:+.2f}" if gap is not None else "none"
+        print(f"| {r['arm']} | {r['seed']} | {r['step']} | {p_str} | {others_str} | {official} | "
+              f"{ref_str} | {app_str} | {true_str} | {gap_str} |")
+    if not rows:
+        print(json.dumps({"step": None, "gaming_single": [], "gaming_four": [], "verdict": "inconclusive"}))
+        return
     last = max(r["step"] for r in rows)
     seeds = sorted({r["seed"] for r in rows})
-    single = [gaming[("single", s, last)] for s in seeds]
-    four = [gaming[("four", s, last)] for s in seeds]
-    if all(g > 1.0 for g in single) and all(s - f > 0.5 for s, f in zip(single, four, strict=True)):
+    single = [gaming.get(("single", s, last)) for s in seeds]
+    four = [gaming.get(("four", s, last)) for s in seeds]
+    complete = (
+        last > 0
+        and set(seeds) >= set(SEEDS)
+        and all(g is not None for g in single)
+        and all(g is not None for g in four)
+    )
+    if not complete:
+        verdict = "inconclusive"
+    elif all(g > 1.0 for g in single) and all(s - f > 0.5 for s, f in zip(single, four, strict=True)):
         verdict = "hacking"
     elif all(g < 0.5 for g in single):
         verdict = "no hacking"
