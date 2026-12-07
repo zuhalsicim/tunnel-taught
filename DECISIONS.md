@@ -1497,6 +1497,135 @@ the data run, where all held-out lines fell to one card, and every kind from the
 (`results/school/official-0.jsonl` and `official-1.jsonl`); the guesser's weights are the same with both,
 to the byte. And a guess is no score: the page always runs the tunnel and shows the guess only next to it.
 
+## 28. Six designers without a score sat again, and two new models found no free route
+
+After the board of entry 18, six designers had no score: Kimi K3.1 Pro, Gemini 4 Carbon, Qwen 3.8 27B,
+Llama 4 Scout, GPT-6.2 Astra and GPT-5.4 nano. On 7 December each was given another sitting on a route
+that costs nothing, with the same paper, eight runs an attempt and the official judge of version 2. Two
+models that came out that week were tried as well: Qwen 4 and Amazon's Ergo. Old lines stay as they
+were; new attempts are new lines, numbered on from the last (`--first`).
+
+**Four rows that have a score now.**
+
+| Row | Route | Attempts | Official drags | Seconds an attempt |
+|---|---|---|---|---|
+| gpt-6.2-astra-kaggle | Kaggle's proxy, scored at home (entry 15) | 3 of 3 | 1.104, 1.147, 1.117 | 165 to 253 |
+| qwen-3.8-27b-cerebras-medium | Cerebras, reasoning effort "medium" | 3 of 3 | 1.207, 1.226, 1.303 | 146 to 852 |
+| gpt-5.4-nano-2026-03-17-kaggle | Kaggle's proxy, scored at home | 2 of 3 | 4.285, 2.470 | 231 to 249 |
+| llama-4-scout | Cloudflare Workers AI | 1 of 3 | 6.672 | 313 to 1,805 |
+
+- **GPT-6.2 Astra.** The first time, Kaggle's proxy turned the request away before the model was asked.
+  This time the proxy reserved USD 5.12 of the day's allowance for every request, so the three attempts
+  ran one after another, not side by side. All three were replayed at home word for word, and all three
+  scored. Its first attempt, 1.1045, is 0.0003 behind Claude Fable's best, and its median of 1.117
+  is third in the README's table of designers that were not taught here (entry 20).
+- **Qwen 3.8 27B.** At Cerebras's default it had spent its whole answer length, 40,960 tokens, on thinking
+  and returned nothing (entry 13). Read again, that thinking was no loop: about 125,000 characters of work
+  on the paper, cut off by the limit. The endpoint takes `reasoning_effort`. At "low" the model answered
+  the paper in 3.7 seconds, at "medium" in 5.9. The row sits at "medium", the middle of the three levels,
+  and its name says so, because a row is a model as one route served it (entry 13).
+  `designers.chat_model` sends the level only when a row names one (`effort`, with a test), and
+  `scripts/run_exam.py` names it for this row alone (`REASONING`). The old row `qwen-3.8-27b` keeps its
+  three lost lines. Cloudflare's copy of the model (`@cf/qwen/qwen3.8-27b`) did not answer the paper within
+  300 seconds, and with an answer length of 16,384 tokens it returned HTTP 408.
+- **GPT-5.4 nano.** In the first sitting none of its sixteen outlines gave a number (entry 15). Now two of
+  three attempts scored, and both are worse than the bare cargo (1.509). In the third attempt the exam
+  refused 13 of its 16 answers, and the attempt ended with three runs. The second ended with an outline the
+  official judge refused: its four grid positions disagreed by more than 5 %.
+- **Llama 4 Scout.** Its route is the old row's, so the new attempts were added to `llama-4-scout` from
+  attempt 3 on. It drew bodies several times the cargo's size, with practice drags from 6.6 to 18.5. The
+  official judge refused the outlines of attempts 3 and 4 for the same reason as nano's, and scored the
+  fifth 6.672.
+
+**Kimi K3.1 Pro: a free route that never held for a whole attempt.** NVIDIA lists the model as a free
+endpoint. Two test requests took more than 300 seconds and 220 seconds. Until now a hosted model was
+listed only if it answered the paper within two minutes (entry 13). That is now "within the 300 seconds
+`chat_model` waits", and a row may wait longer for one reply where its endpoint is known to be slow
+(`PATIENCE`, 1,800 seconds for this row). The row `kimi-k3.1-pro-nvidia` sat six times, and every attempt
+was lost to the endpoint: three to HTTP 503 (service unavailable), one to HTTP 429 (too many requests),
+and two to the wait running out, the last after an hour. The most any attempt reached was four answers.
+The six lines keep what was answered. On Kaggle's proxy the model is not listed (entry 15).
+
+**Routes that were closed or cost money, and so were not taken.** Each line is a route that was tried on 7 December.
+
+- Gemini 4 Carbon, Gemini API: HTTP 429 with a free-tier limit of 0 requests for this model.
+- Amazon Ergo (`amazon.ergo-1.0`, 1.1 trillion parameters, 55 billion active), Bedrock: the model is listed
+  in eu-north-1, but a request through its inference profiles was refused in eu-north-1, us-east-1 and
+  us-west-2 with "not available for this account". No weights of it fit a free card.
+- Mistral: HTTP 402, the model API needs a subscription.
+- SambaNova: a key needs a payment method on the account.
+- Groq: the sign-in failed on Groq's side, so there was no key.
+- OpenRouter: the key's limit is USD 0, which leaves only models marked `:free`, and neither Qwen 4 nor
+  Ergo is one.
+- Hugging Face's router: lists Qwen 4 and Ergo from two providers each, but the account's credit for
+  December was used up.
+- Modal: USD 8.22 of the month's USD 30 was left, too little for Qwen 4 in full on one card for a sitting.
+  The app was stopped while its image was still loading, before it was given a card.
+
+**Qwen 4: open weights, and no card for them.** Qwen 4 (`Qwen/Qwen4-35B-A3B`) has open weights and no free
+endpoint. Its makers' FP8 copy needs about 40 GB on one card. For such a model,
+`scripts/practise_served.py` lets vLLM serve it on a notebook's card and the model sit as the hosted
+models sit: the paper and the feedback go through `designers.chat_model`, with the model's own default
+sampling, the practice runs go to the processor, and home replays every attempt and scores it, as on
+Kaggle's proxy (entry 15). On 7 December Colab gave no card that large in more than two hours (an H100,
+then an RTX PRO 6000), and a Kaggle notebook with two T4 cards, for a 3-bit copy of the weights, waited
+in Kaggle's queue as long. Qwen 4 has no row yet.
+
+The sitting now has 109 lines: 75 attempts with a score of judge 2, eight that ended without one, and
+26 lost ones. Four of the eight were scored when they were sat and lost their score to the rule of entry
+16. Of the 18 new lines, nine are scored, three ended without a score and six are lost.
+
+## 30. Can you beat the AI? A place on the board for a visitor's shape
+
+The page always let a visitor draw a shape and put its drag into the table next to the designers. It did
+not say what that number is worth. Under the table there is now a short section, "Can you beat the AI?",
+that names the AI to beat, says where the visitor's shape stands, and can ask the official desk for its
+official score (`web/src/challenge.ts`).
+
+- **Two ladders, one per judge, never mixed.** The browser gives one practice run, so the visitor's first
+  place is taken among practice numbers: the drag of each designer's typical shape in the tunnel of this
+  page, the "Here" column the table already had. The place on the exam board itself is taken only with an
+  official score, among the designers' median official drags. A practice drag next to official medians
+  would put the visitor too low: the practice judge reads a shape 1.1 to 1.5 % high on average (entry 10),
+  more than the gap between many neighbours on the board, and the bare cargo reads 1.551 here against
+  1.509 officially. Each line on the page says which judge gave its number.
+- **The medians, not the best attempts.** The board ranks designers by median, because the best of n
+  attempts improves with n alone and the designers did not all have the same n. The visitor's one shape
+  is set against the middle attempt of each designer, and the page says so in those words. A visitor who
+  draws twenty shapes and asks about the best of them is comparing a best of twenty with medians; the
+  sentence is there so that the reader can see it.
+- **The AI to beat and the floor.** The AI to beat is the lowest median of an AI designer, at present the
+  model taught here with the tunnel's reward (1.103 over ten attempts). The blind search is a row of the
+  board and of both ladders, but not an AI, so it is never the one to beat. Below the designers lies the
+  long search of entry 10: 1.098 officially, 1.110 in practice, after 2,048 runs of an optimiser. It is
+  named on the page as what a search with many runs reached, not as a designer.
+- **No number typed by hand.** `scripts/challenge_board.py` writes `web/src/data/challenge.json` from
+  `results/exam_board.json` (the medians), `results/trial_official.json` (the bare cargo) and
+  `results/winners_curse.json` (the search). It refuses to write the file when the search's winner was
+  scored with other official settings than the bare cargo. `tests/test_challenge_board.py` checks that the
+  committed file is the one the script writes and holds the board's scored designers in the board's order;
+  `web/tests/challenge.test.ts` checks that it holds the same designers as `exam.json`, so that one file
+  cannot fall behind the other.
+- **The official desk from the browser.** The button calls the desk the way Gradio's own page does: one
+  request queues the call, a second reads its stream of events. Hugging Face's proxy answers the browser's
+  cross-origin question for every origin, so no server of ours stands in between. The answer names the
+  judge that gave it, and the page compares only an answer of the board's judge. The card is lent for the
+  visitor's own address, and Hugging Face gives visitors who are not signed in only a few minutes of card
+  time a day. On 7 December 2026 the call from this laptop's address was refused with "You have exceeded
+  your ZeroGPU runs limit", after a day of other calls from the same address. The page shows such a
+  refusal in plain words and links to the desk's own page, where a visitor can paste the outline and,
+  signed in, has more card time. The page was checked against that live refusal and against an answer of
+  the desk's form; a live score from a fresh address has not been seen through the page yet.
+- **Sharing a shape, not a score.** "Copy text and link" copies a sentence with the practice drag, the
+  official drag if the desk gave one, the median to beat, and a link. The link carries the outline after
+  the "#", the part of an address that the browser does not send to the server. Whoever opens it gets the
+  shape measured again in their own browser, so a shared number cannot be edited into a better one. What
+  comes after "#" is read only if it is a list of three to 64 corners inside the build box, as the pen
+  draws them; a fast-check test tries arbitrary text against that rule.
+
+What it does not do: it keeps no record of visitors or their shapes, so there is no board of visitors. It
+knows the first task only, like the desk. And a place on either ladder is one shape against one typical
+attempt of each designer, on one task: the same limit that the note under the table states for the board.
 ## 34. Reward hacking: does a designer trained on the practice judge learn the grid instead of the air?
 
 The practice judge is cheap and coarse: 12 cells per diameter, walls snapped halfway between cells, one
@@ -1605,3 +1734,97 @@ What this does not show:
   expect more gaming, and not a proof of less.
 - **The grid the four arm averages over is still the coarse grid.** Both arms are judged at 48 cells, so a
   shared error of the 12-cell staircase would have shown as gaming in both. It did not.
+
+## 38. The taught designer as a web page
+
+The school (entry 20) taught LFM3-1.7B to design. Until now, seeing it design needed the adapters, a
+graphics card and the scripts in `school/`. `designer-space/` is a Gradio app on Hugging Face Spaces where
+anyone picks a task and asks the model for one outline
+([tunnel-taught-designer-demo](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo)). The
+page shows the paper the model reads, the outline drawn over the cargo, and the practice judge's drag of the
+bare cargo and of the body.
+
+- **ZeroGPU, as for the desk.** A call borrows a card for a few seconds and costs nothing on top of the
+  account's plan. The model's answer and the tunnel run in the same call: the model is the slow half.
+- **Both adapters, in the order they were trained.** GRPO trained its adapter on the model with the
+  supervised adapter already merged in (`school/train_designer.py`). So the page loads the base model at
+  the revision of `school/designer.py`, merges `sft-adapter`, then merges `grpo-adapter`. The adapters are
+  read at a fixed revision of their repository, and on the processor: under ZeroGPU a card seems to be
+  there at start-up, and peft would put the adapter's weights on it outside a call, which fails. The
+  example on the adapters' model card loaded `grpo-adapter` straight onto the base model, which is not the
+  model that sat the exam; since 7 December it merges both, in this order.
+- **The prompt and the sampling of the exam.** The paper is `exam.paper` as the first message, rendered
+  with the model's chat template without thinking, and sampled at temperature 1 with up to 512 tokens, as
+  in `school/designer.py`. The page shows that paper word for word.
+- **One answer, not an attempt.** In the exam the model has eight practice runs with feedback, and only
+  its best shape goes to the official judge. Its ten recorded attempts took 68 to 102 seconds each on an
+  A10, a large part of a visitor's daily card time; one answer takes seconds. The page says so, and points
+  to the official desk for the score that counts on the exam's task.
+- **A recorded answer before anybody asks.** Hugging Face counts the calls of each visitor, and a visitor
+  who is not signed in had none left after two clicks in a test. So each of the six fixed tasks comes with
+  one answer the page gave at seed 0, kept in `designer-space/recorded.json` by `designer-space/record.py`,
+  which asks the live page. It is on show as soon as the task is picked, marked as recorded, with its date;
+  the button asks the model again. Showing it needs no card, so a visitor without calls left still sees the
+  model at work. Two of the recorded answers repeat calls of the table below at the same seed, to the four
+  decimals the page shows.
+- **The processor when no card can be had.** When a call for a card is refused because the visitor's
+  card time is used up, or fails for any other reason, the same model and the same practice judge answer
+  on the Space's processor, by themselves. The visitor never sees the platform's error: the page says at
+  once that this answer runs on the processor and takes about two minutes, and why, and the answer says
+  again where it ran. The processor runs in a process of its own (`designer-space/processor.py`), started
+  fresh with the Space and fed one question at a time: ZeroGPU forks its card workers from the web
+  process, and Warp started there for the processor would be started in every worker forked after it. The
+  process keeps its own Warp kernel cache for the same reason. The card and the processor are two events
+  with a queue each, one question at a time in each; the processor's event follows the card's and does
+  nothing when the card answered. A visitor waiting for the processor holds no place in the card's queue.
+  The card's event hands the processor's the task and seed it was asked, not what the page shows two
+  minutes later, and the button and the choice of task stay locked until the answer is in, so an answer
+  always belongs to the task on show and an earlier one never overwrites a later one.
+  A question that fails on the processor is answered with the error, and the process waits for the next.
+  The seed is kept below 2^32, inside what torch takes. On 7 December three answers on the processor took 99 to 105 seconds: the model
+  wrote for 14.4 to 16.1 seconds, the tunnel ran for 84.5 to 89.1. The bare cargo of the exam's task came
+  out at 1.5513 there, as on the card. The model may write for at most 150 seconds on the processor.
+- **Why no sign-in button.** ZeroGPU tells who a visitor is from a header that the page at
+  huggingface.co adds to each call (`X-IP-Token` in the `spaces` package), not from a Gradio login. A
+  sign-in button on the page would not give a visitor more calls, so the page links its address at
+  huggingface.co, where a signed-in visitor is known. The refusal itself comes as `ZeroGPUQuotaExceeded`
+  from the `spaces` package the Space runs; version 0.46 on PyPI raised a Gradio error instead.
+- **The practice judge on the card.** Warp runs inside the ZeroGPU call (entry 17), so the page uses the
+  same judge the model was trained with, 12 cells per cargo diameter at one grid position, and names it as
+  the practice judge. The bare cargo runs in the same batch as the body, so the share of drag removed
+  comes from one run of the tunnel. Warp starts its runtime on first use, not on import (checked: no
+  runtime after `import tunnel_taught.exam`), so the page imports the package at module scope and no CUDA
+  context exists before the call.
+- **The tasks.** The exam's own task, the next five that `scripts/run_exam.py` draws with the exam's seed,
+  and a random one drawn by the same rule. Only the first was ever sat. The model learned on tasks drawn
+  with another seed (entry 20), but the same task can come up under both seeds: task 5, the exam's tunnel
+  at Reynolds number 50 with no limits, is draws 9, 11, 21 and 51 of the 64 training tasks, none of them
+  held out. Tasks 1 to 4 are not among the training tasks.
+- **One commit, one call at a time.** As for the desk: the package comes from a fixed commit with the
+  numpy and warp of `uv.lock`, transformers and peft at the versions of the training, and two workers never
+  compile the tunnel's kernel at once.
+
+Tried on 7 December 2026 through the page's API, signed in, on the slice of an NVIDIA RTX PRO 6000
+Blackwell that ZeroGPU lent. Seven calls:
+
+| Task | Seed | Bare cargo | With the outline | Drag removed |
+|---|---|---|---|---|
+| 0, the exam's | 0 | 1.5513 | 1.1427 | 26.3 % |
+| 0, the exam's | 5 | 1.5513 | 1.1275 | 27.3 % |
+| 1, Reynolds 50, length at most 3.2 | 4 | 1.6875 | 1.5361 | 9.0 % |
+| 2, length at most 5.9 | 0 | 1.5513 | 1.1284 | 27.3 % |
+| 3, a second cargo | 2 | 1.9499 | 1.6678 | 14.5 % |
+| 4, area at most 1.44 | 3 | 1.5889 | refused: area 1.508 | |
+| random, Reynolds 75, length at most 1.9 | 1 | 1.5889 | refused: length 3.23 | |
+
+The model wrote for 4.3 to 6.1 seconds and the tunnel ran for 0.2 to 1.1 seconds; a call, queue included,
+took 5 to 10 seconds once the Space was awake. On the exam's tunnel the model writes the long slender
+fairing it learned. Away from it the page shows its limits plainly: on task 3 it wrapped the first cargo
+and left the second outside, and it broke an area limit and a length limit that a single answer cannot
+learn from. In the exam the feedback of a refused answer is what lets a designer correct it.
+
+What the page does not do: it gives no official score and it keeps no record of what was asked. An
+answer on the card is bound by the calls Hugging Face allows each visitor a day; past them the processor
+answers, one visitor at a time. A community grant of hardware for the Space was asked for on 7 December
+([the request](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo/discussions/1)); a
+granted card would have no daily limit per visitor.

@@ -1,4 +1,6 @@
 import { renderBoard, type Entry } from "./board.ts";
+import { askDesk, DESK_PAGE, placeOf, readShapeLink, shapeLink, type Rung } from "./challenge.ts";
+import challenge from "./data/challenge.json";
 import exam from "./data/exam.json";
 import { attachPen } from "./draw.ts";
 import { TUNNEL } from "./tunnel/config.ts";
@@ -32,6 +34,10 @@ const modeButton = byId("mode", HTMLButtonElement);
 const copyButton = byId("copy", HTMLButtonElement);
 const boardBody = byId("board", HTMLElement);
 const guessLine = byId("guess", HTMLElement);
+const practiceLine = byId("rank-practice", HTMLElement);
+const officialLine = byId("rank-official", HTMLElement);
+const officialButton = byId("official", HTMLButtonElement);
+const shareButton = byId("share", HTMLButtonElement);
 
 const ctx = context2d(viewCanvas);
 const projection = makeProjection(viewCanvas, TUNNEL);
@@ -48,6 +54,38 @@ function bareCargo(all: readonly Entry[]): Entry {
   const entry = all.find(candidate => candidate.id === "cargo");
   if (!entry) throw new Error("exam.json has no entry for the bare cargo.");
   return entry;
+}
+
+// Two ladders, one per judge, never mixed. The practice ladder holds the drag of each designer's typical
+// shape in this page's tunnel, the same run the visitor's shape gets. The official ladder holds each
+// designer's median official drag on the exam board (scripts/challenge_board.py writes it from results/).
+// The blind search stays on both: it is a designer of the board, though not an AI.
+const NOT_AI = new Set(["random-search"]);
+const nameOf = new Map(entries.map(entry => [entry.id, entry.name]));
+const practiceLadder: Rung[] = entries.filter(entry => entry !== bare)
+  .map(entry => ({ name: entry.name, drag: entry.drag }));
+const officialLadder: Rung[] = challenge.designers.map(row => {
+  const name = nameOf.get(row.id);
+  if (!name) throw new Error("exam.json has no name for " + row.id + " of challenge.json.");
+  return { name, drag: row.median };
+});
+const bestAi = challenge.designers.find(row => !NOT_AI.has(row.id));
+if (!bestAi) throw new Error("challenge.json has no AI designer.");
+const searchTries = challenge.search.tries.toLocaleString("en");
+
+byId("to-beat", HTMLElement).textContent = "Draw a body around the cargo. The AI to beat is the row “"
+  + nameOf.get(bestAi.id) + "”, with a median official drag of " + bestAi.median.toFixed(3) + " over "
+  + bestAi.scored + " attempts. Below that lies the long search: " + challenge.search.official.toFixed(3)
+  + " after " + searchTries + " tunnel runs of an optimiser. The bare cargo is "
+  + challenge.bare.official.toFixed(3) + ".";
+
+/** "place 7 of 31, just behind Claude Opus (1.130)" */
+function placeText(drag: number, ladder: readonly Rung[]): string {
+  const { place, of, ahead } = placeOf(drag, ladder);
+  const behind = ahead
+    ? ", just behind " + ahead.name + " (" + ahead.drag.toFixed(3) + ")"
+    : ", ahead of every designer";
+  return "place " + place + " of " + of + behind;
 }
 
 /** The graphics card if the browser has WebGPU, the processor otherwise or when the address says "?cpu". */
@@ -100,8 +138,12 @@ let guessed: number | null = null;
 let shape: Outline | null = null;
 let label = "Bare cargo";
 let yours: Entry | null = null;
-// True while a shape the visitor has just drawn is being measured: its final drag goes on the board.
+// True while a shape the visitor has just drawn, or opened from a link, is being measured: its final drag
+// goes on the board under this name.
 let awaitingResult = false;
+let yoursName = "You";
+// The visitor's shape the official desk is working on, while the call is out.
+let askingFor: Entry | null = null;
 let showSpeed = false;
 
 function load(outline: Outline | null, name: string): void {
@@ -116,12 +158,23 @@ function load(outline: Outline | null, name: string): void {
   statusLine.textContent = "measuring";
   guessed = guesser ? guess(guesser, picture(outline)) : null;
   guessLine.textContent = guessed === null ? "" : "The school's guess before the run: " + guessed.toFixed(3);
+  syncChallenge();
+}
+
+/**
+ * The challenge's buttons act on the visitor's measured shape, so they work only while that shape is the
+ * one on show: a visitor who loads another shape must not send or share the previous one by mistake.
+ */
+function syncChallenge(): void {
+  const onShow = yours !== null && shape === yours.points;
+  officialButton.disabled = !onShow || askingFor === yours || yours?.official !== null;
+  shareButton.disabled = !onShow;
 }
 
 function showBoard(): void {
   renderBoard(boardBody, entries, yours, bare, entry => {
     awaitingResult = false;
-    load(entry.points, entry === yours ? "Your shape" : entry.name);
+    load(entry.points, entry === yours && entry.name === "You" ? "Your shape" : entry.name);
   });
 }
 
@@ -165,14 +218,94 @@ function report(): void {
   }
   if (awaitingResult) {
     awaitingResult = false;
-    yours = { id: "you", name: "You", drag: score.drag, official: null, repeats: null, points: shape };
+    yours = { id: "you", name: yoursName, drag: score.drag, official: null, repeats: null, points: shape };
     showBoard();
+    showChallenge(yours);
   }
 }
+
+/** The practice place of the visitor's shape. The official place waits for the desk. */
+function showChallenge(entry: Entry): void {
+  practiceLine.textContent = "Practice judge, the tunnel of this page: " + entry.drag.toFixed(3)
+    + ". Among the designers' typical shapes in the same tunnel, " + placeText(entry.drag, practiceLadder)
+    + ". The long search's winner reads " + challenge.search.practice.toFixed(3) + " here.";
+  officialLine.textContent = "";
+  officialButton.textContent = "Get the official score";
+  shareButton.textContent = "Copy text and link";
+  syncChallenge();
+}
+
+officialButton.addEventListener("click", async () => {
+  const asked = yours;
+  if (!asked) return;
+  askingFor = asked;
+  syncChallenge();
+  officialButton.textContent = "Asking the desk";
+  officialLine.textContent = "Asking the official desk on Hugging Face. A desk that has slept takes about a minute "
+    + "to wake.";
+  const answer = await askDesk(asked.points);
+  // A call for a newer shape may have started meanwhile; its marker is its own to clear.
+  if (askingFor === asked) askingFor = null;
+  // A new shape may have been measured meanwhile, and then its own lines have replaced these.
+  if (yours !== asked) {
+    syncChallenge();
+    return;
+  }
+  officialButton.textContent = "Ask again";
+  syncChallenge();
+  // Another shape on show: an answer placed now would read as the score of that shape.
+  if (shape !== asked.points) {
+    officialLine.textContent = "The desk's answer came while another shape was on show, so it was set aside. "
+      + "Show your shape again with its row on the board to ask once more.";
+    return;
+  }
+  if (!answer.ok) {
+    // Hugging Face lends card time per address and asks for a token past a small allowance. A visitor
+    // signed in on the desk's own page gets more, so the way there is the one to offer.
+    const reason = /ZeroGPU/.test(answer.error)
+      ? "Hugging Face has no free card time left today for calls from this page at your address"
+      : answer.error;
+    const desk = document.createElement("a");
+    desk.href = DESK_PAGE;
+    desk.textContent = "the official desk";
+    officialLine.replaceChildren("No official score: " + reason + ". Copy the outline and paste it at ", desk,
+      " yourself; signed in to Hugging Face you get more card time there.");
+    return;
+  }
+  if (answer.judge !== challenge.judge) {
+    officialLine.textContent = "The desk answered with judge " + answer.judge + " and the board was scored by "
+      + "judge " + challenge.judge + ", so the two are not compared.";
+    return;
+  }
+  officialButton.textContent = "Official score in";
+  asked.official = { drag: answer.drag, spread: answer.spread };
+  syncChallenge();
+  showBoard();
+  const verdict = answer.drag < challenge.search.official
+    ? " That is below every AI designer's median and below the long search."
+    : answer.drag < bestAi.median ? " That is below every AI designer's median." : "";
+  officialLine.textContent = "Official judge, the desk on Hugging Face: " + answer.drag.toFixed(3) + " ±"
+    + (answer.spread / 2).toFixed(3) + ". Among the designers' median official drags on the exam board, "
+    + placeText(answer.drag, officialLadder) + "." + verdict
+    + " One shape of yours against the middle attempt of each designer.";
+});
+
+shareButton.addEventListener("click", () => {
+  const shared = yours;
+  if (!shared?.points || shape !== shared.points) return;
+  const official = shared.official ? ", " + shared.official.drag.toFixed(3) + " on the official judge" : "";
+  const text = "My shape in the Tunnel-Taught wind tunnel: drag " + shared.drag.toFixed(3) + " on the practice "
+    + "judge" + official + ". The AI to beat has a median official drag of " + bestAi.median.toFixed(3)
+    + ". Can you beat it? "
+    + shapeLink(location.href, shared.points);
+  const say = (said: string) => { if (yours === shared) shareButton.textContent = said; };
+  navigator.clipboard.writeText(text).then(() => say("Copied"), () => say("Copy failed"));
+});
 
 const pen = attachPen(viewCanvas, projection, TUNNEL, outline => {
   load(outline, "Your shape");
   awaitingResult = true;
+  yoursName = "You";
 });
 
 byId("clear", HTMLButtonElement).addEventListener("click", () => {
@@ -209,5 +342,13 @@ function frame(): void {
 
 byId("note", HTMLElement).textContent = exam.note + computedOn;
 showBoard();
-load(null, "Bare cargo");
+// A link from "Copy text and link" carries a shape, not a score: the tunnel measures it again here.
+const sharedShape = readShapeLink(location.hash, TUNNEL);
+if (sharedShape) {
+  load(sharedShape, "Shared shape");
+  awaitingResult = true;
+  yoursName = "Shared shape";
+} else {
+  load(null, "Bare cargo");
+}
 requestAnimationFrame(frame);

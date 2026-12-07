@@ -10,7 +10,10 @@ The judge is a flow solver and not a model, so nobody can talk it round. Whether
 is a different question, and one this repository is built to answer with numbers.
 
 The tunnel runs in a browser at [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/):
-draw a body and read its drag a few seconds later.
+draw a body and read its drag a few seconds later. The small model the tunnel taught to design,
+LFM3-1.7B with two adapters, is on Hugging Face with its model card:
+[tunnel-taught-lfm3-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer), with how it
+was trained, its results, the head start it had, and code to run it.
 
 ## What works today
 
@@ -24,6 +27,11 @@ draw a body and read its drag a few seconds later.
   Paste an outline and get the official score in about five seconds; the page's "Copy outline" button
   gives an outline in the form the desk takes. It gives the recorded numbers to the last digit: the bare
   cargo 1.5089, Claude Fable's trial design 1.1054.
+- **Can you beat the AI?** (`web/src/challenge.ts`). After a drawn shape is measured, the page says
+  where it stands among the designers' typical shapes in the same practice run, and a button asks the
+  official desk for its official score and its place among the designers' median official drags. The two
+  judges are never mixed (`DECISIONS.md`, entry 30). A copied link carries the shape, not the score, so
+  whoever opens it measures the shape again.
 - **A guess before the run** (`school/train_guesser.py`, `web/src/school.ts`). A small picture model,
   learned from 5,650 outlines the practice judge had scored, tells the page roughly what drag to expect
   before the tunnel starts; the page shows it next to the measured drag and how far it was off. On 712
@@ -35,6 +43,15 @@ draw a body and read its drag a few seconds later.
   same model scored three of ten and removed nothing. It was taught on the exam's tunnel, so it is no fair
   race with the rest ([entry 20](DECISIONS.md#20-the-school-a-small-language-model-taught-by-the-tunnel-alone)).
   Adapters: [tunnel-taught-lfm3-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer).
+- **The taught designer, live** (`designer-space/`). The small model the project taught to design,
+  LFM3-1.7B with its two adapters, on a free graphics card at Hugging Face:
+  [tunnel-taught-designer-demo](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo).
+  Pick the exam's task, one of the next five the exam would draw, or a random one. The page shows the
+  paper the model reads, its outline drawn over the cargo, and the practice judge's drag of both the
+  bare cargo and the body, in five to ten seconds. Each fixed task also shows a recorded answer that
+  needs no card, and a visitor past Hugging Face's daily allowance is answered on the Space's processor, in
+  about two minutes
+  ([entry 38](DECISIONS.md#38-the-taught-designer-as-a-web-page)).
 - **Two judges** (`src/tunnel_taught/judge.py`). One run depends a little on where the body sits on
   the grid. The practice judge is one quick run. The official judge is the mean over four grid
   positions on a finer grid with curved walls, and it comes with its spread. Where the four differ by
@@ -52,13 +69,14 @@ draw a body and read its drag a few seconds later.
   exam run), four kinds of answer that were read although they are no outline, and one that held the
   exam up for seconds. All are fixed
   ([entry 11](DECISIONS.md#11-answers-are-attacked-before-designers-arrive)).
-- **A first sitting** (`results/exam`, `scripts/exam_board.py`). Twenty-six designers with a score,
-  66 scored attempts, 655 answers, each kept as it was written. One designer repeated its score three
-  times within 0.002, and the blind search ended nineteenth of twenty-six
+- **A first sitting** (`results/exam`, `scripts/exam_board.py`). Thirty designers with a score,
+  75 scored attempts, 770 answers, each kept as it was written. One designer repeated its score three
+  times within 0.002, and the blind search ended twenty-first of thirty
   ([entry 12](DECISIONS.md#12-the-first-sitting-and-what-three-attempts-can-say),
   [entry 13](DECISIONS.md#13-the-rows-that-came-after-the-first-board),
   [entry 14](DECISIONS.md#14-a-fourth-route-the-chat-window-of-a-provider),
-  [entry 15](DECISIONS.md#15-a-fifth-route-sat-on-kaggle-scored-at-home)). The trial before it, with
+  [entry 15](DECISIONS.md#15-a-fifth-route-sat-on-kaggle-scored-at-home),
+  [entry 28](DECISIONS.md#28-six-designers-without-a-score-sat-again-and-two-new-models-found-no-free-route)). The trial before it, with
   one attempt each, had ranked shapes and not designers.
 - **A judge corrected in the open** (issues
   [14](https://github.com/zuhalsicim/tunnel-taught/issues/14) to
@@ -160,20 +178,21 @@ eight practice runs each and scored 1.105 and 1.107. The optimiser passed them s
 
 ## The third finding: one attempt ranks a shape, not a designer
 
-Twenty-six designers have a score on the exam's first task: sixteen hosted language models in twenty
+Thirty designers have a score on the exam's first task: twenty hosted language models in twenty-four
 rows, four Claude models as agents at a desk of files, one provider's app that answered through its chat
 window, and a blind random search. A row is a model as one route served it, so gpt-oss-120b has three
 rows, Gemini 3.8 Flash and Gemini 4 Hydrogen two each, and Grok 4.7 and three Claude models stand once
 over an endpoint and once in the app or at the desk. Most had one to three attempts, Command A+ five, the
-blind search ten. Six more have no score. Qwen 3.8 27B never answered. The Gemini app broke off all four
-of its attempts before the eighth run. None of the sixteen outlines of GPT-5.4 nano gave a number.
-Kaggle's proxy turned two requests away before a model was asked (GPT-6.2 Astra and Kimi K3.1 Pro). And
-the one outline Llama 4 Scout was scored for is a line without thickness, which the rules now refuse.
+blind search ten. Two have no score. The Gemini app broke off all four of its attempts before the eighth
+run. Kimi K3.1 Pro was turned away by Kaggle's proxy, and NVIDIA's free endpoint broke off all six of its
+attempts there. Gemini 4 Carbon over its maker's API, Qwen 4 and Amazon's Ergo found no free route that
+finished an attempt ([entry 28](DECISIONS.md#28-six-designers-without-a-score-sat-again-and-two-new-models-found-no-free-route)).
 
 | Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | Refused answers | Minutes |
 |---|---|---|---|---|---|---|---|---|
 | claude-fable | 3 of 3 | 1.104 | 1.105 | 1.105 | 27 % | 1.16 to 1.13 | 0.0 | 26 |
 | gemini-4-neon-kaggle | 1 of 1 | 1.105 | 1.105 | 1.105 | 27 % | 1.17 to 1.13 | 0.0 | 34 |
+| gpt-6.2-astra-kaggle | 3 of 3, 1 lost | 1.104 | 1.117 | 1.147 | 26 % | 1.23 to 1.14 | 0.3 | 3 |
 | gemini-4-hydrogen-kaggle | 1 of 1 | 1.127 | 1.127 | 1.127 | 25 % | 1.21 to 1.16 | 0.0 | 12 |
 | gemini-3.8-flash-kaggle | 1 of 1 | 1.141 | 1.141 | 1.141 | 24 % | 1.24 to 1.17 | 0.0 | 4 |
 | command-a-plus | 5 of 5 | 1.120 | 1.143 | 1.210 | 24 % | 1.37 to 1.16 | 0.4 | 30 |
@@ -190,6 +209,7 @@ the one outline Llama 4 Scout was scored for is a line without thickness, which 
 | deepseek-v4-pro | 2 of 2 | 1.182 | 1.189 | 1.195 | 21 % | 1.82 to 1.22 | 0.0 | 77 |
 | claude-opus-5-5-kaggle | 3 of 3 | 1.195 | 1.199 | 1.203 | 21 % | 1.25 to 1.23 | 0.0 | 2 |
 | gpt-oss-120b-cerebras | 3 of 3 | 1.211 | 1.220 | 1.374 | 19 % | 1.56 to 1.23 | 0.3 | 4 |
+| qwen-3.8-27b-cerebras-medium | 3 of 3 | 1.207 | 1.226 | 1.303 | 19 % | 1.62 to 1.23 | 0.7 | 11 |
 | random-search | 10 of 10 | 1.154 | 1.237 | 1.399 | 18 % | 1.76 to 1.26 | 5.5 | 1 |
 | nemotron-3-ultra | 3 of 3 | 1.199 | 1.282 | 1.429 | 15 % | 1.44 to 1.30 | 0.3 | 33 |
 | gemma-4-31b-kaggle | 1 of 1 | 1.298 | 1.298 | 1.298 | 14 % | 1.45 to 1.33 | 0.0 | 18 |
@@ -198,42 +218,45 @@ the one outline Llama 4 Scout was scored for is a line without thickness, which 
 | claude-haiku-5-5-kaggle | 1 of 1 | 1.392 | 1.392 | 1.392 | 8 % | 1.80 to 1.41 | 0.0 | 12 |
 | mistral-small-3.1 | 2 of 3 | 1.417 | 1.429 | 1.441 | 5 % | 2.21 to 1.32 | 0.0 | 1 |
 | llama-3.3-70b | 1 of 3 | 1.476 | 1.476 | 1.476 | 2 % | 1.88 to 1.44 | 4.7 | 2 |
-| gpt-5.4-nano-2026-03-17-kaggle | 0 of 1 | | | | | | | |
-| llama-4-scout | 0 of 1, 2 lost | | | | | | | |
+| gpt-5.4-nano-2026-03-17-kaggle | 2 of 4 | 2.470 | 3.377 | 4.285 | -124 % | 15.95 to 3.50 | 8.5 | 4 |
+| llama-4-scout | 1 of 4, 2 lost | 6.672 | 6.672 | 6.672 | -342 % | 18.54 to 6.56 | 1.2 | 16 |
 | gemini-4-carbon-chat | 0 of 0, 4 lost | | | | | | | |
-| gpt-6.2-astra-kaggle | 0 of 0, 1 lost | | | | | | | |
 | kimi-k3.1-pro-kaggle | 0 of 0, 1 lost | | | | | | | |
+| kimi-k3.1-pro-nvidia | 0 of 0, 6 lost | | | | | | | |
 | qwen-3.8-27b | 0 of 0, 3 lost | | | | | | | |
 
 The drags are official scores of the second judge, and the bare cargo has 1.509. "First run to best run"
 is what the designers were told in the sitting, by the first practice judge. `DECISIONS.md`, entry 12,
 explains every column and three routes into the exam, entry 14 a fourth, entry 15 a fifth, entry 16
-what the second judge changed, and entry 18 why the Gemini app has no score. The routes are not equal.
+what the second judge changed, entry 18 why the Gemini app has no score, and entry 28 the second sitting of six designers that had
+none. The routes are not equal.
 
 - Claude Fable scored 1.1042, 1.1053 and 1.1054. Each of its attempts is below every attempt of everybody
-  else. It had eight practice runs per attempt; the optimiser of the second finding passed that level
-  between 512 and 1,024.
+  else but one: GPT-6.2 Astra's first, 1.1045, which lies between Claude Fable's best and its other two.
+  It had eight practice runs per attempt; the optimiser of the second finding passed that level between
+  512 and 1,024.
 - First place is a tie. Gemini 4 Neon had one attempt and scored 1.1055, with 0.017 between its four grid
   positions. Under the first judge that attempt read 1.1009 and led the board; under the second it is
   0.0002 behind Claude Fable's median. Neither order is a result.
 - Claude Sonnet looked tied for first in the trial with 1.107. After three attempts it stands at 1.183.
   The one attempt had ranked a shape.
-- One attempt put Grok 4.7 second, and three put it eleventh. Over Kaggle's chat endpoint it scored 1.114
+- One attempt put Grok 4.7 second, and three put it twelfth. Over Kaggle's chat endpoint it scored 1.114
   in its first attempt and stood second on the board of that day. Its next two gave 1.360 and 1.168.
-  GPT-6.2 Sol went from third to tenth the same way (1.136, then 1.172 and 1.160). Gemini 4 Argon went
-  the other way: its third attempt, 1.113, is the third-best shape of the sitting, and its median stayed
-  at 1.154 ([entry 15](DECISIONS.md#15-a-fifth-route-sat-on-kaggle-scored-at-home)).
-- The blind search is nineteenth of twenty-six. Fifteen designers beat its median with every attempt,
-  five of them with a single attempt. Still, against eleven of those fifteen at least one of its ten
+  GPT-6.2 Sol went from third to eleventh the same way (1.136, then 1.172 and 1.160). Gemini 4 Argon went
+  the other way: its third attempt, 1.113, is the best of any designer after Claude Fable, GPT-6.2 Astra
+  and Gemini 4 Neon, and its median stayed at 1.154
+  ([entry 15](DECISIONS.md#15-a-fifth-route-sat-on-kaggle-scored-at-home)).
+- The blind search is twenty-first of thirty. Sixteen designers beat its median with every attempt,
+  five of them with a single attempt. Still, against eleven of those sixteen at least one of its ten
   attempts beats their worst, and against Command A+, Claude Haiku and Claude Opus 5.5 four do.
 - The places behind the first two are not settled. Command A+ has five attempts, from 1.120 to 1.210, and
   ten other rows lie inside that range from end to end. It stood fourth after two attempts and second after
-  five on the board of that day, and is fifth on this one.
+  five on the board of that day, and is sixth on this one.
 - Tools did not put a model in front. Grok 4.7 sat in its maker's app, in the setting "Heavy", which
   searched the web and ran commands while it answered, and over Kaggle's chat endpoint, in a request
-  that names no tools. The two rows stand next to each other, eleventh and twelfth: a median of 1.168
+  that names no tools. The two rows stand next to each other, twelfth and thirteenth: a median of 1.168
   without the app and 1.176 with it, and each has one attempt worse than the median of the blind search
-  (1.360 and 1.287). The ten designers above both were given nothing to search or calculate with
+  (1.360 and 1.287). The eleven designers above both were given nothing to search or calculate with
   ([entry 14](DECISIONS.md#14-a-fourth-route-the-chat-window-of-a-provider)).
 - One app could not finish the exam. The Gemini app sat four times in its setting "4 Carbon" and gave
   five outlines, with practice drags from 1.136 to 1.216. Twice it replied to the exam's feedback that the
@@ -256,9 +279,14 @@ what the second judge changed, and entry 18 why the Gemini app has no score. The
   have edges that lie on each other, so a part of the body has no thickness: the one attempt of Llama 4
   Scout, two of Llama 3.3 70B's three and one of Mistral Small 3.1's three. Llama 3.3 70B keeps 1.476,
   2 % below the bare cargo ([entry 16](DECISIONS.md#16-the-second-judge-five-weak-spots-of-the-first-opened-and-closed)).
-- One model got no number at all. GPT-5.4 nano gave sixteen outlines on Kaggle. Fifteen were as long and
-  as high as the whole build box, which makes the practice run unstable, and one was larger than the box
-  (entry 15).
+- Six designers without a score sat again on 7 December, on routes that cost nothing ([entry 28](DECISIONS.md#28-six-designers-without-a-score-sat-again-and-two-new-models-found-no-free-route)).
+  GPT-6.2 Astra, which Kaggle's proxy had turned away, scored 1.104, 1.117 and 1.147 and stands third.
+  Qwen 3.8 27B had spent its whole answer length on thinking; asked for medium reasoning effort, it
+  answered in seconds and stands twentieth, one place ahead of the blind search. GPT-5.4 nano, whose
+  sixteen outlines of the first sitting were all as large as the build box (entry 15), now has two scores,
+  2.470 and 4.285, both above the bare cargo's 1.509. Llama 4 Scout drew bodies several times the cargo's
+  size: one attempt scored 6.672, and the judge refused two because its grid positions disagreed by more
+  than 5 %.
 
 ## The fourth finding: the judge had five weak spots, and each one is an issue
 
@@ -351,11 +379,18 @@ The exam:
     uv run python scripts/run_exam.py my-name --desk desk/my-name --attempts 1 >> results/exam/my-name.jsonl
     uv run python scripts/score_exam.py attempts/my-name.jsonl >> results/exam/my-name.jsonl
     uv run python scripts/exam_board.py --table
+    uv run python scripts/exam_board.py > results/exam_board.json
+    npm --prefix web run exam-data
+    uv run python scripts/challenge_board.py
 
 An attempt is printed as one line, and the board reads the files in `results/exam`, so each line is added
 to its designer's file. The first command adds attempts 10 to 12 of the blind baseline to the ten of the
 first sitting. The second lets you sit the exam yourself, through files. The third scores attempts whose
 practice half was sat on another machine; `kaggle/` holds what a Kaggle notebook needs for that half.
+The last three write the board as JSON and, from it, the page's table (`web/src/data/exam.json`) and the
+ladder of its challenge. The page shows a designer under the name it has in `NAMES` in
+`web/scripts/exam-data.mjs`, so a new designer gets a line there first; without one the script stops with
+"no name on the page".
 
 The browser tunnel, with Node 24:
 

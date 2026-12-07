@@ -46,6 +46,20 @@
    "lost": 0
   },
   {
+   "designer": "gpt-6.2-astra-kaggle",
+   "attempts": 3,
+   "scored": 3,
+   "refused": 0.333333,
+   "best": 1.104464,
+   "median": 1.117093,
+   "worst": 1.146989,
+   "saved": 0.259645,
+   "first_run": 1.226319,
+   "best_run": 1.144797,
+   "minutes": 2.8,
+   "lost": 1
+  },
+  {
    "designer": "lfm3-1.7b-sft",
    "attempts": 10,
    "scored": 10,
@@ -284,6 +298,20 @@
    "lost": 0
   },
   {
+   "designer": "qwen-3.8-27b-cerebras-medium",
+   "attempts": 3,
+   "scored": 3,
+   "refused": 0.666667,
+   "best": 1.207102,
+   "median": 1.225762,
+   "worst": 1.302655,
+   "saved": 0.187624,
+   "first_run": 1.615843,
+   "best_run": 1.226031,
+   "minutes": 11.3,
+   "lost": 0
+  },
+  {
    "designer": "random-search",
    "attempts": 10,
    "scored": 10,
@@ -411,18 +439,30 @@
   },
   {
    "designer": "gpt-5.4-nano-2026-03-17-kaggle",
-   "attempts": 1,
-   "scored": 0,
-   "refused": 16,
-   "minutes": 0.3,
+   "attempts": 4,
+   "scored": 2,
+   "refused": 8.5,
+   "best": 2.469694,
+   "median": 3.377215,
+   "worst": 4.284735,
+   "saved": -1.238255,
+   "first_run": 15.949605,
+   "best_run": 3.500324,
+   "minutes": 3.9,
    "lost": 0
   },
   {
    "designer": "llama-4-scout",
-   "attempts": 1,
-   "scored": 0,
-   "refused": 2,
-   "minutes": 4.2,
+   "attempts": 4,
+   "scored": 1,
+   "refused": 1.25,
+   "best": 6.671541,
+   "median": 6.671541,
+   "worst": 6.671541,
+   "saved": -3.421576,
+   "first_run": 18.543495,
+   "best_run": 6.562949,
+   "minutes": 15.8,
    "lost": 2
   },
   {
@@ -432,16 +472,16 @@
    "lost": 4
   },
   {
-   "designer": "gpt-6.2-astra-kaggle",
+   "designer": "kimi-k3.1-pro-kaggle",
    "attempts": 0,
    "scored": 0,
    "lost": 1
   },
   {
-   "designer": "kimi-k3.1-pro-kaggle",
+   "designer": "kimi-k3.1-pro-nvidia",
    "attempts": 0,
    "scored": 0,
-   "lost": 1
+   "lost": 6
   },
   {
    "designer": "qwen-3.8-27b",

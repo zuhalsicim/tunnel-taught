@@ -154,12 +154,16 @@ def test_a_chat_model_is_sent_the_paper_and_the_turns_in_order(monkeypatch):
     model = designers.chat_model("https://example.test/v1/chat/completions", "some-model", "secret")
     reply = model(Task(), "PAPER", [turn])
     assert tasks.read_answer(reply) == KITE and sent["model"] == "some-model" and sent["key"] == "Bearer secret"
-    assert "max_tokens" not in sent
+    assert "max_tokens" not in sent and "reasoning_effort" not in sent
     assert sent["messages"] == [{"role": "user", "content": "PAPER"}, {"role": "assistant", "content": "(no answer)"},
                                 {"role": "user", "content": "No outline found."}]
     limited = designers.chat_model("https://example.test/v1/chat/completions", "some-model", "secret", max_tokens=900)
     limited(Task(), "PAPER", [])
     assert sent["max_tokens"] == 900
+    sent.clear()
+    shorter = designers.chat_model("https://example.test/v1/chat/completions", "some-model", "secret", effort="medium")
+    shorter(Task(), "PAPER", [])
+    assert sent["reasoning_effort"] == "medium" and "max_tokens" not in sent
 
 
 def test_a_chat_model_that_only_thought_has_given_no_answer(monkeypatch):

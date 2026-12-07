@@ -4,18 +4,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tunnel-Taught: Wrap the cargo. Least drag wins.</title>
-    <meta name="description" content="Interactive WebGPU lattice-Boltzmann wind tunnel in the browser. Draw a fairing around round cargo, measure its drag in seconds, and compare against 28 AI designers and random search.">
+    <meta name="description" content="Interactive WebGPU lattice-Boltzmann wind tunnel in the browser. Draw a fairing around round cargo, measure its drag in seconds, and compare against 32 AI designers and random search.">
     <link rel="canonical" href="https://zuhalsicimkaradavut.com/tunnel-taught/">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://zuhalsicimkaradavut.com/tunnel-taught/">
     <meta property="og:title" content="Tunnel-Taught: Wrap the cargo. Least drag wins.">
-    <meta property="og:description" content="Interactive WebGPU wind tunnel in the browser. Draw a fairing around round cargo, measure its drag in seconds, and compare against 28 AI designers and random search.">
+    <meta property="og:description" content="Interactive WebGPU wind tunnel in the browser. Draw a fairing around round cargo, measure its drag in seconds, and compare against 32 AI designers and random search.">
     <meta property="og:image" content="https://zuhalsicimkaradavut.com/tunnel-taught/og.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Tunnel-Taught: Wrap the cargo. Least drag wins.">
-    <meta name="twitter:description" content="Interactive WebGPU wind tunnel in the browser. Draw a fairing around round cargo, measure its drag in seconds, and compare against 28 AI designers and random search.">
+    <meta name="twitter:description" content="Interactive WebGPU wind tunnel in the browser. Draw a fairing around round cargo, measure its drag in seconds, and compare against 32 AI designers and random search.">
     <meta name="twitter:image" content="https://zuhalsicimkaradavut.com/tunnel-taught/og.png">
     <link rel="stylesheet" href="/src/style.css">
   </head>
@@ -51,8 +51,20 @@
         </section>
       </div>
 
+      <section class="challenge" aria-live="polite">
+        <h2>Can you beat the AI?</h2>
+        <p id="to-beat"></p>
+        <p id="rank-practice"></p>
+        <p id="rank-official"></p>
+        <div class="tools">
+          <button id="official" disabled>Get the official score</button>
+          <button id="share" disabled>Copy a link to this shape</button>
+        </div>
+      </section>
+
       <p class="note" id="note"></p>
       <p class="note">This page is the practice judge. For the official score of a shape, copy its outline and paste it at the <a href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk">official desk</a>: the same judge as the board, on a graphics card at Hugging Face, in a few seconds.</p>
+      <p class="note">The project also taught a small open model, LFM3-1.7B, to design with the tunnel as its only teacher. <a href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo">Ask it for an outline</a>: pick a task, read the paper it reads, and see its shape and drag next to the bare cargo.</p>
       <p class="source">Every answer, the code and the method: <a href="https://github.com/zuhalsicim/tunnel-taught">github.com/zuhalsicim/tunnel-taught</a> &middot; Built by <a href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut</a> (<a href="https://x.com/zuhalsicim">X</a>, <a href="https://bsky.app/profile/zuhalsicimkaradavut.com">Bluesky</a>, <a href="https://www.linkedin.com/in/zuhal-sicim-70908b167/">LinkedIn</a>)</p>
     </main>
     <script type="module" src="/src/main.ts"></script>
