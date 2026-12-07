@@ -1571,5 +1571,6 @@ Kaggle's proxy (entry 15). On 7 December Colab gave no card that large in more t
 then an RTX PRO 6000), and a Kaggle notebook with two T4 cards, for a 3-bit copy of the weights, waited
 in Kaggle's queue as long. Qwen 4 has no row yet.
 
-The sitting now has 109 lines: 79 scored attempts, four that ended without a score, and 26 lost ones.
-Of the 18 new lines, nine are scored, three ended without a score and six are lost.
+The sitting now has 109 lines: 75 attempts with a score of judge 2, eight that ended without one, and
+26 lost ones. Four of the eight were scored when they were sat and lost their score to the rule of entry
+16. Of the 18 new lines, nine are scored, three ended without a score and six are lost.
