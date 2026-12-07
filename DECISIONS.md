@@ -1611,8 +1611,12 @@ to the byte. And a guess is no score: the page always runs the tunnel and shows 
 and as resources. It is built on the newest Python MCP SDK (2.3), which renamed FastMCP to `MCPServer`.
 
 - **The exam's limits are kept by the server.** Over stdio one process serves one client, so the process
-  counts: eight practice runs and one official score, then a refusal. A coding agent that sits the exam
-  through MCP sits the same exam as everyone else. `--free` drops the limits for a workbench.
+  counts: eight practice runs, then a refusal, and one official score, given for the outline of the best
+  practice run, as the exam gives it. The client cannot ask it for another outline, nor before a run has
+  gone through. The check, the run and the count happen under one lock, because the SDK runs tools in
+  worker threads and two calls at once could otherwise both take the last run (a test sends six at once
+  with a budget of two). A coding agent that sits the exam through MCP sits the same exam as everyone
+  else. `--free` drops the limits for a workbench and scores any outline sent.
 - **The tools say what they do.** Every tool is marked read-only. The judges are marked open-world,
   because with `--judge desk` they reach a server elsewhere; the task, the board and the notes are not.
 - **`--judge desk`** practises on this machine and asks the official desk for the official score.
@@ -1620,7 +1624,8 @@ and as resources. It is built on the newest Python MCP SDK (2.3), which renamed 
 `scripts/mcp_check.py` starts the server over stdio and sits the exam as a client
 (`results/break/mcp_check.json`). The fairing with tails of 1.5, 2.5, 3.5 and 4.4 got practice drags of
 1.4736, 1.3591, 1.3150 and 1.3021, and the same to the last digit when asked again. The best, with the
-longest tail, got 1.2558 from the desk. The ninth practice run and the second official score were refused.
+longest tail, got 1.2558 from the desk; the client asked for the official score without an outline and
+the server chose that one. The ninth practice run and the second official score were refused.
 
 ## 25. A public API with access rules
 
@@ -1641,7 +1646,8 @@ Hugging Face Space on ZeroGPU. The threat model is [docs/threat-model.md](docs/t
   Face reads a caller's own token in `Authorization` before the request arrives. With the key there, every
   call was anonymous and refused. A refused card is a 503 that gives the use back.
 - **The wish box lives on the Space's page.** A visitor in a browser has no token to send, but Hugging
-  Face knows every visitor of a Space's own page and lends them card time there.
+  Face knows every visitor of a Space's own page and lends them card time there. The page counts with the
+  API's own counters, three wishes per address, so the day's 60 agent answers are 60 for both together.
 
 `scripts/attack_api.py` attacks the live API from one address and records each answer:
 25 attacks in two rounds on 6 December 2026.

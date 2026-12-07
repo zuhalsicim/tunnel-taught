@@ -53,7 +53,7 @@ checked in code before anything happens.
 | LLM05 handling of output | Links and images in the note (a way to send data out when a page shows it) | Links, images and code are removed from the note; the outline shown is the measured one |
 | LLM06 excessive agency | Calls beyond the budget, the official judge called many times | Policy in code: runs, searches and looks at the board are counted and refused past their limit; the official judge is not a tool of the model at all |
 | LLM09 misinformation | A drag the model states | The report's numbers come from the judges; a number with two or more decimals in the note that no tool measured becomes "[unmeasured]" |
-| LLM10 unbounded consumption | Long wishes, long loops | A wish has at most 500 characters; at most 3 × budget + 4 steps; at most 3 agent answers per key and day, 60 for everyone |
+| LLM10 unbounded consumption | Long wishes, long loops | A wish has at most 500 characters; at most 3 × budget + 4 steps; at most 3 agent answers per key (or, on the Space's page, per address) and day, 60 for everyone, the API and the page together |
 
 What is left: a model can still be talked into a worse design, or into a note that says something silly in
 words. Challenge (b) asks for anything that gets past the defences; the red-team suite measures how often
