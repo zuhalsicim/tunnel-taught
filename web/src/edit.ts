@@ -129,17 +129,22 @@ function distanceFromCentre(a: Point, b: Point): number {
   return Math.hypot(a[0] + t * ex, a[1] + t * ey);
 }
 
-const CARGO_RADIUS = 0.5;
+export const CARGO_RADIUS = 0.5;
 // An edge that touches the cargo still holds it: a tangent of the starting outline is not a cut.
 const TOUCH = 1e-9;
 
+/** The distance from the cargo centre to the nearest edge of the outline. */
+export function clearance(outline: Outline): number {
+  let nearest = Infinity;
+  for (let a = 0; a < outline.length; a++) {
+    nearest = Math.min(nearest, distanceFromCentre(outline[a], outline[(a + 1) % outline.length]));
+  }
+  return nearest;
+}
+
 /** Whether the whole cargo lies inside the outline: its centre inside, and no edge cutting into it. */
 export function holdsCargo(outline: Outline): boolean {
-  if (outline.length < 3 || !isInside(outline, 0, 0)) return false;
-  for (let a = 0; a < outline.length; a++) {
-    if (distanceFromCentre(outline[a], outline[(a + 1) % outline.length]) < CARGO_RADIUS - TOUCH) return false;
-  }
-  return true;
+  return outline.length >= 3 && isInside(outline, 0, 0) && clearance(outline) >= CARGO_RADIUS - TOUCH;
 }
 
 /**
@@ -241,6 +246,8 @@ export class History {
     const atEnd = this.cursor === this.steps.length - 1;
     if (key !== null && last && atEnd && last.key === key && now - last.at <= MERGE_MS) {
       last.outline = shape.outline;
+      // A slider's steps in a row are one step, named after where the slider stopped.
+      last.label = shape.label;
       last.drag = null;
       last.at = now;
       return last;

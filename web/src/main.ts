@@ -8,14 +8,17 @@ import { attachPanel } from "./panel.ts";
 import { TUNNEL } from "./tunnel/config.ts";
 import { makeCpuTunnel } from "./tunnel/cpu.ts";
 import { makeGpuTunnel } from "./tunnel/gpu.ts";
+import { cellAt, type Field, type FlowSample } from "./tunnel/probe.ts";
 import { guess, picture, readGuesser, type Guesser } from "./school.ts";
-import type { Outline, Tunnel } from "./tunnel/types.ts";
+import type { Outline, Point, Tunnel } from "./tunnel/types.ts";
 import { context2d, makeCpuFlowPainter, makeProjection, paintOverlay } from "./view.ts";
 
 interface Backend {
   tunnel: Tunnel;
   /** Paints the flow that lies under the overlay. */
-  paintFlow(showSpeed: boolean): void;
+  paintFlow(field: Field): void;
+  /** The flow at cell (i, j), for the probe. */
+  sample(i: number, j: number): Promise<FlowSample>;
   /** The closing sentence of the note: where the flow is computed. */
   computedOn: string;
 }
@@ -32,7 +35,6 @@ const progressBar = byId("prog", HTMLElement);
 const shapeLabel = byId("who", HTMLElement);
 const dragNumber = byId("drag", HTMLElement);
 const statusLine = byId("status", HTMLElement);
-const modeButton = byId("mode", HTMLButtonElement);
 const copyButton = byId("copy", HTMLButtonElement);
 const boardBody = byId("board", HTMLElement);
 const guessLine = byId("guess", HTMLElement);
@@ -40,6 +42,13 @@ const practiceLine = byId("rank-practice", HTMLElement);
 const officialLine = byId("rank-official", HTMLElement);
 const officialButton = byId("official", HTMLButtonElement);
 const shareButton = byId("share", HTMLButtonElement);
+const fieldKey = byId("field-key", HTMLElement);
+const probeLine = byId("probe", HTMLElement);
+const fieldInputs: Record<Field, HTMLInputElement> = {
+  swirl: byId("field-swirl", HTMLInputElement),
+  speed: byId("field-speed", HTMLInputElement),
+  pressure: byId("field-pressure", HTMLInputElement),
+};
 
 const ctx = context2d(viewCanvas);
 const projection = makeProjection(viewCanvas, TUNNEL);
@@ -100,10 +109,11 @@ async function openBackend(): Promise<Backend> {
     return {
       tunnel: gpu,
       // The graphics card draws on its own canvas underneath. This one only carries the overlay.
-      paintFlow: showSpeed => {
-        gpu.render(showSpeed);
+      paintFlow: field => {
+        gpu.render(field);
         ctx.clearRect(0, 0, viewCanvas.width, viewCanvas.height);
       },
+      sample: gpu.sample,
       computedOn: " The flow is computed on your graphics card (WebGPU).",
     };
   }
@@ -111,35 +121,38 @@ async function openBackend(): Promise<Backend> {
   return {
     tunnel: cpu,
     paintFlow: makeCpuFlowPainter(cpu, ctx, TUNNEL),
+    sample: (i, j) => Promise.resolve(cpu.sample(i, j)),
     computedOn: " Your browser has no WebGPU, so the flow is computed on the processor and takes about a minute per shape.",
   };
 }
 
-const { tunnel, paintFlow, computedOn } = await openBackend();
+const { tunnel, paintFlow, sample, computedOn } = await openBackend();
 
 // The school's drag guesser (school/train_guesser.py). The page works without it if the file does not come,
 // and does not wait for it longer than a few seconds: the tunnel must not hang on a stalled download.
 // An AbortController and a timer, which every browser with top-level await has; AbortSignal.timeout is newer.
 const GUESSER_WAIT_MS = 5000;
-async function loadGuesser(): Promise<Guesser | null> {
+async function loadGuesser(): Promise<{ model: Guesser; weights: Float32Array } | null> {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), GUESSER_WAIT_MS);
   try {
     const response = await fetch("./school/guesser.bin", { signal: stop.signal });
     if (!response.ok) return null;
-    return readGuesser(new Float32Array(await response.arrayBuffer()));
+    const weights = new Float32Array(await response.arrayBuffer());
+    return { model: readGuesser(weights), weights };
   } catch {
     return null;
   } finally {
     clearTimeout(timer);
   }
 }
-const guesser = await loadGuesser();
+const school = await loadGuesser();
+const guesser = school?.model ?? null;
 let guessed: number | null = null;
 
 // The Design panel edits the shape on show. A finished move goes into the tunnel as the visitor's shape and
 // onto the board when it is measured, as a shape drawn with the pen does.
-const panel = attachPanel(viewCanvas, projection, TUNNEL, tunnel, guesser, {
+const panel = attachPanel(viewCanvas, projection, TUNNEL, tunnel, guesser, school?.weights ?? null, {
   commit: step => {
     load(step.outline, step.name);
     awaitRow(step);
@@ -159,7 +172,7 @@ let awaitingResult = false;
 let yoursName = "You";
 // The visitor's shape the official desk is working on, while the call is out.
 let askingFor: Entry | null = null;
-let showSpeed = false;
+let field: Field = "swirl";
 
 // Whether the finished run of the shape on show has been booked: in the panel's history and on the board.
 let booked = false;
@@ -375,22 +388,114 @@ copyButton.addEventListener("click", () => {
   const say = (text: string) => { if (shape === copied) copyButton.textContent = text; };
   navigator.clipboard.writeText(JSON.stringify(copied)).then(() => say("Copied"), () => say("Copy failed"));
 });
-modeButton.addEventListener("click", () => {
-  showSpeed = !showSpeed;
-  modeButton.setAttribute("aria-pressed", String(showSpeed));
-  modeButton.textContent = showSpeed ? "Show spin" : "Show speed";
+// ---- The field picker and the probe.
+
+const FIELD_KEYS: Record<Field, string> = {
+  swirl: "Swirl: warm turns counter-clockwise, cold clockwise.",
+  speed: "Speed: the darker, the faster.",
+  pressure: "Pressure, averaged over a vortex's passing: warm above the air beside the tunnel's edge, cold below.",
+};
+const PROBE_HELP = "Point at the tunnel, or tap it, to read the flow there.";
+// A read at most this often while the probe rests on a point: the flow under it keeps moving.
+const PROBE_MS = 150;
+// Where the probe reads, in the tunnel; null while no pointer is over it and nothing was tapped.
+let probeAt: Point | null = null;
+// Whether the probe's mark is drawn: a finger covers the point it reads, a mouse pointer does not.
+let probeMarked = false;
+let probeOut = false, probeAsked = -Infinity;
+
+function showField(): void {
+  fieldKey.textContent = FIELD_KEYS[field];
+  probeAsked = -Infinity;
+}
+for (const [name, input] of Object.entries(fieldInputs) as [Field, HTMLInputElement][]) {
+  input.addEventListener("change", () => {
+    if (!input.checked) return;
+    field = name;
+    showField();
+  });
+}
+showField();
+
+function aim(event: PointerEvent): void {
+  const box = viewCanvas.getBoundingClientRect();
+  probeAt = projection.toTunnel(
+    (event.clientX - box.left) * viewCanvas.width / box.width,
+    (event.clientY - box.top) * viewCanvas.height / box.height,
+  );
+  probeMarked = event.pointerType !== "mouse";
+}
+viewCanvas.addEventListener("pointermove", aim);
+viewCanvas.addEventListener("pointerdown", aim);
+viewCanvas.addEventListener("pointerleave", event => {
+  // A finger lifts off and leaves; the value it tapped stays until the next tap.
+  if (event.pointerType !== "mouse") return;
+  probeAt = null;
+  probeLine.textContent = PROBE_HELP;
 });
 
-function frame(): void {
+/** Two decimals, and 0.00 for a value that rounds to it from below: "-0.00" reads as a sign that is not there. */
+function two(value: number): string {
+  return (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
+}
+
+/** "x 1.50, y 0.60: speed 1.23 times the wind" */
+function probeText(at: Point, flow: FlowSample): string {
+  const where = "x " + two(at[0]) + ", y " + two(at[1]) + ": ";
+  if (flow.solid) return where + "inside the body.";
+  if (field === "speed") return where + "speed " + two(flow.speed) + " times the wind.";
+  if (field === "pressure") {
+    return where + "pressure coefficient " + two(flow.pressure)
+      + (flow.pressure >= 0 ? ", above" : ", below") + " the air at the tunnel's edge.";
+  }
+  const way = Math.abs(flow.swirl) < 0.05 ? "" : flow.swirl > 0 ? ", counter-clockwise" : ", clockwise";
+  return where + "swirl " + two(flow.swirl) + " wind speeds per diameter" + way + ".";
+}
+
+/** Asks the tunnel for the flow under the probe, one read at a time. */
+function readProbe(now: number): void {
+  const at = probeAt;
+  if (!at || probeOut || now - probeAsked < PROBE_MS) return;
+  probeOut = true;
+  probeAsked = now;
+  const { i, j } = cellAt(TUNNEL, at);
+  sample(i, j).then(flow => {
+    // The pointer may have left meanwhile; then the help stays.
+    if (probeAt) probeLine.textContent = probeText(at, flow);
+  }, () => {
+    // A lost device refuses the read, and the status line says so.
+  }).finally(() => {
+    probeOut = false;
+  });
+}
+
+function paintProbe(): void {
+  if (!probeAt || !probeMarked) return;
+  const [x, y] = projection.toCanvas(probeAt);
+  const scale = viewCanvas.width / viewCanvas.getBoundingClientRect().width;
+  ctx.beginPath();
+  ctx.arc(x, y, 6 * scale, 0, 2 * Math.PI);
+  ctx.moveTo(x - 10 * scale, y);
+  ctx.lineTo(x + 10 * scale, y);
+  ctx.moveTo(x, y - 10 * scale);
+  ctx.lineTo(x, y + 10 * scale);
+  ctx.lineWidth = 1.5 * scale;
+  ctx.strokeStyle = "rgba(23,24,26,0.8)";
+  ctx.stroke();
+}
+
+function frame(now: number): void {
   const health = tunnel.health();
   if (health === "lost") {
     statusLine.textContent = "The graphics device was reset. Reload the page.";
     return;
   }
   if (health === "ok") tunnel.advanceFrame();
-  paintFlow(showSpeed);
+  paintFlow(field);
   paintOverlay(ctx, projection, TUNNEL, pen.stroke());
   panel.paint(ctx);
+  paintProbe();
+  readProbe(now);
   report();
   requestAnimationFrame(frame);
 }

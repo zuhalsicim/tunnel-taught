@@ -2299,3 +2299,72 @@ et al. 2018), and the square plan of a tower in the three wind directions of AIJ
 What it is not: 2D, laminar, at Reynolds numbers of 100 to 300, slightly compressible, no ground and no
 turbulence model. None of these numbers can be held against the experiments or solvers the bodies come
 from, and the page says so above its first table.
+
+## 50. Design panel extras: starting shapes, snapping, where to push, and a probe of the flow
+
+Entry 46 gave the visitor exact handles. Four things were still missing to work with them well: a sensible
+shape to start from, a way to put a point exactly on a round number, a hint of which point is worth moving,
+and a way to read the flow itself and not only its colours.
+
+- **Starting shapes** (`web/src/shapes.ts`). Teardrop, ellipse, wedge and a NACA four-digit family with
+  three sliders: thickness, camber and where the camber peaks. Each is drawn in its own units and then
+  scaled about the cargo centre until its closest edge is 0.51 diameters from it (`WRAP`), so it holds the
+  cargo with a hundredth of a diameter to spare, and every corner is rounded to thousandths like a typed
+  one. The airfoil puts the cargo on its camber line at 30 % of the chord, about where a NACA section is
+  thickest, and closes its tail (coefficient -0.1036) so the outline is one closed line. Its 13 stations a
+  side are spaced by a half cosine: dense at the nose, where the shape bends most, even towards the tail.
+  Thickness runs from 12 % (NACA 0012) to 60 %; below 12 % the nose would leave the box the tunnel allows.
+  Picking a shape is one step of the history; moving a slider shows the shape at once, and the steps of one
+  slider in a row merge into one step named after where it stopped ("started from NACA 2424"). Every corner
+  stays a handle afterwards. A NACA 2424 measured 1.235 in the tunnel; the school guessed 1.215.
+- **Snapping only while Ctrl (⌘) is held** (`web/src/snap.ts`). A snap that is always on fights a hand
+  that wants a point between the lines, so it is a key. The grid is the finest of 0.05, 0.1, 0.25, 0.5 and
+  1 diameters whose lines lie at least 16 screen pixels apart, so it never becomes a grey wash on a phone;
+  the reach is 6 screen pixels, so a snap feels the same at every zoom. The circle 0.55 diameters from the
+  cargo centre (the cargo plus a tenth) wins over the grid: it is the closest a point can sit and leave
+  room. The grid, the snapped lines and the circle are drawn only during the drag; pressing or letting go
+  of the key mid-drag snaps or frees the point at once.
+- **Where to push** (`web/src/hint.ts`, `web/src/hint.worker.ts`). A toggle, off by default, that colours
+  each handle by how much the school's guess of the drag changes when that point moves along its outward
+  normal: a central difference of two pushes of 0.08 diameters, 1.3 pixels of the guesser's picture of 16
+  pixels a diameter, because a smaller push can leave the picture unchanged. With the mirror lock on, the
+  partner moves too, as a drag would move it. When one of the two pushes would break a rule of the outline
+  (cutting the cargo, crossing itself, leaving the box) the difference is one-sided; when both would, the
+  point has no hint. One sequential scale from the paper colour of a plain handle to a deep blue, relative
+  to the largest change on the shape, with a key under the toggle. Arrows mark the strongest quarter of the
+  points, in the direction that lowers the guess, and only where that direction is open: a teardrop's
+  nose already touches the cargo, so its points show colour but no arrow inwards. The guesser takes about
+  25 ms a guess and a shape of 28 corners needs 56, so the work runs in a Web Worker one corner at a time
+  and a newer shape cancels an older job; on a laptop the 28 points took 2.1 s. The panel says it plainly: the hint comes from the guesser
+  (entry 22, about 2 % off in the median), not from the tunnel.
+- **Field picker and probe** (`web/src/tunnel/probe.ts`, `web/src/tunnel/average.wgsl`). The view shows
+  swirl (vorticity), speed or pressure. Hovering with a mouse or tapping with a finger reads the flow there
+  in a 3 by 3 cell neighbourhood: speed in multiples of the wind, swirl in wind speeds per diameter
+  (positive counter-clockwise), pressure as the pressure coefficient. A tap leaves a small cross where it
+  read.
+
+  Pressure took the most care. The tunnel's pressure is its density over three, and the raw density is
+  dominated by the sound waves of the start: column means swing about ±0.9 in pressure coefficient, which
+  drowns the body's own field. So the page keeps a running average of the density with a time constant of
+  one vortex passing, n / (0.16 u) = 1250 steps, folded in once a frame with the steps since the last fold
+  (so the average is the same however the steps fall into frames). The reference is the mean of the
+  averaged density over the n rows at the top and bottom of the same column, the air beside the tunnel's
+  edge. A reference from the whole column put false lobes beside the body, because the body's own low
+  pressure pulled the column mean down. With the edge rows, after two time constants the nose reads about
+  +1.13, the sides about -0.8, and two diameters away within ±0.2 of zero. The picture builds up over the
+  first ~1250 steps and the key under the picker says it is an average.
+
+  The cost on the graphics card is one small pass a frame that folds the density into the average, and a
+  second pass, one thread per column, only while pressure is shown or probed. The probe copies 27 cells and
+  2 numbers into a small buffer, with at most one read in flight and at most one every 150 ms. The CPU
+  fallback (`?cpu`) computes the same numbers from the same formulas in `probe.ts`.
+
+`web/tests/shapes.test.ts` checks that every starting shape and a grid of slider settings hold the cargo,
+are simple, stay in the box, keep 0.51 of clearance and land on thousandths. `web/tests/extras.test.ts`
+checks the grid step and the snaps, the normals, the slope of a push against a known area, the mirror
+partner, the one-sided push next to the cargo, and the probe against the tunnel's own fields, including
+the pressure at the nose, at the sides and far away. The page was tried in a browser at desktop and phone
+width, on the graphics card and on the CPU.
+
+What it does not do: a keyboard alone cannot move the probe, the hint is a guess about the guesser and not
+about the tunnel, and the starting shapes do not change the number of corners afterwards.

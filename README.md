@@ -36,6 +36,11 @@ was trained, its results, the head start it had, and code to run it.
   nudge it with the arrow keys by a step the panel names, or type its coordinates. The school's guess
   answers while a point moves and the tunnel measures when it is let go; every move is a step of a
   history with its drag, and a faint outline shows the best shape so far (`DECISIONS.md`, entry 46).
+- **Design extras** (`web/src/shapes.ts`, `snap.ts`, `hint.ts`, `tunnel/probe.ts`). Start from a teardrop,
+  ellipse, wedge or a NACA airfoil with sliders; hold Ctrl (⌘) while dragging to snap to a grid and to a
+  circle just outside the cargo; turn on "Where to push" to see which points move the school's guess most;
+  switch the view between swirl, speed and pressure and point at the tunnel to read the flow there
+  (`DECISIONS.md`, entry 50).
 - **A guess before the run** (`school/train_guesser.py`, `web/src/school.ts`). A small picture model,
   learned from 5,650 outlines the practice judge had scored, tells the page roughly what drag to expect
   before the tunnel starts; the page shows it next to the measured drag and how far it was off. On 712

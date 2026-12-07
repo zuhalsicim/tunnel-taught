@@ -71,3 +71,23 @@ td { white-space: normal; padding-right: 12px; }
 #history button[aria-current] { color: var(--you); font-weight: 600; }
 .design button:disabled { opacity: 0.4; cursor: default; }
 .design button:disabled:hover { background: transparent; color: var(--ink); }
+/* The field picker and the probe under the tunnel. */
+.field-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-top: 8px; }
+.field { display: flex; gap: 12px; border: 0; margin: 0; padding: 0; }
+.field legend { float: left; margin-right: 4px; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+.field label { display: flex; align-items: center; gap: 4px; }
+.field input { accent-color: var(--you); margin: 0; }
+.field input:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+.field-row .sub { margin: 0; }
+.probe { font-variant-numeric: tabular-nums; margin-left: auto; }
+/* Where to push: one sequential scale, from a plain handle to deep blue. */
+.push-key { margin: 4px 0 6px; }
+.ramp { display: block; width: 100%; max-width: 240px; height: 8px; border: 1px solid var(--rule); background: linear-gradient(90deg, rgb(243, 240, 232), rgb(31, 78, 156)); }
+.push-key p { margin: 4px 0 0; }
+/* Starting shapes across the whole panel. */
+.start { grid-column: 1 / -1; }
+.start .tools { margin-top: 4px; }
+.foil { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 8px; }
+.foil label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.foil input { accent-color: var(--you); width: 130px; }
+.foil output { min-width: 3.2em; font: 13px ui-monospace, "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }

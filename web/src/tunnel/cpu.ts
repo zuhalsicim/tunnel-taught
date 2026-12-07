@@ -2,6 +2,7 @@
 // Zou-He inlet and outlet, periodic top and bottom). Same settings and same order of steps as the
 // practice judge in Python, so a shape gets the same drag here.
 import { latticeOf, rasterise, wallLinks } from "./lattice.ts";
+import { blendAfter, edgeRows, pressureCoefficient, sampleFlow, type FlowSample } from "./probe.ts";
 import { scoreRun } from "./score.ts";
 import type { Health, Outline, Score, Tunnel, TunnelConfig } from "./types.ts";
 
@@ -17,6 +18,13 @@ export interface CpuTunnel extends Tunnel {
   velocity(ux: Float64Array, uy: Float64Array): void;
   /** Total mass of the fluid cells. */
   mass(): number;
+  /**
+   * The pressure coefficient of every cell, indexed like `solid`, 0 inside the body: the averaged density
+   * against the tunnel's edge rows at that distance downwind (see probe.ts).
+   */
+  pressure(cp: Float64Array): void;
+  /** The flow at cell (i, j), i along the wind from the inlet, j up from the bottom. */
+  sample(i: number, j: number): FlowSample;
 }
 
 // Lattice weights: the resting population, the four axis directions, the four diagonals.
@@ -41,6 +49,9 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
   const walls = new Uint16Array(cells);
   const EAST = 1 << 1, NORTH = 1 << 2, WEST = 1 << 3, SOUTH = 1 << 4, NE = 1 << 5, NW = 1 << 6, SW = 1 << 7, SE = 1 << 8;
   const drag = new Float64Array(steps), lift = new Float64Array(steps);
+  // The density averaged over about one shedding period, for the pressure picture and the probe.
+  const meanDensity = new Float64Array(cells);
+  const edge = edgeRows(config);
   let t = 0, blownUp = false;
 
   function setShape(outline: Outline | null): void {
@@ -52,6 +63,7 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
   // Uniform wind with a slight sideways ripple, so that vortex shedding starts without waiting for round-off.
   function reset(): void {
     t = 0;
+    meanDensity.fill(1);
     blownUp = false;
     for (let i = 0; i < nx; i++) {
       const uy = 0.01 * U * Math.sin(4 * Math.PI * (i + 0.5) / nx);
@@ -148,12 +160,13 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
   }
 
   function advanceFrame(): void {
-    const start = performance.now();
+    const start = performance.now(), before = t;
     const budget = t < steps ? FRAME_BUDGET_MEASURING : FRAME_BUDGET_IDLE;
     while (performance.now() - start < budget) {
       if (!step()) break;
       if (t === steps) break;   // hand the finished measurement to the page at once
     }
+    average(t - before);
   }
 
   function velocity(ux: Float64Array, uy: Float64Array): void {
@@ -173,6 +186,44 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
     return sum;
   }
 
+  /** Folds the density of now into the running average, once a frame: `stepsSince` steps have run since the last time. */
+  function average(stepsSince: number): void {
+    if (stepsSince <= 0) return;
+    const blend = blendAfter(stepsSince, config);
+    for (let k = 0; k < cells; k++) {
+      if (solid[k]) continue;
+      const rho = f0[k] + f1[k] + f2[k] + f3[k] + f4[k] + f5[k] + f6[k] + f7[k] + f8[k];
+      meanDensity[k] += blend * (rho - meanDensity[k]);
+    }
+  }
+
+  /** The mean averaged density of the edge rows of column i (see probe.ts). */
+  function edgeMean(i: number): number {
+    let sum = 0;
+    for (let e = 0; e < edge; e++) sum += meanDensity[i * ny + e] + meanDensity[i * ny + ny - 1 - e];
+    return sum / (2 * edge);
+  }
+
+  function pressure(cp: Float64Array): void {
+    for (let i = 0; i < nx; i++) {
+      const reference = edgeMean(i);
+      for (let j = 0; j < ny; j++) {
+        const k = i * ny + j;
+        cp[k] = solid[k] ? 0 : pressureCoefficient(meanDensity[k], reference, config);
+      }
+    }
+  }
+
+  const populations = [f0, f1, f2, f3, f4, f5, f6, f7, f8];
+  // Held at the inlet and the outlet, wrapped at the top and the bottom, as the flow is.
+  const cell = (i: number, j: number) => Math.max(0, Math.min(nx - 1, i)) * ny + ((j % ny) + ny) % ny;
+  function sample(i: number, j: number): FlowSample {
+    const k = cell(i, j);
+    const cp = solid[k] ? 0 : pressureCoefficient(meanDensity[k], edgeMean(Math.floor(k / ny)), config);
+    return sampleFlow((q, di, dj) => populations[q][cell(i + di, j + dj)], (di, dj) => solid[cell(i + di, j + dj)] === 1,
+      false, cp, config);
+  }
+
   const score = (): Score | null => scoreRun(drag, lift, Math.min(t, steps), steps);
   const health = (): Health => (blownUp ? "unstable" : "ok");
 
@@ -180,7 +231,7 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
 
   return {
     nx, ny, steps, stepsPerSample: 1, dragSamples: drag, solid,
-    setShape, step, advanceFrame, velocity, mass, score, health,
+    setShape, step, advanceFrame, velocity, mass, pressure, sample, score, health,
     time: () => t,
   };
 }

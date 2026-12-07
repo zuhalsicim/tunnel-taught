@@ -1,6 +1,7 @@
 // What goes on the 2D canvas: the flow picture of the processor back end, and the markings that
 // lie on top of the flow whichever back end computes it.
 import type { CpuTunnel } from "./tunnel/cpu.ts";
+import type { Field } from "./tunnel/probe.ts";
 import type { Point, TunnelConfig } from "./tunnel/types.ts";
 
 // The same colours as --paper and --you in style.css.
@@ -36,7 +37,7 @@ export function makeCpuFlowPainter(
   tunnel: CpuTunnel,
   ctx: CanvasRenderingContext2D,
   config: TunnelConfig,
-): (showSpeed: boolean) => void {
+): (field: Field) => void {
   const { nx, ny } = tunnel;
   const U = config.u, n = config.n;
   const small = document.createElement("canvas");
@@ -44,32 +45,38 @@ export function makeCpuFlowPainter(
   small.height = ny;
   const smallCtx = context2d(small);
   const image = smallCtx.createImageData(nx, ny);
-  const ux = new Float64Array(nx * ny), uy = new Float64Array(nx * ny);
+  const ux = new Float64Array(nx * ny), uy = new Float64Array(nx * ny), cp = new Float64Array(nx * ny);
+  // A colour between the paper and the warm or the cold end, for a value from -1 to 1. Below 0.06 a swirl
+  // is start-up ripple, below 0.03 a pressure is too small to matter: both are left blank.
+  const tint = (value: number, floor: number): [number, number, number] => {
+    const w = Math.max(-1, Math.min(1, value));
+    const a = Math.pow(Math.max(0, (Math.abs(w) - floor) / (1 - floor)), 0.7);
+    return w > 0
+      ? [250 - 70 * a, 248 - 192 * a, 240 - 229 * a]   // warm: turning one way, or pressure above the tunnel's edge
+      : [250 - 219 * a, 248 - 170 * a, 240 - 84 * a];   // cold: the other way, or below it
+  };
 
-  return showSpeed => {
+  return field => {
     tunnel.velocity(ux, uy);
+    if (field === "pressure") tunnel.pressure(cp);
     const pixels = image.data;
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
       const k = i * ny + j, p = 4 * ((ny - 1 - j) * nx + i);   // image rows run downwards, the tunnel's y runs up
       let r: number, g: number, b: number;
       if (tunnel.solid[k]) {
         r = 23; g = 24; b = 26;
-      } else if (showSpeed) {
+      } else if (field === "speed") {
         const s = Math.min(1.6, Math.hypot(ux[k], uy[k]) / U) / 1.6;   // 0 still, 1 fast
         r = 250 - 215 * s; g = 248 - 170 * s; b = 240 - 85 * s;
+      } else if (field === "pressure") {
+        [r, g, b] = tint(cp[k], 0.03);
       } else {
-        // Spin of the fluid from the neighbours' velocities: one-sided at the inlet and outlet, wrapped at top and bottom.
+        // Swirl of the fluid from the neighbours' velocities: one-sided at the inlet and outlet, wrapped at top and bottom.
         const ip = i < nx - 1 ? k + ny : k, im = i > 0 ? k - ny : k;
         const jp = j < ny - 1 ? k + 1 : k - j, jm = j > 0 ? k - 1 : k + ny - 1 - j;
         let w = ((uy[ip] - uy[im]) / ((ip - im) / ny || 1) - (ux[jp] - ux[jm]) / 2) * n / U / 3;
         if (i < 2 || i > nx - 3) w = 0;   // the inlet and outlet columns are boundary values, not flow
-        w = Math.max(-1, Math.min(1, w));
-        const a = Math.pow(Math.max(0, (Math.abs(w) - 0.06) / 0.94), 0.7);   // below 0.06 it is start-up ripple, left blank
-        if (w > 0) {
-          r = 250 - 70 * a; g = 248 - 192 * a; b = 240 - 229 * a;   // warm: turning one way
-        } else {
-          r = 250 - 219 * a; g = 248 - 170 * a; b = 240 - 84 * a;   // cold: the other way
-        }
+        [r, g, b] = tint(w, 0.06);
       }
       pixels[p] = r; pixels[p + 1] = g; pixels[p + 2] = b; pixels[p + 3] = 255;
     }

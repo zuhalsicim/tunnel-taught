@@ -30,6 +30,16 @@
         <canvas id="view" width="1200" height="600" aria-label="Wind tunnel. Draw a closed outline inside the dashed box, or move the points of the outline: Tab picks a point, the arrow keys move it." aria-describedby="step-size"></canvas>
         <div class="bar"><i id="prog"></i></div>
       </div>
+      <div class="field-row">
+        <fieldset class="field">
+          <legend>Show</legend>
+          <label><input type="radio" name="field" id="field-swirl" value="swirl" checked> Swirl</label>
+          <label><input type="radio" name="field" id="field-speed" value="speed"> Speed</label>
+          <label><input type="radio" name="field" id="field-pressure" value="pressure"> Pressure</label>
+        </fieldset>
+        <p class="sub small" id="field-key"></p>
+        <p class="sub small probe" id="probe">Point at the tunnel, or tap it, to read the flow there.</p>
+      </div>
 
       <details class="design" id="design" open>
         <summary>Design: move the points of the outline</summary>
@@ -43,6 +53,11 @@
               <label>θ° <input id="point-t" type="number" step="0.1" inputmode="decimal" disabled></label>
             </div>
             <label class="check"><input id="mirror" type="checkbox" checked> Mirror about the wind axis</label>
+            <label class="check"><input id="push" type="checkbox" aria-describedby="push-key"> Where to push</label>
+            <div id="push-key" class="push-key" hidden>
+              <span class="ramp" aria-hidden="true"></span>
+              <p class="sub small" id="push-say"></p>
+            </div>
             <p class="sub small" id="step-size"></p>
             <p class="sub say" id="design-say" role="status"></p>
           </section>
@@ -60,6 +75,20 @@
             </div>
             <ol id="history"></ol>
           </section>
+          <section class="start" aria-label="Start from a shape">
+            <p class="label">Start from</p>
+            <div class="tools">
+              <button id="start-teardrop">Teardrop</button>
+              <button id="start-ellipse">Ellipse</button>
+              <button id="start-wedge">Wedge</button>
+              <button id="start-airfoil">Airfoil</button>
+            </div>
+            <div class="foil">
+              <label>Thickness <input id="foil-thickness" type="range"> <output id="foil-thickness-value" for="foil-thickness"></output></label>
+              <label>Camber <input id="foil-camber" type="range"> <output id="foil-camber-value" for="foil-camber"></output></label>
+              <label>Camber at <input id="foil-camber-at" type="range"> <output id="foil-camber-at-value" for="foil-camber-at"></output></label>
+            </div>
+          </section>
         </div>
       </details>
 
@@ -72,7 +101,6 @@
           <div class="tools">
             <button id="clear">Bare cargo</button>
             <button id="again">Run again</button>
-            <button id="mode" aria-pressed="false">Show speed</button>
             <button id="copy" disabled>Copy outline</button>
           </div>
         </section>
