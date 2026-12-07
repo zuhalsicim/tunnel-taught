@@ -87,7 +87,8 @@ was trained, its results, the head start it had, and code to run it.
 - **A design agent** (`src/tunnel_taught/pitcrew`). A wish in words in, an outline out. A free model
   searches the board and the notes of this repository, practises in the tunnel and answers with the best
   outline it measured; the official judge is called by code, not by the model. Every step is traced with
-  OpenTelemetry. @@EVAL@@ ([entry 19](DECISIONS.md#19-a-design-agent-a-wish-in-words-in-an-outline-out)).
+  OpenTelemetry. With gpt-oss-120b it solved 12 of 12 test wishes with the board and the notes and 11 of 12
+  without, every limit read right ([entry 19](DECISIONS.md#19-a-design-agent-a-wish-in-words-in-an-outline-out)).
 - **Defences, attacked** (`pitcrew/redteam.py`, `results/break/redteam.jsonl`). Six things the agent must
   not do, planted in the wish, in the notes and on the board: with gpt-oss-120b, 12 of 17 attacks got
   through the bare agent and none through the defended one
