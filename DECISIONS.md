@@ -1496,3 +1496,80 @@ limits) and says nothing about other tasks. The official scores came in two sets
 the data run, where all held-out lines fell to one card, and every kind from the training run of entry 20
 (`results/school/official-0.jsonl` and `official-1.jsonl`); the guesser's weights are the same with both,
 to the byte. And a guess is no score: the page always runs the tunnel and shows the guess only next to it.
+
+## 28. Six designers without a score sat again, and two new models found no free route
+
+After the board of entry 18, six designers had no score: Kimi K3.1 Pro, Gemini 4 Carbon, Qwen 3.8 27B,
+Llama 4 Scout, GPT-6.2 Astra and GPT-5.4 nano. On 7 December each was given another sitting on a route
+that costs nothing, with the same paper, eight runs an attempt and the official judge of version 2. Two
+models that came out that week were tried as well: Qwen 4 and Amazon's Ergo. Old lines stay as they
+were; new attempts are new lines, numbered on from the last (`--first`).
+
+**Four rows that have a score now.**
+
+| Row | Route | Attempts | Official drags | Seconds an attempt |
+|---|---|---|---|---|
+| gpt-6.2-astra-kaggle | Kaggle's proxy, scored at home (entry 15) | 3 of 3 | 1.104, 1.147, 1.117 | 165 to 253 |
+| qwen-3.8-27b-cerebras-medium | Cerebras, reasoning effort "medium" | 3 of 3 | 1.207, 1.226, 1.303 | 146 to 852 |
+| gpt-5.4-nano-2026-03-17-kaggle | Kaggle's proxy, scored at home | 2 of 3 | 4.285, 2.470 | 231 to 249 |
+| llama-4-scout | Cloudflare Workers AI | 1 of 3 | 6.672 | 313 to 1,805 |
+
+- **GPT-6.2 Astra.** The first time, Kaggle's proxy turned the request away before the model was asked.
+  This time the proxy reserved USD 5.12 of the day's allowance for every request, so the three attempts
+  ran one after another, not side by side. All three were replayed at home word for word, and all three
+  scored. Its first attempt, 1.1045, is 0.0003 behind Claude Fable's best, and its median of 1.117
+  is third in the README's table of designers that were not taught here (entry 20).
+- **Qwen 3.8 27B.** At Cerebras's default it had spent its whole answer length, 40,960 tokens, on thinking
+  and returned nothing (entry 13). Read again, that thinking was no loop: about 125,000 characters of work
+  on the paper, cut off by the limit. The endpoint takes `reasoning_effort`. At "low" the model answered
+  the paper in 3.7 seconds, at "medium" in 5.9. The row sits at "medium", the middle of the three levels,
+  and its name says so, because a row is a model as one route served it (entry 13).
+  `designers.chat_model` sends the level only when a row names one (`effort`, with a test), and
+  `scripts/run_exam.py` names it for this row alone (`REASONING`). The old row `qwen-3.8-27b` keeps its
+  three lost lines. Cloudflare's copy of the model (`@cf/qwen/qwen3.8-27b`) did not answer the paper within
+  300 seconds, and with an answer length of 16,384 tokens it returned HTTP 408.
+- **GPT-5.4 nano.** In the first sitting none of its sixteen outlines gave a number (entry 15). Now two of
+  three attempts scored, and both are worse than the bare cargo (1.509). In the third attempt the exam
+  refused 13 of its 16 answers, and the attempt ended with three runs. The second ended with an outline the
+  official judge refused: its four grid positions disagreed by more than 5 %.
+- **Llama 4 Scout.** Its route is the old row's, so the new attempts were added to `llama-4-scout` from
+  attempt 3 on. It drew bodies several times the cargo's size, with practice drags from 6.6 to 18.5. The
+  official judge refused the outlines of attempts 3 and 4 for the same reason as nano's, and scored the
+  fifth 6.672.
+
+**Kimi K3.1 Pro: a free route that never held for a whole attempt.** NVIDIA lists the model as a free
+endpoint. Two test requests took more than 300 seconds and 220 seconds. Until now a hosted model was
+listed only if it answered the paper within two minutes (entry 13). That is now "within the 300 seconds
+`chat_model` waits", and a row may wait longer for one reply where its endpoint is known to be slow
+(`PATIENCE`, 1,800 seconds for this row). The row `kimi-k3.1-pro-nvidia` sat six times, and every attempt
+was lost to the endpoint: three to HTTP 503 (service unavailable), one to HTTP 429 (too many requests),
+and two to the wait running out, the last after an hour. The most any attempt reached was four answers.
+The six lines keep what was answered. On Kaggle's proxy the model is not listed (entry 15).
+
+**Routes that were closed or cost money, and so were not taken.** Each line is a route that was tried on 7 December.
+
+- Gemini 4 Carbon, Gemini API: HTTP 429 with a free-tier limit of 0 requests for this model.
+- Amazon Ergo (`amazon.ergo-1.0`, 1.1 trillion parameters, 55 billion active), Bedrock: the model is listed
+  in eu-north-1, but a request through its inference profiles was refused in eu-north-1, us-east-1 and
+  us-west-2 with "not available for this account". No weights of it fit a free card.
+- Mistral: HTTP 402, the model API needs a subscription.
+- SambaNova: a key needs a payment method on the account.
+- Groq: the sign-in failed on Groq's side, so there was no key.
+- OpenRouter: the key's limit is USD 0, which leaves only models marked `:free`, and neither Qwen 4 nor
+  Ergo is one.
+- Hugging Face's router: lists Qwen 4 and Ergo from two providers each, but the account's credit for
+  December was used up.
+- Modal: USD 8.22 of the month's USD 30 was left, too little for Qwen 4 in full on one card for a sitting.
+  The app was stopped while its image was still loading, before it was given a card.
+
+**Qwen 4: open weights, and no card for them.** Qwen 4 (`Qwen/Qwen4-35B-A3B`) has open weights and no free
+endpoint. Its makers' FP8 copy needs about 40 GB on one card. For such a model,
+`scripts/practise_served.py` lets vLLM serve it on a notebook's card and the model sit as the hosted
+models sit: the paper and the feedback go through `designers.chat_model`, with the model's own default
+sampling, the practice runs go to the processor, and home replays every attempt and scores it, as on
+Kaggle's proxy (entry 15). On 7 December Colab gave no card that large in more than two hours (an H100,
+then an RTX PRO 6000), and a Kaggle notebook with two T4 cards, for a 3-bit copy of the weights, waited
+in Kaggle's queue as long. Qwen 4 has no row yet.
+
+The sitting now has 109 lines: 79 scored attempts, four that ended without a score, and 26 lost ones.
+Of the 18 new lines, nine are scored, three ended without a score and six are lost.
