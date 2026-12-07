@@ -148,7 +148,9 @@ def score(names: list[str]) -> None:
                 continue
             key = name if cells == judge.OFFICIAL_CELLS else f"{name}@{cells}"
             rows[key] = {"source": source, "outline": outline, **official(task, [outline], cells)[0]}
-            print(key, json.dumps({k: rows[key][k] for k in ("drag", "lift", "spread")}), file=sys.stderr)
+            # A run that failed has only `ok` and `error`; it is kept in the results like any other.
+            shown = {k: rows[key][k] for k in ("drag", "lift", "spread", "error") if k in rows[key]}
+            print(key, json.dumps(shown), file=sys.stderr)
     print(json.dumps({"judge": judge.VERSION, "reynolds": EXAM.reynolds, "wind_speed": EXAM.wind_speed,
                       "flow_throughs": EXAM.flow_throughs, "shapes": rows}, indent=1))
 
@@ -322,6 +324,9 @@ def figures(folder: str) -> None:
             ax.set_aspect("equal")
             ax.set_xticks([])
             ax.set_yticks([])
+            if "drag" not in row:  # a failed run has no numbers to show, only its error
+                ax.set_title(f"{name}: no score ({row['error']})", fontsize=9, loc="left")
+                continue
             lift = "" if row["lift"] is None else f", lift {row['lift']:.4f}"
             scored = "official judge" if row.get("ok", True) else "no official score: grid positions disagree"
             ax.set_title(f"{name}: drag {row['drag']:.4f}{lift} ({scored}, Re 100 on unit length)",
