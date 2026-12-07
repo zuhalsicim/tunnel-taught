@@ -298,7 +298,9 @@ export function attachPanel(
       }
       return false;
     }
-    if (move) finishNudge();
+    // A second finger while the first one drags: the press is taken, so the pen does not start, and ignored.
+    if (move && move.pointer !== null) return true;
+    finishNudge();
     try {
       canvas.setPointerCapture(event.pointerId);
     } catch {
@@ -356,7 +358,8 @@ export function attachPanel(
   const ARROWS: Record<string, Point> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 
   canvas.addEventListener("keydown", event => {
-    if (!open()) return;
+    // While the pointer drags a point the keyboard picks and moves nothing; Escape is heard by the page.
+    if (!open() || (move !== null && move.pointer !== null)) return;
     if (event.key === "Escape") {
       // A move is cancelled by the listener on the whole page; without one, Escape lets the point go.
       if (!move && picked !== null) {
@@ -479,15 +482,18 @@ export function attachPanel(
     const total = Math.floor(tunnel.steps / tunnel.stepsPerSample);
     // During a move the tunnel still runs the shape before it: its curve is not this shape's.
     if (move || have < 2) return;
-    // One mean per pixel column. Step by step the drag rings with the pressure waves of the start, far
-    // faster than it settles; the mean of a column shows the settling and not the ringing.
+    // One point per pixel column: the mean of the drag over the last fortieth of the run before it. Step
+    // by step the drag rings with the pressure waves of the start, far faster than it settles, and the
+    // running mean shows the settling and not the ringing.
     // The first tenth is the flow starting up, far above where it settles: it would squash the rest.
     const from = Math.floor(total / 10);
     const perColumn = (total - from) / width;
+    const span = Math.max(1, Math.round(total / 40));
     const means: number[] = [];
     for (let column = 0; column < width; column++) {
-      const start = from + Math.floor(column * perColumn), end = Math.min(have, from + Math.floor((column + 1) * perColumn));
-      if (end <= start) break;
+      const end = Math.min(have, from + Math.floor((column + 1) * perColumn));
+      if (end <= from + Math.floor(column * perColumn)) break;
+      const start = Math.max(0, end - span);
       let sum = 0;
       for (let i = start; i < end; i++) sum += tunnel.dragSamples[i];
       // An unstable run leaves numbers that are not numbers: nothing is drawn for it.
