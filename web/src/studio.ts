@@ -8,6 +8,10 @@ import {
 } from "./edit.ts";
 import { outwardNormals, shade, type Push } from "./hint.ts";
 import type { HintAnswer, HintRequest } from "./hint.worker.ts";
+import {
+  downloadTextFile, exportFileName, parseDesign, readDesignFile, serializeDesignCsv, serializeDesignJson,
+  type ParseDesignResult,
+} from "./io.ts";
 import { guess, picture, type Guesser } from "./school.ts";
 import { AIRFOIL_RANGE, startShape, type Airfoil, type StartKind } from "./shapes.ts";
 import { CLEARANCE_RADIUS, gridStep, SNAP_PIXELS, snapPoint, type Snapped } from "./snap.ts";
@@ -22,11 +26,11 @@ export interface StudioTargets {
 
 export interface StudioHooks {
   /** Commits the sculpted outline into the wind tunnel when the visitor clicks "Test in wind tunnel". */
-  apply(outline: Outline, label: string): void;
+  apply(outline: Outline, label: string, name?: string | null): void;
 }
 
 export interface Studio {
-  open(initial: Outline | null, best: { outline: Outline; drag: number } | null): void;
+  open(initial: Outline | null, best: { outline: Outline; drag: number } | null, name?: string | null): void;
   close(): void;
   isOpen(): boolean;
 }
@@ -62,6 +66,7 @@ export function attachStudio(
   hooks: StudioHooks,
 ): Studio {
   const dialog = byId("studio", HTMLDialogElement);
+  const canvasWrap = byId("studio-canvas-wrap", HTMLElement);
   const canvas = byId("studio-canvas", HTMLCanvasElement);
   const closeButton = byId("studio-close", HTMLButtonElement);
   const cancelButton = byId("studio-cancel", HTMLButtonElement);
@@ -89,6 +94,16 @@ export function attachStudio(
   const snapBox = byId("studio-snap", HTMLInputElement);
   const pushBox = byId("studio-push", HTMLInputElement);
   const pushSay = byId("studio-push-say", HTMLElement);
+  const importButton = byId("studio-import", HTMLButtonElement);
+  const importFileInput = byId("studio-import-file", HTMLInputElement);
+  const pasteToggleButton = byId("studio-paste-toggle", HTMLButtonElement);
+  const pasteBox = byId("studio-paste-box", HTMLElement);
+  const pasteText = byId("studio-paste-text", HTMLTextAreaElement);
+  const pasteLoadButton = byId("studio-paste-load", HTMLButtonElement);
+  const pasteCancelButton = byId("studio-paste-cancel", HTMLButtonElement);
+  const exportJsonButton = byId("studio-export-json", HTMLButtonElement);
+  const exportCsvButton = byId("studio-export-csv", HTMLButtonElement);
+  const copyJsonButton = byId("studio-copy-json", HTMLButtonElement);
   const fields = {
     x: byId("studio-x", HTMLInputElement),
     y: byId("studio-y", HTMLInputElement),
@@ -116,6 +131,7 @@ export function attachStudio(
 
   // ---- Studio state.
   let openingOutline: Point[] = cargoOutline(START_CORNERS);
+  let designName: string | null = null;
   let bestGhost: { outline: Outline; drag: number } | null = null;
   let stack: Point[][] = [cloneOutline(openingOutline)];
   let cursor = 0;
@@ -789,7 +805,8 @@ export function attachStudio(
 
   // ---- Keyboard controls inside the studio.
   dialog.addEventListener("keydown", event => {
-    const inField = event.target instanceof HTMLInputElement && event.target.type !== "checkbox" && event.target.type !== "range";
+    const inField = event.target instanceof HTMLTextAreaElement
+      || (event.target instanceof HTMLInputElement && event.target.type !== "checkbox" && event.target.type !== "range");
     if ((event.ctrlKey || event.metaKey) && !inField) {
       const k = event.key.toLowerCase();
       if (k === "z" || k === "y") {
@@ -972,27 +989,118 @@ export function attachStudio(
     paint();
   });
 
+  // ---- Import, paste, drag-and-drop & export.
+  function setPasteOpen(open: boolean): void {
+    pasteBox.hidden = !open;
+    pasteToggleButton.setAttribute("aria-expanded", String(open));
+    if (open) {
+      pasteText.focus({ preventScroll: true });
+    }
+  }
+
+  function applyImported(result: ParseDesignResult): boolean {
+    if (!result.ok) {
+      say.textContent = result.error;
+      return false;
+    }
+    if (result.design.name) designName = result.design.name;
+    zoom = 1;
+    camX = boxCenterX;
+    camY = 0;
+    picked = 0;
+    pushSnapshot(result.design.points);
+    const labelPart = result.design.name ? result.design.name + " " : "";
+    say.textContent = `Imported ${labelPart}(${result.design.points.length} points).`;
+    return true;
+  }
+
+  importButton.addEventListener("click", () => importFileInput.click());
+  importFileInput.addEventListener("change", async () => {
+    const file = importFileInput.files?.[0];
+    importFileInput.value = "";
+    if (!file) return;
+    applyImported(await readDesignFile(file, config));
+  });
+
+  pasteToggleButton.addEventListener("click", () => setPasteOpen(Boolean(pasteBox.hidden)));
+  pasteCancelButton.addEventListener("click", () => setPasteOpen(false));
+  pasteLoadButton.addEventListener("click", () => {
+    if (applyImported(parseDesign(pasteText.value, config))) {
+      pasteText.value = "";
+      setPasteOpen(false);
+    }
+  });
+
+  exportJsonButton.addEventListener("click", () => {
+    const current = activeOutline();
+    const content = serializeDesignJson(current, { name: designName, schoolGuess: guessed });
+    downloadTextFile(exportFileName(designName, "json"), content, "application/json;charset=utf-8");
+    say.textContent = `Exported ${exportFileName(designName, "json")}.`;
+  });
+
+  exportCsvButton.addEventListener("click", () => {
+    const current = activeOutline();
+    const content = serializeDesignCsv(current, designName);
+    downloadTextFile(exportFileName(designName, "csv"), content, "text/csv;charset=utf-8");
+    say.textContent = `Exported ${exportFileName(designName, "csv")}.`;
+  });
+
+  copyJsonButton.addEventListener("click", () => {
+    const json = JSON.stringify(activeOutline());
+    navigator.clipboard.writeText(json).then(
+      () => {
+        copyJsonButton.textContent = "Copied";
+        say.textContent = "Copied raw JSON coordinates to clipboard.";
+        setTimeout(() => { copyJsonButton.textContent = "Copy JSON"; }, 1600);
+      },
+      () => { say.textContent = "Could not copy to clipboard."; },
+    );
+  });
+
+  canvasWrap.addEventListener("dragover", event => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    canvasWrap.classList.add("drop-active");
+  });
+  canvasWrap.addEventListener("dragleave", event => {
+    if (!canvasWrap.contains(event.relatedTarget as Node | null)) {
+      canvasWrap.classList.remove("drop-active");
+    }
+  });
+  canvasWrap.addEventListener("drop", async event => {
+    event.preventDefault();
+    canvasWrap.classList.remove("drop-active");
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+    applyImported(await readDesignFile(file, config));
+  });
+
   function close(): void {
     drag = null;
     pan = null;
     snapped = null;
     foilPreview = null;
+    setPasteOpen(false);
+    canvasWrap.classList.remove("drop-active");
     if (dialog.open) dialog.close();
   }
   closeButton.addEventListener("click", close);
   cancelButton.addEventListener("click", close);
   applyButton.addEventListener("click", () => {
     const finalOutline = cloneOutline(activeOutline());
+    const finalName = designName;
     close();
-    hooks.apply(finalOutline, "designed in studio");
+    hooks.apply(finalOutline, "designed in studio", finalName);
   });
 
   const resizeObserver = new ResizeObserver(() => paint());
   resizeObserver.observe(canvas);
 
   return {
-    open(initial, best) {
+    open(initial, best, name = null) {
       openingOutline = initial ? cloneOutline(initial) : cargoOutline(START_CORNERS);
+      designName = name && name !== "Bare cargo" ? name : null;
       bestGhost = best;
       stack = [cloneOutline(openingOutline)];
       cursor = 0;
@@ -1008,6 +1116,9 @@ export function attachStudio(
       camX = boxCenterX;
       camY = 0;
       say.textContent = "";
+      pasteText.value = "";
+      setPasteOpen(false);
+      copyJsonButton.textContent = "Copy JSON";
       syncSymmetry(true);
       updateGuessNow();
       syncUi();

@@ -7,6 +7,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 14px 20px 40px; }
 h1 { font: 600 28px/1.1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; margin: 0 0 4px; letter-spacing: -0.01em; }
 .lede { margin: 0 0 10px; max-width: 84ch; font-size: 14.5px; color: #2c2d30; }
 .stage { position: relative; border: 1px solid var(--ink); background: #fff; }
+.stage.drop-active { outline: 2px dashed var(--you); outline-offset: -4px; }
 @media (min-width: 761px) and (max-height: 820px) {
   .stage { max-width: min(100%, 106vh); margin: 0 auto; }
 }
@@ -30,6 +31,8 @@ canvas#view:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; 
 .hud-controls { display: flex; flex-direction: column; gap: 8px; }
 .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .hud-group .label { margin: 0; min-width: 72px; }
+.file-say { margin: 0; min-height: 0; }
+.file-say:empty { display: none; }
 .row { display: grid; grid-template-columns: 1fr 1.75fr; gap: 26px; margin-top: 18px; align-items: start; }
 @media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
 .sidebar { position: sticky; top: 18px; align-self: start; }
@@ -153,6 +156,7 @@ dialog.studio::backdrop { background: rgba(23, 24, 26, 0.56); backdrop-filter: b
 .studio-close { margin-left: auto; border-color: var(--rule); font-size: 20px; line-height: 1; padding: 2px 9px; }
 .studio-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 310px; }
 .studio-canvas-wrap { position: relative; min-height: 260px; border-right: 1px solid var(--rule); background: #faf8f3; }
+.studio-canvas-wrap.drop-active { outline: 2px dashed var(--you); outline-offset: -6px; }
 #studio-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 #studio-canvas:focus-visible { outline: 2px solid var(--you); outline-offset: -2px; }
 .studio-canvas-bar { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 4px; padding: 4px 6px; background: rgba(243, 240, 232, 0.94); border: 1px solid var(--rule); }
@@ -167,6 +171,13 @@ dialog.studio::backdrop { background: rgba(23, 24, 26, 0.56); backdrop-filter: b
 .studio-push-say { margin: 4px 0 0; min-height: 1.2em; }
 .studio-keys { margin: 6px 0 0; }
 .studio-foil { max-width: none; margin-top: 10px; }
+.studio-paste { display: flex; align-items: flex-start; gap: 10px; padding: 10px 18px; border-top: 1px solid var(--rule); background: #ece8dd; }
+.studio-paste[hidden] { display: none; }
+.studio-paste textarea { flex: 1 1 auto; min-width: 0; font: 12.5px/1.35 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--ink); background: #fff; border: 1px solid var(--rule); padding: 6px 8px; resize: vertical; }
+.studio-paste textarea:focus { outline: 2px solid var(--you); outline-offset: -1px; }
+.studio-paste .tools { flex-shrink: 0; }
+.studio-io-tools button { border-color: var(--rule); }
+.studio-io-tools button:hover { border-color: var(--ink); }
 .studio-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 18px; border-top: 1px solid var(--rule); background: var(--paper); }
 @media (max-width: 860px) {
   dialog.studio { width: 98vw; height: 95vh; }

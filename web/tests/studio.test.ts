@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import page from "../index.html?raw";
+import mainSource from "../src/main.ts?raw";
 import studioSource from "../src/studio.ts?raw";
 import {
   cargoOutline, holdsCargo, insertCorner, isSimple, mirrorPartners, removeCorner, smoothOutline,
@@ -10,9 +11,11 @@ import type { Point } from "../src/tunnel/types.ts";
 const TAGS: Record<string, string> = {
   HTMLButtonElement: "button",
   HTMLCanvasElement: "canvas",
+  HTMLDetailsElement: "details",
   HTMLDialogElement: "dialog",
   HTMLInputElement: "input",
   HTMLOutputElement: "output",
+  HTMLTextAreaElement: "textarea",
 };
 
 function tagOf(id: string, html = page): string | null {
@@ -20,13 +23,15 @@ function tagOf(id: string, html = page): string | null {
 }
 
 describe("the Design Studio dialog and its controls", () => {
-  it("has every element studio.ts looks up, of the kind it expects", () => {
-    const asked = [...studioSource.matchAll(/byId\("([\w-]+)", (\w+)\)/g)];
-    expect(asked.length).toBeGreaterThan(25);
-    for (const [, id, kind] of asked) {
-      const tag = tagOf(id);
-      expect(tag, "#" + id).not.toBeNull();
-      if (TAGS[kind]) expect(tag, "#" + id).toBe(TAGS[kind]);
+  it("has every element studio.ts and main.ts look up, of the kind they expect", () => {
+    for (const [label, source] of [["studio.ts", studioSource], ["main.ts", mainSource]] as const) {
+      const asked = [...source.matchAll(/byId\("([\w-]+)", (\w+)\)/g)];
+      expect(asked.length, label).toBeGreaterThan(15);
+      for (const [, id, kind] of asked) {
+        const tag = tagOf(id);
+        expect(tag, `${label} #${id}`).not.toBeNull();
+        if (TAGS[kind]) expect(tag, `${label} #${id}`).toBe(TAGS[kind]);
+      }
     }
   });
 });

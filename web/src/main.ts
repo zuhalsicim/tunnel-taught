@@ -4,6 +4,7 @@ import challenge from "./data/challenge.json";
 import exam from "./data/exam.json";
 import { attachPen } from "./draw.ts";
 import type { Shape } from "./edit.ts";
+import { downloadTextFile, exportFileName, readDesignFile, serializeDesignJson, type ParseDesignResult } from "./io.ts";
 import { attachPanel } from "./panel.ts";
 import { TUNNEL } from "./tunnel/config.ts";
 import { makeCpuTunnel } from "./tunnel/cpu.ts";
@@ -40,6 +41,10 @@ const progressBar = byId("prog", HTMLElement);
 const shapeLabel = byId("who", HTMLElement);
 const dragNumber = byId("drag", HTMLElement);
 const statusLine = byId("status", HTMLElement);
+const importButton = byId("import-design", HTMLButtonElement);
+const exportButton = byId("export-design", HTMLButtonElement);
+const importFileInput = byId("import-file", HTMLInputElement);
+const fileSay = byId("file-say", HTMLElement);
 const copyButton = byId("copy", HTMLButtonElement);
 const boardBody = byId("board", HTMLElement);
 const boardFoot = byId("board-foot", HTMLElement);
@@ -221,10 +226,11 @@ const studio = attachStudio(
     search: challenge.search.practice,
   },
   {
-    apply: (outline, stepLabel) => {
+    apply: (outline, stepLabel, designName) => {
       dismissHint();
       activeEntryId = null;
-      loadFromElsewhere({ outline, name: "Your shape", label: stepLabel, own: true, entry: "You" });
+      const appliedName = designName && designName !== "Bare cargo" ? designName : "Your shape";
+      loadFromElsewhere({ outline, name: appliedName, label: stepLabel, own: true, entry: "You" });
       showBoard();
       if (stageBox.getBoundingClientRect().top < 0) {
         stageBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -235,7 +241,7 @@ const studio = attachStudio(
 
 openStudioButton.addEventListener("click", () => {
   dismissHint();
-  studio.open(shape, panel.best());
+  studio.open(shape, panel.best(), label);
 });
 
 function load(outline: Outline | null, name: string): void {
@@ -243,9 +249,11 @@ function load(outline: Outline | null, name: string): void {
   booked = false;
   label = name;
   tunnel.setShape(outline);
-  // The bare cargo has no outline to copy.
+  // The bare cargo has no outline to export or copy.
+  exportButton.disabled = outline === null;
   copyButton.disabled = outline === null;
   copyButton.textContent = "Copy outline";
+  fileSay.textContent = "";
   shapeLabel.textContent = name;
   dragNumber.textContent = "–";
   statusLine.textContent = "measuring";
@@ -468,6 +476,65 @@ copyButton.addEventListener("click", () => {
   // The answer can come after another shape was loaded; it is only shown for the shape it belongs to.
   const say = (text: string) => { if (shape === copied) copyButton.textContent = text; };
   navigator.clipboard.writeText(JSON.stringify(copied)).then(() => say("Copied"), () => say("Copy failed"));
+});
+
+function applyImportedDesign(result: ParseDesignResult): void {
+  if (!result.ok) {
+    fileSay.textContent = result.error;
+    return;
+  }
+  const importedName = result.design.name ?? "Your shape";
+  dismissHint();
+  activeEntryId = null;
+  loadFromElsewhere({
+    outline: result.design.points,
+    name: importedName,
+    label: "imported " + importedName,
+    own: true,
+    entry: "You",
+  });
+  showBoard();
+  fileSay.textContent = `Imported ${importedName} (${result.design.points.length} points).`;
+}
+
+importButton.addEventListener("click", () => importFileInput.click());
+importFileInput.addEventListener("change", async () => {
+  const file = importFileInput.files?.[0];
+  importFileInput.value = "";
+  if (!file) return;
+  applyImportedDesign(await readDesignFile(file, TUNNEL));
+});
+
+exportButton.addEventListener("click", () => {
+  if (!shape) return;
+  const score = tunnel.score();
+  const filename = exportFileName(label, "json");
+  const content = serializeDesignJson(shape, {
+    name: label,
+    practiceDrag: score?.done ? score.drag : null,
+    schoolGuess: guessed,
+  });
+  downloadTextFile(filename, content, "application/json;charset=utf-8");
+  fileSay.textContent = `Exported ${filename}.`;
+});
+
+stageBox.addEventListener("dragover", event => {
+  if (!event.dataTransfer?.types.includes("Files")) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+  stageBox.classList.add("drop-active");
+});
+stageBox.addEventListener("dragleave", event => {
+  if (!stageBox.contains(event.relatedTarget as Node | null)) {
+    stageBox.classList.remove("drop-active");
+  }
+});
+stageBox.addEventListener("drop", async event => {
+  event.preventDefault();
+  stageBox.classList.remove("drop-active");
+  const file = event.dataTransfer?.files?.[0];
+  if (!file) return;
+  applyImportedDesign(await readDesignFile(file, TUNNEL));
 });
 // ---- The field picker and the probe.
 

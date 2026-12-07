@@ -70,9 +70,18 @@
               <button id="open-studio" class="primary">Design studio</button>
               <button id="clear" title="Reset tunnel to bare cargo">Reset</button>
               <button id="again">Run again</button>
-              <button id="copy" disabled>Copy outline</button>
             </div>
           </div>
+          <div class="hud-group">
+            <span class="label">Design</span>
+            <div class="tools">
+              <button id="import-design" type="button" title="Import a JSON, CSV, or .dat design file">Import</button>
+              <button id="export-design" type="button" title="Download this design as JSON" disabled>Export</button>
+              <button id="copy" type="button" disabled>Copy outline</button>
+              <input id="import-file" type="file" accept=".json,.csv,.txt,.dat,application/json,text/csv,text/plain" hidden>
+            </div>
+          </div>
+          <p class="sub small say file-say" id="file-say" role="status"></p>
         </div>
       </section>
 
@@ -152,7 +161,7 @@
         <header class="studio-head">
           <div class="studio-title-wrap">
             <h2 id="studio-title">Design studio</h2>
-            <p class="small">Drag any point, click an edge to add one, scroll to zoom, drag empty space to pan.</p>
+            <p class="small">Drag any point, click an edge to add one, scroll to zoom, or drop a design file.</p>
           </div>
           <div class="studio-meter">
             <div class="studio-meter-top">
@@ -171,7 +180,7 @@
         </header>
 
         <div class="studio-body">
-          <div class="studio-canvas-wrap">
+          <div class="studio-canvas-wrap" id="studio-canvas-wrap">
             <canvas id="studio-canvas" tabindex="0" aria-label="Precision cargo fairing canvas. Drag points, click an edge to insert a point, Tab picks points, arrow keys nudge, Delete removes."></canvas>
             <div class="studio-canvas-bar">
               <button id="studio-zoom-out" type="button" aria-label="Zoom out">&minus;</button>
@@ -224,12 +233,28 @@
           </aside>
         </div>
 
+        <div class="studio-paste" id="studio-paste-box" hidden>
+          <textarea id="studio-paste-text" rows="3" spellcheck="false" placeholder="Paste JSON [[x, y], ...], exported design JSON, CSV x,y rows, or a #shape=... link"></textarea>
+          <div class="tools">
+            <button id="studio-paste-load" type="button" class="primary">Load outline</button>
+            <button id="studio-paste-cancel" type="button">Close</button>
+          </div>
+        </div>
+
         <footer class="studio-foot">
           <div class="tools">
             <button id="studio-undo" type="button" disabled>Undo</button>
             <button id="studio-redo" type="button" disabled>Redo</button>
             <button id="studio-reset" type="button">Reset</button>
             <button id="studio-bare" type="button">Bare ring</button>
+          </div>
+          <div class="tools studio-io-tools">
+            <button id="studio-import" type="button" title="Import a JSON, CSV, or .dat design file">Import</button>
+            <button id="studio-paste-toggle" type="button" aria-expanded="false">Paste</button>
+            <button id="studio-export-json" type="button">Export JSON</button>
+            <button id="studio-export-csv" type="button">Export CSV</button>
+            <button id="studio-copy-json" type="button">Copy JSON</button>
+            <input id="studio-import-file" type="file" accept=".json,.csv,.txt,.dat,application/json,text/csv,text/plain" hidden>
           </div>
           <div class="tools">
             <button id="studio-cancel" type="button">Cancel</button>
