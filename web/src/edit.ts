@@ -23,8 +23,14 @@ export function stepLength(size: StepSize): number {
   return STEP[size] / PER_UNIT;
 }
 
-/** A coordinate moved by `steps` steps of the given size, exactly. */
+/**
+ * A coordinate moved by `steps` steps of the given size, exactly. A coordinate finer than a thousandth,
+ * which a typed link can carry, is moved by the step as it is and not first rounded, so that a nudge
+ * never moves a point by more or less than the panel says, and no steps leave it where it was.
+ */
 export function nudged(value: number, steps: number, size: StepSize): number {
+  if (steps === 0) return value;
+  if (round3(value) !== value) return value + steps * STEP[size] / PER_UNIT;
   return (Math.round(value * PER_UNIT) + steps * STEP[size]) / PER_UNIT;
 }
 
@@ -50,8 +56,14 @@ export function toPolar([x, y]: Point): { r: number; theta: number } {
 }
 
 export function fromPolar(r: number, theta: number): Point {
-  const angle = theta * Math.PI / 180;
+  // Whole turns first: a typed angle as large as 1e308 would overflow on its way to radians.
+  const angle = (theta % 360) * Math.PI / 180;
   return [round3(r * Math.cos(angle)) + 0, round3(r * Math.sin(angle)) + 0];
+}
+
+/** Whether two outlines have the same corners in the same order. */
+export function sameCorners(a: Outline, b: Outline): boolean {
+  return a.length === b.length && a.every((p, k) => p[0] === b[k][0] && p[1] === b[k][1]);
 }
 
 /** A point held inside the build box. Says whether it had to be held. */
@@ -149,22 +161,26 @@ const MIRROR_TOLERANCE = 0.0015;
  * partner. Null when the outline is not symmetric, so that the mirror lock cannot be turned on for it.
  */
 export function mirrorPartners(outline: Outline): number[] | null {
-  const partners: number[] = [];
+  // Each corner is paired once, with the nearest corner to its mirror image that is not paired yet: two
+  // corners that a move has put on the same spot of the axis then keep one partner each.
+  const partners = new Array<number>(outline.length).fill(-1);
   for (let a = 0; a < outline.length; a++) {
+    if (partners[a] >= 0) continue;
     const [x, y] = outline[a];
-    let best = -1, bestDistance = Infinity;
+    let best = -1, bestDistance = MIRROR_TOLERANCE;
     for (let b = 0; b < outline.length; b++) {
+      if (partners[b] >= 0) continue;
       const distance = Math.hypot(outline[b][0] - x, outline[b][1] + y);
-      if (distance < bestDistance) {
+      if (distance <= bestDistance) {
         best = b;
         bestDistance = distance;
       }
     }
-    if (bestDistance > MIRROR_TOLERANCE) return null;
-    partners.push(best);
+    if (best < 0) return null;
+    partners[a] = best;
+    partners[best] = a;
   }
-  // Each corner has to be its partner's partner, or two corners would claim one mirror image.
-  return partners.every((b, a) => partners[b] === a) ? partners : null;
+  return partners;
 }
 
 /**
@@ -194,6 +210,8 @@ export interface Shape {
   label: string;
   /** True for a shape of the visitor's own making; only those can be the ghost of the best. */
   own: boolean;
+  /** The name the shape gets on the board once it is measured, or null when it gets no row there. */
+  entry: string | null;
 }
 
 /** One finished move in the history: the shape after it and, once the tunnel has said, its drag. */
@@ -214,6 +232,8 @@ export const MERGE_MS = 1000;
 export class History {
   readonly steps: Step[] = [];
   cursor = -1;
+  // Kept apart from the steps: a new move after an undo drops the undone steps, not the best shape.
+  private bestSoFar: { outline: Outline; drag: number } | null = null;
 
   /** Records a finished move. Returns the step that holds it: a new one, or the one it was merged into. */
   push(shape: Shape, now: number, key: string | null = null): Step {
@@ -251,12 +271,16 @@ export class History {
     return this.jump(this.cursor + 1);
   }
 
-  /** The measured step of the visitor's own with the least drag, or null before the first one. */
-  best(): Step | null {
-    let best: Step | null = null;
-    for (const step of this.steps) {
-      if (step.own && step.drag !== null && step.outline && (!best || step.drag < (best.drag ?? Infinity))) best = step;
+  /** Writes the drag the tunnel measured for a step. */
+  measured(step: Step, drag: number): void {
+    step.drag = drag;
+    if (step.own && step.outline && (!this.bestSoFar || drag < this.bestSoFar.drag)) {
+      this.bestSoFar = { outline: step.outline, drag };
     }
-    return best;
+  }
+
+  /** The visitor's own measured shape with the least drag so far, or null before the first one. */
+  best(): { outline: Outline; drag: number } | null {
+    return this.bestSoFar;
   }
 }

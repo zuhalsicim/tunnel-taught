@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   cargoOutline, clampToBox, fromPolar, History, holdsCargo, isSimple, MERGE_MS, mirrorPartners, moveCorner,
-  moveProblem, nudged, round3, stepLength, toPolar,
+  moveProblem, nudged, round3, sameCorners, stepLength, toPolar,
 } from "../src/edit.ts";
 import { TUNNEL } from "../src/tunnel/config.ts";
 import type { Point } from "../src/tunnel/types.ts";
@@ -29,6 +29,12 @@ describe("a nudge", () => {
       expect(nudged(value, steps, "coarse")).toBe((start + 100 * steps) / 1000);
       expect(nudged(value, steps, "fine")).toBe((start + steps) / 1000);
     }));
+  });
+
+  it("leaves a coordinate it does not move as it is, and moves a finer one by the step as it is", () => {
+    // A typed link can carry more than three decimals.
+    expect(nudged(-1.2344, 0, "plain")).toBe(-1.2344);
+    expect(nudged(-1.1234, 1, "plain")).toBeCloseTo(-1.1134, 12);
   });
 
   it("is undone by the opposite nudge", () => {
@@ -66,6 +72,19 @@ describe("polar form around the cargo centre", () => {
     expect(theta).toBe(90);
     expect(fromPolar(r, theta)).toEqual([0, 1]);
     expect(fromPolar(2, 180)).toEqual([-2, 0]);
+  });
+
+  it("turns any finite angle into a place, however many turns it holds", () => {
+    expect(fromPolar(1, 450)).toEqual([0, 1]);
+    for (const coordinate of fromPolar(1, 1e308)) expect(Number.isFinite(coordinate)).toBe(true);
+  });
+});
+
+describe("two outlines", () => {
+  it("are the same when their corners are, whatever arrays hold them", () => {
+    expect(sameCorners(square, square.map(([x, y]): Point => [x, y]))).toBe(true);
+    expect(sameCorners(square, moveCorner(square, 0, [-1, -1.001], null))).toBe(false);
+    expect(sameCorners(square, square.slice(1))).toBe(false);
   });
 });
 
@@ -157,13 +176,22 @@ describe("the mirror lock", () => {
       }));
   });
 
+  it("keeps one partner each for two corners a move has put on the same spot of the axis", () => {
+    const rectangle: Point[] = [[-2, -1.5], [2, -1.5], [2, 1.5], [-2, 1.5]];
+    const pairs = mirrorPartners(rectangle);
+    const met = moveCorner(rectangle, 1, [2, 0], pairs);
+    expect(met[2]).toEqual([2, 0]);
+    expect(mirrorPartners(met)).not.toBeNull();
+  });
+
   it("cannot be set for an outline that is not symmetric", () => {
     expect(mirrorPartners([[-1, -1], [1, -1], [1, 1.2], [-1, 1]])).toBeNull();
   });
 });
 
 describe("the history", () => {
-  const shape = (outline: Point[] | null, label: string, own: boolean) => ({ outline, name: "Your shape", label, own });
+  const shape = (outline: Point[] | null, label: string, own: boolean) =>
+    ({ outline, name: "Your shape", label, own, entry: own ? "You" : null });
 
   it("makes one step of a run of nudges to one corner", () => {
     const history = new History();
@@ -209,13 +237,22 @@ describe("the history", () => {
 
   it("names the measured shape of the visitor's own with the least drag as the best", () => {
     const history = new History();
-    const theirs = history.push(shape(square, "opened a designer's shape", false), 0);
-    theirs.drag = 1.0;
-    const first = history.push(shape(square, "moved point 1", true), 0);
-    first.drag = 1.2;
-    const second = history.push(shape(square, "moved point 2", true), 0);
-    second.drag = 1.1;
-    history.push(shape(square, "moved point 3", true), 0);
-    expect(history.best()).toBe(second);
+    const bigger: Point[] = [[-2, -1], [2, -1], [2, 1], [-2, 1]];
+    history.measured(history.push(shape(square, "opened a designer's shape", false), 0), 1.0);
+    history.measured(history.push(shape(bigger, "moved point 1", true), 0), 1.2);
+    history.measured(history.push(shape(square, "moved point 2", true), 0), 1.1);
+    history.push(shape(bigger, "moved point 3", true), 0);
+    expect(history.best()).toEqual({ outline: square, drag: 1.1 });
+  });
+
+  it("keeps the best shape when the steps after an undo are dropped", () => {
+    const history = new History();
+    const bigger: Point[] = [[-2, -1], [2, -1], [2, 1], [-2, 1]];
+    history.measured(history.push(shape(bigger, "a", true), 0), 1.2);
+    history.measured(history.push(shape(square, "b", true), 0), 1.1);
+    history.undo();
+    history.push(shape(bigger, "c", true), 0);
+    expect(history.steps.map(step => step.label)).toEqual(["a", "c"]);
+    expect(history.best()).toEqual({ outline: square, drag: 1.1 });
   });
 });

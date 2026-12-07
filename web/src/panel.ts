@@ -2,7 +2,7 @@
 // the school's guess while a corner moves, the tunnel's number once it is let go, and the history of moves.
 import {
   cargoOutline, clampToBox, fromPolar, History, mirrorPartners, moveCorner, moveProblem, nudged, round3,
-  stepLength, toPolar, type Shape, type Step, type StepSize,
+  sameCorners, stepLength, toPolar, type Shape, type Step, type StepSize,
 } from "./edit.ts";
 import { guess, picture, type Guesser } from "./school.ts";
 import type { Outline, Point, Tunnel, TunnelConfig } from "./tunnel/types.ts";
@@ -156,6 +156,8 @@ export function attachPanel(
   }
 
   function showHistory(): void {
+    // The list is drawn again; a visitor on one of its buttons stays on the button of the same step.
+    const focused = [...list.querySelectorAll("button")].findIndex(button => button === document.activeElement);
     const items = history.steps.map((step, index) => {
       const before = index > 0 ? history.steps[index - 1].drag : null;
       const button = document.createElement("button");
@@ -174,7 +176,14 @@ export function attachPanel(
       return item;
     });
     list.replaceChildren(...items);
-    list.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+    if (focused >= 0) list.querySelectorAll("button")[Math.min(focused, items.length - 1)]?.focus({ preventScroll: true });
+    // The list scrolls to the current step by itself; the page around it stays where the visitor has it.
+    const current = list.querySelector<HTMLElement>("[aria-current]")?.parentElement;
+    if (current) {
+      const top = current.offsetTop - list.offsetTop, bottom = top + current.offsetHeight;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    }
     undoButton.disabled = history.cursor <= 0;
     redoButton.disabled = history.cursor >= history.steps.length - 1;
   }
@@ -204,7 +213,11 @@ export function attachPanel(
    */
   function moveTo(to: Point): void {
     if (!move) return;
-    const { point, held } = clampToBox([round3(to[0]), round3(to[1])], config);
+    if (!Number.isFinite(to[0]) || !Number.isFinite(to[1])) {
+      say.textContent = "That is not a place in the tunnel.";
+      return;
+    }
+    const { point, held } = clampToBox(to, config);
     const next = moveCorner(move.outline, move.index, point, lock());
     const problem = moveProblem(move.before, next);
     if (problem) {
@@ -231,12 +244,13 @@ export function attachPanel(
   function finishMove(how: string, key: string | null): void {
     const done = move;
     move = null;
-    if (!done || done.outline === done.before) {
+    // A move that ends where it began, or that the lock held in place, is no step and no new run.
+    if (!done || sameCorners(done.outline, done.before)) {
       showNumbers();
       return;
     }
     const step = history.push(
-      { outline: done.outline, name: "Your shape", label: how + " point " + (done.index + 1), own: true },
+      { outline: done.outline, name: "Your shape", label: how + " point " + (done.index + 1), own: true, entry: "You" },
       performance.now(),
       key,
     );
@@ -316,7 +330,8 @@ export function attachPanel(
   canvas.addEventListener("pointermove", event => {
     if (move && move.pointer === event.pointerId) {
       const [x, y] = pointerAt(event);
-      moveTo([x - move.offset[0], y - move.offset[1]]);
+      // A dragged point lands on the thousandth, as the pen draws.
+      moveTo([round3(x - move.offset[0]), round3(y - move.offset[1])]);
       return;
     }
     if (!move && event.pointerType === "mouse") canvas.style.cursor = handleAt(event) === null ? "" : "move";
@@ -397,6 +412,13 @@ export function attachPanel(
 
   function typed(field: HTMLInputElement): void {
     if (picked === null) return;
+    // A point held by the pointer belongs to the drag until it is let go or cancelled.
+    if (move && move.pointer !== null) {
+      say.textContent = "Let go of the point first.";
+      showPoint(true);
+      return;
+    }
+    finishNudge();
     const corner = outline[picked];
     const value = Number(field.value);
     if (field.value.trim() === "" || !Number.isFinite(value)) {
@@ -405,13 +427,12 @@ export function attachPanel(
       return;
     }
     let to: Point;
-    if (field === fields.x) to = [value, corner[1]];
-    else if (field === fields.y) to = [corner[0], value];
+    if (field === fields.x) to = [round3(value), corner[1]];
+    else if (field === fields.y) to = [corner[0], round3(value)];
     else {
       const { r, theta } = toPolar(corner);
       to = field === fields.r ? fromPolar(Math.max(0, value), theta) : fromPolar(r, value);
     }
-    finishNudge();
     startMove(picked, null, [0, 0]);
     moveTo(to);
     // Typing is one deliberate step, never merged with the nudges before it.
@@ -483,8 +504,9 @@ export function attachPanel(
     // During a move the tunnel still runs the shape before it: its curve is not this shape's.
     if (move || have < 2) return;
     // Two lines, one point per pixel column. Faint: the drag over the last fortieth of the run, which
-    // swings with the vortices the body sheds. Bold, from the middle of the run: the mean since the middle,
-    // which is what the number will be, settling as the run goes on.
+    // swings with the vortices the body sheds. Bold, from the middle of the run, where the number's
+    // averaging starts: the plain mean since then. The number itself cuts its average at whole shedding
+    // periods, so the bold line ends close to the dashed one, not always on it.
     // The first tenth is the flow starting up, far above where it settles: it would squash the rest.
     const from = Math.floor(total / 10), half = Math.floor(total / 2);
     const perColumn = (total - from) / width;
@@ -501,10 +523,15 @@ export function attachPanel(
       // An unstable run leaves numbers that are not numbers: nothing is drawn for it.
       if (!Number.isFinite(sum) || !Number.isFinite(sinceHalf)) return;
       recent.push(sum / (end - start));
-      settled.push(counted > 0 ? sinceHalf / counted : null);
+      // A mean of a few samples swings as much as the faint line; the bold one starts once it holds a span.
+      settled.push(counted >= span ? sinceHalf / counted : null);
     }
     if (recent.length < 2) return;
-    let low = Math.min(...recent), high = Math.max(...recent);
+    // The scale holds both lines and the measured number, so none of them leaves the plot.
+    const drag = history.current()?.drag ?? null;
+    const drawn = [...recent, ...settled.filter((value): value is number => value !== null)];
+    if (drag !== null) drawn.push(drag);
+    let low = Math.min(...drawn), high = Math.max(...drawn);
     const pad = Math.max(0.02, 0.1 * (high - low));
     low -= pad;
     high += pad;
@@ -527,8 +554,7 @@ export function attachPanel(
     };
     line(recent, "rgba(23,24,26,0.3)", 1.5);
     line(settled, INK, 3);
-    const drag = history.current()?.drag;
-    if (drag != null) {
+    if (drag !== null) {
       settleCtx!.setLineDash([6, 5]);
       settleCtx!.strokeStyle = PICKED;
       settleCtx!.beginPath();
@@ -558,7 +584,7 @@ export function attachPanel(
     const shown = move?.outline ?? outline;
 
     const best = history.best();
-    if (best?.outline && best.outline !== shown && best.drag !== null) {
+    if (best && !sameCorners(best.outline, shown)) {
       trace(ctx, best.outline);
       ctx.setLineDash([4 * scale, 4 * scale]);
       ctx.lineWidth = 1.2 * scale;
@@ -636,11 +662,11 @@ export function attachPanel(
     measured(measuredOutline, drag) {
       const step = history.current();
       if (!step || step.outline !== measuredOutline) return;
-      step.drag = drag;
+      history.measured(step, drag);
       showNumbers();
       showHistory();
     },
-    previewing: () => move !== null && move.outline !== move.before,
+    previewing: () => move !== null && !sameCorners(move.outline, move.before),
     grab,
     paint,
   };

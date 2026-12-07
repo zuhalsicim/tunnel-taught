@@ -10,11 +10,17 @@ const TAGS: Record<string, string> = {
   HTMLInputElement: "input", HTMLOListElement: "ol",
 };
 
-function tagOf(id: string): string | null {
-  return page.match(new RegExp(String.raw`<(\w+)[^>]*\bid="${id}"`))?.[1] ?? null;
+/** The tag of the element whose id attribute is `id`. A data-id with that value is not it. */
+function tagOf(id: string, html = page): string | null {
+  return html.match(new RegExp(String.raw`<(\w+)[^>]*\sid="${id}"`))?.[1] ?? null;
 }
 
 describe("the page and its scripts", () => {
+  it("find an element by its id attribute only", () => {
+    expect(tagOf("mirror", '<input data-id="mirror">')).toBeNull();
+    expect(tagOf("mirror", '<input type="checkbox" id="mirror">')).toBe("input");
+  });
+
   it("has every element the scripts look up, of the kind they expect", () => {
     const asked = [...(main + panel).matchAll(/byId\("([\w-]+)", (\w+)\)/g)];
     expect(asked.length).toBeGreaterThan(20);

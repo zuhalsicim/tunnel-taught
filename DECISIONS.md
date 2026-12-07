@@ -2214,11 +2214,14 @@ flow tools and Victor: the answer comes while the hand still moves.
   the tunnel still holds the shape before the move, so every number of the tunnel on the page reads "–"
   until the moved shape has its own: the page never shows a drag next to a shape it does not belong to. A
   small plot shows the run: faintly the drag as it swings with the vortices the body sheds, and bold, from
-  the middle of the run where the averaging starts, the mean so far, which settles onto the number.
+  the middle of the run where the averaging starts, the mean so far. The number itself averages whole
+  shedding periods, so the bold line ends close to it (dashed), not always on it.
 - **Steps that are exactly what they say.** The step sizes are printed in the panel: 0.01 cargo diameters,
   0.1 with Shift, 0.001 with Alt. Coordinates are held in thousandths as the pen writes them, and a nudge
   is added in whole thousandths, so ten nudges of 0.01 give exactly 0.1 more and not 0.1 plus the rounding
-  of ten binary additions. A property test checks this for every coordinate the build box can hold. Alt
+  of ten binary additions. A property test checks this for every coordinate the build box can hold. A
+  typed link can carry a corner finer than a thousandth; such a coordinate moves by the step as it is, and
+  the coordinate an arrow does not move is left untouched. Alt
   with an arrow is the browser's back and forward; the panel holds it while the canvas has the focus.
 - **The outline stays valid, and an invalid one is not locked.** A point is held inside the build box,
   and a move is refused, with a sentence saying why, when it would make the outline cross itself or cut
@@ -2237,7 +2240,8 @@ flow tools and Victor: the answer comes while the hand still moves.
   too, so going back past it is possible.
 - **The ghost of the best.** A faint dashed outline shows the visitor's best measured shape so far, with
   its drag, behind the one being edited. Only shapes of the visitor's own count; a designer's shape opened
-  from the board does not.
+  from the board does not. The best is kept apart from the steps, so a new move after an undo, which drops
+  the undone steps, does not drop it.
 - **Calm.** One quiet colour for the points that can move, the accent colour of the page for the picked
   point and its mirror partner, guides (the wind axis and the line to the cargo centre) only while a point
   moves, and no animation. The panel folds away (a `details` element); folded, the canvas is for the pen
