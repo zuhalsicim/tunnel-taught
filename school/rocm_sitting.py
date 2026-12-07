@@ -43,8 +43,11 @@ def main() -> None:
     parser.add_argument("--attempts", type=int, default=10)
     parser.add_argument("--side-by-side", type=int, default=10, help="attempts that sit at the same time")
     args = parser.parse_args()
+    if args.side_by_side < 1:
+        parser.error("--side-by-side must be at least 1")
     if torch.version.hip is None:
         sys.exit("this PyTorch is not built for ROCm")
+    args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
     weights = rebuild(args.out / "model")
     lines = [args.out / f"{args.name}.{number}.jsonl" for number in range(args.attempts)]
