@@ -49,7 +49,8 @@ was trained, its results, the head start it had, and code to run it.
   Pick the exam's task, one of the next five the exam would draw, or a random one. The page shows the
   paper the model reads, its outline drawn over the cargo, and the practice judge's drag of both the
   bare cargo and the body, in five to ten seconds. Each fixed task also shows a recorded answer that
-  needs no card
+  needs no card, and a visitor past Hugging Face's daily allowance can ask the Space's processor, in
+  about two minutes
   ([entry 28](DECISIONS.md#28-the-taught-designer-as-a-web-page)).
 - **Two judges** (`src/tunnel_taught/judge.py`). One run depends a little on where the body sits on
   the grid. The practice judge is one quick run. The official judge is the mean over four grid

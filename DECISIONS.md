@@ -1658,6 +1658,20 @@ bare cargo and of the body.
   the button asks the model again. Showing it needs no card, so a visitor without calls left still sees the
   model at work. Two of the recorded answers repeat calls of the table below at the same seed, to the four
   decimals the page shows.
+- **The processor when the calls are used up.** A second button asks the same model and the same
+  practice judge on the Space's processor, which needs no card time. It runs in a process of its own
+  (`designer-space/processor.py`), started fresh with the Space and fed one question at a time: ZeroGPU
+  forks its card workers from the web process, and Warp started there for the processor would be started
+  in every worker forked after it. The process keeps its own Warp kernel cache for the same reason. When a
+  call on the card is refused for lack of calls, the page says so and points to the button and to signing
+  in. On 7 December an answer on the processor took 99 to 100 seconds: the model wrote for 14.4 and 14.5
+  seconds, the tunnel ran for 84.6 and 84.5. The bare cargo of the exam's task came out at 1.5513 there,
+  as on the card. The model may write for at most 150 seconds on the processor.
+- **Why no sign-in button.** ZeroGPU tells who a visitor is from a header that the page at
+  huggingface.co adds to each call (`X-IP-Token` in the `spaces` package), not from a Gradio login. A
+  sign-in button on the page would not give a visitor more calls, so the page links its address at
+  huggingface.co, where a signed-in visitor is known. The refusal itself comes as `ZeroGPUQuotaExceeded`
+  from the `spaces` package the Space runs; version 0.46 on PyPI raised a Gradio error instead.
 - **The practice judge on the card.** Warp runs inside the ZeroGPU call (entry 17), so the page uses the
   same judge the model was trained with, 12 cells per cargo diameter at one grid position, and names it as
   the practice judge. The bare cargo runs in the same batch as the body, so the share of drag removed
@@ -1690,6 +1704,8 @@ fairing it learned. Away from it the page shows its limits plainly: on task 3 it
 and left the second outside, and it broke an area limit and a length limit that a single answer cannot
 learn from. In the exam the feedback of a refused answer is what lets a designer correct it.
 
-What the page does not do: it gives no official score, it keeps no record of what was asked, and a new
-answer is bound by the calls Hugging Face allows each visitor a day. A visitor who is not signed in runs
-out sooner; the page says so, and the recorded answers stay on show.
+What the page does not do: it gives no official score and it keeps no record of what was asked. An
+answer on the card is bound by the calls Hugging Face allows each visitor a day; past them the processor
+answers, one visitor at a time. A community grant of hardware for the Space was asked for on 7 December
+([the request](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo/discussions/1)); a
+granted card would have no daily limit per visitor.

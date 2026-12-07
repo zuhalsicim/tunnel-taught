@@ -4,37 +4,34 @@ practice judge measures its outline against the bare cargo.
 Runs as a Hugging Face Space on ZeroGPU. A card is lent for one call at a time, to a worker process forked
 from the web process, and only inside a function marked `spaces.GPU`. The model is put on "cuda" here at
 module scope, which ZeroGPU turns into weights that wait on disk for the worker. Warp starts its runtime
-only on first use, which is inside that function; importing it here makes no CUDA context."""
+only on first use, which is inside that function; importing it here makes no CUDA context. A visitor with
+no card time left can ask the same model on the processor, in a process of its own (processor.py)."""
+import dataclasses
 import json
-import time
+import subprocess
+import sys
 from pathlib import Path
 
+import designer
 import gradio as gr
 import numpy as np
 import spaces
-import torch
-from peft import PeftModel
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from spaces.zero.errors import ZeroGPUQuotaExceeded
 
 from tunnel_taught import exam, judge, tasks
 from tunnel_taught.tasks import Task
 
-# The base model and its revision, and the sampling, as school/designer.py has them for the exam.
-BASE = "LiquidAI/LFM3-1.7B"
-REVISION = "f382538cba9c99c6706a608e91c567c7b530b751"
-SAMPLING = {"do_sample": True, "temperature": 1.0, "top_p": 1.0, "top_k": 0, "repetition_penalty": 1.0}
-ANSWER_TOKENS = 512
-ADAPTERS = "ZuhalSicim/tunnel-taught-lfm3-designer"
-ADAPTERS_REVISION = "6d5f6227bb497cce46d7fca8f7ea5093250bac02"
+HERE = Path(__file__).parent
 # The exam draws its tasks after the first one with this seed (exam_tasks in scripts/run_exam.py).
 EXAM_SEED = 2026
 DRAWN = 5
 RANDOM = "A random task, drawn the same way"
 CHOICES = ["Task 0: the exam's own task"] + [f"Task {n}: drawn by the exam's rule" for n in range(1, DRAWN + 1)]
+SPACE = "https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo"
 DESK = "https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk"
 # One answer per fixed task, as this page showed it (record.py). It is on show before anybody asks, so a
 # visitor without card time left still sees the model at work.
-RECORDED = json.loads((Path(__file__).parent / "recorded.json").read_text(encoding="utf-8"))
+RECORDED = json.loads((HERE / "recorded.json").read_text(encoding="utf-8"))
 
 
 def exam_tasks() -> list[Task]:
@@ -43,45 +40,30 @@ def exam_tasks() -> list[Task]:
     return [Task()] + [tasks.sample(rng) for _ in range(DRAWN)]
 
 
-def taught_model():
-    """The base model with both adapters merged in, in the order they were trained: GRPO trained its adapter
-    on the model that already had the supervised one merged in (school/train_designer.py)."""
-    model = AutoModelForCausalLM.from_pretrained(BASE, revision=REVISION, dtype=torch.bfloat16,
-                                                 trust_remote_code=False, use_kernels=False)
-    for stage in ("sft-adapter", "grpo-adapter"):
-        # On the processor: ZeroGPU says a card is there, and peft would put the adapter's weights on it.
-        model = PeftModel.from_pretrained(model, ADAPTERS, subfolder=stage, revision=ADAPTERS_REVISION,
-                                          torch_device="cpu")
-        model = model.merge_and_unload()
-    return model.eval().to("cuda")
-
-
 TASKS = exam_tasks()
-model = taught_model()
-tokenizer = AutoTokenizer.from_pretrained(BASE, revision=REVISION, trust_remote_code=False)
+model = designer.taught_model("cuda")
+tokens = designer.tokenizer()
+# Started now, so its copy of the model is loaded before the first visitor needs it.
+processor = subprocess.Popen([sys.executable, str(HERE / "processor.py")], stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, text=True)
 
 
-# A call took 5 to 9 seconds on 7 December 2026. A short duration leaves more of a visitor's daily card time.
+# A call took 5 to 10 seconds on 7 December 2026. A short duration leaves more of a visitor's daily card time.
 @spaces.GPU(duration=30)
-@torch.no_grad()
-def design(task: Task, seed: int) -> dict:
-    """The model's answer to the paper of `task`, and the practice judge's drag of the bare cargo and of the
-    outline in that answer, both in one batch on the lent card."""
-    started = time.perf_counter()
-    torch.manual_seed(seed)
-    # The paper as the first message of a chat, without the thinking part and without the opening token,
-    # as school/designer.py renders it.
-    chat = [{"role": "user", "content": exam.paper(task)}]
-    prompt = tokenizer.apply_chat_template(chat, tokenize=False, add_generation_prompt=True, enable_thinking=False)
-    batch = tokenizer(prompt.removeprefix(tokenizer.bos_token or ""), return_tensors="pt").to(model.device)
-    out = model.generate(**batch, max_new_tokens=ANSWER_TOKENS, pad_token_id=tokenizer.pad_token_id, **SAMPLING)
-    reply = tokenizer.decode(out[0, batch["input_ids"].shape[1]:], skip_special_tokens=True)
-    answered = time.perf_counter()
-    points = tasks.read_answer(reply)
-    runs = judge.practice(task, [None] if points is None else [None, points], device="cuda")
-    return {"reply": reply, "points": points, "bare": runs[0], "design": runs[1] if points is not None else None,
-            "card": torch.cuda.get_device_name(), "model_seconds": answered - started,
-            "tunnel_seconds": time.perf_counter() - answered}
+def on_card(task: Task, seed: int) -> dict:
+    """The answer and its practice drags, on the card lent for this call."""
+    return designer.answer(model, tokens, task, seed, "cuda")
+
+
+def on_processor(task: Task, seed: int) -> dict:
+    """The answer and its practice drags, from the process that runs them on the processor. The page sends it
+    one question at a time (concurrency_limit=1 on its button)."""
+    processor.stdin.write(json.dumps({"task": dataclasses.asdict(task), "seed": seed}) + "\n")
+    processor.stdin.flush()
+    line = processor.stdout.readline()
+    if not line:
+        raise gr.Error("The designer on the processor has stopped. Please try again later.")
+    return json.loads(line)
 
 
 def drawing(task: Task, points: list[list[float]] | None) -> str:
@@ -111,7 +93,9 @@ def verdict(answer: dict) -> str:
     """What the practice judge said, in words."""
     bare, result = answer["bare"]["drag"], answer["design"]
     timing = (f"The model wrote for {answer['model_seconds']:.1f} s and the tunnel ran for "
-              f"{answer['tunnel_seconds']:.1f} s, on the card ZeroGPU lent for this call ({answer['card']}).")
+              f"{answer['tunnel_seconds']:.1f} s, " + (
+                  "on the Space's processor." if answer["device"] == "cpu"
+                  else f"on the card ZeroGPU lent for this call ({answer['device']})."))
     if result is None:
         found = "The reply holds no outline the exam can read."
     elif result.get("unstable"):
@@ -136,12 +120,19 @@ def chosen(choice: str) -> tuple[Task, str, str, str, str, str]:
         return task, exam.paper(task), drawing(task, None), "", "", ""
     picture, told, outline, reply = RECORDED["answers"][choice]
     note = (f"*A recorded answer: seed {RECORDED['seed']}, asked on {RECORDED['date']}. The button asks the model "
-            "again and borrows a card.*")
+            "again.*")
     return task, exam.paper(task), picture, f"{note}\n\n{told}", outline, reply
 
 
+def displayed(task: Task, answer: dict) -> tuple[str, str, str, str]:
+    """The drawing, the practice judge's verdict, the outline as JSON and the model's reply."""
+    points = answer["points"]
+    outline = json.dumps(points) if points is not None else ""
+    return drawing(task, points), verdict(answer), outline, answer["reply"]
+
+
 def ask(task: Task, seed: float) -> tuple[str, str, str, str]:
-    """Ask the taught designer for one outline and measure it with the practice judge.
+    """Ask the taught designer for one outline on a lent card and measure it with the practice judge.
 
     Args:
         task: The task whose paper the model reads.
@@ -150,10 +141,27 @@ def ask(task: Task, seed: float) -> tuple[str, str, str, str]:
     Returns:
         The drawing as SVG, the practice judge's verdict, the outline as JSON and the model's reply.
     """
-    answer = design(task, int(seed))
-    points = answer["points"]
-    outline = json.dumps(points) if points else ""
-    return drawing(task, points), verdict(answer), outline, answer["reply"]
+    try:
+        return displayed(task, on_card(task, int(seed)))
+    except ZeroGPUQuotaExceeded:  # the visitor's calls for the day are used up
+        told = (f"**Hugging Face has no more card time for you today.** Visitors who are signed in at "
+                f"[huggingface.co]({SPACE}) get more. Or press **Ask on the processor**: the same model and "
+                "the same practice judge on the Space's processor, about two minutes per answer.")
+        return drawing(task, None), told, "", ""
+
+
+def ask_on_processor(task: Task, seed: float) -> tuple[str, str, str, str]:
+    """Ask the taught designer for one outline on the Space's processor, which takes about two minutes and needs
+    no card time.
+
+    Args:
+        task: The task whose paper the model reads.
+        seed: The seed of the sampling.
+
+    Returns:
+        The drawing as SVG, the practice judge's verdict, the outline as JSON and the model's reply.
+    """
+    return displayed(task, on_processor(task, int(seed)))
 
 
 with gr.Blocks(title="Tunnel-Taught: ask the taught designer") as demo:
@@ -165,11 +173,12 @@ with gr.Blocks(title="Tunnel-Taught: ask the taught designer") as demo:
         "exam it has eight practice runs with feedback before its best shape is scored.\n\n"
         "The model learned on tasks drawn like these, never on the tasks drawn with the exam's seed, and seven "
         "of its training tasks are the exam's own tunnel at a lower Reynolds number.\n\n"
-        "Each call borrows a graphics card at Hugging Face for a few seconds. Visitors signed in to Hugging Face "
-        "get more calls a day than visitors who are not.\n\n"
+        "Each answer borrows a graphics card at Hugging Face for a few seconds, from a daily allowance per "
+        f"visitor. Visitors signed in at [huggingface.co]({SPACE}) get more of it. With none left, the "
+        "processor answers instead, in about two minutes.\n\n"
         "[The project](https://zuhalsicimkaradavut.com/tunnel-taught/) · "
         "[The code and every result](https://github.com/zuhalsicim/tunnel-taught) · "
-        f"[The model]({'https://huggingface.co/' + ADAPTERS})"
+        f"[The model](https://huggingface.co/{designer.ADAPTERS})"
     )
     first, paper, shown_picture, shown_told, shown_outline, shown_reply = chosen(CHOICES[0])
     task = gr.State(first)
@@ -177,7 +186,9 @@ with gr.Blocks(title="Tunnel-Taught: ask the taught designer") as demo:
         choice = gr.Dropdown([*CHOICES, RANDOM], value=CHOICES[0], label="Task")
         seed = gr.Number(value=0, precision=0, minimum=0, label="Seed")
     shown = gr.Textbox(paper, label="The paper the model reads", lines=12, interactive=False)
-    button = gr.Button("Ask for an outline", variant="primary")
+    with gr.Row():
+        button = gr.Button("Ask for an outline", variant="primary")
+        slow = gr.Button("Ask on the processor (about two minutes, no card)")
     picture = gr.HTML(shown_picture)
     told = gr.Markdown(shown_told)
     outline = gr.Textbox(shown_outline, label="The outline, as JSON", buttons=["copy"], interactive=False)
@@ -187,6 +198,9 @@ with gr.Blocks(title="Tunnel-Taught: ask the taught designer") as demo:
     choice.change(chosen, choice, [task, shown, picture, told, outline, reply])
     # One call at a time: two workers that compile the tunnel's kernel at once would share one cache folder.
     button.click(ask, [task, seed], [picture, told, outline, reply], api_name="ask", concurrency_limit=1)
+    # The processor's process answers one question at a time.
+    slow.click(ask_on_processor, [task, seed], [picture, told, outline, reply], api_name="ask_on_processor",
+               concurrency_limit=1)
 
 if __name__ == "__main__":
     demo.launch()
