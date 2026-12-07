@@ -34,7 +34,7 @@ def ranks(values: list[float]) -> list[float]:
 def spearman(a: list[float], b: list[float]) -> float:
     ra, rb = ranks(a), ranks(b)
     ma, mb = mean(ra), mean(rb)
-    num = sum((x - ma) * (y - mb) for x, y in zip(ra, rb))
+    num = sum((x - ma) * (y - mb) for x, y in zip(ra, rb, strict=True))
     den = (sum((x - ma) ** 2 for x in ra) * sum((y - mb) ** 2 for y in rb)) ** 0.5
     return num / den
 
@@ -139,31 +139,38 @@ put("rndBest", rnd["best"], "{:.3f}")
 put("rndN", rnd["attempts"])
 
 # Bare cargo under the official judge: the same in every scored line.
-bare = {round(l["bare_drag"], 6) for l in lines(RES / "exam_rescored.jsonl") if l.get("ok")}
+bare = {round(row["bare_drag"], 6) for row in lines(RES / "exam_rescored.jsonl") if row.get("ok")}
 assert len(bare) == 1, bare
 put("bareOfficial", bare.pop(), "{:.3f}")
 
 # 5. The second judge: rescoring every scored attempt (results/exam_rescored.jsonl against results/exam).
 first = {}
 for f in (RES / "exam").glob("*.jsonl"):
-    for l in lines(f):
-        if l.get("ok") and l.get("judge", 1) == 1 and l.get("drag") is not None:
-            first[(l["designer"], l["attempt"])] = l
-resc = [l for l in lines(RES / "exam_rescored.jsonl")]
-kept = [l for l in resc if l.get("ok")]
+    for row in lines(f):
+        if row.get("ok") and row.get("judge", 1) == 1 and row.get("drag") is not None:
+            first[(row["designer"], row["attempt"])] = row
+resc = list(lines(RES / "exam_rescored.jsonl"))
+kept = [row for row in resc if row.get("ok")]
 put("firstScored", len(resc))
 put("secondScored", len(kept))
-moves = [100 * (l["drag"] / first[(l["designer"], l["attempt"])]["drag"] - 1)
-         for l in kept if (l["designer"], l["attempt"]) in first]
+moves = [
+    100 * (row["drag"] / first[(row["designer"], row["attempt"])]["drag"] - 1)
+    for row in kept
+    if (row["designer"], row["attempt"]) in first
+]
 put("movedN", len(moves))
 put("movedSmall", sum(abs(m) < 0.5 for m in moves))
 put("movedUp", sum(m > 1 for m in moves))
-put("spreadMedTwo", median(l["spread"] for l in kept), "{:.4f}")
-put("spreadMaxTwo", max(l["spread"] for l in kept), "{:.3f}")
-spreads_one = [l["spread"] for l in first.values() if l.get("spread") is not None]
+put("spreadMedTwo", median(row["spread"] for row in kept), "{:.4f}")
+put("spreadMaxTwo", max(row["spread"] for row in kept), "{:.3f}")
+spreads_one = [row["spread"] for row in first.values() if row.get("spread") is not None]
 put("spreadMaxOne", max(spreads_one), "{:.2f}")
-answers = sum(len(l.get("turns", [])) for f in (RES / "exam").glob("*.jsonl") for l in lines(f)
-              if l.get("judge", 1) == 1)
+answers = sum(
+    len(row.get("turns", []))
+    for f in (RES / "exam").glob("*.jsonl")
+    for row in lines(f)
+    if row.get("judge", 1) == 1
+)
 put("firstAnswers", answers)
 
 # Unstable runs of the first sitting by body height (results/damping_study.jsonl).
@@ -197,14 +204,15 @@ put("oapSft", -oap["sft"], "{:.2f}")
 put("oapGrpo", -oap["grpo"], "{:.2f}")
 put("homeTasks", len(rep["exam_task_at_other_reynolds"]))
 put("homeRe", "/".join(str(int(r)) for r in sorted(set(rep["exam_task_at_other_reynolds"]))))
+stage_names = {"base": "lfm3-1.7b", "sft": "lfm3-1.7b-sft", "grpo": "lfm3-1.7b-grpo"}
 for stage in ("base", "sft", "grpo"):
     e = rep["exam"][stage]
-    assert abs(e["median"] - rows[{"base": "lfm3-1.7b", "sft": "lfm3-1.7b-sft", "grpo": "lfm3-1.7b-grpo"}[stage]]["median"]) < 1e-3
+    assert abs(e["median"] - rows[stage_names[stage]]["median"]) < 1e-3
 runs = 0
 for f in (RES / "school").glob("search-*.jsonl"):
-    for l in lines(f):
-        if "generation" in l:
-            runs += len(l["params"])
+    for row in lines(f):
+        if "generation" in row:
+            runs += len(row["params"])
 put("lessonRuns", runs, "{:,}")
 put("lessonRunsPerTask", runs // 64)
 bill = json.loads((RES / "school" / "designer" / "modal-billing.json").read_text())
@@ -217,9 +225,12 @@ HAND = {
     "blockDrag": ("8.86", "DECISIONS.md entries 12 and 16, issue 15"),
     "blockSpread": ("3.6", "DECISIONS.md entry 16, issue 15"),
     "compressErr": ("1.3", "DECISIONS.md entry 3: compressibility error at the exam's peak inlet speed 0.06"),
-    "tallRough": ("4.9", "DECISIONS.md entry 16 and docs/report.md: median distance of the 58 from a tunnel twice as long"),
+    "tallRough": (
+        "4.9",
+        "DECISIONS.md entry 16 and docs/report.md: median distance of the 58 from a tunnel twice as long",
+    ),
 }
-for k, (v, src) in HAND.items():
+for k, (v, _src) in HAND.items():
     macros[k] = v
 
 out = ["% Written by paper/make_numbers.py from results/. Do not edit by hand."]
