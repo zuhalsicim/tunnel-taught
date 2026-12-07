@@ -19,6 +19,10 @@ BASE = "LiquidAI/LFM3-1.7B"
 # interface: under transformers 5.26 it writes nonsense from the second token on. transformers has the model
 # itself (models/lfm3), so that code is never run.
 REVISION = "f382538cba9c99c6706a608e91c567c7b530b751"
+# Every base model the school has taught, each at a fixed revision (entry 32 adds the second). Qwen3.5-4B comes
+# as a model of pictures and text; loaded as a causal language model, transformers builds its text part alone
+# from the same weights, and the picture tower never enters the training.
+REVISIONS = {BASE: REVISION, "Qwen/Qwen3.5-4B": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"}
 # The model's own generation settings ask for temperature 0.1 and a repetition penalty. A penalty on repeated
 # tokens works against an answer that is mostly digits, and the exam asks every model at temperature 1.
 SAMPLING = {"do_sample": True, "temperature": 1.0, "top_p": 1.0, "top_k": 0, "repetition_penalty": 1.0}
@@ -27,7 +31,7 @@ ANSWER_TOKENS = 512  # an outline of 24 points takes about 300
 
 def load(name: str, dtype: torch.dtype, device: str):
     """Model and tokenizer, from the Hub at the fixed revision or from a folder of trained weights."""
-    revision = {"revision": REVISION} if name == BASE else {}
+    revision = {"revision": REVISIONS[name]} if name in REVISIONS else {}
     # Without use_kernels=False, transformers swaps layers for compiled kernels from the Hub as soon as the
     # model is put into training; for this model it picks a convolution kernel whose signature does not match,
     # and training stops. Plain PyTorch everywhere also keeps the exam's answers the same on every machine.

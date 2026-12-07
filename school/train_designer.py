@@ -198,7 +198,12 @@ def main() -> None:
     parser.add_argument("--dtype", default="bfloat16", help="float16 on a card without bfloat16 (T4)")
     parser.add_argument("--lm", default="cuda:0", help="card of the language model")
     parser.add_argument("--tunnel", default="cuda:0", help="card of the practice judge")
+    parser.add_argument("--no-lone-cargo", dest="lone_cargo", action="store_false",
+                        help="the tasks of entry 32, none with the exam's cargo (search with the same flag)")
+    parser.add_argument("--batch", type=int, default=8,
+                        help="answers per forward pass; lower on a small card, the step stays the same size")
     parser.add_argument("--epochs", type=float, default=2.0)
+    parser.add_argument("--sft-steps", type=int, default=-1, help="stop the supervised stage early (a probe)")
     parser.add_argument("--steps", type=int, default=200, help="GRPO steps")
     parser.add_argument("--hours", type=float, default=7.0, help="the most time GRPO may take")
     parser.add_argument("--smoke", action="store_true", help="a few minutes on a processor, to find mistakes early")
@@ -207,16 +212,18 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     dtype = getattr(torch, args.dtype)
     rng = random.Random(18)
-    drawn = school.training_tasks(TASKS)
+    drawn = school.training_tasks(TASKS, lone_cargo=args.lone_cargo)
     bare, tried = read_search(args.data)
     held_out = [n for n in range(TASKS) if n % HELD_OUT == HELD_OUT - 1]
     # Tasks without limits and with one cargo are drawn more than once. A copy of a held-out task is not learned from.
     learn = [n for n in range(TASKS) if drawn[n] not in {drawn[h] for h in held_out} and tried[n]]
-    sft_steps, batch, accumulation = -1, 8, 8
+    # A step of either stage holds the same number of examples whatever --batch is: 16 lessons, 64 answers.
+    sft_steps, batch = args.sft_steps, args.batch
+    sft_accumulation, accumulation = 16 // batch, 64 // batch
     if args.smoke:
         SAMPLES, designer.ANSWER_TOKENS = 2, 48
         held_out, learn = held_out[:1], learn[:2]
-        sft_steps, batch, accumulation, args.steps = 2, 2, 1, 1
+        sft_steps, batch, sft_accumulation, accumulation, args.steps = 2, 2, 1, 1, 1
     log = args.out / "stages.jsonl"
     log.write_text("", encoding="utf-8")
 
@@ -234,7 +241,8 @@ def main() -> None:
         train_dataset=lessons(tokenizer, drawn, tried, learn, rng),
         args=SFTConfig(output_dir=str(args.out / "sft"), num_train_epochs=args.epochs, max_steps=sft_steps,
                        learning_rate=2e-4,
-                       per_device_train_batch_size=8, gradient_accumulation_steps=2, lr_scheduler_type="cosine",
+                       per_device_train_batch_size=batch, gradient_accumulation_steps=sft_accumulation,
+                       lr_scheduler_type="cosine",
                        warmup_steps=0.05, logging_steps=5, save_strategy="no", fp16=args.dtype == "float16",
                        bf16=args.dtype == "bfloat16", report_to="trackio",
                        project="tunnel-taught-school", run_name="sft", seed=18),
