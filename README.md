@@ -349,13 +349,17 @@ The exam:
     uv run python scripts/score_exam.py attempts/my-name.jsonl >> results/exam/my-name.jsonl
     uv run python scripts/exam_board.py --table
     uv run python scripts/exam_board.py > results/exam_board.json
+    npm --prefix web run exam-data
     uv run python scripts/challenge_board.py
 
 An attempt is printed as one line, and the board reads the files in `results/exam`, so each line is added
 to its designer's file. The first command adds attempts 10 to 12 of the blind baseline to the ten of the
 first sitting. The second lets you sit the exam yourself, through files. The third scores attempts whose
 practice half was sat on another machine; `kaggle/` holds what a Kaggle notebook needs for that half.
-The last two write the board as JSON and, from it, the ladder of the page's challenge.
+The last three write the board as JSON and, from it, the page's table (`web/src/data/exam.json`) and the
+ladder of its challenge. The page shows a designer under the name it has in `NAMES` in
+`web/scripts/exam-data.mjs`, so a new designer gets a line there first; without one the script stops with
+"no name on the page".
 
 The browser tunnel, with Node 24:
 
