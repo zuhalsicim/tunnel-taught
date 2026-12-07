@@ -11,9 +11,7 @@ import dataclasses
 import json
 import subprocess
 import sys
-import threading
 import traceback
-from collections.abc import Iterator
 from pathlib import Path
 
 import designer
@@ -50,10 +48,8 @@ tokens = designer.tokenizer()
 # Started now, so its copy of the model is loaded before the first visitor needs it.
 processor = subprocess.Popen([sys.executable, str(HERE / "processor.py")], stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, text=True)
-# One call on a card at a time: two workers that compile the tunnel's kernel at once would share one cache
-# folder. One question at a time to the processor, which reads them in turn. Separate locks, so a visitor
-# waiting for the processor never holds up one who gets a card.
-CARD, PROCESSOR = threading.Lock(), threading.Lock()
+# The largest seed the page takes: torch takes seeds up to 2**64 - 1, and a few billion are plenty.
+SEEDS = 2**32 - 1
 
 
 # A call took 5 to 10 seconds on 7 December 2026. A short duration leaves more of a visitor's daily card time.
@@ -64,14 +60,17 @@ def on_card(task: Task, seed: int) -> dict:
 
 
 def on_processor(task: Task, seed: int) -> dict:
-    """The answer and its practice drags, from the process that runs them on the processor."""
-    with PROCESSOR:
-        processor.stdin.write(json.dumps({"task": dataclasses.asdict(task), "seed": seed}) + "\n")
-        processor.stdin.flush()
-        line = processor.stdout.readline()
+    """The answer and its practice drags, from the process that runs them on the processor. The page asks it
+    one question at a time (concurrency_limit=1 on its event)."""
+    processor.stdin.write(json.dumps({"task": dataclasses.asdict(task), "seed": seed}) + "\n")
+    processor.stdin.flush()
+    line = processor.stdout.readline()
     if not line:
         raise gr.Error("The designer on the processor has stopped. Please try again later.")
-    return json.loads(line)
+    found = json.loads(line)
+    if "error" in found:
+        raise gr.Error(f"The designer on the processor could not answer: {found['error']}")
+    return found
 
 
 def drawing(task: Task, points: list[list[float]] | None) -> str:
@@ -139,21 +138,20 @@ def displayed(task: Task, answer: dict) -> tuple[str, str, str, str]:
     return drawing(task, points), verdict(answer), outline, answer["reply"]
 
 
-def ask(task: Task, seed: float) -> Iterator[tuple[str, str, str, str]]:
-    """Ask the taught designer for one outline and measure it with the practice judge: on a lent card, or on
-    the Space's processor when no card can be had for this call.
+def ask(task: Task, seed: float) -> tuple[str, str, str, str, str]:
+    """Ask the taught designer for one outline on a lent card and measure it with the practice judge.
 
     Args:
         task: The task whose paper the model reads.
         seed: The seed of the sampling.
 
-    Yields:
-        The drawing as SVG, the practice judge's verdict, the outline as JSON and the model's reply. On the
-        processor first a line that says so, then the answer.
+    Returns:
+        The drawing as SVG, the practice judge's verdict, the outline as JSON, the model's reply, and why no
+        card could be had: empty when the card answered. Otherwise the verdict says that the processor will
+        answer, and the event after this one (`ask_processor`) does.
     """
     try:
-        with CARD:
-            answer = on_card(task, int(seed))
+        return *displayed(task, on_card(task, int(seed))), ""
     except Exception as error:  # no card for this call: the processor answers, and the visitor is told why
         if isinstance(error, ZeroGPUQuotaExceeded):
             why = (f"Your card time at Hugging Face is used up for today; visitors signed in at "
@@ -163,11 +161,24 @@ def ask(task: Task, seed: float) -> Iterator[tuple[str, str, str, str]]:
             traceback.print_exc()
         slower = (f"**This answer runs on the Space's processor, which takes about two minutes.** {why} The "
                   "model and the practice judge are the same as on a card.")
-        yield drawing(task, None), slower, "", ""
-        picture, told, outline, reply = displayed(task, on_processor(task, int(seed)))
-        yield picture, f"*On the Space's processor.* {why}\n\n{told}", outline, reply
-        return
-    yield displayed(task, answer)
+        return drawing(task, None), slower, "", "", why
+
+
+def ask_processor(task: Task, seed: float, why: str) -> tuple[str, str, str, str]:
+    """The answer on the Space's processor, when `ask` could have no card for it; nothing otherwise.
+
+    Args:
+        task: The task whose paper the model reads.
+        seed: The seed of the sampling.
+        why: Why no card could be had, as `ask` gave it; empty when the card answered.
+
+    Returns:
+        The drawing as SVG, the practice judge's verdict, the outline as JSON and the model's reply.
+    """
+    if not why:
+        return gr.skip(), gr.skip(), gr.skip(), gr.skip()
+    picture, told, outline, reply = displayed(task, on_processor(task, int(seed)))
+    return picture, f"*On the Space's processor.* {why}\n\n{told}", outline, reply
 
 
 with gr.Blocks(title="Tunnel-Taught: ask the taught designer") as demo:
@@ -190,7 +201,7 @@ with gr.Blocks(title="Tunnel-Taught: ask the taught designer") as demo:
     task = gr.State(first)
     with gr.Row():
         choice = gr.Dropdown([*CHOICES, RANDOM], value=CHOICES[0], label="Task")
-        seed = gr.Number(value=0, precision=0, minimum=0, label="Seed")
+        seed = gr.Number(value=0, precision=0, minimum=0, maximum=SEEDS, label="Seed")
     shown = gr.Textbox(paper, label="The paper the model reads", lines=12, interactive=False)
     button = gr.Button("Ask for an outline", variant="primary")
     picture = gr.HTML(shown_picture)
@@ -198,10 +209,15 @@ with gr.Blocks(title="Tunnel-Taught: ask the taught designer") as demo:
     outline = gr.Textbox(shown_outline, label="The outline, as JSON", buttons=["copy"], interactive=False)
     gr.Markdown(f"For the official score of an outline for task 0, paste it at the [official desk]({DESK}).")
     reply = gr.Textbox(shown_reply, label="The model's reply, as it wrote it", lines=4, interactive=False)
+    why = gr.State("")
 
     choice.change(chosen, choice, [task, shown, picture, told, outline, reply])
-    # Several visitors at once: CARD and PROCESSOR keep each of the two to one question at a time.
-    button.click(ask, [task, seed], [picture, told, outline, reply], api_name="ask", concurrency_limit=4)
+    # Two events with a queue each, one question at a time in each: two workers that compile the tunnel's
+    # kernel at once would share one cache folder, and the processor reads its questions in turn. A visitor
+    # waiting for the processor holds no place in the card's queue.
+    button.click(ask, [task, seed], [picture, told, outline, reply, why], api_name="ask",
+                 concurrency_limit=1).then(ask_processor, [task, seed, why], [picture, told, outline, reply],
+                                           api_name="ask_processor", concurrency_limit=1)
 
 if __name__ == "__main__":
     demo.launch()

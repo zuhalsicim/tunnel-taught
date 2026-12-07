@@ -7,6 +7,7 @@ there for the processor, would be started in every worker forked after it."""
 import json
 import sys
 import tempfile
+import traceback
 
 # Only the answers go to the real output; everything the libraries print goes to the error stream.
 answers, sys.stdout = sys.stdout, sys.stderr
@@ -25,7 +26,12 @@ model = designer.taught_model("cpu")
 tokens = designer.tokenizer()
 
 for line in sys.stdin:
-    asked = json.loads(line)
-    task = Task(**{**asked["task"], "cargos": tuple(map(tuple, asked["task"]["cargos"]))})
-    found = designer.answer(model, tokens, task, asked["seed"], "cpu", max_time=SECONDS)
+    # A question that fails is answered with what went wrong, and the process waits for the next one.
+    try:
+        asked = json.loads(line)
+        task = Task(**{**asked["task"], "cargos": tuple(map(tuple, asked["task"]["cargos"]))})
+        found = designer.answer(model, tokens, task, asked["seed"], "cpu", max_time=SECONDS)
+    except Exception as error:
+        traceback.print_exc()
+        found = {"error": f"{type(error).__name__}: {error}"}
     print(json.dumps(found, default=float), file=answers, flush=True)

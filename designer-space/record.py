@@ -3,7 +3,8 @@ asks. A visitor whose daily card time at Hugging Face is used up still sees the 
 
   uv run --no-project --with gradio_client python designer-space/record.py
 
-The file is written only once every answer has come back, so a failed call leaves the old one in place.
+The file is written only once every answer has come back from a card, so a failed call, or one the card
+did not answer, leaves the old one in place.
 
 A Hugging Face login (`hf auth login`) gives the calls more card time than an anonymous visitor has."""
 import datetime
@@ -26,5 +27,8 @@ if __name__ == "__main__":
     for choice in choices:
         client.predict(choice, api_name="/chosen")  # the page keeps the chosen task for this session
         answers[choice] = client.predict(SEED, api_name="/ask")
+        # Only an answer from a card is kept: one without a card points the visitor to the processor.
+        if "on the card ZeroGPU lent" not in answers[choice][1]:
+            raise SystemExit(f"{choice}: no card answered, so {RECORDED.name} is left as it was.")
     recorded = {"date": datetime.date.today().isoformat(), "seed": SEED, "answers": answers}
     RECORDED.write_text(json.dumps(recorded, indent=1) + "\n", encoding="utf-8")

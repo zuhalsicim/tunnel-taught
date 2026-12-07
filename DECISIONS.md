@@ -1665,9 +1665,11 @@ bare cargo and of the body.
   again where it ran. The processor runs in a process of its own (`designer-space/processor.py`), started
   fresh with the Space and fed one question at a time: ZeroGPU forks its card workers from the web
   process, and Warp started there for the processor would be started in every worker forked after it. The
-  process keeps its own Warp kernel cache for the same reason. A lock for the card and one for the
-  processor keep each to one question at a time, so a visitor waiting for the processor does not hold up
-  one who gets a card. On 7 December three answers on the processor took 99 to 105 seconds: the model
+  process keeps its own Warp kernel cache for the same reason. The card and the processor are two events
+  with a queue each, one question at a time in each; the processor's event follows the card's and does
+  nothing when the card answered. A visitor waiting for the processor holds no place in the card's queue.
+  A question that fails on the processor is answered with the error, and the process waits for the next.
+  The seed is kept below 2^32, inside what torch takes. On 7 December three answers on the processor took 99 to 105 seconds: the model
   wrote for 14.4 to 16.1 seconds, the tunnel ran for 84.5 to 89.1. The bare cargo of the exam's task came
   out at 1.5513 there, as on the card. The model may write for at most 150 seconds on the processor.
 - **Why no sign-in button.** ZeroGPU tells who a visitor is from a header that the page at
