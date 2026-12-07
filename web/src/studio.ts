@@ -141,6 +141,7 @@ export function attachStudio(
   let picked: number | null = null;
   let hoveredCorner: number | null = null;
   let hoveredEdge: number | null = null;
+  let importToken = 0;
   let snapped: Snapped | null = null;
   let drag: { index: number; before: Point[]; pointer: number; offset: Point } | null = null;
   let pan: { pointer: number; startX: number; startY: number; cx: number; cy: number } | null = null;
@@ -206,6 +207,8 @@ export function attachStudio(
     cursor = stack.length - 1;
     outline = cloneOutline(next);
     foilPreview = null;
+    hoveredCorner = null;
+    hoveredEdge = null;
     syncSymmetry(false);
     updateGuessNow();
     requestHint();
@@ -525,7 +528,7 @@ export function attachStudio(
     ctx!.stroke();
 
     // Hovered edge midpoint "+" insertion handle.
-    if (hoveredEdge !== null && !drag && shown.length < config.maxVertices) {
+    if (hoveredEdge !== null && hoveredEdge < shown.length && !drag && shown.length < config.maxVertices) {
       const a = shown[hoveredEdge], b = shown[(hoveredEdge + 1) % shown.length];
       const [mx, my] = toScreen([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], m);
       ctx!.beginPath();
@@ -896,6 +899,8 @@ export function attachStudio(
     if (cursor <= 0) return;
     cursor--;
     outline = cloneOutline(stack[cursor]);
+    hoveredCorner = null;
+    hoveredEdge = null;
     syncSymmetry(false);
     say.textContent = "";
     updateGuessNow();
@@ -907,6 +912,8 @@ export function attachStudio(
     if (cursor >= stack.length - 1) return;
     cursor++;
     outline = cloneOutline(stack[cursor]);
+    hoveredCorner = null;
+    hoveredEdge = null;
     syncSymmetry(false);
     say.textContent = "";
     updateGuessNow();
@@ -1008,23 +1015,33 @@ export function attachStudio(
     camX = boxCenterX;
     camY = 0;
     picked = 0;
+    hoveredCorner = null;
+    hoveredEdge = null;
     pushSnapshot(result.design.points);
     const labelPart = result.design.name ? result.design.name + " " : "";
     say.textContent = `Imported ${labelPart}(${result.design.points.length} points).`;
     return true;
   }
 
+  async function importFile(file: File): Promise<void> {
+    const token = ++importToken;
+    const result = await readDesignFile(file, config);
+    if (token !== importToken || !dialog.open) return;
+    applyImported(result);
+  }
+
   importButton.addEventListener("click", () => importFileInput.click());
-  importFileInput.addEventListener("change", async () => {
+  importFileInput.addEventListener("change", () => {
     const file = importFileInput.files?.[0];
     importFileInput.value = "";
     if (!file) return;
-    applyImported(await readDesignFile(file, config));
+    void importFile(file);
   });
 
   pasteToggleButton.addEventListener("click", () => setPasteOpen(Boolean(pasteBox.hidden)));
   pasteCancelButton.addEventListener("click", () => setPasteOpen(false));
   pasteLoadButton.addEventListener("click", () => {
+    importToken++;
     if (applyImported(parseDesign(pasteText.value, config))) {
       pasteText.value = "";
       setPasteOpen(false);
@@ -1068,15 +1085,16 @@ export function attachStudio(
       canvasWrap.classList.remove("drop-active");
     }
   });
-  canvasWrap.addEventListener("drop", async event => {
+  canvasWrap.addEventListener("drop", event => {
     event.preventDefault();
     canvasWrap.classList.remove("drop-active");
     const file = event.dataTransfer?.files?.[0];
     if (!file) return;
-    applyImported(await readDesignFile(file, config));
+    void importFile(file);
   });
 
   function close(): void {
+    importToken++;
     drag = null;
     pan = null;
     snapped = null;
@@ -1099,6 +1117,7 @@ export function attachStudio(
 
   return {
     open(initial, best, name = null) {
+      importToken++;
       openingOutline = initial ? cloneOutline(initial) : cargoOutline(START_CORNERS);
       designName = name && name !== "Bare cargo" ? name : null;
       bestGhost = best;

@@ -201,6 +201,7 @@ let field: Field = "swirl";
 
 // Whether the finished run of the shape on show has been booked: in the panel's history and on the board.
 let booked = false;
+let mainImportToken = 0;
 
 function dismissHint(): void {
   stageHint.hidden = true;
@@ -245,6 +246,7 @@ openStudioButton.addEventListener("click", () => {
 });
 
 function load(outline: Outline | null, name: string): void {
+  mainImportToken++;
   shape = outline;
   booked = false;
   label = name;
@@ -497,12 +499,19 @@ function applyImportedDesign(result: ParseDesignResult): void {
   fileSay.textContent = `Imported ${importedName} (${result.design.points.length} points).`;
 }
 
+async function importMainFile(file: File): Promise<void> {
+  const token = ++mainImportToken;
+  const result = await readDesignFile(file, TUNNEL);
+  if (token !== mainImportToken) return;
+  applyImportedDesign(result);
+}
+
 importButton.addEventListener("click", () => importFileInput.click());
-importFileInput.addEventListener("change", async () => {
+importFileInput.addEventListener("change", () => {
   const file = importFileInput.files?.[0];
   importFileInput.value = "";
   if (!file) return;
-  applyImportedDesign(await readDesignFile(file, TUNNEL));
+  void importMainFile(file);
 });
 
 exportButton.addEventListener("click", () => {
@@ -529,12 +538,12 @@ stageBox.addEventListener("dragleave", event => {
     stageBox.classList.remove("drop-active");
   }
 });
-stageBox.addEventListener("drop", async event => {
+stageBox.addEventListener("drop", event => {
   event.preventDefault();
   stageBox.classList.remove("drop-active");
   const file = event.dataTransfer?.files?.[0];
   if (!file) return;
-  applyImportedDesign(await readDesignFile(file, TUNNEL));
+  void importMainFile(file);
 });
 // ---- The field picker and the probe.
 
