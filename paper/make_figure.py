@@ -47,7 +47,7 @@ def label(stem: str) -> str:
     if stem in NAMES:
         return NAMES[stem]
     route = ""
-    for suffix, word in (("-kaggle", " (notebook)"), ("-chat", " (chat app)"), ("-cerebras", " (2nd host)")):
+    for suffix, word in (("-kaggle", " (Kaggle)"), ("-chat", " (chat app)"), ("-cerebras", " (2nd host)")):
         if stem.endswith(suffix):
             stem, route = stem[: -len(suffix)], word
     base = stem.replace("-", " ").replace("gpt ", "GPT-").replace("oss ", "oss-")
@@ -59,8 +59,8 @@ def label(stem: str) -> str:
 
 
 order = sorted(drags, key=lambda k: median(drags[k]))
-plt.rcParams.update({"font.size": 6, "font.family": "serif"})
-fig, ax = plt.subplots(figsize=(5.5, 3.0))
+plt.rcParams.update({"font.size": 5.6, "font.family": "serif"})
+fig, ax = plt.subplots(figsize=(5.5, 2.65))
 for y, name in enumerate(order):
     ours = name.startswith("lfm3")
     colour = "#c0392b" if ours else ("#7f8c8d" if name == "random-search" else "#2c3e50")

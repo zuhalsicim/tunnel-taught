@@ -24,10 +24,10 @@ Facts of method that are not results (LoRA rank 32, 16 x 16 CMA-ES lessons, eigh
 
 ## Still open before submission
 
-- Three yellow placeholders: School 2 (retrain without the exam's task family), the drag floor, and the
+- Four yellow placeholders: the authors' contributions (CRediT) and the second author's affiliation in the
+  title block, plus School 2 (retrain without the exam's task family), the drag floor, and the
   reward-hacking test.
 - Swap the preamble for the workshop's own style file (ML4PS uses the NeurIPS one); the body needs no change.
 - References: all 22 were looked up (Crossref, arXiv, publisher pages). Notes: Schaefer and Turek is in
   volume 48 of Notes on Numerical Fluid Mechanics (not 52) and has three more co-authors; Skalse et al. is
-  titled "Reward Gaming" in the NeurIPS proceedings; the ICLR 2022 venue of LoRA could not be confirmed
-  online (arXiv is confirmed); Warp is cited as its GTC 2022 talk, as its repository asks.
+  titled "Reward Gaming" in the NeurIPS proceedings; the ICLR 2022 venue of LoRA was confirmed on OpenReview in review; Warp is cited as its GTC 2022 talk, as its repository asks.

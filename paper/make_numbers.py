@@ -57,6 +57,10 @@ coarse = bench["Re 20, n 20, staircase, wind 0.04"]["drag"]
 curved = bench["Re 20, n 20, curved, wind 0.04"]["drag"]
 put("stDragStair", coarse, "{:.3f}")
 put("stDragCurved", curved, "{:.3f}")
+for tag, wind in (("A", "0.04"), ("B", "0.02"), ("C", "0.01")):
+    put("stWind" + tag, bench[f"Re 20, n 40, curved, wind {wind}"]["drag"], "{:.3f}")
+    put("windVal" + tag, wind)
+put("shDragOver", 100 * (shed["drag_max"] / bench["shedding_reference"]["drag_max"][1] - 1), "{:.1f}")
 
 # 2. Grid sensitivity: the bare cargo and five trial shapes at four grid offsets (results/judge_study.jsonl).
 study = {(d["n"], d["walls"]): d for d in lines(RES / "judge_study.jsonl") if "drag_by_offset" in d}
@@ -102,6 +106,8 @@ scored_rows = [r for r in board if r["scored"] > 0]
 put("boardRows", len(scored_rows))
 ai_rows = [r for r in scored_rows if r["designer"] != "random-search"]
 put("boardAI", len(ai_rows))
+others = [r for r in ai_rows if not r["designer"].startswith("lfm3")]
+put("boardOthers", len(others))
 put("boardAttempts", sum(r["scored"] for r in scored_rows))
 put("runsPerAttempt", json.loads((RES / "exam_board.json").read_text())["runs_per_attempt"])
 fable, neon, grpo, sft, base, rnd = (rows[k] for k in (
@@ -120,6 +126,8 @@ put("baseMed", base["median"], "{:.3f}")
 put("baseScored", base["scored"])
 put("rndMed", rnd["median"], "{:.3f}")
 put("rndPlace", 1 + sorted(r["median"] for r in scored_rows).index(rnd["median"]))
+put("medGap", 100 * (fable["median"] / grpo["median"] - 1), "{:.1f}")
+put("srchBOfficial", w["256"]["fine_mean"], "{:.3f}")
 put("grpoSaved", 100 * grpo["saved"], "{:.0f}")
 put("grpoOverSearch", 100 * (grpo["best"] / best["fine_mean"] - 1), "{:.1f}")
 put("sftBest", sft["best"], "{:.3f}")
@@ -192,6 +200,13 @@ put("homeRe", "/".join(str(int(r)) for r in sorted(set(rep["exam_task_at_other_r
 for stage in ("base", "sft", "grpo"):
     e = rep["exam"][stage]
     assert abs(e["median"] - rows[{"base": "lfm3-1.7b", "sft": "lfm3-1.7b-sft", "grpo": "lfm3-1.7b-grpo"}[stage]]["median"]) < 1e-3
+runs = 0
+for f in (RES / "school").glob("search-*.jsonl"):
+    for l in lines(f):
+        if "generation" in l:
+            runs += len(l["params"])
+put("lessonRuns", runs, "{:,}")
+put("lessonRunsPerTask", runs // 64)
 bill = json.loads((RES / "school" / "designer" / "modal-billing.json").read_text())
 put("costUSD", sum(float(b["cost"]) for b in bill), "{:.2f}")
 
@@ -201,6 +216,8 @@ HAND = {
     "tallFailed": ("86", "DECISIONS.md entry 16, same table"),
     "blockDrag": ("8.86", "DECISIONS.md entries 12 and 16, issue 15"),
     "blockSpread": ("3.6", "DECISIONS.md entry 16, issue 15"),
+    "compressErr": ("1.3", "DECISIONS.md entry 3: compressibility error at the exam's peak inlet speed 0.06"),
+    "tallRough": ("4.9", "DECISIONS.md entry 16 and docs/report.md: median distance of the 58 from a tunnel twice as long"),
 }
 for k, (v, src) in HAND.items():
     macros[k] = v
