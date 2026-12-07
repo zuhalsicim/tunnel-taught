@@ -166,7 +166,13 @@ const panel = attachPanel(viewCanvas, projection, TUNNEL, tunnel, guesser, schoo
   },
   restore: step => {
     dismissHint();
-    activeEntryId = step.outline === null ? bare.id : null;
+    if (step.outline === null) {
+      activeEntryId = bare.id;
+    } else if (yours && step.outline === yours.points) {
+      activeEntryId = yours.id;
+    } else {
+      activeEntryId = entries.find(entry => entry.points === step.outline)?.id ?? null;
+    }
     load(step.outline, step.name);
     awaitRow(step);
     showBoard();
