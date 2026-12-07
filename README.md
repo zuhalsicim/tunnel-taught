@@ -366,10 +366,10 @@ to its designer's file. The first command adds attempts 10 to 12 of the blind ba
 first sitting. The second lets you sit the exam yourself, through files. The third scores attempts whose
 practice half was sat on another machine; `kaggle/` holds what a Kaggle notebook needs for that half.
 The last three write the board as JSON and, from it, the page's table (`web/src/data/exam.json`) and the
-ladder of its challenge. The page shows a designer under the name it has in `NAMES` in
-`web/scripts/exam-data.mjs`, so a new designer gets a line there first; without one the script stops with
-"no name on the page". An entry of the open board needs no line there: it is shown under the name it
-was entered with.
+ladder of its challenge. The page shows a designer this project sat under the name it has in `NAMES` in
+`web/scripts/exam-data.mjs`, so such a designer gets a line there first; without one the script stops
+with "no name on the page". An entry of the open board needs no line there: it is shown under the name
+it was entered with.
 
 The browser tunnel, with Node 24:
 
