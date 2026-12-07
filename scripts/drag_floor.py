@@ -16,7 +16,6 @@ DECISIONS.md says what was simplified and why).
 """
 import json
 import math
-import os
 import sys
 import time
 from pathlib import Path
@@ -28,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from tunnel_taught import geometry, judge, shapes, tunnel  # noqa: E402
 from tunnel_taught.tasks import Task  # noqa: E402
-from tunnel_taught.tunnel import CX, CY, KIND_NEAR_WALL, KIND_SOLID, OPP, PAIRS, W, Real, vec9  # noqa: E402
+from tunnel_taught.tunnel import CX, CY, KIND_NEAR_WALL, KIND_SOLID, OPP, PAIRS, Real, W, vec9  # noqa: E402
 
 wp.config.log_level = wp.LOG_WARNING
 
@@ -363,8 +362,11 @@ STARTS = {"best": best_known, "bare": bare}
 
 def settings(argv: list[str]) -> dict:
     """key=value pairs from the command line over the defaults of a descent at the official grid."""
-    out = {"cells": judge.OFFICIAL_CELLS, "steps": 60, "spin_up": 4.0, "settle": 4000, "memory": 3000,
-           "window": 8000, "segment": 100, "step": 0.02, "end_step": 0.004, "smooth": 2.0, "momentum": 0.7, "hours": 0.0}
+    out = {
+        "cells": judge.OFFICIAL_CELLS, "steps": 60, "spin_up": 4.0, "settle": 4000, "memory": 3000,
+        "window": 8000, "segment": 100, "step": 0.02, "end_step": 0.004, "smooth": 2.0,
+        "momentum": 0.7, "hours": 0.0,
+    }
     for item in argv:
         key, value = item.split("=")
         out[key] = type(out[key])(value)
@@ -491,7 +493,8 @@ def board() -> dict[str, list[list[float] | None]]:
     attempts of the taught model and of Claude Fable."""
     out: dict[str, list[list[float]] | None] = {"bare cargo": None, "long search, 2,048 tries": best_known()}
     for name in ("lfm3-1.7b-grpo", "claude-fable"):
-        rows = [json.loads(line) for line in (ROOT / f"results/exam/{name}.jsonl").read_text(encoding="utf-8").splitlines()]
+        text = (ROOT / f"results/exam/{name}.jsonl").read_text(encoding="utf-8")
+        rows = [json.loads(line) for line in text.splitlines()]
         out[name] = min((r for r in rows if r.get("ok") and r.get("drag")), key=lambda r: r["drag"])["points"]
     return out
 
