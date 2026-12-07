@@ -27,6 +27,10 @@ Facts of method that are not results (LoRA rank 32, 16 x 16 CMA-ES lessons, eigh
 - Four yellow placeholders: the authors' contributions (CRediT) and the second author's affiliation in the
   title block, plus School 2 (retrain without the exam's task family), the drag floor, and the
   reward-hacking test.
+- Second author's part: Yücel Numan Karadavut owns the 3D tunnel (D3Q19 solver validated against the
+  Schaefer and Turek 3D cylinder cases), issue #42. Not started in the paper and not to be written as done.
+  If the 3D validation is finished before submission it goes in as a section by him; otherwise the
+  contributions line stays for Zuhal to fill.
 - Swap the preamble for the workshop's own style file (ML4PS uses the NeurIPS one); the body needs no change.
 - References: all 22 were looked up (Crossref, arXiv, publisher pages). Notes: Schaefer and Turek is in
   volume 48 of Notes on Numerical Fluid Mechanics (not 52) and has three more co-authors; Skalse et al. is
