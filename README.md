@@ -52,6 +52,10 @@ was trained, its results, the head start it had, and code to run it.
   needs no card, and a visitor past Hugging Face's daily allowance is answered on the Space's processor, in
   about two minutes
   ([entry 38](DECISIONS.md#38-the-taught-designer-as-a-web-page)).
+- **An environment to train against** (`src/tunnel_taught/environment.py`, `environments/`). The exam's
+  prompt, parser and reward as a reward function for TRL's GRPO trainer and as a package for Prime
+  Intellect's Environments Hub. Train on the practice judge, evaluate on the official one
+  ([entry 36](DECISIONS.md#36-the-exam-as-an-environment-for-reinforcement-learning)).
 - **Two judges** (`src/tunnel_taught/judge.py`). One run depends a little on where the body sits on
   the grid. The practice judge is one quick run. The official judge is the mean over four grid
   positions on a finer grid with curved walls, and it comes with its spread. Where the four differ by
@@ -422,6 +426,26 @@ A score from Python:
 
     kite = [[-1.0, 0.1], [0.1, 0.45], [4.0, 0.0], [0.1, -0.45]]
     print(judge.official(Task(), [None, kite]))   # None is the bare cargo
+
+Train a model against the tunnel. The reward function takes what TRL's `GRPOTrainer` passes it, the
+completions and the dataset's `task` column, and returns the share of the bare cargo's drag each answer
+removed:
+
+    from datasets import Dataset
+    from trl import GRPOConfig, GRPOTrainer
+    from tunnel_taught import environment
+
+    trainer = GRPOTrainer(model="Qwen/Qwen3-0.6B", train_dataset=Dataset.from_list(environment.rows(64)),
+                          reward_funcs=environment.reward_function("practice"), args=GRPOConfig(output_dir="out"))
+    trainer.train()
+
+`school/grpo_example.py` is the same with LoRA and the check afterwards: the trained model answers the
+exam's own task, and each answer is rewarded by both judges. The practice judge is quick and can in
+principle be gamed by a strong enough search; the official judge is what the board uses, so a model is
+evaluated there. On the Environments Hub the same environment is `tunnel-taught-exam`
+(`environments/tunnel_taught_exam`), for `verifiers` 0.5 and prime-rl:
+
+    vf-run tunnel-taught-exam --env.taskset.exam true --env.taskset.task.judge official -r 8
 
 ## Enter the open board
 

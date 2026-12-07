@@ -1932,6 +1932,57 @@ model's name, or a model could have read the board before it sat. The board has 
 row was sat, and an open row says it in its pull request. The seconds of an attempt are the entrant's
 clock and cannot be checked either.
 
+## 36. The exam as an environment for reinforcement learning
+
+The tunnel gives a reward that nobody wrote by hand and that cannot be talked into a higher number (entry 1).
+The school used it once (entry 20). The aim here is that anybody can train a model against it with a few
+lines and without reading the school's scripts.
+
+Where people who train models with reinforcement learning look for environments, in December 2026, read from
+each project's current documentation and source:
+
+| | What an environment is | Reach | What it ties a user to |
+|---|---|---|---|
+| TRL `GRPOTrainer` (1.19.0) | a Python function `(prompts, completions, **columns) -> list[float]` | 19.9k stars, 2.3M downloads a month | nothing: the function is plain Python |
+| Prime Intellect `verifiers` (0.5.0) and its Environments Hub | a `Taskset` package of `Task`s with `@vf.reward` methods, pushed with `prime env push` | 4.8k stars, 1,977 environments on the Hub | the `verifiers.v1` interface, rewritten in October; prime-rl to train |
+| OpenEnv (0.16.0) | a server with `reset` and `step`, shipped as a Docker image on a Hugging Face Space | 3.0k stars, 165k downloads a month | a running server per environment |
+
+Others (ART, rLLM, SkyRL, NeMo Gym, reasoning-gym, Atropos) each have their own trainer and fewer users of
+their environment format.
+
+The choice: **both of the first two, over one module that needs neither.**
+
+- `src/tunnel_taught/environment.py` holds everything about the exam that a trainer needs: the prompt (the
+  paper as a chat, `school.conversation`), the parser (`tasks.read_answer`) and the reward (`school.reward`,
+  the board's "saved"). It imports nothing beyond the judge's own dependencies. Its reward function has the
+  form TRL calls, and any other trainer can call it the same way.
+- `environments/tunnel_taught_exam/` is the package for the Environments Hub: about forty lines that put
+  the same prompt and reward into the `verifiers.v1` form. The Hub is where people browse for environments,
+  and its packages run in prime-rl and through Prime's hosted training.
+- OpenEnv is left out for now. Its unit is a server in a container; for a reward that is one function call,
+  that is a lot to keep running, and OpenEnv can import a `verifiers` environment (`openenv import`).
+- `school/train_designer.py` now judges its answers with the same function, so the school and the
+  environment cannot drift apart.
+
+Two judges, two jobs:
+
+- **Train on the practice judge.** It is the tunnel of the web page: one grid position, 12 cells per
+  diameter. It can be gamed in principle: one position on a
+  coarse grid is a fixed target, and a strong enough search could find shapes that suit the grid and not the
+  air. A search of 2,048 tries did not (entry 10), and neither did the school's model (entry 20), but a
+  policy trained for longer is a stronger searcher than either.
+- **Evaluate on the official judge.** Four grid positions on a grid twice as fine, about thirty times the
+  work. It is what ranks the board, and its "saved" is the board's. For shapes found honestly, the official
+  judge measures 1.1 to 1.5 % less drag than the practice judge on the exam's task (entry 10). A trained model
+  whose best shapes lose clearly less than that, or gain, has learned the grid; `school/grpo_example.py` prints
+  this gap for every answer it scores.
+
+What the environment does not change: the exam itself. A model trained here sits the exam like everyone else
+(`school/sit_exam.py`), and its training tasks are drawn with the school's seed, never the exam's task.
+The environment is single-turn, one answer per prompt, as the school's reinforcement stage was. The exam's
+eight runs with feedback are a multi-turn environment, which `verifiers.v1` can express (`Task.nudge`); it is
+not built yet.
+
 ## 38. The taught designer as a web page
 
 The school (entry 20) taught LFM3-1.7B to design. Until now, seeing it design needed the adapters, a

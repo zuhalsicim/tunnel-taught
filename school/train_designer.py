@@ -35,7 +35,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "school")]
 import designer  # noqa: E402
 from designer import BASE, SAMPLING, answers, load, render  # noqa: E402
 
-from tunnel_taught import exam, geometry, judge, school, tasks  # noqa: E402
+from tunnel_taught import environment, exam, geometry, judge, school  # noqa: E402
 from tunnel_taught.tasks import Task  # noqa: E402
 
 wp.config.log_level = wp.LOG_WARNING
@@ -127,14 +127,9 @@ def judged(drawn: list[Task], bare: dict[int, float], numbers: list[int], texts:
     out: list[dict] = [{} for _ in texts]
     for number in set(numbers):
         mine = [k for k, n in enumerate(numbers) if n == number]
-        outlines = [tasks.read_answer(texts[k]) for k in mine]
-        runnable = [(k, o) for k, o in zip(mine, outlines, strict=True) if o is not None]
-        results = judge.practice(drawn[number], [o for _, o in runnable], device) if runnable else []
-        by_answer = {k: result for (k, _), result in zip(runnable, results, strict=True)}
-        for k, points in zip(mine, outlines, strict=True):
-            result = by_answer.get(k)
-            out[k] = {"task": number, "points": points, "result": result,
-                      "reward": school.reward(result, bare[number])}
+        rows = environment.judged(drawn[number], [texts[k] for k in mine], environment.PRACTICE, device, bare[number])
+        for k, row in zip(mine, rows, strict=True):
+            out[k] = {"task": number, **row}
     return out
 
 

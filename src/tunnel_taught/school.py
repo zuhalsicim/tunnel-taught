@@ -65,9 +65,11 @@ def conversation(paper: str, replies: Sequence[str], feedbacks: Sequence[str]) -
     return messages
 
 
-def reward(result: dict | None, bare_drag: float) -> float:
-    """What one answer earns: the share of the bare cargo's practice drag that it removed. That is the
-    number the board reports as "saved", and the practice judge is the only judge that gives it."""
+def reward(result: dict | None, bare_drag: float | None) -> float:
+    """What one answer earns: the share of the bare cargo's drag that it removed, both measured by the same
+    judge. That is the number the board reports as "saved". The school trains on the practice judge alone;
+    `environment` also gives it under the official judge, to evaluate with. `bare_drag` is needed only for
+    an answer that ran."""
     if result is None:
         return NO_OUTLINE
     if result.get("unstable"):
