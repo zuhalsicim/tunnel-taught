@@ -26,11 +26,11 @@ PACKAGES = ["trl==1.19.0", "transformers==5.26.0", "peft==0.22.0", "trackio==0.4
 # The model, its row on the board, the stages that sit, and what it takes to fit a T4's 15 GB. LFM3-1.7B trains as
 # in entry 20, 8 answers per pass. Qwen3.5-4B ran out of memory in GRPO twice on the test runs: with 2 answers per
 # pass its 248,320-word vocabulary makes the logits of two answers alone about 3 GB, so it takes one answer per pass
-# and recomputes activations; and generating all 64 answers of a step at once needs 2.2 GB more than is left, so it
-# generates 16 at a time (two prompts, whole groups). Every step still holds 64 answers.
+# and recomputes activations; and generating 64 answers of a step at once needed 2.2 GB more than was left, and 16
+# still too much, so it generates one group of 8 at a time. Every step still holds 64 answers.
 STUDENTS = {"lfm3": ("LiquidAI/LFM3-1.7B", "lfm3-1.7b", "sft,grpo", ["--batch", "8"]),
             "qwen": ("Qwen/Qwen3.5-4B", "qwen3.5-4b", "base,sft,grpo",
-                     ["--batch", "1", "--checkpointing", "--generation-batch", "16"])}
+                     ["--batch", "1", "--checkpointing", "--generation-batch", "8"])}
 
 parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 parser.add_argument("students", nargs="+", choices=STUDENTS)

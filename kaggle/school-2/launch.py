@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 REVISION = "school-2-run"  # a branch, a tag or a commit; kaggle/school_2.py prints the commit
-ARGS = ["qwen", "--hours", "0.2", "--sft-steps", "6", "--steps", "2", "--sit="]
+ARGS = ["lfm3", "qwen", "--hours", "9.5", "8.8", "--steps", "202", "--sit="]
 REPO = "/tmp/tunnel-taught"  # outside /kaggle/working, which keeps only what the run makes
 
 subprocess.run(["git", "clone", "--quiet", "https://github.com/zuhalsicim/tunnel-taught", REPO], check=True)

@@ -15,6 +15,7 @@ The language model and the tunnel share one card unless --lm and --tunnel name t
 folder given with --out, next to the weights. Entry 20 of DECISIONS.md has the choices and the results.
 """
 import argparse
+import gc
 import json
 import random
 import sys
@@ -261,6 +262,11 @@ def main() -> None:
     note(official_check(drawn, held_out, args.tunnel, "sft", args.out))
     model.save_pretrained(args.out / "sft-model")
     tokenizer.save_pretrained(args.out / "sft-model")
+    # The supervised trainer holds its optimiser and buffers on the card; GRPO needs that room (Qwen3.5-4B on a T4).
+    sft_history = sft.state.log_history
+    del sft
+    gc.collect()
+    torch.cuda.empty_cache()
 
     def tunnel_reward(prompts, completions, task, log_metric=None, **_) -> list[float]:
         texts = [c if isinstance(c, str) else c[0]["content"] for c in completions]
@@ -296,7 +302,7 @@ def main() -> None:
     note(official_check(drawn, held_out, args.tunnel, "grpo", args.out))
     model.save_pretrained(args.out / "model")
     tokenizer.save_pretrained(args.out / "model")
-    (args.out / "history.json").write_text(json.dumps({"sft": sft.state.log_history,
+    (args.out / "history.json").write_text(json.dumps({"sft": sft_history,
                                                        "grpo": grpo.state.log_history}), encoding="utf-8")
 
 
