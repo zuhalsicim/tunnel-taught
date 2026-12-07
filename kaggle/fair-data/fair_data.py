@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REVISION = "school-2"  # a branch, a tag or a commit; the first line printed names the commit
+REVISION = "main"  # a branch, a tag or a commit; the first line printed names the commit
 REPO = Path("/tmp/tunnel-taught")  # outside the output folder, which keeps only what is made here
 OUT = Path("/kaggle/working/fair")
 

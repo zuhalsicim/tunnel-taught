@@ -5,7 +5,7 @@
 import subprocess
 import sys
 
-REVISION = "school-2"  # a branch, a tag or a commit; kaggle/school_2.py prints the commit
+REVISION = "main"  # a branch, a tag or a commit; kaggle/school_2.py prints the commit
 ARGS = ["lfm3", "qwen", "--hours", "0.1", "0.1", "--sft-steps", "4", "--steps", "2", "--attempts", "1"]
 REPO = "/tmp/tunnel-taught"  # outside /kaggle/working, which keeps only what the run makes
 

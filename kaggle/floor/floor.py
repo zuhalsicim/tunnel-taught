@@ -14,7 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-REVISION = "drag-floor"
+REVISION = "main"
 REPO = "tunnel-taught"
 OUT = Path.cwd()
 # "smoke" runs two steps of each descent and nothing after them, to time one step on these cards.
