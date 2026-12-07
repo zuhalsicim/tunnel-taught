@@ -10,7 +10,7 @@ tags = ["single-turn", "physics", "design", "simulation", "train", "eval"]
 # installs this version.
 dependencies = [
     "verifiers>=0.5.0,<0.6",
-    "tunnel-taught @ git+https://github.com/zuhalsicim/tunnel-taught@ae52588905c538b96095e983456a9e12ae8f8e72",
+    "tunnel-taught @ git+https://github.com/zuhalsicim/tunnel-taught@915606b7ae0f1510f6df219e484d3589fdb5fac8",
 ]
 
 [build-system]
