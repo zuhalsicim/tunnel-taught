@@ -1,0 +1,246 @@
+% Tunnel-Taught: workshop paper draft. Build: see paper/README.md.
+% Layout follows the NeurIPS workshop page (5.5 x 9 in text, 10 pt Times). Before submission, replace the
+% preamble with the workshop's own style file; the body needs no change.
+\documentclass[10pt]{article}
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headheight=12pt,headsep=25pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do.}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\emergencystretch=1.5em
+
+\input{numbers.tex}
+
+% A result that is still running. Every one of these must be filled in or cut before submission.
+\newcommand{\placeholder}[1]{\par\noindent\colorbox{yellow!40}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Placeholder.} #1}}}
+\newcommand{\cd}{C_D}
+
+\title{\textbf{Tunnel-Taught: a wind tunnel as a verifiable reward for language-model designers, and the weak spots the designers found in it}}
+\author{Zuhal Karadavut\\Independent Researcher\\\texttt{github.com/zuhalsicim/tunnel-taught}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Physics simulators look like ideal verifiers for training language models on design: they return a
+number, and no human label is needed. But a simulator is a discretisation, and a policy rewarded by it may
+learn the grid instead of the flow. We study this on one small, fully open task. A lattice Boltzmann wind
+tunnel, validated on the Sch{\"a}fer--Turek cylinder benchmark, scores a closed outline drawn around a
+round cargo by its drag. A cheap practice judge and a finer official judge are kept apart, and a
+\searchTries-run CMA-ES search on the cheap judge shows no clear sign of exploiting it. The \firstAnswers{}
+answers of an exam sat by language models, none written to attack the judge, still exposed five weak spots,
+each fixed in a second judge. On the resulting board of \boardAI{} AI designers, LFM3-1.7B, fine-tuned on
+optimiser lessons and then trained with GRPO on the tunnel's drag alone, has the lowest median drag
+(\grpoMed{} against \fableMed{} for the best frontier model; bare cargo \bareOfficial), for USD \costUSD{}
+of compute. It was taught on the exam's own tunnel, and we say what that does and does not show.
+\end{abstract}
+
+\section{Introduction}
+Reinforcement learning with verifiable rewards trains language models on tasks whose answers a program can
+check \citep{lambert2024,deepseek2025,shao2024}, and language models already propose candidates for
+evaluators in program search and optimisation \citep{romeraparedes2024,yang2024,lehman2022}. Engineering
+design is a natural next domain: a simulator scores a design and no annotator is needed. The catch is that
+the simulator is not the physics. It has a grid, a wall model and a stopping rule, and an optimiser
+rewarded by it can exploit their artefacts, the familiar failure of a proxy reward
+\citep{amodei2016,skalse2022,gao2023,manheim2018}.
+
+We build one such reward end to end and try to break it:
+\begin{itemize}
+\item A wind tunnel judge validated against a published benchmark, with separate practice and official
+judges, and a direct test of whether search on the practice judge games it (\S\ref{sec:judge}).
+\item Five weak spots of the judge found by \firstAnswers{} ordinary answers of language-model designers,
+each opened as a public issue and closed by a second judge (\S\ref{sec:weak}).
+\item An exam and a board of \boardAI{} AI designers plus a blind random search (\S\ref{sec:exam}).
+\item A 1.7B open model taught by the tunnel alone (SFT, then GRPO) that tops the board's medians, with
+the caveat of its head start (\S\ref{sec:school}).
+\end{itemize}
+
+\section{The judge, and two of them}\label{sec:judge}
+\paragraph{Task.} A round cargo of diameter $D$ sits in a two-dimensional tunnel at Reynolds number 100 on
+$D$. A designer answers with a closed polygon inside a build box, within given limits on length and area;
+the body is the union of polygon and cargo. The score is the drag coefficient $\cd$ of the body, averaged
+over whole shedding periods at the end of the run. The bare cargo scores \bareOfficial{} officially.
+
+\paragraph{Solver.} D2Q9 lattice Boltzmann with two relaxation times \citep{kruger2017,ginzburg2008},
+velocity inlet and pressure outlet \citep{zou1997}, on NVIDIA Warp \citep{warp2022}; interpolated walls
+\citep{bouzidi2001} in the official judge, staircase walls in the practice judge, which also runs in a
+browser on WebGPU. Table~\ref{tab:valid} checks the official wall model on the cylinder in
+a channel of \citet{schaefer1996}. The remaining excess in steady drag is the method's compressibility
+error, which falls with the square of the lattice wind speed (at 20 cells per diameter and four times the
+wind, $\cd=\stDragStair$ with staircase and \stDragCurved{} with interpolated walls).
+
+\begin{table}[t]
+\centering\small
+\caption{Validation on the Sch{\"a}fer--Turek channel (40 cells per diameter, interpolated walls, lowest
+lattice wind). Source: \texttt{results/benchmark\_channel.jsonl}.}\label{tab:valid}
+\begin{tabular}{llcc}
+\toprule
+Case & Quantity & Reference & Tunnel \\
+\midrule
+Steady, Re 20 & drag $\cd$ & \stDragRef & \stDrag \\
+ & lift & \stLiftRef & \stLift \\
+Shedding, Re 100 & peak drag & \shDragRef & \shDrag \\
+ & peak lift & \shLiftRef & \shLift \\
+ & Strouhal number & \shStRef & \shSt \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why two judges.} At 12 cells per diameter the bare cargo alone reads between \cargoTwelveLo{}
+and \cargoTwelveHi{} ($\approx$\cargoTwelveSpread\,\%) depending only on where it sits against the grid,
+which is larger than the gaps between good designs. So the \emph{practice} judge is one run at 12 cells
+with staircase walls (cheap; the designer sees it), and the \emph{official} judge is the mean over four
+sub-cell offsets at 24 cells with interpolated walls, which refuses to score when the offsets disagree by
+more than 5\,\% of their mean.
+
+\paragraph{Does search on the practice judge game it?} If the practice judge can be fooled, an optimiser
+that queries it often should find shapes it flatters: its winners should score worse officially than in
+practice by more than unselected shapes do, the optimiser's curse \citep{smith2006}. CMA-ES
+\citep{hansen2001,hansen2016} searched a smooth 12-parameter shape family for the lowest practice drag,
+\searchTries{} runs. Its winners score \winInflLo{} to \winInflHi\,\% \emph{lower} officially than in
+practice; \blindN{} shapes drawn blind score \blindInfl\,\% lower (standard deviation \blindInflSd), and the
+two judges rank the blind shapes alike (Spearman $\rho=\blindRho$). The winners' gap is narrower by a few
+tenths of a point, the direction selection predicts, but inside the scatter of single shapes: no clear
+exploitation within this smooth family. Free vertices can build cell-sized steps it cannot, so the
+official judge alone gives the score. The best shape
+after \searchTries{} runs scores \searchBestOfficial{} officially (practice \searchBestPractice); we use it
+as the optimiser's floor in \S\ref{sec:school}.
+
+\section{What ordinary answers found in the judge}\label{sec:weak}
+The first sitting of the exam (\S\ref{sec:exam}) gave the judge \firstAnswers{} answers that nobody had
+written to test it. They exposed four weak spots, and the review of the fix a fifth
+(Table~\ref{tab:weak}). Each was opened as a public issue with its evidence before the code changed, and
+the second judge re-measured every scored outline: of \firstScored{} scored attempts \secondScored{} keep a
+score, \movedSmall{} of \movedN{} move by less than 0.5\,\% and \movedUp{} rise by more than 1\,\%. The
+largest disagreement between grid offsets fell from \spreadMaxOne{} to \spreadMaxTwo{} (median
+\spreadMedTwo). A policy need not be adversarial to find a reward's flaws: a few hundred honest
+answers in the tails of the design space were enough.
+
+\begin{table}[t]
+\centering\small
+\caption{Five weak spots of the first judge and what the second does. Sources:
+\texttt{results/damping\_study.jsonl}, \texttt{results/exam\_rescored.jsonl}, DECISIONS.md entry 16.}\label{tab:weak}
+\begin{tabular}{p{0.25\linewidth}p{0.32\linewidth}p{0.32\linewidth}}
+\toprule
+Weak spot & Evidence & Second judge \\
+\midrule
+Runs blew up for tall bodies & \unstableN{} answers got no number, all two diameters tall or more &
+viscosity rises before the outlet; \tallRunNow{} of \tallFailed{} failed outlines now run \\
+Score despite disagreeing offsets & one outline scored \blockDrag{} with \blockSpread{} between offsets &
+no score above 5\,\% disagreement \\
+Tail thinner than a cell & a different body at each offset & a wall on every lattice link the outline
+crosses \\
+Averaging window ended on a whole step & processor and card differed in the fifth decimal & window ends
+between steps \\
+Plate without thickness & a wall at three offsets, nothing at the fourth & refused before the run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The exam and the board}\label{sec:exam}
+One attempt is the task on paper, \runsPerAttempt{} practice runs with their drag as feedback, and an
+official score for the best outline. Designers came by five routes that are not equal: hosted models over
+chat endpoints, Claude models as agents answering through files, one chat app with its own tools, models on
+a Kaggle notebook re-scored at home when the replay reproduces every message, and a blind random search.
+Figure~\ref{fig:board} shows all \boardAttempts{}
+scored attempts of the \boardRows{} rows. The best frontier model, Claude Fable as an agent, has a median of
+\fableMed{} over \fableN{} attempts; the blind search (\rndN{} attempts, median \rndMed) is
+in place \rndPlace{} of \boardRows. With one to ten attempts per designer the board ranks shapes more than models.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{board.pdf}
+\caption{Every scored attempt on the exam's task under the official judge (dots; ``$>$'' marks attempts
+beyond the axis), with each row's median (bar). Ours in red. Made by \texttt{paper/make\_figure.py}
+from \texttt{results/exam} and \texttt{results/exam\_rescored.jsonl}; it reproduces
+\texttt{results/exam\_board.json}.}\label{fig:board}
+\end{figure}
+
+\section{Teaching a 1.7B model with the tunnel alone}\label{sec:school}
+\paragraph{Setup.} LFM3-1.7B \citep{lfm3} with LoRA \citep{hu2022}, rank 32 on every linear layer. The
+training set is 64 tasks drawn the way the exam draws them but with another seed, the exam's own task left
+out; every eighth task is held out. Lessons come from CMA-ES (16 generations of 16 outlines per task on the
+practice judge). The supervised stage shows the task and the best eight outlines of its optimiser run,
+half of the lessons preceded by worse tries with the exam's own feedback. The reinforced stage is GRPO
+\citep{shao2024} in TRL \citep{vonwerra2020}: eight answers per task, each run by the practice judge,
+reward = share of the bare cargo's drag removed, $-1$ for an unreadable answer and $-0.5$ for a refused or
+unstable shape, nothing else. Both stages ran on one NVIDIA A10 (supervised \sftMinutes{} min, GRPO
+\grpoMinutes{} min for \grpoSteps{} steps before its time limit); the whole run, with all measurements
+and exams, cost USD \costUSD.
+
+\begin{table}[t]
+\centering\small
+\caption{Held-out training tasks (8 tasks $\times$ 8 answers) and the exam (10 attempts, official judge).
+Source: \texttt{results/school/designer/report.json}, \texttt{results/exam\_board.json}.}\label{tab:school}
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{2}{c}{Held-out tasks} & \multicolumn{3}{c}{Exam, official $\cd$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Stage & ran & drag removed (mean) & scored & best & median \\
+\midrule
+As released & \hoRanBase\,\% & n/a & \baseScored/10 & \baseBest & \baseMed \\
+SFT & \hoRanSft\,\% & \hoSavedSft\,\% & 10/10 & \sftBest & \sftMed \\
+SFT + GRPO & \hoRanGrpo\,\% & \hoSavedGrpo\,\% & 10/10 & \grpoBest & \grpoMed \\
+\midrule
+Claude Fable (agent) & & & \fableN/\fableN & \fableBest & \fableMed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:school}. The released model cannot sit the exam: seven of ten attempts
+end without a score, and the three scored remove nothing. Supervised training does most of the work (every
+answer is an outline; place \sftPlace{} on the board). After GRPO the model has the lowest median on the board,
+\grpoMed{} against \fableMed{}, its worst attempt (\grpoWorst) beats the median of every row but two, and
+in \pairsGrpoBelow{} of 100 SFT/GRPO attempt pairs the GRPO attempt is lower. Its best attempt
+(\grpoBest) is \grpoOverSearch\,\% above the \searchTries-run CMA-ES floor (\searchBestOfficial): the model
+reaches the level of the optimiser it learned from, not beyond it.
+
+\paragraph{What this does not show.} The GRPO training reward did not climb: averaged over 20 steps it
+moves between \rewardLo{} and \rewardHi{}, and the second half averages lower than the first
+(\rewardSecond{} against \rewardFirst). On held-out tasks GRPO removes more drag on average and gives
+fewer shapes that fail, but its best answer per task is not better (median \hoBestGrpo\,\% against
+\hoBestSft\,\%). The exam gain is real on these ten attempts; the curve does not show where it came from.
+Above all, the race is not fair. The other designers came with the task text only. This model was taught on
+the same tunnel and shape family, with optimiser shapes as lessons, and \homeTasks{} of its 64 training
+tasks are the exam's own task at Reynolds number \homeRe{}, the closest neighbours there are.
+
+\placeholder{School 2: the same recipe retrained without the exam's task family (every lone-cargo task left
+out), LFM3-1.7B and Qwen3.5-4B; exam median, best and scored attempts. Running.}
+
+\paragraph{Did it learn the grid instead of the flow?} On the exam its final shapes score
+\oapSft\,\% (SFT) and \oapGrpo\,\% (GRPO) lower officially than in practice, between the optimiser's
+winners (\winInflLo{} to \winInflHi\,\%) and blind shapes (\blindInfl\,\%). A shape picked because the
+practice grid flatters it narrows this gap; the model's shapes narrow it less than the optimiser's do. This
+is no sign of grid gaming, but it is not a proof.
+
+\placeholder{Drag floor: the lowest official $\cd$ a stronger optimiser reaches on the exam's task, and the
+board's distance from it. Running.}
+
+\placeholder{Reward-hacking test: a policy pushed to exploit the practice judge, and its practice-to-official
+gap against the numbers above. Running.}
+
+\section{Limitations and conclusion}
+One task, two-dimensional laminar flow, one to ten attempts per designer, routes that differ in tools
+and thinking time: the board is not a ranking of models. Still, the project shows a complete
+loop for a physics-verified reward: validate the simulator, keep the cheap judge away from the score,
+test whether search games it, let real policies probe it, fix what they find in the open, and only then
+train on it. A small open model trained this way reached the optimiser's level for a few dollars.
+
+\paragraph{Availability.} Code, data and \texttt{paper/make\_numbers.py}, which writes every number here
+(MIT, doi:10.5281/zenodo.24893080): \url{https://github.com/zuhalsicim/tunnel-taught}.\\
+Browser tunnel: \url{https://zuhalsicimkaradavut.com/tunnel-taught/}.
+
+\small
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}
