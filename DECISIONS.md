@@ -2193,8 +2193,10 @@ A visitor could draw one stroke and get its drag. To improve a shape they had to
 draws the same stroke twice, so a change of 0.01 in the drag could not be told from the wobble of the pen.
 The page now has a Design panel under the tunnel (`web/src/panel.ts`, geometry in `web/src/edit.ts`). The
 corners of the shape on show are handles: drag one, or pick it and type x and y, or its distance r and
-angle θ from the cargo centre. Every finished move goes into the tunnel and onto the board as the
-visitor's shape, the same shape that "Copy outline", the official score and the shared link use.
+angle θ from the cargo centre. Every finished move goes into the tunnel and, once its run ends, onto the
+board as the visitor's shape, the same shape that "Copy outline", the official score and the shared link
+use. A move made before the last one's run ends replaces that run: the earlier step keeps no drag and gets
+no row until the visitor goes back to it and lets it finish, so moves are compared by waiting for each.
 
 **What other tools taught.** Before building it we looked at twenty tools that edit shapes or show a flow:
 drawing and CAD tools (Figma, Inkscape, Onshape), maths tools (GeoGebra, Desmos), tldraw, cubic-bezier.com
@@ -2233,7 +2235,8 @@ flow tools and Victor: the answer comes while the hand still moves.
   the board with the least drag are, the lock is on: one edit moves the point and its mirror image, and a
   point on the axis stays on it. The partner of a point is found by its mirror image, within 0.0015. For a
   shape that is not symmetric the lock cannot be turned on.
-- **History.** Every finished move is one step with its drag ("step 7: 1.112 → 1.104"). A whole drag is one
+- **History.** Every finished move is one step, with its drag once its run has ended ("step 7: 1.112 →
+  1.104"); a step left before then shows no drag until it is opened again and measured. A whole drag is one
   step; nudges of one point in a row, each within a second of the last, are one step; a typed number is
   its own. Undo and redo (Ctrl+Z, Ctrl+Shift+Z) and a click in the list go back to any step, and Escape
   cancels a drag or a nudge in progress. A shape drawn with the pen or opened from the board is a step
