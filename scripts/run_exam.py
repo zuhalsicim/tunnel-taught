@@ -35,9 +35,6 @@ HUGGING_FACE = ("https://router.huggingface.co/v1/chat/completions", "HF_TOKEN",
 CLOUDFLARE = ("https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1/chat/completions", "CLOUDFLARE_AI_TOKEN",
               4096)
 CEREBRAS = ("https://api.cerebras.ai/v1/chat/completions", "CEREBRAS_API_KEY", None)
-# An open-weights model served for one sitting by scripts/serve_modal.py: the address of its tunnel, and the key
-# made for the sitting.
-MODAL = ("{endpoint}/v1/chat/completions", "OPEN_WEIGHTS_KEY", None)
 # Name on the board: endpoint and the model's name there. Only models that answered the paper on a free
 # allowance are listed: within two minutes until entry 28, within the 300 seconds `chat_model` waits since.
 HOSTED = {
@@ -56,14 +53,12 @@ HOSTED = {
     # At its default this model thinks past its whole answer length and never answers (entry 13). At the
     # reasoning effort of REASONING below it answers the paper in seconds (entry 28).
     "qwen-3.8-27b-cerebras-medium": (CEREBRAS, "qwen-3.8-27b"),
-    # Full weights in bf16 on one H200, at the model's default reasoning effort (entry 28).
-    "qwen4-35b-a3b-modal": (MODAL, "Qwen/Qwen4-35B-A3B"),
 }
 # The endpoint's reasoning_effort, for the few rows that sit at another one than the endpoint's default. The
 # row's name says which.
 REASONING = {"qwen-3.8-27b-cerebras-medium": "medium"}
-# Seconds to wait for one reply, where a model thinks longer than the 300 of `chat_model`.
-PATIENCE = {"qwen4-35b-a3b-modal": 1800.0}
+# Seconds to wait for one reply, where an endpoint is often slower than the 300 of `chat_model` (entry 28).
+PATIENCE = {"kimi-k3.1-pro-nvidia": 1800.0}
 
 
 def exam_tasks(count: int) -> list[Task]:
@@ -79,8 +74,7 @@ def designer(name: str, attempt: int, desk: Path | None) -> exam.Designer:
     if name == "random-search":
         return designers.random_search(seed=attempt)
     (url, key, length), model = HOSTED[name]
-    url = url.format(account=os.environ.get("CLOUDFLARE_ACCOUNT_ID", ""),
-                     endpoint=os.environ.get("OPEN_WEIGHTS_URL", ""))
+    url = url.format(account=os.environ.get("CLOUDFLARE_ACCOUNT_ID", ""))
     return designers.chat_model(url, model, os.environ[key], timeout=PATIENCE.get(name, 300.0), max_tokens=length,
                                 effort=REASONING.get(name))
 
