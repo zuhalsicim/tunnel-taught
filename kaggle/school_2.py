@@ -23,9 +23,11 @@ OUT = Path("/kaggle/working")
 # The newest versions on 7 December 2026, as in entry 20. torch is the one Kaggle brings; the first line names it.
 PACKAGES = ["trl==1.19.0", "transformers==5.26.0", "peft==0.22.0", "trackio==0.46.0", "datasets", "accelerate",
             "warp-lang==1.20.0", "cma"]
-# The model, its row on the board, the answers per forward pass that fit a T4's 15 GB, and the stages that sit.
-STUDENTS = {"lfm3": ("LiquidAI/LFM3-1.7B", "lfm3-1.7b", 8, "sft,grpo"),
-            "qwen": ("Qwen/Qwen3.5-4B", "qwen3.5-4b", 2, "base,sft,grpo")}
+# The model, its row on the board, the answers per forward pass that fit a T4's 15 GB, whether activations are
+# recomputed to fit, and the stages that sit. Qwen3.5-4B ran out of memory in GRPO with 2 answers and no recomputing:
+# its 248,320-word vocabulary makes the logits of two answers alone about 3 GB.
+STUDENTS = {"lfm3": ("LiquidAI/LFM3-1.7B", "lfm3-1.7b", 8, False, "sft,grpo"),
+            "qwen": ("Qwen/Qwen3.5-4B", "qwen3.5-4b", 1, True, "base,sft,grpo")}
 
 parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 parser.add_argument("students", nargs="+", choices=STUDENTS)
@@ -44,7 +46,7 @@ print(json.dumps({"students": args.students, "commit": commit.strip(), "torch": 
 subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv"], check=False)
 jobs = []
 for number, (student, hours) in enumerate(zip(args.students, args.hours, strict=True)):
-    model, name, batch, sit = STUDENTS[student]
+    model, name, batch, checkpointing, sit = STUDENTS[student]
     # Each student sees only its own card, as cuda:0: a trainer that sees two cards in one process wraps the
     # model in DataParallel, and SFTTrainer refuses that.
     card = "cuda:0"
@@ -54,9 +56,10 @@ for number, (student, hours) in enumerate(zip(args.students, args.hours, strict=
          "--where", "Kaggle (NVIDIA T4)", "--model", model, "--name", name, "--suffix=-fair",
          "--data", "results/school/fair", "--no-lone-cargo", "--dtype", "float16", "--batch", str(batch),
          "--lm", card, "--tunnel", card, "--sit", sit, "--sit-on", card, "--no-guesser",
-         "--steps", str(args.steps), "--hours", str(hours), *more],
+         "--steps", str(args.steps), "--hours", str(hours), *(["--checkpointing"] if checkpointing else []), *more],
         cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-        env={**os.environ, "CUDA_VISIBLE_DEVICES": str(number), "TOKENIZERS_PARALLELISM": "false",
+        env={**os.environ, "CUDA_VISIBLE_DEVICES": str(number), "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+             "TOKENIZERS_PARALLELISM": "false",
              "TRACKIO_DIR": str(OUT / student / "trackio")})))
 codes = {}
 for student, log, job in jobs:

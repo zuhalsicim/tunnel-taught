@@ -202,6 +202,8 @@ def main() -> None:
                         help="the tasks of entry 32, none with the exam's cargo (search with the same flag)")
     parser.add_argument("--batch", type=int, default=8,
                         help="answers per forward pass; lower on a small card, the step stays the same size")
+    parser.add_argument("--checkpointing", action="store_true",
+                        help="recompute activations in the backward pass: less memory, slower steps")
     parser.add_argument("--epochs", type=float, default=2.0)
     parser.add_argument("--sft-steps", type=int, default=-1, help="stop the supervised stage early (a probe)")
     parser.add_argument("--steps", type=int, default=200, help="GRPO steps")
@@ -243,7 +245,8 @@ def main() -> None:
                        learning_rate=2e-4,
                        per_device_train_batch_size=batch, gradient_accumulation_steps=sft_accumulation,
                        lr_scheduler_type="cosine",
-                       warmup_steps=0.05, logging_steps=5, save_strategy="no", fp16=args.dtype == "float16",
+                       warmup_steps=0.05, logging_steps=1 if 0 < sft_steps < 20 else 5, save_strategy="no",
+                       gradient_checkpointing=args.checkpointing, fp16=args.dtype == "float16",
                        bf16=args.dtype == "bfloat16", report_to="trackio",
                        project="tunnel-taught-school", run_name="sft", seed=18),
     )
@@ -276,7 +279,8 @@ def main() -> None:
                         num_generations=SAMPLES,
                         max_completion_length=512, temperature=SAMPLING["temperature"], top_p=SAMPLING["top_p"],
                         top_k=SAMPLING["top_k"], repetition_penalty=SAMPLING["repetition_penalty"],
-                        mask_truncated_completions=True, logging_steps=1, save_strategy="steps", save_steps=50,
+                        mask_truncated_completions=True, logging_steps=1, gradient_checkpointing=args.checkpointing,
+                        save_strategy="steps", save_steps=50,
                         fp16=args.dtype == "float16", bf16=args.dtype == "bfloat16", report_to="trackio",
                         project="tunnel-taught-school",
                         run_name="grpo", seed=18, log_completions=False),
