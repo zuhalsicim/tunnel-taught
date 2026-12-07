@@ -44,17 +44,17 @@
  },
  "against_official": {
   "guesser": {
-   "count": 97,
-   "median_error_percent": 3.54,
-   "mean_error_percent": 4.78,
-   "p90_error_percent": 9.79,
-   "rank_correlation": 0.996
+   "count": 263,
+   "median_error_percent": 2.34,
+   "mean_error_percent": 3.73,
+   "p90_error_percent": 8.32,
+   "rank_correlation": 0.9963
   },
   "practice_judge": {
-   "count": 97,
-   "median_error_percent": 2.85,
-   "mean_error_percent": 3.55,
-   "p90_error_percent": 6.52,
+   "count": 263,
+   "median_error_percent": 2.08,
+   "mean_error_percent": 2.67,
+   "p90_error_percent": 5.25,
    "rank_correlation": 0.9988
   }
  },

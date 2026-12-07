@@ -1,0 +1,142 @@
+[
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T20:00:00",
+  "resource": "Network Egress",
+  "cost": "0.00469258"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T20:00:00",
+  "resource": "Memory",
+  "cost": "0.15498665"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T20:00:00",
+  "resource": "CPU",
+  "cost": "0.08661502"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T20:00:00",
+  "resource": "A10G",
+  "cost": "0.79914992"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T21:00:00",
+  "resource": "Network Egress",
+  "cost": "1.3E-7"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T21:00:00",
+  "resource": "Memory",
+  "cost": "0.19199999"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T21:00:00",
+  "resource": "CPU",
+  "cost": "0.09459999"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T21:00:00",
+  "resource": "A10G",
+  "cost": "0.98999993"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T22:00:00",
+  "resource": "Network Egress",
+  "cost": "1.3E-7"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T22:00:00",
+  "resource": "Memory",
+  "cost": "0.19200000"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T22:00:00",
+  "resource": "CPU",
+  "cost": "0.09469222"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T22:00:00",
+  "resource": "A10G",
+  "cost": "0.98999999"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T23:00:00",
+  "resource": "Network Egress",
+  "cost": "1.2E-7"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T23:00:00",
+  "resource": "Memory",
+  "cost": "0.19200000"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T23:00:00",
+  "resource": "CPU",
+  "cost": "0.09460000"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-06T23:00:00",
+  "resource": "A10G",
+  "cost": "0.98999998"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-07T00:00:00",
+  "resource": "Network Egress",
+  "cost": "0.01009037"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-07T00:00:00",
+  "resource": "Memory",
+  "cost": "0.14122624"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-07T00:00:00",
+  "resource": "CPU",
+  "cost": "0.06958335"
+ },
+ {
+  "object_id": "ap-tZwxoxiDXLH1GiAlCqkkeY",
+  "description": "tunnel-taught-school",
+  "interval_start": "2026-12-07T00:00:00",
+  "resource": "A10G",
+  "cost": "0.72819782"
+ }
+]

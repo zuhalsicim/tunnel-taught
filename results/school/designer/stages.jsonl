@@ -1,0 +1,6 @@
+{"stage": "base", "tasks": 8, "answers": 64, "outline_read": 0.296875, "ran": 0.046875, "mean_saved_of_runs": -11.138957261499796, "best_saved_per_task_median": -0.5}
+{"stage": "base", "check": "official", "scored": 0, "of": 2, "official_against_practice_percent_mean": null}
+{"stage": "sft", "tasks": 8, "answers": 64, "outline_read": 1.0, "ran": 0.859375, "mean_saved_of_runs": 0.09144411636960244, "best_saved_per_task_median": 0.12896610709576523, "minutes": 23.9}
+{"stage": "sft", "check": "official", "scored": 8, "of": 8, "official_against_practice_percent_mean": -1.233685736010806}
+{"stage": "grpo", "tasks": 8, "answers": 64, "outline_read": 1.0, "ran": 0.90625, "mean_saved_of_runs": 0.11058054918246904, "best_saved_per_task_median": 0.10991118850508541, "minutes": 211.5}
+{"stage": "grpo", "check": "official", "scored": 8, "of": 8, "official_against_practice_percent_mean": -1.3685156048072675}

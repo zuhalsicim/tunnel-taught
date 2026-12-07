@@ -4,6 +4,20 @@
  "runs_per_attempt": 8,
  "board": [
   {
+   "designer": "lfm3-1.7b-grpo",
+   "attempts": 10,
+   "scored": 10,
+   "refused": 0,
+   "best": 1.10179,
+   "median": 1.102711,
+   "worst": 1.11034,
+   "saved": 0.269176,
+   "first_run": 1.126442,
+   "best_run": 1.11754,
+   "minutes": 1.2,
+   "lost": 0
+  },
+  {
    "designer": "claude-fable",
    "attempts": 3,
    "scored": 3,
@@ -29,6 +43,20 @@
    "first_run": 1.173698,
    "best_run": 1.132143,
    "minutes": 33.5,
+   "lost": 0
+  },
+  {
+   "designer": "lfm3-1.7b-sft",
+   "attempts": 10,
+   "scored": 10,
+   "refused": 0.8,
+   "best": 1.108995,
+   "median": 1.11722,
+   "worst": 1.128662,
+   "saved": 0.25956,
+   "first_run": 1.167312,
+   "best_run": 1.129106,
+   "minutes": 1.1,
    "lost": 0
   },
   {
@@ -365,6 +393,20 @@
    "first_run": 1.876107,
    "best_run": 1.438033,
    "minutes": 1.7,
+   "lost": 0
+  },
+  {
+   "designer": "lfm3-1.7b",
+   "attempts": 10,
+   "scored": 3,
+   "refused": 6.6,
+   "best": 1.508953,
+   "median": 1.522806,
+   "worst": 4.910406,
+   "saved": -0.009243,
+   "first_run": 3.947651,
+   "best_run": 1.55133,
+   "minutes": 1.9,
    "lost": 0
   },
   {
