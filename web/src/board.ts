@@ -27,6 +27,8 @@ export interface Entry {
   repeats: Repeats | null;
   /** Null for the bare cargo. */
   points: Outline | null;
+  /** True for an entry of the open board, sat by someone else (DECISIONS.md, entry 34). */
+  open?: boolean;
 }
 
 /**

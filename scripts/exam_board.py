@@ -9,6 +9,10 @@ An attempt that an earlier judge scored counts with what today's judge says abou
 scripts/rescore_exam.py in results/exam_rescored.jsonl. Without such a line it stays off the board, and
 the script says which attempts are waiting.
 "minutes" is the median time of an attempt by the clock: the designer's thinking and the tunnel runs together.
+Every row names the judge that scored it, the date of its attempts, who entered it and whether it is the
+owner's own designer (DECISIONS.md, entry 34). For the rows that were there before the board was open these
+come from results/exam_entries.json; an entry of the open board carries its date and entrant in its lines.
+Whether a row is the owner's own comes from that file alone.
 """
 import argparse
 import json
@@ -21,6 +25,16 @@ sys.path.insert(0, str(ROOT / "src"))
 from tunnel_taught import exam, judge  # noqa: E402
 
 OLD_SCORE = ("drag", "spread", "bare_drag")
+
+
+def entered(name: str, records: list[dict], known: dict) -> dict:
+    """When a row's attempts were sat, who entered it, and whether it is the owner's own designer."""
+    if name in known:
+        return {"date": known[name]["date"], "by": known[name]["by"], "own": known[name].get("own", False)}
+    open_entry = [record["entry"] for record in records if "entry" in record]
+    if not open_entry:
+        sys.exit(f"{name}: neither in results/exam_entries.json nor an entry of the open board")
+    return {"date": max(line["date"] for line in open_entry), "by": open_entry[0]["by"], "own": False}
 
 
 def table(rows: list[dict]) -> str:
@@ -46,7 +60,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     again = {(line["designer"], line["task"], line["attempt"]): line for line in map(
         json.loads, (ROOT / "results/exam_rescored.jsonl").read_text(encoding="utf-8").splitlines())}
-    attempts, lost = {}, {}
+    known = json.loads((ROOT / "results/exam_entries.json").read_text(encoding="utf-8"))
+    attempts, lost, entries = {}, {}, {}
     for file in sorted((ROOT / "results/exam").glob("*.jsonl")):
         records = [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines()]
         records = [record for record in records if record["task"] == args.task]
@@ -61,11 +76,13 @@ if __name__ == "__main__":
         if records:
             attempts[file.stem] = [record for record in records if "turns" in record]
             lost[file.stem] = len(records) - len(attempts[file.stem])
+            entries[file.stem] = entered(file.stem, records, known)
     rows = exam.board({name: records for name, records in attempts.items() if records})
     rows += [{"designer": name, "attempts": 0, "scored": 0} for name, records in attempts.items() if not records]
     minutes = {name: {"minutes": round(median(record["seconds"] for record in records) / 60, 1)} if records else {}
                for name, records in attempts.items()}
-    rows = [row | minutes[row["designer"]] | {"lost": lost[row["designer"]]} for row in rows]
+    rows = [row | minutes[row["designer"]] | {"lost": lost[row["designer"]], "judge": judge.VERSION}
+            | entries[row["designer"]] for row in rows]
     if args.table:
         print(table(rows))
     else:

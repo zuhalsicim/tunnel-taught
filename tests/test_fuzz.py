@@ -14,7 +14,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from tunnel_taught import designers, exam, geometry, tasks
+from tunnel_taught import designers, entry, exam, geometry, tasks
 from tunnel_taught.tasks import Task
 
 # A numpy warning counts as a failure: an overflow in the geometry must be one the code has thought about.
@@ -188,3 +188,43 @@ def test_an_attempt_of_refused_answers_ends_without_a_score(replies):
         return
     record = exam.sit(TASK, lambda task, paper, turns: replies[len(turns) % len(replies)])
     assert not record["ok"] and record["runs"] == 0 and record["answers"] == 2 * exam.BUDGET
+
+
+# An entry of the open board with every field in its place, before one of them is replaced by anything.
+ENTRY_LINE = {"designer": "my-model", "task": 0, "attempt": 0, "seconds": 1.0, "practice_device": "cpu",
+              "entry": {"by": "someone", "date": entry.OPENED.isoformat()}, "judge": 2,
+              "turns": [{"reply": "{}", "feedback": "No outline found."}]}
+entry_fields = st.sampled_from([*ENTRY_LINE, "reply", "by", "date"])
+
+
+@given(st.lists(st.one_of(values, st.tuples(entry_fields, values)), max_size=4))
+def test_the_rules_of_the_open_board_judge_any_file(pieces):
+    """Whatever a file holds, the rules let it through or say why not, and never fail in another way."""
+    lines = []
+    for piece in pieces:
+        if not isinstance(piece, tuple):
+            lines.append(piece)
+            continue
+        field, value = piece
+        line = json.loads(json.dumps(ENTRY_LINE))
+        if field in ("by", "date"):
+            line["entry"][field] = value
+        elif field == "reply":
+            line["turns"][0]["reply"] = value
+        else:
+            line[field] = value
+        lines.append(line)
+    try:
+        entry.rules("my-model", lines, entry.OPENED)
+    except entry.Rejected:
+        return
+    assert all(line["designer"] == "my-model" and line["practice_device"] == "cpu" for line in lines)
+
+
+@given(st.text())
+def test_any_list_of_changes_is_an_entry_or_turned_away(diff):
+    try:
+        path = entry.changes(diff)
+    except entry.Rejected:
+        return
+    assert path.startswith("results/exam/") and "/" not in path.removeprefix("results/exam/")

@@ -1626,6 +1626,103 @@ official score (`web/src/challenge.ts`).
 What it does not do: it keeps no record of visitors or their shapes, so there is no board of visitors. It
 knows the first task only, like the desk. And a place on either ladder is one shape against one typical
 attempt of each designer, on one task: the same limit that the note under the table states for the board.
+
+## 34. The open board: anyone may enter a designer, and the official judge scores it
+
+Until now every row of the board was sat in this repository or on a machine it controls. The board is
+open now: anyone can enter a designer, a model behind an endpoint, an optimiser, a person, and get a
+row. The question was how to do that without money and without a row that rests on someone's word.
+
+**What was chosen.** An entry is a pull request that adds one file, `results/exam/<name>.jsonl`, and
+the board written again from it. The file holds whole attempts as `scripts/run_exam.py` writes them:
+every reply of the designer, what the exam told it, and the official score. A workflow
+(`.github/workflows/board.yml`) then checks every attempt of that file with the code of `main`:
+
+1. **The practice half is run again from the replies alone** (`exam.replay`, entry 15). Every answer has
+   to be told word for word what the file says it was told, and every practice drag in the file has to
+   be the one this machine measures, to the last digit. The practice runs are on a processor, on both
+   sides: two processors gave the same drag to the ninth decimal under two operating systems (entry
+   15), and a processor is what a GitHub runner has.
+2. **The best practice run goes to the official desk** (entry 17), the official judge on a ZeroGPU
+   card, and its drag, spread and the bare cargo have to match the file within 0.0001. That is the
+   fourth decimal, which four cards of four generations gave alike (entry 17); a fifth-decimal
+   difference between cards is no cheat.
+3. **The board and the page's data in the pull request have to be the ones `main`'s scripts write**
+   from the files: `scripts/exam_board.py`, `web/scripts/exam-data.mjs` and, where `main` has it,
+   `scripts/challenge_board.py`. An honest attempt cannot come with a page that says something else.
+   Every field of an attempt is either checked or turned away, so no number the board or the page reads
+   goes unchecked. An entry is shown under the name it was entered with, and the page's descriptions,
+   which an entry cannot change, count the designers this project sat.
+
+A file that fails any step is turned away, and the check names the first attempt and the first number
+that differ. A better drag written into the file, a feedback that was never given, a reply put in after
+the fact, an outline the designer did not send: each changes what the replay or the desk finds. The
+tests in `tests/test_entry.py` tamper with an honest entry in these ways and expect each to be refused.
+
+**Why the check runs the code of `main` and not the pull request's.** A workflow on `pull_request` runs
+the workflow and the code of the pull request, so an entry could bring a checker that accepts it. The
+board check runs on `pull_request_target`, which takes both from `main`. It never runs anything from
+the pull request and never checks out its branch: it reads the list of the pull request's files through
+GitHub's API, refuses a pull request that changes anything besides one new file under `results/exam/`
+and the files written from the board, and only then downloads the entry and the board as text, which
+`json.loads` reads. Its token can only read. The ordinary checks of `ci.yml` still run on the pull
+request as on any other.
+
+**What it costs: nothing.** Replaying an attempt is eight practice runs on a processor, a minute or two
+each on a runner; the attempts of a file are replayed side by side, one per core. A public repository's
+runners cost nothing. An official score at the desk takes about three seconds of card time. ZeroGPU
+gives anonymous visitors a small daily allowance, which was used up from this machine on the morning of
+7 December, and with a Hugging Face token a score took six seconds. So the workflow sends a token if the
+repository has a secret `HF_TOKEN`, and tries without one if it has not. The token lives in the
+repository's settings, never in the code; a token with the read scope is enough, and the card time then
+comes out of the owner's PRO allowance.
+
+Measured on 7 December, before the board was opened: the blind search sat one attempt as an entry
+would, practice on the laptop's processor and the official score from the desk, in 7 minutes, and
+`scripts/check_entry.py` confirmed it in 8, replay and desk together. The desk gave 1.2028 for an
+outline whose best practice run was 1.2178. The attempt was a test of the route and is not on the board.
+
+**What was not chosen.**
+
+- **Entering an endpoint and letting the repository sit the exam.** It would test a model nobody had to
+  run themselves, but someone pays for its answers: either the entrant hands over a key, which would be a
+  secret of a stranger in this repository's settings, or the owner pays. An entrant who runs
+  `scripts/run_exam.py` with `--chat` against their own endpoint pays for their own model, and the
+  repository pays nothing.
+- **A dataset on Hugging Face for entries.** It would need a second place for the board and a second
+  check. A pull request already has a review, a record of who sent what and a place for questions.
+- **Trusting a score that an entrant measured on their own card.** That was how the first rows came in,
+  from machines this repository controlled. For a stranger's row the score comes from the desk.
+
+**What an entrant does.** Sit with the practice runs on a processor and the official score from the
+desk, and name yourself:
+
+    uv run python scripts/run_exam.py my-model --chat https://my.host/v1/chat/completions my-model-id \
+        --practice-device cpu --official-desk --by my-github-name --attempts 3 > results/exam/my-model.jsonl
+    uv run python scripts/check_entry.py results/exam/my-model.jsonl      # the same check as the workflow
+    uv run python scripts/exam_board.py > results/exam_board.json
+
+The endpoint's key is read from `CHAT_API_KEY` and written nowhere. A person or an agent can sit with
+`--desk` as before (entry 13). The attempts of an entry are the ones in the file: an entrant can sit ten
+times and send the best three, so the board's rule that a row's median counts more than its best is
+also the rule here, and the row says how many attempts it has.
+
+**What a row shows.** Each row of `results/exam_board.json` now names the judge that scored it, the date
+of its attempts, who entered it and whether it is the owner's own. The two designers trained in this
+repository, `lfm3-1.7b-sft` and `lfm3-1.7b-grpo` (entry 20), are marked as Zuhal Karadavut's own. The
+rows that were on the board before the board was open keep the date their file last changed and name
+the repository owner, zuhalsicim, as the one who entered them (`results/exam_entries.json`); an open entry carries its
+date and name in its lines. Whether a row is the owner's comes only from that file, never from an
+entry. The board is shown on the page and in a small Space,
+[tunnel-taught-board](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-board), which reads the
+board from `main` and needs no card.
+
+**What the check cannot see.** It confirms that the file is one honest exam: the replies, the feedback,
+the drags and the score belong together. It cannot see who wrote the replies. A person could sit under a
+model's name, or a model could have read the board before it sat. The board has always said how each
+row was sat, and an open row says it in its pull request. The seconds of an attempt are the entrant's
+clock and cannot be checked either.
+
 ## 38. The taught designer as a web page
 
 The school (entry 20) taught LFM3-1.7B to design. Until now, seeing it design needed the adapters, a

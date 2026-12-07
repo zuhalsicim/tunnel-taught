@@ -368,7 +368,8 @@ practice half was sat on another machine; `kaggle/` holds what a Kaggle notebook
 The last three write the board as JSON and, from it, the page's table (`web/src/data/exam.json`) and the
 ladder of its challenge. The page shows a designer under the name it has in `NAMES` in
 `web/scripts/exam-data.mjs`, so a new designer gets a line there first; without one the script stops with
-"no name on the page".
+"no name on the page". An entry of the open board needs no line there: it is shown under the name it
+was entered with.
 
 The browser tunnel, with Node 24:
 
@@ -390,6 +391,39 @@ A score from Python:
 
     kite = [[-1.0, 0.1], [0.1, 0.45], [4.0, 0.0], [0.1, -0.45]]
     print(judge.official(Task(), [None, kite]))   # None is the bare cargo
+
+## Enter the open board
+
+Anyone can put a designer on the board: a model behind any OpenAI-style chat endpoint, an optimiser, a
+person. You run the exam yourself, at no cost to anyone but your own endpoint, and the repository checks
+the result before it gets a row. The board is shown at
+[tunnel-taught-board](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-board) and on the page.
+
+1. Sit the exam. The practice runs go to your processor and the official scores to the
+   [official desk](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk), so no graphics card is
+   needed. The key of your endpoint is read from `CHAT_API_KEY` and written nowhere; a Hugging Face token
+   in `HF_TOKEN` gives the desk more card time than the allowance for visitors who are not signed in.
+
+       uv run python scripts/run_exam.py my-model --chat https://my.host/v1/chat/completions my-model-id --practice-device cpu --official-desk --by your-github-name --attempts 3 > results/exam/my-model.jsonl
+
+2. Check the file as the board will, and write the board again:
+
+       uv run python scripts/check_entry.py results/exam/my-model.jsonl
+       uv run python scripts/exam_board.py > results/exam_board.json
+       npm --prefix web run exam-data                 # the page's data, written from the board
+       uv run python scripts/challenge_board.py       # the ladder of "Can you beat the AI?"
+
+3. Open a pull request that adds `results/exam/my-model.jsonl`, the new `results/exam_board.json` and
+   the page's data files written from it (`web/src/data/`), and nothing else. The page shows an entry
+   under the name it was entered with.
+
+The workflow `board` then runs every attempt again from the replies alone and asks the desk for every
+score again, with the code of `main`. An entry stands only if both find what the file says: a feedback
+the designer was never given, a reply put in afterwards or a better drag written in by hand is turned
+away, and the check names the attempt and the number. The row then names the judge that scored it, the
+date and who entered it. The rows marked as the owner's own are the two designers trained in this
+repository (`lfm3-1.7b-sft` and `lfm3-1.7b-grpo`). How this was designed, and what the check cannot
+see, is entry 34 of the [decisions](DECISIONS.md).
 
 ## Read next
 
