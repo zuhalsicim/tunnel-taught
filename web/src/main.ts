@@ -142,6 +142,8 @@ let yours: Entry | null = null;
 // goes on the board under this name.
 let awaitingResult = false;
 let yoursName = "You";
+// The visitor's shape the official desk is working on, while the call is out.
+let askingFor: Entry | null = null;
 let showSpeed = false;
 
 function load(outline: Outline | null, name: string): void {
@@ -156,6 +158,17 @@ function load(outline: Outline | null, name: string): void {
   statusLine.textContent = "measuring";
   guessed = guesser ? guess(guesser, picture(outline)) : null;
   guessLine.textContent = guessed === null ? "" : "The school's guess before the run: " + guessed.toFixed(3);
+  syncChallenge();
+}
+
+/**
+ * The challenge's buttons act on the visitor's measured shape, so they work only while that shape is the
+ * one on show: a visitor who loads another shape must not send or share the previous one by mistake.
+ */
+function syncChallenge(): void {
+  const onShow = yours !== null && shape === yours.points;
+  officialButton.disabled = !onShow || askingFor === yours || yours?.official !== null;
+  shareButton.disabled = !onShow;
 }
 
 function showBoard(): void {
@@ -217,24 +230,34 @@ function showChallenge(entry: Entry): void {
     + ". Among the designers' typical shapes in the same tunnel, " + placeText(entry.drag, practiceLadder)
     + ". The long search's winner reads " + challenge.search.practice.toFixed(3) + " here.";
   officialLine.textContent = "";
-  officialButton.disabled = false;
   officialButton.textContent = "Get the official score";
-  shareButton.disabled = false;
   shareButton.textContent = "Copy text and link";
+  syncChallenge();
 }
 
 officialButton.addEventListener("click", async () => {
   const asked = yours;
   if (!asked) return;
-  officialButton.disabled = true;
+  askingFor = asked;
+  syncChallenge();
   officialButton.textContent = "Asking the desk";
   officialLine.textContent = "Asking the official desk on Hugging Face. A desk that has slept takes about a minute "
     + "to wake.";
   const answer = await askDesk(asked.points);
-  // A new shape may have been measured meanwhile; the answer belongs to the one that was asked about.
-  if (yours !== asked) return;
+  askingFor = null;
+  // A new shape may have been measured meanwhile, and then its own lines have replaced these.
+  if (yours !== asked) {
+    syncChallenge();
+    return;
+  }
   officialButton.textContent = "Ask again";
-  officialButton.disabled = false;
+  syncChallenge();
+  // Another shape on show: an answer placed now would read as the score of that shape.
+  if (shape !== asked.points) {
+    officialLine.textContent = "The desk's answer came while another shape was on show, so it was set aside. "
+      + "Show your shape again with its row on the board to ask once more.";
+    return;
+  }
   if (!answer.ok) {
     // Hugging Face lends card time per address and asks for a token past a small allowance. A visitor
     // signed in on the desk's own page gets more, so the way there is the one to offer.
@@ -253,9 +276,9 @@ officialButton.addEventListener("click", async () => {
       + "judge " + challenge.judge + ", so the two are not compared.";
     return;
   }
-  officialButton.disabled = true;
   officialButton.textContent = "Official score in";
   asked.official = { drag: answer.drag, spread: answer.spread };
+  syncChallenge();
   showBoard();
   const verdict = answer.drag < challenge.search.official
     ? " That is below every AI designer's median and below the long search."
@@ -268,7 +291,7 @@ officialButton.addEventListener("click", async () => {
 
 shareButton.addEventListener("click", () => {
   const shared = yours;
-  if (!shared?.points) return;
+  if (!shared?.points || shape !== shared.points) return;
   const official = shared.official ? ", " + shared.official.drag.toFixed(3) + " on the official judge" : "";
   const text = "My shape in the Tunnel-Taught wind tunnel: drag " + shared.drag.toFixed(3) + " on the practice "
     + "judge" + official + ". The AI to beat has a median official drag of " + bestAi.median.toFixed(3)
