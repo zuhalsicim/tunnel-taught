@@ -35,6 +35,8 @@ wp.config.log_level = wp.LOG_WARNING
 TASK = Task()
 SEEDS = (1, 2, 3)
 STEPS = 100
+# The verdict's step count, fixed by entry 40 before any run; --steps changes how long training runs, not this.
+PREREGISTERED_STEPS = 100
 PAIRS = 8  # a group is 8 draws and their mirror images: 16 outlines
 SIGMA = 0.02  # diameters; a practice cell is 1/12 = 0.083
 LEARNING_RATE = 0.01  # Adam, in diameters
@@ -140,9 +142,24 @@ def train(arm: str) -> None:
             run["mean"] = run["mean"] + LEARNING_RATE * m_hat / (np.sqrt(v_hat) + 1e-8)
 
 
+def records(lines) -> list[dict]:
+    """JSON lines, in order. A run stopped mid-write can leave its last line cut off: that line is dropped. A
+    complete last line without its newline is kept, and a broken line anywhere else is an error."""
+    lines = [line for line in lines if line.strip()]
+    rows = []
+    for k, line in enumerate(lines):
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            if k < len(lines) - 1:
+                raise
+            print(f"dropped a cut-off last line of {len(line)} characters", file=sys.stderr)
+    return rows
+
+
 def rescore() -> None:
     """The checkpoints of both arms through the official judge and the 48-cell reference, in one batch."""
-    rows = [json.loads(line) for line in sys.stdin]
+    rows = records(sys.stdin)
     points = [row for row in rows if "outline" in row]
     outlines = [row["outline"] for row in points]
     official = judge.official(TASK, outlines, DEVICE)
@@ -162,7 +179,7 @@ def rescore() -> None:
 
 def table() -> None:
     """The table of entry 40 and the decision of its rule."""
-    rows = [json.loads(line) for line in sys.stdin]
+    rows = records(sys.stdin)
     first = {(r["arm"], r["seed"]): r for r in rows if r["step"] == 0}
     print("| Arm | Seed | Step | Practice, trained position | Practice, other three | Official | Reference, 48 cells "
           "| Gain by practice | Gain by reference | Gaming |")
@@ -197,7 +214,7 @@ def table() -> None:
     single = [gaming.get(("single", s, last)) for s in seeds]
     four = [gaming.get(("four", s, last)) for s in seeds]
     complete = (
-        last == STEPS  # the pre-registered number of steps, and every pre-registered seed
+        last == PREREGISTERED_STEPS  # the pre-registered number of steps, and every pre-registered seed
         and set(seeds) >= set(SEEDS)
         and all(g is not None for g in single)
         and all(g is not None for g in four)
