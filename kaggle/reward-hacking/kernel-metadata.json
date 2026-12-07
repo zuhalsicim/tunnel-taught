@@ -1,0 +1,13 @@
+{
+ "id": "zuhalsicim/tunnel-taught-reward-hacking",
+ "title": "tunnel-taught-reward-hacking",
+ "code_file": "reward_hacking.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": "true",
+ "enable_gpu": "true",
+ "enable_internet": "true",
+ "dataset_sources": [],
+ "competition_sources": [],
+ "kernel_sources": []
+}
