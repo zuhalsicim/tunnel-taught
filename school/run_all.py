@@ -54,6 +54,7 @@ def main() -> None:
     parser.add_argument("--dtype", default="bfloat16", help="float16 on a card without bfloat16 (T4)")
     parser.add_argument("--batch", type=int, default=8, help="answers per forward pass in training")
     parser.add_argument("--checkpointing", action="store_true", help="gradient checkpointing in training")
+    parser.add_argument("--sft-batch", help="lessons per pass in the supervised stage (school/train_designer.py)")
     parser.add_argument("--generation-batch", help="answers generated at once in GRPO (school/train_designer.py)")
     parser.add_argument("--lm", default="cuda:0", help="card of the language model in training")
     parser.add_argument("--tunnel", default="cuda:0", help="card of the practice judge in training")
@@ -84,6 +85,7 @@ def main() -> None:
                     "--model", args.model, "--steps", str(args.steps), "--hours", str(args.hours),
                     "--dtype", args.dtype, "--lm", args.lm, "--tunnel", args.tunnel, "--batch", str(args.batch),
                     "--sft-steps", str(args.sft_steps), *(["--checkpointing"] if args.checkpointing else []),
+                    *(["--sft-batch", args.sft_batch] if args.sft_batch else []),
                     *(["--generation-batch", args.generation_batch] if args.generation_batch else []),
                     *([] if args.lone_cargo else ["--no-lone-cargo"]), *(["--smoke"] if args.smoke else [])], **run)
     (out / "attempts").mkdir(exist_ok=True)

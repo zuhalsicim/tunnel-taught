@@ -203,6 +203,8 @@ def main() -> None:
                         help="the tasks of entry 32, none with the exam's cargo (search with the same flag)")
     parser.add_argument("--batch", type=int, default=8,
                         help="answers per forward pass; lower on a small card, the step stays the same size")
+    parser.add_argument("--sft-batch", type=int, default=None,
+                        help="lessons per pass in the supervised stage, if fewer than --batch; the step stays 16")
     parser.add_argument("--checkpointing", action="store_true",
                         help="recompute activations in the backward pass: less memory, slower steps")
     parser.add_argument("--generation-batch", type=int, default=None,
@@ -224,11 +226,12 @@ def main() -> None:
     learn = [n for n in range(TASKS) if drawn[n] not in {drawn[h] for h in held_out} and tried[n]]
     # A step of either stage holds the same number of examples whatever --batch is: 16 lessons, 64 answers.
     sft_steps, batch = args.sft_steps, args.batch
-    sft_accumulation, accumulation = 16 // batch, 64 // batch
+    sft_batch = args.sft_batch or batch
+    sft_accumulation, accumulation = 16 // sft_batch, 64 // batch
     if args.smoke:
         SAMPLES, designer.ANSWER_TOKENS = 2, 48
         held_out, learn = held_out[:1], learn[:2]
-        sft_steps, batch, sft_accumulation, accumulation, args.steps = 2, 2, 1, 1, 1
+        sft_steps, batch, sft_batch, sft_accumulation, accumulation, args.steps = 2, 2, 2, 1, 1, 1
     log = args.out / "stages.jsonl"
     log.write_text("", encoding="utf-8")
 
@@ -246,7 +249,7 @@ def main() -> None:
         train_dataset=lessons(tokenizer, drawn, tried, learn, rng),
         args=SFTConfig(output_dir=str(args.out / "sft"), num_train_epochs=args.epochs, max_steps=sft_steps,
                        learning_rate=2e-4,
-                       per_device_train_batch_size=batch, gradient_accumulation_steps=sft_accumulation,
+                       per_device_train_batch_size=sft_batch, gradient_accumulation_steps=sft_accumulation,
                        lr_scheduler_type="cosine",
                        warmup_steps=0.05, logging_steps=1 if 0 < sft_steps < 20 else 5, save_strategy="no",
                        gradient_checkpointing=args.checkpointing, fp16=args.dtype == "float16",
