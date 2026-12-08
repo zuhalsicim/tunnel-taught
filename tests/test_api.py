@@ -98,6 +98,20 @@ def test_numbers_json_cannot_hold_and_deep_nesting_are_a_422_that_echoes_nothing
     assert "input" not in answer.json()["detail"][0]
 
 
+def test_deep_json_objects_are_a_422_while_brackets_inside_strings_pass(setup):
+    client, _ = setup
+    headers = {**key(client), "Content-Type": "application/json; charset=utf-8"}
+    deep_object = '{"points": ' + '{"a":' * 1000 + "0" + "}" * 1000 + "}"
+    answer = client.post("/v1/score", content=deep_object, headers=headers)
+    assert answer.status_code == 422
+    assert "input" not in answer.json()["detail"][0]
+    assert "{" * 10 not in answer.text
+
+    brackets_in_string = json.dumps({"wish": "[" * 200 + "]" * 200})
+    wish_answer = client.post("/v1/agent", content=brackets_in_string, headers=headers)
+    assert wish_answer.status_code == 200
+
+
 def test_a_body_over_the_limit_is_refused_even_without_a_length(setup):
     client, _ = setup
     big = json.dumps({"points": [[0.1, 0.1]] * 2000})
