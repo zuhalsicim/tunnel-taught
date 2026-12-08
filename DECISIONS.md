@@ -1831,6 +1831,91 @@ official score (`web/src/challenge.ts`).
 What it does not do: it keeps no record of visitors or their shapes, so there is no board of visitors. It
 knows the first task only, like the desk. And a place on either ladder is one shape against one typical
 attempt of each designer, on one task: the same limit that the note under the table states for the board.
+
+## 32. School 2: taught with no home advantage, and a larger student
+
+Entry 20 taught LFM3-1.7B on 64 drawn training tasks, and the exam is one of the shapes those tasks can
+take: a lone cargo at the origin, no limits, Reynolds 100. Thirty of the 64 tasks had that lone cargo, and
+seven of them were the exam's task itself at Reynolds 50 or 75. A student that saw the exam's cargo seven
+times before the exam has a head start, and entry 20's scores cannot say how much of its gain is that.
+
+**The fair tasks.** `school.training_tasks(..., lone_cargo=False)` draws from the same sampler with the same
+seed and leaves out every task whose cargos are the exam's, at every Reynolds number and with every limit.
+The 64 tasks that remain have two or three cargos (45 and 19), Reynolds 75 (26), 50 (13), 100 (13) and
+150 (12), no two alike; 34 of them were in entry 20's draw too. A test checks that none holds the lone
+cargo. The lessons are made the same way as in entry 20: CMA-ES, 16 generations of 16 outlines per task,
+on Kaggle (`kaggle/fair-data`), kept in `results/school/fair/`.
+
+**The teacher stays CMA-ES.** The gradient descent of `scripts/drag_floor.py` was the candidate for a
+better teacher: it takes the drag's gradient through the tunnel. It cannot teach here. It is written for
+the exam's own task (one cargo at the origin) and for an outline of 64 vertices placed along that one
+body, while the fair tasks have two or three cargos and the answers are outlines of 24 vertices. A
+teacher that works on the exam's task would also bring back the very head start this entry removes. And
+it did not beat the optimiser where it does work: under the official judge its descent from the long
+search's shape (1.099 at its start) ended between 1.118 and 1.123, and its descent from the bare cargo
+between 1.113 and 1.116 (`results/drag_floor/score.jsonl`). CMA-ES needs no gradient and runs on every
+task.
+
+**Two students.** LFM3-1.7B again, so the head start is measured against entry 20 with everything else
+equal, and Qwen3.5-4B (Apache-2.0, revision 851bf6e8), to see whether a larger student learns more from the
+same lessons. Its checkpoint carries a vision tower; `AutoModelForCausalLM` loads only the text part. The
+chat template is used with thinking switched off, as the answers are a list of numbers.
+
+**float16, not bfloat16.** Kaggle's and Colab's T4 cards have no bfloat16. The weights are loaded in
+float16 and the LoRA adapters (rank 32, alpha 64, every linear layer, as in entry 20) train in float32
+under automatic mixed precision with a loss scale. The loss scale skips the first steps of a stage while it
+searches for its size, so a supervised stage of four steps on a probe changed nothing; the real stages are
+long enough for that not to matter.
+
+**Fitting a T4.** Neither student fitted entry 20's step as it was, on a card of 15 GB. Qwen3.5-4B writes
+one answer per forward pass with its activations recomputed, generates its answers one group of 8 at a
+time, and the supervised trainer is deleted before GRPO starts; with two answers per pass its logits alone
+take about 3 GB. LFM3-1.7B ran out of memory with 8 lessons per pass and again with 4 answers per pass
+without recomputing, so it takes 2 lessons and 4 answers per pass with activations recomputed. The step
+stays 16 lessons and 64 answers by accumulation, so the lessons and the reward are entry 20's
+(`kaggle/school_2.py` lists each failure).
+
+**Which run counts.** Written before any result (`kaggle/school-2/RUNS.md`): Qwen's run on Kaggle
+(version 5) counts if its GRPO stage completes, by its step limit or its 8.8 hours. It did. Colab's larger
+cards were tried for it and none was free; every request fell back to a T4.
+
+**Qwen3.5-4B.** Supervised stage 63 minutes. GRPO stopped at its 8.8 hours after 57 steps, about 9.4
+minutes a step (entry 20's 202 steps ran on an A10). Mean reward -0.035 over the first half of the steps,
+0.005 over the second. Held-out training tasks, eight answers each:
+
+| Stage | Answers read as an outline | Answers that ran | Mean share of drag removed, runs | Best answer of a task, median |
+|---|---|---|---|---|
+| As it comes | 75 % | 17 % | -357 % | -50 % |
+| Supervised | 98 % | 84 % | 5.0 % | 12.9 % |
+| Reinforced | 98 % | 97 % | 8.6 % | 13.6 % |
+
+The exam, ten attempts a stage, sat on a Kaggle T4 at commit 0f4b12a (torch 2.11) and scored at home with
+judge 2 as in entry 15 (`results/school/qwen3.5-4b-fair/report.json`):
+
+| Row | Attempts scored | Best | Median | Worst | Drag removed, median |
+|---|---|---|---|---|---|
+| qwen3.5-4b, as it comes | 5 of 10, 2 lost | 1.509 | 2.021 | 3.839 | -34 % |
+| qwen3.5-4b-fair-sft | 10 of 10 | 1.109 | 1.127 | 1.160 | 25 % |
+| qwen3.5-4b-fair-grpo | 10 of 10 | 1.115 | 1.119 | 1.132 | 26 % |
+
+- **As it comes it cannot sit the exam either.** Two attempts ran out of the card's memory while it was
+  still writing, and the exam counts an attempt that breaks off as lost (`school/sit_exam.py`); three
+  outlines were ones the grid positions disagree about.
+- **Taught without the exam's cargo, it still gets every attempt scored** and removes a quarter of the
+  drag, a little less than entry 20's LFM3 with the head start (1.117 and 1.103). In 63 of the 100 pairs of
+  one supervised and one reinforced attempt, the reinforced one is lower.
+- **Larger is not better here, on these runs.** It had fewer GRPO steps than entry 20 (57 against 202) and
+  a different set of tasks, so the comparison with LFM3 that counts is the one below, on the same tasks.
+
+Scoring the supervised file at home stopped once with an access violation inside the solver on this
+laptop's card; it was run again from the start and all ten attempts scored. The lines as they came from
+Kaggle are in `results/school/qwen3.5-4b-fair/as-sat`. The adapters are on the Hub as
+[ZuhalSicim/tunnel-taught-qwen3.5-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-qwen3.5-designer).
+
+**LFM3-1.7B, the head start measured.** Training on a Colab T4 at commit 23a29c4 (torch 2.14), with the
+exam sat in the same run. Its rows and the head start against entry 20 (`school/report.py --against
+lfm3-1.7b`) come here when the run is scored.
+
 ## 34. The open board: anyone may enter a designer, and the official judge scores it
 
 Until now every row of the board was sat in this repository or on a machine it controls. The board is

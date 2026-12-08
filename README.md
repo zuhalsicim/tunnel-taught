@@ -142,6 +142,7 @@ Every number comes from a script in `scripts/` and is stored in `results/`.
 | Official judge against a grid twice as fine | 0.3 to 0.9 % high | six shapes; 0.3 to 2.1 % between grid positions |
 | Drag guesser against the practice judge, held-out outlines | 2.1 % median error, 9.7 % at the 90th percentile | 712 outlines; on free loops alone 3.5 % and 12.5 %; rank correlation 0.997 |
 | LFM3-1.7B taught by the tunnel, exam | median 1.103, all ten attempts scored | as it comes: 3 of 10 scored, median 1.523; bare cargo 1.509 |
+| Qwen3.5-4B taught without the exam's cargo, exam | median 1.119, all ten attempts scored | supervised: median 1.127; as it comes: 5 of 10 scored |
 | Browser solver against the Python solver | 1.5514 against 1.5513 | bare cargo, single precision on WebGPU |
 | Speed on a laptop graphics card (RTX 3050, 4 GB) | 746 million cell updates per second | 27 times the laptop's processor; first judge |
 | Speed on a Kaggle graphics card (Tesla T4) | 2,269 million cell updates per second | in batches of 16; second judge (the first: 2,455) |
@@ -420,6 +421,29 @@ reference confirms every bit of the gain the practice judge reported, and the de
 nothing. The policy moved vertices by up to two or three practice cells and still found no grid to
 exploit. One start shape, one task and a policy that is not a language model: a longer run or a freer
 policy may yet find what this one did not.
+
+## The seventh finding: taught without the exam's cargo, a larger model still removes a quarter of the drag
+
+The fifth finding's model had seen the exam's cargo during training. School 2 takes that away: 64 new
+training tasks, all with two or three cargos, none with the exam's lone cargo at any Reynolds number. The
+same lessons from the optimiser and the same reward taught Qwen3.5-4B, a model more than twice the size,
+on one free T4 card. It then sat the exam ten times per stage, scored at home like every attempt
+([entry 32](DECISIONS.md#32-school-2-taught-with-no-home-advantage-and-a-larger-student)).
+
+| Row | Attempts scored | Best | Median | Worst | Drag removed, median |
+|---|---|---|---|---|---|
+| Qwen3.5-4B as it comes | 5 of 10, 2 lost | 1.509 | 2.021 | 3.839 | -34 % |
+| taught, no home advantage: supervised | 10 of 10 | 1.109 | 1.127 | 1.160 | 25 % |
+| taught, no home advantage: + tunnel reward | 10 of 10 | 1.115 | 1.119 | 1.132 | 26 % |
+| LFM3-1.7B taught with the head start, for comparison | 10 of 10 | 1.102 | 1.103 | 1.110 | 27 % |
+
+- Every taught attempt was scored, and the median removes a quarter of the bare cargo's drag on a task it
+  never saw. As it comes, the same model lost two attempts to the card's memory and removed nothing.
+- It is a little behind the model with the head start. Its reinforcement stage had 57 steps on a T4
+  against 202 on an A10, so this does not yet say how much of that is the head start and how much the
+  shorter run. LFM3-1.7B is being taught again on the same new tasks to measure exactly that.
+- One task, ten attempts per stage. Adapters:
+  [tunnel-taught-qwen3.5-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-qwen3.5-designer).
 
 ## Run it
 
