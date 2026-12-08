@@ -1,4 +1,4 @@
-import { isUnlocked, renderBoard, unlockSummary, type Entry } from "./board.ts";
+import { isUnlocked, renderBoard, unlockSummary, type BoardFilter, type Entry } from "./board.ts";
 import { askDesk, DESK_PAGE, placeOf, readShapeLink, shapeLink, type Rung } from "./challenge.ts";
 import challenge from "./data/challenge.json";
 import exam from "./data/exam.json";
@@ -11,8 +11,12 @@ import { makeCpuTunnel } from "./tunnel/cpu.ts";
 import { makeGpuTunnel } from "./tunnel/gpu.ts";
 import { cellAt, type Field, type FlowSample } from "./tunnel/probe.ts";
 import { guess, picture, readGuesser, type Guesser } from "./school.ts";
+import {
+  buildLeaderboardIssueUrl, buildShareData, buildSharePost, buildShareUrls, canvasToPngBlob,
+  highlightBeatenNames, renderShareCard, SITE_URL, type ShareResultData,
+} from "./share.ts";
 import { attachStudio } from "./studio.ts";
-import type { Outline, Point, Tunnel } from "./tunnel/types.ts";
+import type { Outline, Point, Score, Tunnel } from "./tunnel/types.ts";
 import { context2d, makeCpuFlowPainter, makeProjection, paintOverlay } from "./view.ts";
 
 interface Backend {
@@ -46,11 +50,13 @@ const splitPressureBar = byId("split-pressure-bar", HTMLElement);
 const splitFrictionBar = byId("split-friction-bar", HTMLElement);
 const splitText = byId("split-text", HTMLElement);
 const unlockStatusLine = byId("unlock-status", HTMLElement);
+const beatenSummaryLine = byId("beaten-summary", HTMLElement);
 const importButton = byId("import-design", HTMLButtonElement);
 const exportButton = byId("export-design", HTMLButtonElement);
 const importFileInput = byId("import-file", HTMLInputElement);
 const fileSay = byId("file-say", HTMLElement);
 const copyButton = byId("copy", HTMLButtonElement);
+const boardFilters = byId("board-filters", HTMLElement);
 const boardBody = byId("board", HTMLElement);
 const boardFoot = byId("board-foot", HTMLElement);
 const guessLine = byId("guess", HTMLElement);
@@ -58,6 +64,30 @@ const practiceLine = byId("rank-practice", HTMLElement);
 const officialLine = byId("rank-official", HTMLElement);
 const officialButton = byId("official", HTMLButtonElement);
 const shareButton = byId("share", HTMLButtonElement);
+const submitBoardButton = byId("submit-board", HTMLButtonElement);
+const shareDialog = byId("share-dialog", HTMLDialogElement);
+const shareCloseButton = byId("share-close", HTMLButtonElement);
+const shareCardCanvas = byId("share-card", HTMLCanvasElement);
+const shareNameInput = byId("share-name", HTMLInputElement);
+const shareNativeButton = byId("share-native", HTMLButtonElement);
+const shareDownloadButton = byId("share-download", HTMLButtonElement);
+const shareCopyImageButton = byId("share-copy-image", HTMLButtonElement);
+const shareCopyTextButton = byId("share-copy-text", HTMLButtonElement);
+const shareCopyLinkButton = byId("share-copy-link", HTMLButtonElement);
+const shareSay = byId("share-say", HTMLElement);
+const shareTextArea = byId("share-text", HTMLTextAreaElement);
+const shareLinks = {
+  x: byId("share-x", HTMLAnchorElement),
+  bluesky: byId("share-bluesky", HTMLAnchorElement),
+  linkedin: byId("share-linkedin", HTMLAnchorElement),
+  threads: byId("share-threads", HTMLAnchorElement),
+  reddit: byId("share-reddit", HTMLAnchorElement),
+  hackernews: byId("share-hn", HTMLAnchorElement),
+  whatsapp: byId("share-whatsapp", HTMLAnchorElement),
+  telegram: byId("share-telegram", HTMLAnchorElement),
+  email: byId("share-email", HTMLAnchorElement),
+  leaderboardIssue: byId("share-submit-board", HTMLAnchorElement),
+};
 const fieldKey = byId("field-key", HTMLElement);
 const probeLine = byId("probe", HTMLElement);
 const fieldInputs: Record<Field, HTMLInputElement> = {
@@ -196,12 +226,40 @@ let label = "Bare cargo";
 let yours: Entry | null = null;
 let activeEntryId: string | null = bare.id;
 let boardExpanded = false;
+let boardFilter: BoardFilter = "all";
 // True while a shape the visitor has just drawn, or opened from a link, is being measured: its final drag
 // goes on the board under this name.
 let awaitingResult = false;
 let awaitingOwn = false;
 let yoursName = "You";
+let yoursScoreDetails: { pressureDrag: number; frictionDrag: number; liftSwing: number } | null = null;
 const UNLOCK_STORAGE_KEY = "tunnel-taught:best-own-drag";
+const PLAYER_NAME_KEY = "tunnel-taught:player-name";
+const BEST_RECORD_KEY = "tunnel-taught:best-own-record";
+
+interface SavedRecord {
+  outline: Point[];
+  drag: number;
+  pressureDrag?: number;
+  frictionDrag?: number;
+  liftSwing?: number;
+  official?: { drag: number; spread: number } | null;
+}
+
+function readPlayerName(): string {
+  try {
+    return (localStorage.getItem(PLAYER_NAME_KEY) ?? "").trim().slice(0, 32);
+  } catch {
+    return "";
+  }
+}
+function savePlayerName(name: string): void {
+  try {
+    localStorage.setItem(PLAYER_NAME_KEY, name.trim().slice(0, 32));
+  } catch {
+    // Ignore storage quota / privacy mode errors.
+  }
+}
 function readBestOwnDrag(): number | null {
   try {
     const raw = localStorage.getItem(UNLOCK_STORAGE_KEY);
@@ -219,7 +277,68 @@ function saveBestOwnDrag(drag: number): void {
     // Private browsing or blocked storage: unlocks still persist for the current session.
   }
 }
+function readSavedRecord(): SavedRecord | null {
+  try {
+    const raw = localStorage.getItem(BEST_RECORD_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedRecord>;
+    if (
+      !parsed || typeof parsed.drag !== "number" || !Number.isFinite(parsed.drag) || parsed.drag <= 0
+      || !Array.isArray(parsed.outline) || parsed.outline.length < 3 || parsed.outline.length > TUNNEL.maxVertices
+    ) return null;
+    const pts: Point[] = [];
+    for (const p of parsed.outline) {
+      if (!Array.isArray(p) || p.length !== 2 || typeof p[0] !== "number" || typeof p[1] !== "number") return null;
+      if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) return null;
+      pts.push([p[0], p[1]]);
+    }
+    return {
+      outline: pts,
+      drag: parsed.drag,
+      pressureDrag: typeof parsed.pressureDrag === "number" ? parsed.pressureDrag : undefined,
+      frictionDrag: typeof parsed.frictionDrag === "number" ? parsed.frictionDrag : undefined,
+      liftSwing: typeof parsed.liftSwing === "number" ? parsed.liftSwing : undefined,
+      official: parsed.official && typeof parsed.official.drag === "number" && typeof parsed.official.spread === "number"
+        ? { drag: parsed.official.drag, spread: parsed.official.spread }
+        : null,
+    };
+  } catch {
+    return null;
+  }
+}
+function saveBestRecord(record: SavedRecord): void {
+  try {
+    localStorage.setItem(BEST_RECORD_KEY, JSON.stringify(record));
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+let playerName = readPlayerName();
 let bestOwnDrag: number | null = readBestOwnDrag();
+const savedBest = readSavedRecord();
+if (savedBest) {
+  if (bestOwnDrag === null || savedBest.drag < bestOwnDrag) bestOwnDrag = savedBest.drag;
+  yours = {
+    id: "you",
+    name: playerName || "You",
+    drag: savedBest.drag,
+    official: savedBest.official ?? null,
+    repeats: null,
+    points: savedBest.outline,
+  };
+  if (
+    savedBest.pressureDrag !== undefined
+    && savedBest.frictionDrag !== undefined
+    && savedBest.liftSwing !== undefined
+  ) {
+    yoursScoreDetails = {
+      pressureDrag: savedBest.pressureDrag,
+      frictionDrag: savedBest.frictionDrag,
+      liftSwing: savedBest.liftSwing,
+    };
+  }
+}
 // The visitor's shape the official desk is working on, while the call is out.
 let askingFor: Entry | null = null;
 let field: Field = "swirl";
@@ -296,8 +415,10 @@ function load(outline: Outline | null, name: string): void {
  */
 function syncChallenge(): void {
   const onShow = yours !== null && shape === yours.points;
+  const hasShareable = yours !== null && yours.points !== null;
   officialButton.disabled = !onShow || askingFor === yours || yours?.official !== null;
-  shareButton.disabled = !onShow;
+  shareButton.disabled = !hasShareable;
+  submitBoardButton.disabled = !hasShareable;
 }
 
 /**
@@ -357,6 +478,12 @@ function showBoard(): void {
   }, {
     activeId: activeEntryId,
     bestOwnDrag,
+    filter: boardFilter,
+    filterHost: boardFilters,
+    onFilterChange: nextFilter => {
+      boardFilter = nextFilter;
+      showBoard();
+    },
     expanded: boardExpanded,
     foot: boardFoot,
     onToggleExpand: () => {
@@ -377,7 +504,8 @@ function roughDrag(): number | null {
 }
 
 /** Books the drag of a finished run: the panel's step gets it, and a shape waiting for its row gets one. */
-function book(drag: number): void {
+function book(score: Score): void {
+  const drag = score.drag;
   booked = true;
   panel.measured(shape, drag);
   let newlyUnlocked: Entry[] = [];
@@ -389,12 +517,27 @@ function book(drag: number): void {
       );
       bestOwnDrag = drag;
       saveBestOwnDrag(drag);
+      saveBestRecord({
+        outline: shape.map(([x, y]): Point => [x, y]),
+        drag,
+        pressureDrag: score.pressureDrag,
+        frictionDrag: score.frictionDrag,
+        liftSwing: score.liftSwing,
+        official: null,
+      });
     }
   }
+  const wasOwn = awaitingOwn;
   awaitingOwn = false;
   if (awaitingResult) {
     awaitingResult = false;
-    yours = { id: "you", name: yoursName, drag, official: null, repeats: null, points: shape };
+    const displayName = wasOwn && playerName ? playerName : yoursName;
+    yours = { id: "you", name: displayName, drag, official: null, repeats: null, points: shape };
+    yoursScoreDetails = {
+      pressureDrag: score.pressureDrag,
+      frictionDrag: score.frictionDrag,
+      liftSwing: score.liftSwing,
+    };
     activeEntryId = yours.id;
     showBoard();
     syncUnlockStatus(newlyUnlocked);
@@ -410,7 +553,7 @@ function report(): void {
   progressBar.style.width = (100 * Math.min(1, tunnel.time() / tunnel.steps)).toFixed(1) + "%";
   // A run that ends while a point moves is booked at once: letting go loads the moved shape, and the
   // finished run of the shape before it would be lost.
-  if (score?.done && !booked && tunnel.health() !== "unstable") book(score.drag);
+  if (score?.done && !booked && tunnel.health() !== "unstable") book(score);
   // While a point moves the tunnel still runs the shape before the move: its number is not this shape's.
   if (panel.previewing()) {
     dragNumber.textContent = "–";
@@ -455,14 +598,42 @@ function report(): void {
   }
 }
 
+/** Builds the current visitor share payload, or null before any shape has been measured. */
+function currentShareData(): ShareResultData | null {
+  if (!yours?.points) return null;
+  return buildShareData({
+    playerName: playerName || yours.name,
+    outline: yours.points,
+    practiceDrag: yours.drag,
+    bare,
+    entries,
+    notAiIds: NOT_AI,
+    pressureDrag: yoursScoreDetails?.pressureDrag ?? null,
+    frictionDrag: yoursScoreDetails?.frictionDrag ?? null,
+    liftSwing: yoursScoreDetails?.liftSwing ?? null,
+    officialDrag: yours.official?.drag ?? null,
+    officialSpread: yours.official?.spread ?? null,
+  });
+}
+
 /** The practice place of the visitor's shape. The official place waits for the desk. */
 function showChallenge(entry: Entry): void {
+  const data = currentShareData();
+  if (data) {
+    const names = highlightBeatenNames(data.beatenLlms, 3);
+    const sample = names.length > 0 ? ` (including ${names.join(", ")})` : "";
+    beatenSummaryLine.textContent = data.beatenLlms.length === 0
+      ? `Rank #${data.place} of ${data.of}. Keep sculpting to beat your first AI model.`
+      : `Rank #${data.place} of ${data.of} · Beat ${data.beatenLlms.length} of ${data.totalLlms} AI models${sample}.`;
+  } else {
+    beatenSummaryLine.textContent = "";
+  }
   practiceLine.textContent = "Practice judge, the tunnel of this page: " + entry.drag.toFixed(3)
     + ". Among the designers' typical shapes in the same tunnel, " + placeText(entry.drag, practiceLadder)
     + ". The long search's winner reads " + challenge.search.practice.toFixed(3) + " here.";
   officialLine.textContent = "";
   officialButton.textContent = "Get the official score";
-  shareButton.textContent = "Copy text and link";
+  shareButton.textContent = "Share score & card";
   syncChallenge();
 }
 
@@ -510,6 +681,16 @@ officialButton.addEventListener("click", async () => {
   }
   officialButton.textContent = "Official score in";
   asked.official = { drag: answer.drag, spread: answer.spread };
+  if (asked.points && bestOwnDrag !== null && Math.abs(asked.drag - bestOwnDrag) < 1e-6) {
+    saveBestRecord({
+      outline: asked.points.map(([x, y]): Point => [x, y]),
+      drag: asked.drag,
+      pressureDrag: yoursScoreDetails?.pressureDrag,
+      frictionDrag: yoursScoreDetails?.frictionDrag,
+      liftSwing: yoursScoreDetails?.liftSwing,
+      official: asked.official,
+    });
+  }
   syncChallenge();
   showBoard();
   const verdict = answer.drag < challenge.search.official
@@ -521,16 +702,132 @@ officialButton.addEventListener("click", async () => {
     + " One shape of yours against the middle attempt of each designer.";
 });
 
-shareButton.addEventListener("click", () => {
-  const shared = yours;
-  if (!shared?.points || shape !== shared.points) return;
-  const official = shared.official ? ", " + shared.official.drag.toFixed(3) + " on the official judge" : "";
-  const text = "My shape in the Tunnel-Taught wind tunnel: drag " + shared.drag.toFixed(3) + " on the practice "
-    + "judge" + official + ". The AI to beat has a median official drag of " + bestAi.median.toFixed(3)
-    + ". Can you beat it? "
-    + shapeLink(location.href, shared.points);
-  const say = (said: string) => { if (yours === shared) shareButton.textContent = said; };
-  navigator.clipboard.writeText(text).then(() => say("Copied"), () => say("Copy failed"));
+// ---- Universal Share Modal (1200x630 PNG card + every social network / OS share sheet + leaderboard submit).
+function syncShareDialog(resetText: boolean): ShareResultData | null {
+  const data = currentShareData();
+  if (!data) return null;
+  renderShareCard(shareCardCanvas, data, TUNNEL);
+  const pageBase = location.protocol.startsWith("http") ? location.href.split("#")[0] : SITE_URL;
+  if (resetText) {
+    shareTextArea.value = buildSharePost(data, pageBase);
+  }
+  const urls = buildShareUrls(data, shareTextArea.value, pageBase);
+  shareLinks.x.href = urls.x;
+  shareLinks.bluesky.href = urls.bluesky;
+  shareLinks.linkedin.href = urls.linkedin;
+  shareLinks.threads.href = urls.threads;
+  shareLinks.reddit.href = urls.reddit;
+  shareLinks.hackernews.href = urls.hackernews;
+  shareLinks.whatsapp.href = urls.whatsapp;
+  shareLinks.telegram.href = urls.telegram;
+  shareLinks.email.href = urls.email;
+  shareLinks.leaderboardIssue.href = urls.leaderboardIssue;
+  return data;
+}
+
+function openShareModal(): void {
+  shareNameInput.value = playerName;
+  shareSay.textContent = "";
+  shareNativeButton.hidden = typeof navigator.share !== "function";
+  shareDownloadButton.classList.toggle("primary", shareNativeButton.hidden);
+  if (!syncShareDialog(true)) return;
+  shareDialog.showModal();
+  (shareNativeButton.hidden ? shareDownloadButton : shareNativeButton).focus({ preventScroll: true });
+}
+
+shareButton.addEventListener("click", openShareModal);
+submitBoardButton.addEventListener("click", () => {
+  const data = currentShareData();
+  if (!data) return;
+  const pageBase = location.protocol.startsWith("http") ? location.href.split("#")[0] : SITE_URL;
+  window.open(buildLeaderboardIssueUrl(data, pageBase), "_blank", "noopener");
+});
+shareCloseButton.addEventListener("click", () => shareDialog.close());
+shareDialog.addEventListener("click", event => {
+  if (event.target === shareDialog) shareDialog.close();
+});
+shareNameInput.addEventListener("input", () => {
+  playerName = shareNameInput.value.trim().slice(0, 32);
+  savePlayerName(playerName);
+  if (yours) {
+    yours.name = playerName || "You";
+    showBoard();
+  }
+  syncShareDialog(false);
+});
+shareTextArea.addEventListener("input", () => syncShareDialog(false));
+
+shareDownloadButton.addEventListener("click", async () => {
+  const data = currentShareData();
+  if (!data) return;
+  const blob = await canvasToPngBlob(shareCardCanvas);
+  if (!blob) {
+    shareSay.textContent = "Could not render PNG image.";
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `tunnel-taught-rank-${data.place}-drag-${data.practiceDrag.toFixed(3)}.png`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  shareSay.textContent = "Downloaded 1200×630 PNG score card.";
+});
+
+shareCopyImageButton.addEventListener("click", async () => {
+  const blob = await canvasToPngBlob(shareCardCanvas);
+  if (!blob || typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) {
+    shareSay.textContent = "Image clipboard copy is not supported in this browser. Use Download PNG instead.";
+    return;
+  }
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    shareSay.textContent = "Copied score card image to clipboard. Paste it into any app.";
+  } catch {
+    shareSay.textContent = "Could not copy image to clipboard. Use Download PNG instead.";
+  }
+});
+
+shareCopyTextButton.addEventListener("click", () => {
+  navigator.clipboard.writeText(shareTextArea.value).then(
+    () => { shareSay.textContent = "Copied post text to clipboard."; },
+    () => { shareSay.textContent = "Copy failed."; },
+  );
+});
+
+shareCopyLinkButton.addEventListener("click", () => {
+  if (!yours?.points) return;
+  const pageBase = location.protocol.startsWith("http") ? location.href.split("#")[0] : SITE_URL;
+  navigator.clipboard.writeText(shapeLink(pageBase, yours.points)).then(
+    () => { shareSay.textContent = "Copied direct playable shape link."; },
+    () => { shareSay.textContent = "Copy failed."; },
+  );
+});
+
+shareNativeButton.addEventListener("click", async () => {
+  const data = currentShareData();
+  if (!data || typeof navigator.share !== "function") return;
+  const pageBase = location.protocol.startsWith("http") ? location.href.split("#")[0] : SITE_URL;
+  const blob = await canvasToPngBlob(shareCardCanvas);
+  const payload: ShareData = {
+    title: `Tunnel-Taught: Rank #${data.place} (drag ${data.practiceDrag.toFixed(3)})`,
+    text: shareTextArea.value,
+    url: pageBase,
+  };
+  if (blob) {
+    const file = new File([blob], `tunnel-taught-score-${data.practiceDrag.toFixed(3)}.png`, { type: "image/png" });
+    if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+      payload.files = [file];
+    }
+  }
+  try {
+    await navigator.share(payload);
+    shareSay.textContent = "Shared.";
+  } catch {
+    // User dismissed the OS share sheet.
+  }
 });
 
 const pen = attachPen(viewCanvas, projection, TUNNEL, outline => {
@@ -739,6 +1036,7 @@ function frame(now: number): void {
 byId("note", HTMLElement).textContent = exam.note + computedOn;
 showBoard();
 syncUnlockStatus();
+if (yours) showChallenge(yours);
 // A link from "Copy text and link" carries a shape, not a score: the tunnel measures it again here.
 const sharedShape = readShapeLink(location.hash, TUNNEL);
 if (sharedShape) {

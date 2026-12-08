@@ -31,11 +31,19 @@ export interface Entry {
   open?: boolean;
 }
 
+export type BoardFilter = "all" | "beaten" | "locked";
+
 export interface BoardOptions {
   /** Entry id currently loaded in the tunnel, highlighted on the table. */
   activeId?: string | null;
   /** Lowest practice drag the visitor has measured on a shape of their own, or null before their first run. */
   bestOwnDrag?: number | null;
+  /** Active filter tab: all rows, beaten/unlocked designers, or still-locked designers. */
+  filter?: BoardFilter;
+  /** Container for the filter pills above the table. */
+  filterHost?: HTMLElement;
+  /** Called when the visitor switches the leaderboard filter. */
+  onFilterChange?: (filter: BoardFilter) => void;
   /** When false, collapses long leaderboards to top entries plus bare cargo, active, and visitor rows. */
   expanded?: boolean;
   /** Container for the "Show all / Show top" toggle button. */
@@ -91,16 +99,56 @@ export function renderBoard(
   onShow: (entry: Entry) => void,
   options: BoardOptions = {},
 ): void {
-  const { activeId = null, bestOwnDrag = null, expanded = true, foot, onToggleExpand } = options;
+  const {
+    activeId = null,
+    bestOwnDrag = null,
+    filter = "all",
+    filterHost,
+    onFilterChange,
+    expanded = true,
+    foot,
+    onToggleExpand,
+  } = options;
   const ranked = yours ? [...entries, yours] : [...entries];
   ranked.sort((a, b) => a.drag - b.drag);
 
-  const canCollapse = Boolean(foot && onToggleExpand && ranked.length > COMPACT_TOP + 2);
+  // Designer rank (1..N) matches challenge.ts placeOf(): Bare cargo is the baseline ("–"), not a ranked designer.
+  const rankMap = new Map<Entry, number>();
+  let rankNum = 0;
+  for (const entry of ranked) {
+    if (entry !== bare) rankMap.set(entry, ++rankNum);
+  }
+
+  const { unlocked, total, next } = unlockSummary(entries, bare, bestOwnDrag);
+  if (filterHost && onFilterChange) {
+    const tabs: { id: BoardFilter; label: string }[] = [
+      { id: "all", label: `All (${ranked.length})` },
+      { id: "beaten", label: `Unlocked (${unlocked})` },
+      { id: "locked", label: `Locked (${total - unlocked})` },
+    ];
+    filterHost.replaceChildren(...tabs.map(tab => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "board-filter";
+      btn.textContent = tab.label;
+      if (filter === tab.id) btn.setAttribute("aria-pressed", "true");
+      btn.addEventListener("click", () => onFilterChange(tab.id));
+      return btn;
+    }));
+  }
+
+  const filtered = filter === "all"
+    ? ranked
+    : filter === "beaten"
+      ? ranked.filter(entry => entry === yours || (entry !== bare && isUnlocked(entry, bare, yours, bestOwnDrag)))
+      : ranked.filter(entry => entry !== bare && entry !== yours && !isUnlocked(entry, bare, yours, bestOwnDrag));
+
+  const canCollapse = Boolean(filter === "all" && foot && onToggleExpand && filtered.length > COMPACT_TOP + 2);
   const visible = canCollapse && !expanded
-    ? ranked.filter((entry, index) => (
+    ? filtered.filter((entry, index) => (
       index < COMPACT_TOP || entry === bare || entry === yours || entry.id === activeId
     ))
-    : ranked;
+    : filtered;
 
   const focusedShowId = document.activeElement instanceof HTMLButtonElement && body.contains(document.activeElement)
     ? document.activeElement.dataset.entryId ?? null
@@ -109,7 +157,7 @@ export function renderBoard(
     foot && document.activeElement instanceof HTMLButtonElement && foot.contains(document.activeElement),
   );
 
-  body.replaceChildren(...visible.map(entry => {
+  body.replaceChildren(...(visible.length > 0 ? visible.map(entry => {
     // Whole per cent, so a shape within half a per cent of the cargo reads "0 %" and not "−0 %".
     const change = Math.round(100 * (entry.drag / bare.drag - 1));
     const sign = change > 0 ? "+" : change < 0 ? "−" : "";
@@ -138,21 +186,24 @@ export function renderBoard(
     if (entry === yours) row.classList.add("you");
     if (entry === bare) row.classList.add("bare");
     if (!unlocked) row.classList.add("locked");
+    else if (entry !== bare && entry !== yours) row.classList.add("beaten");
     if (isActive) {
       row.classList.add("active");
       row.setAttribute("aria-current", "true");
     }
+    const rank = rankMap.get(entry);
     // Half the spread: how far one position of the body on the grid lies from the mean at most.
     const official = entry.official
       ? entry.official.drag.toFixed(3) + " ±" + (entry.official.spread / 2).toFixed(3)
       : "";
     const best = entry.repeats ? entry.repeats.best.toFixed(3) + " of " + entry.repeats.attempts : "";
     row.append(
+      cell(rank !== undefined ? String(rank) : "–", "rank"),
       cell(entry.name), cell(entry.drag.toFixed(3), "d"), cell(official, "d"), cell(best, "d"),
       cell(versusCargo, deltaClass), cell(show),
     );
     return row;
-  }));
+  }) : [emptyRow(filter === "beaten" ? "No designer shapes unlocked yet. Measure a fairing of your own to start unlocking them." : "All designer shapes are unlocked.")]));
 
   if (focusedShowId !== null) {
     const replacement = [...body.querySelectorAll<HTMLButtonElement>("button[data-entry-id]")]
@@ -161,7 +212,6 @@ export function renderBoard(
   }
 
   if (foot) {
-    const { unlocked, total, next } = unlockSummary(entries, bare, bestOwnDrag);
     const note = document.createElement("span");
     note.className = "small board-unlock-note";
     note.textContent = next
@@ -173,7 +223,7 @@ export function renderBoard(
       toggle.className = "board-toggle";
       toggle.textContent = expanded
         ? `Show top ${COMPACT_TOP}`
-        : `Show all ${ranked.length} rows (${ranked.length - visible.length} more)`;
+        : `Show all ${filtered.length} rows (${filtered.length - visible.length} more)`;
       toggle.addEventListener("click", onToggleExpand);
       foot.replaceChildren(toggle, note);
       if (focusedToggle) toggle.focus({ preventScroll: true });
@@ -181,6 +231,16 @@ export function renderBoard(
       foot.replaceChildren(note);
     }
   }
+}
+
+function emptyRow(message: string): HTMLTableRowElement {
+  const row = document.createElement("tr");
+  const td = document.createElement("td");
+  td.colSpan = 7;
+  td.className = "small board-empty";
+  td.textContent = message;
+  row.append(td);
+  return row;
 }
 
 function cell(content: string | HTMLElement, className?: string): HTMLTableCellElement {

@@ -9,6 +9,7 @@ import { TUNNEL } from "../src/tunnel/config.ts";
 import type { Point } from "../src/tunnel/types.ts";
 
 const TAGS: Record<string, string> = {
+  HTMLAnchorElement: "a",
   HTMLButtonElement: "button",
   HTMLCanvasElement: "canvas",
   HTMLDetailsElement: "details",
