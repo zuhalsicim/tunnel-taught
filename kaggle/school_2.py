@@ -25,12 +25,14 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ["trl==1.19.0", "transformers==5.26.0", "peft==0.22.0", "trackio==0.46.0", "datasets", "accelerate",
             "warp-lang==1.20.0", "cma"]
 # The model, its row on the board, the stages that sit, and what it takes to fit a T4's 15 GB. LFM3-1.7B ran out of
-# memory in its first supervised pass with 8 lessons (version 5), so it takes 2 lessons and 4 answers per pass.
+# memory in its first supervised pass with 8 lessons (version 5), and in its first GRPO pass with 4 answers (version
+# 6), so it takes 2 lessons and 4 answers per pass and recomputes activations.
 # Qwen3.5-4B ran out of memory in GRPO twice on the test runs: with 2 answers per
 # pass its 248,320-word vocabulary makes the logits of two answers alone about 3 GB, so it takes one answer per pass
 # and recomputes activations; and generating 64 answers of a step at once needed 2.2 GB more than was left, and 16
 # still too much, so it generates one group of 8 at a time. Every step still holds 64 answers.
-STUDENTS = {"lfm3": ("LiquidAI/LFM3-1.7B", "lfm3-1.7b", "sft,grpo", ["--batch", "4", "--sft-batch", "2"]),
+STUDENTS = {"lfm3": ("LiquidAI/LFM3-1.7B", "lfm3-1.7b", "sft,grpo",
+                     ["--batch", "4", "--sft-batch", "2", "--checkpointing"]),
             "qwen": ("Qwen/Qwen3.5-4B", "qwen3.5-4b", "base,sft,grpo",
                      ["--batch", "1", "--checkpointing", "--generation-batch", "8"])}
 
