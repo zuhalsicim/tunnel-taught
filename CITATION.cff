@@ -19,8 +19,8 @@ repository-code: "https://github.com/zuhalsicim/tunnel-taught"
 url: "https://zuhalsicimkaradavut.com/tunnel-taught/"
 license: Apache-2.0
 doi: "10.5281/zenodo.24893080"
-version: 0.1.0
-date-released: "2026-12-06"
+version: 0.1.1
+date-released: "2026-12-08"
 keywords:
   - lattice-boltzmann
   - computational-fluid-dynamics
