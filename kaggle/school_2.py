@@ -19,7 +19,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = Path("/kaggle/working")
 # The newest versions on 7 December 2026, as in entry 20. torch is the one Kaggle brings; the first line names it.
 PACKAGES = ["trl==1.19.0", "transformers==5.26.0", "peft==0.22.0", "trackio==0.46.0", "datasets", "accelerate",
             "warp-lang==1.20.0", "cma"]
@@ -36,6 +35,8 @@ parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 parser.add_argument("students", nargs="+", choices=STUDENTS)
 parser.add_argument("--hours", type=float, nargs="+", required=True, help="the most time GRPO may take, each")
 parser.add_argument("--steps", type=int, default=300)
+parser.add_argument("--out", type=Path, default=Path("/kaggle/working"), help="where everything lands")
+parser.add_argument("--platform", default="Kaggle", help="the machine as the board names it; the card is added")
 args, more = parser.parse_known_args()  # anything else goes to school/run_all.py as it is
 if len(set(args.students)) != len(args.students):
     parser.error("students must be unique")
@@ -47,6 +48,11 @@ commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capt
 print(json.dumps({"students": args.students, "commit": commit.strip(), "torch": versions[0], "trl": versions[1],
                   "transformers": versions[2], "peft": versions[3], "cuda": versions[4]}), flush=True)
 subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv"], check=False)
+OUT = args.out
+OUT.mkdir(parents=True, exist_ok=True)
+card_name = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], check=True, capture_output=True,
+                           text=True).stdout.splitlines()[0].strip()
+where = f"{args.platform} (NVIDIA {card_name.removeprefix('NVIDIA ').removeprefix('Tesla ')})"
 jobs = []
 for number, (student, hours) in enumerate(zip(args.students, args.hours, strict=True)):
     model, name, sit, fit = STUDENTS[student]
@@ -56,7 +62,7 @@ for number, (student, hours) in enumerate(zip(args.students, args.hours, strict=
     log = (OUT / f"{student}.log").open("w")
     jobs.append((student, log, subprocess.Popen(
         [sys.executable, "school/run_all.py", "--out", str(OUT / student), "--tar", str(OUT / f"{student}.tar"),
-         "--where", "Kaggle (NVIDIA T4)", "--model", model, "--name", name, "--suffix=-fair",
+         "--where", where, "--model", model, "--name", name, "--suffix=-fair",
          "--data", "results/school/fair", "--no-lone-cargo", "--dtype", "float16", *fit,
          "--lm", card, "--tunnel", card, "--sit", sit, "--sit-on", card, "--no-guesser",
          "--steps", str(args.steps), "--hours", str(hours), *more],
