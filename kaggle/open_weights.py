@@ -52,7 +52,8 @@ def build() -> tuple[Path, str]:
     subprocess.run(["cmake", "-B", "build", "-DGGML_CUDA=ON", "-DCMAKE_CUDA_ARCHITECTURES=75",
                     "-DLLAMA_CURL=OFF", "-DCMAKE_BUILD_TYPE=Release"], cwd=source, check=True,
                    stdout=subprocess.DEVNULL)
-    subprocess.run(["cmake", "--build", "build", "--target", "llama-server", "-j"], cwd=source, check=True,
+    # Two compilers at a time: with no limit, the CUDA files ran Kaggle's memory out and the build never ended.
+    subprocess.run(["cmake", "--build", "build", "--target", "llama-server", "-j", "2"], cwd=source, check=True,
                    stdout=subprocess.DEVNULL)
     return source / "build/bin/llama-server", commit.stdout.strip()
 
