@@ -14,8 +14,10 @@ precision with a loss scale, as the trainers do for float16. Everything lands in
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +38,7 @@ parser.add_argument("students", nargs="+", choices=STUDENTS)
 parser.add_argument("--hours", type=float, nargs="+", required=True, help="the most time GRPO may take, each")
 parser.add_argument("--steps", type=int, default=300)
 parser.add_argument("--out", type=Path, default=Path("/kaggle/working"), help="where everything lands")
+parser.add_argument("--mirror", type=Path, help="a folder that gets a copy of the output every ten minutes")
 parser.add_argument("--platform", default="Kaggle", help="the machine as the board names it; the card is added")
 args, more = parser.parse_known_args()  # anything else goes to school/run_all.py as it is
 if len(set(args.students)) != len(args.students):
@@ -70,6 +73,25 @@ for number, (student, hours) in enumerate(zip(args.students, args.hours, strict=
         env={**os.environ, "CUDA_VISIBLE_DEVICES": str(number), "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
              "TOKENIZERS_PARALLELISM": "false",
              "TRACKIO_DIR": str(OUT / student / "trackio")})))
+
+
+def mirror(stop: threading.Event) -> None:
+    """Copies the output to the mirror, e.g. a mounted Drive, so a runtime that ends early loses at most ten minutes.
+    The trainers write to the local disk: their SQLite logs do not take well to a network folder."""
+    while True:
+        try:
+            shutil.copytree(OUT, args.mirror, dirs_exist_ok=True)
+        except (OSError, shutil.Error) as error:  # a file that changed while it was copied; the next copy has it
+            print(json.dumps({"mirror": str(error)[:300]}), flush=True)
+        if stop.is_set():
+            return
+        stop.wait(600)
+
+
+stop = threading.Event()
+copier = threading.Thread(target=mirror, args=(stop,)) if args.mirror else None
+if copier:
+    copier.start()
 codes = {}
 for student, log, job in jobs:
     codes[student] = job.wait()
@@ -77,5 +99,8 @@ for student, log, job in jobs:
     print(json.dumps({"student": student, "exit": codes[student]}), flush=True)
     # The end of the log in the kernel's own output, for a quick look without the files.
     print("".join((OUT / f"{student}.log").read_text(errors="replace").splitlines(keepends=True)[-40:]), flush=True)
+if copier:
+    stop.set()
+    copier.join()
 if any(codes.values()):
     sys.exit(f"exit codes {codes}")
