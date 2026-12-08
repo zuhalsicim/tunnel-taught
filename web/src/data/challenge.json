@@ -4,7 +4,9 @@
  {"id": "gemini-4-neon-kaggle", "median": 1.105496, "scored": 1},
  {"id": "gpt-6.2-astra-kaggle", "median": 1.117093, "scored": 3},
  {"id": "lfm3-1.7b-sft", "median": 1.11722, "scored": 10},
+ {"id": "qwen3.5-4b-fair-grpo", "median": 1.118804, "scored": 10},
  {"id": "gemini-4-hydrogen-kaggle", "median": 1.12698, "scored": 1},
+ {"id": "qwen3.5-4b-fair-sft", "median": 1.127434, "scored": 10},
  {"id": "gemini-3.8-flash-kaggle", "median": 1.141129, "scored": 1},
  {"id": "command-a-plus", "median": 1.143075, "scored": 5},
  {"id": "claude-opus", "median": 1.145475, "scored": 3},
@@ -30,6 +32,7 @@
  {"id": "mistral-small-3.1", "median": 1.429003, "scored": 2},
  {"id": "llama-3.3-70b", "median": 1.476485, "scored": 1},
  {"id": "lfm3-1.7b", "median": 1.522806, "scored": 3},
+ {"id": "qwen3.5-4b", "median": 2.020654, "scored": 5},
  {"id": "gpt-5.4-nano-2026-03-17-kaggle", "median": 3.377215, "scored": 2},
  {"id": "llama-4-scout", "median": 6.671541, "scored": 1}
 ]}
