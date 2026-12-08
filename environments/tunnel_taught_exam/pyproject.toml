@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Design a body for cargo in a lattice Boltzmann wind tunnel; the reward is the drag it removes (single-turn)."
 readme = "README.md"
 requires-python = ">=3.12"
-license = "MIT"
+license = "Apache-2.0"
 tags = ["single-turn", "physics", "design", "simulation", "train", "eval"]
 # The judge is the Tunnel-Taught repository itself, at a fixed commit: the reward is the same for everyone who
 # installs this version.

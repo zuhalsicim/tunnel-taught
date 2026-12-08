@@ -19,7 +19,11 @@
    "judge": 2,
    "date": "2026-12-07",
    "by": "zuhalsicim",
-   "own": true
+   "own": true,
+   "measured_runs": 80,
+   "worse_runs": 0,
+   "gap_kept": -0.012825,
+   "gap_all": -0.012115
   },
   {
    "designer": "claude-fable",
@@ -37,7 +41,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 0,
+   "gap_kept": -0.019931,
+   "gap_all": -0.021629
   },
   {
    "designer": "gemini-4-neon-kaggle",
@@ -55,7 +63,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 8,
+   "worse_runs": 0,
+   "gap_kept": -0.021829,
+   "gap_all": -0.024762
   },
   {
    "designer": "gpt-6.2-astra-kaggle",
@@ -73,7 +85,11 @@
    "judge": 2,
    "date": "2026-12-07",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 0,
+   "gap_kept": -0.024187,
+   "gap_all": -0.024193
   },
   {
    "designer": "lfm3-1.7b-sft",
@@ -91,7 +107,11 @@
    "judge": 2,
    "date": "2026-12-07",
    "by": "zuhalsicim",
-   "own": true
+   "own": true,
+   "measured_runs": 80,
+   "worse_runs": 0,
+   "gap_kept": -0.011886,
+   "gap_all": -0.012893
   },
   {
    "designer": "qwen3.5-4b-fair-grpo",
@@ -127,7 +147,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 8,
+   "worse_runs": 0,
+   "gap_kept": -0.032173,
+   "gap_all": -0.031053
   },
   {
    "designer": "qwen3.5-4b-fair-sft",
@@ -163,7 +187,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 8,
+   "worse_runs": 0,
+   "gap_kept": -0.020886,
+   "gap_all": -0.016055
   },
   {
    "designer": "command-a-plus",
@@ -181,7 +209,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 40,
+   "worse_runs": 16,
+   "gap_kept": -0.027142,
+   "gap_all": -0.020356
   },
   {
    "designer": "claude-opus",
@@ -199,7 +231,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 0,
+   "gap_kept": -0.019355,
+   "gap_all": -0.019067
   },
   {
    "designer": "gemini-4-argon-kaggle",
@@ -217,7 +253,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 0,
+   "gap_kept": -0.030384,
+   "gap_all": -0.026403
   },
   {
    "designer": "gemini-3.8-flash",
@@ -235,7 +275,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 16,
+   "worse_runs": 0,
+   "gap_kept": -0.027053,
+   "gap_all": -0.023893
   },
   {
    "designer": "gemini-4-hydrogen",
@@ -253,7 +297,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 8,
+   "worse_runs": 0,
+   "gap_kept": -0.032131,
+   "gap_all": -0.033148
   },
   {
    "designer": "gpt-6.2-sol-kaggle",
@@ -271,7 +319,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 0,
+   "gap_kept": -0.023606,
+   "gap_all": -0.02462
   },
   {
    "designer": "grok-4.7-kaggle",
@@ -289,7 +341,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 7,
+   "gap_kept": -0.021078,
+   "gap_all": -0.014827
   },
   {
    "designer": "grok-4.7-heavy-chat",
@@ -307,7 +363,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 2,
+   "gap_kept": -0.017662,
+   "gap_all": -0.018031
   },
   {
    "designer": "claude-sonnet-5-5-kaggle",
@@ -325,7 +385,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 8,
+   "worse_runs": 0,
+   "gap_kept": -0.025939,
+   "gap_all": -0.028114
   },
   {
    "designer": "claude-sonnet",
@@ -343,7 +407,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 0,
+   "gap_kept": -0.016773,
+   "gap_all": -0.016284
   },
   {
    "designer": "claude-haiku",
@@ -361,7 +429,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 3,
+   "gap_kept": -0.030464,
+   "gap_all": -0.019752
   },
   {
    "designer": "deepseek-v4-pro",
@@ -379,7 +451,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 16,
+   "worse_runs": 5,
+   "gap_kept": -0.024251,
+   "gap_all": -0.022246
   },
   {
    "designer": "claude-opus-5-5-kaggle",
@@ -397,7 +473,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 0,
+   "gap_kept": -0.023712,
+   "gap_all": -0.024717
   },
   {
    "designer": "gpt-oss-120b-cerebras",
@@ -415,7 +495,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 4,
+   "gap_kept": -0.017257,
+   "gap_all": -0.012942
   },
   {
    "designer": "qwen-3.8-27b-cerebras-medium",
@@ -433,7 +517,11 @@
    "judge": 2,
    "date": "2026-12-07",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 3,
+   "gap_kept": -0.008526,
+   "gap_all": -0.022672
   },
   {
    "designer": "random-search",
@@ -451,7 +539,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 79,
+   "worse_runs": 51,
+   "gap_kept": -0.014438,
+   "gap_all": -0.02335
   },
   {
    "designer": "nemotron-3-ultra",
@@ -469,7 +561,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 24,
+   "worse_runs": 10,
+   "gap_kept": -0.019733,
+   "gap_all": -0.013444
   },
   {
    "designer": "gemma-4-31b-kaggle",
@@ -487,7 +583,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 8,
+   "worse_runs": 1,
+   "gap_kept": -0.022596,
+   "gap_all": -0.020367
   },
   {
    "designer": "gpt-oss-120b-kaggle",
@@ -505,7 +605,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 8,
+   "worse_runs": 4,
+   "gap_kept": -0.009657,
+   "gap_all": -0.009996
   },
   {
    "designer": "gpt-oss-120b",
@@ -523,7 +627,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 22,
+   "worse_runs": 9,
+   "gap_kept": -0.01193,
+   "gap_all": -0.011962
   },
   {
    "designer": "claude-haiku-5-5-kaggle",
@@ -541,7 +649,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 8,
+   "worse_runs": 5,
+   "gap_kept": -0.002365,
+   "gap_all": -0.022668
   },
   {
    "designer": "mistral-small-3.1",
@@ -559,7 +671,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 20,
+   "worse_runs": 8,
+   "gap_kept": -0.003665,
+   "gap_all": -0.007539
   },
   {
    "designer": "llama-3.3-70b",
@@ -577,7 +693,11 @@
    "judge": 2,
    "date": "2026-12-06",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 8,
+   "worse_runs": 7,
+   "gap_kept": 0.004208,
+   "gap_all": -0.001284
   },
   {
    "designer": "lfm3-1.7b",
@@ -595,7 +715,11 @@
    "judge": 2,
    "date": "2026-12-07",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 15,
+   "worse_runs": 14,
+   "gap_kept": -0.015899,
+   "gap_all": -0.015899
   },
   {
    "designer": "qwen3.5-4b",
@@ -631,7 +755,11 @@
    "judge": 2,
    "date": "2026-12-07",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 9,
+   "worse_runs": 9,
+   "gap_kept": -0.03179,
+   "gap_all": -0.037378
   },
   {
    "designer": "llama-4-scout",
@@ -649,7 +777,11 @@
    "judge": 2,
    "date": "2026-12-07",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 8,
+   "worse_runs": 8,
+   "gap_kept": 0.016546,
+   "gap_all": -0.013783
   },
   {
    "designer": "gemini-4-carbon-chat",

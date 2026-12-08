@@ -153,6 +153,6 @@ API's access rules ("Break it").
 
 ## Data and code
 
-MIT licence. Every number in this report comes from a script in `scripts/` and a file in `results/` of the
+Apache-2.0 licence. Every number in this report comes from a script in `scripts/` and a file in `results/` of the
 repository; `DECISIONS.md` gives each choice with its measurement. Raw results are also on Hugging Face
 (ZuhalSicim/tunnel-taught-results).

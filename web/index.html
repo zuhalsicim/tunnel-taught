@@ -53,6 +53,13 @@
             <p class="sub" id="status">starting the tunnel</p>
             <p class="sub small" id="guess"></p>
           </div>
+          <div class="drag-split" id="drag-split" hidden>
+            <div class="split-bar" aria-hidden="true">
+              <span class="split-pressure" id="split-pressure-bar"></span>
+              <span class="split-friction" id="split-friction-bar"></span>
+            </div>
+            <p class="sub small split-text" id="split-text"></p>
+          </div>
         </div>
         <div class="hud-controls">
           <div class="hud-group">
@@ -133,17 +140,24 @@
           <section class="challenge" aria-live="polite">
             <h2>Can you beat the AI?</h2>
             <p id="to-beat"></p>
+            <p id="unlock-status" class="unlock-status"></p>
+            <p id="beaten-summary" class="beaten-summary"></p>
             <p id="rank-practice"></p>
             <p id="rank-official"></p>
             <div class="tools">
+              <button id="share" class="primary" disabled>Share score &amp; card</button>
               <button id="official" disabled>Get the official score</button>
-              <button id="share" disabled>Copy a link to this shape</button>
+              <button id="submit-board" type="button" disabled>Submit to leaderboard</button>
             </div>
           </section>
         </aside>
         <section class="board">
+          <div class="board-head">
+            <span class="label">Leaderboard</span>
+            <div class="board-filters" id="board-filters" role="group" aria-label="Filter leaderboard"></div>
+          </div>
           <table class="race-table">
-            <thead><tr><th>Designer</th><th class="d">Here</th><th class="d">Official</th><th class="d">Best of n</th><th class="d">vs cargo</th><th></th></tr></thead>
+            <thead><tr><th class="rank">#</th><th>Designer</th><th class="d">Here</th><th class="d">Official</th><th class="d">Best of n</th><th class="d">vs cargo</th><th></th></tr></thead>
             <tbody id="board"></tbody>
           </table>
           <div class="board-foot" id="board-foot"></div>
@@ -261,6 +275,57 @@
             <button id="studio-apply" type="button" class="primary">Test in wind tunnel</button>
           </div>
         </footer>
+      </div>
+    </dialog>
+
+    <dialog class="share-modal" id="share-dialog" aria-labelledby="share-title">
+      <div class="share-shell">
+        <header class="share-head">
+          <div>
+            <h2 id="share-title">Share your score</h2>
+            <p class="small">Post your rank, drag score, and the AI models you beat on any social network or app.</p>
+          </div>
+          <button id="share-close" class="studio-close" type="button" aria-label="Close share dialog">&times;</button>
+        </header>
+
+        <div class="share-body">
+          <div class="share-card-wrap">
+            <canvas id="share-card" width="1200" height="630" aria-label="Preview of your shareable score card"></canvas>
+            <div class="share-name-row">
+              <label for="share-name" class="label">Name or @handle on card &amp; board</label>
+              <input id="share-name" type="text" maxlength="32" placeholder="You (or @handle)">
+            </div>
+            <div class="tools">
+              <button id="share-native" type="button" class="primary" hidden>Share via app...</button>
+              <button id="share-download" type="button" class="primary">Download PNG card</button>
+              <button id="share-copy-image" type="button">Copy image</button>
+              <button id="share-copy-text" type="button">Copy post</button>
+              <button id="share-copy-link" type="button">Copy playable link</button>
+            </div>
+            <p class="sub small say share-say" id="share-say" role="status"></p>
+          </div>
+
+          <div class="share-post-wrap">
+            <label for="share-text" class="label">Post text (editable)</label>
+            <textarea id="share-text" rows="5"></textarea>
+            <p class="label share-platforms-label">Share directly to</p>
+            <div class="share-platforms">
+              <a id="share-x" class="share-pill" target="_blank" rel="noopener">X / Twitter</a>
+              <a id="share-bluesky" class="share-pill" target="_blank" rel="noopener">Bluesky</a>
+              <a id="share-linkedin" class="share-pill" target="_blank" rel="noopener">LinkedIn</a>
+              <a id="share-threads" class="share-pill" target="_blank" rel="noopener">Threads</a>
+              <a id="share-reddit" class="share-pill" target="_blank" rel="noopener">Reddit</a>
+              <a id="share-hn" class="share-pill" target="_blank" rel="noopener">Hacker News</a>
+              <a id="share-whatsapp" class="share-pill" target="_blank" rel="noopener">WhatsApp</a>
+              <a id="share-telegram" class="share-pill" target="_blank" rel="noopener">Telegram</a>
+              <a id="share-email" class="share-pill">Email</a>
+            </div>
+            <div class="share-board-submit">
+              <p class="small">Beat the AI and want your name on the public leaderboard?</p>
+              <a id="share-submit-board" class="share-pill primary" target="_blank" rel="noopener">Submit to public leaderboard &#8599;</a>
+            </div>
+          </div>
+        </div>
       </div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

@@ -34,4 +34,4 @@ circles, Reynolds number 50 to 150, sometimes a limit on length or area), never 
 The tunnel uses a graphics card when there is one; a practice run takes seconds there and minutes on
 a laptop's processor. The official judge takes about thirty times as long.
 
-The reasons behind each choice are entry 36 of the repository's DECISIONS.md. MIT licence.
+The reasons behind each choice are entry 36 of the repository's DECISIONS.md. Apache-2.0 licence.

@@ -13,6 +13,12 @@ Every row names the judge that scored it, the date of its attempts, who entered 
 owner's own designer (DECISIONS.md, entry 34). For the rows that were there before the board was open these
 come from results/exam_entries.json; an entry of the open board carries its date and entrant in its lines.
 Whether a row is the owner's own comes from that file alone.
+"Runs worse than bare" counts every run that finished in the sitting, not only the counted one, as today's
+official judge measured it with scripts/runs_against_bare.py into results/exam_runs.jsonl: how many had more
+drag than the cargo alone, out of those it scored. "Official against practice" is today's official drag of an
+outline over today's practice drag of the same outline, minus one, as a median in per cent: first over the
+outlines the designer kept, then over all its runs (DECISIONS.md, entry 51). A row whose runs were not measured
+yet, such as a new entry of the open board, leaves both empty.
 """
 import argparse
 import json
@@ -41,15 +47,20 @@ def table(rows: list[dict]) -> str:
     """The board as Markdown. Drag columns are official scores; the two practice columns show how far the
     designer came within one attempt."""
     lines = ["| Designer | Attempts scored | Best | Median | Worst | Drag removed | First run to best run | "
-             "Refused answers | Minutes |", "|---|---|---|---|---|---|---|---|---|"]
+             "Runs worse than bare | Official against practice, kept / all | Refused answers | Minutes |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
     for row in rows:
         counted = f"{row['scored']} of {row['attempts']}" + (f", {row['lost']} lost" if row["lost"] else "")
+        worse, runs = row.get("worse_runs"), row.get("measured_runs")
+        worse = f"{worse} of {runs}, {round(100 * worse / runs)} %" if runs else ""
         if not row["scored"]:
-            lines.append(f"| {row['designer']} | {counted} | | | | | | | |")
+            cells = [row["designer"], counted, "", "", "", "", "", worse, "", "", ""]
+            lines.append("|" + "|".join(f" {cell} " if cell else " " for cell in cells) + "|")
             continue
+        gap = f"{100 * row['gap_kept']:.1f} / {100 * row['gap_all']:.1f} %" if "gap_kept" in row else ""
         lines.append(f"| {row['designer']} | {counted} | {row['best']:.3f} | {row['median']:.3f} | "
                      f"{row['worst']:.3f} | {round(100 * row['saved'])} % | {row['first_run']:.2f} to "
-                     f"{row['best_run']:.2f} | {row['refused']:.1f} | {row['minutes']:.0f} |")
+                     f"{row['best_run']:.2f} | {worse} | {gap} | {row['refused']:.1f} | {row['minutes']:.0f} |")
     return chr(10).join(lines)
 
 
@@ -83,6 +94,23 @@ if __name__ == "__main__":
                for name, records in attempts.items()}
     rows = [row | minutes[row["designer"]] | {"lost": lost[row["designer"]], "judge": judge.VERSION}
             | entries[row["designer"]] for row in rows]
+    measured, stale = {}, set()
+    for line in map(json.loads, (ROOT / "results/exam_runs.jsonl").read_text(encoding="utf-8").splitlines()):
+        if line["task"] != args.task:
+            continue
+        if line["judge"] == judge.VERSION:
+            measured.setdefault(line["designer"], {})[line["attempt"], line["turn"]] = line
+        else:
+            stale.add(line["designer"])
+    for row in rows:
+        # Runs that only an earlier judge measured are no unmeasured row: their columns would vanish unnoticed.
+        if row["designer"] in stale and row["designer"] not in measured:
+            sys.exit(f"{row['designer']}: its runs were measured by an earlier judge, not by judge {judge.VERSION}. "
+                     "Run scripts/runs_against_bare.py first.")
+        try:
+            row |= exam.against_bare(attempts[row["designer"]], measured.get(row["designer"], {}))
+        except ValueError as error:
+            sys.exit(f"{row['designer']}: {error} by judge {judge.VERSION}. Run scripts/runs_against_bare.py first.")
     if args.table:
         print(table(rows))
     else:

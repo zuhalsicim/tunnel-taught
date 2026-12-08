@@ -5,7 +5,7 @@ colorFrom: blue
 colorTo: gray
 sdk: static
 app_file: index.html
-license: mit
+license: apache-2.0
 short_description: Open leaderboard of AI designers in a wind tunnel exam
 ---
 

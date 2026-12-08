@@ -336,3 +336,33 @@ def test_the_board_ranks_by_median_drag_and_puts_a_designer_without_a_score_last
     assert lucky["saved"] == pytest.approx(0.0) and lucky["refused"] == pytest.approx(4 / 3)
     assert silent == {"designer": "silent", "attempts": 1, "scored": 0, "refused": 4}
 
+
+
+def run(drag: float | None, practice: float = 1.0, bare: float = 1.5) -> dict:
+    """A line of scripts/runs_against_bare.py: the official drag of one run, None for a flow it lost."""
+    if drag is None:
+        return {"ok": False, "error": "unstable", "practice_again": practice}
+    return {"ok": True, "drag": drag, "bare_drag": bare, "worse": drag > bare, "practice_again": practice}
+
+
+def test_every_finished_run_is_counted_against_the_bare_cargo_and_a_half_measured_designer_is_refused():
+    shape = [[-1.0, 0.0], [0.0, 1.0], [1.0, 0.0]]
+    kept = [[-2.0, 0.0], [0.0, 1.0], [2.0, 0.0]]
+    record = {"attempt": 0, "ok": True, "points": kept, "turns": [
+        {"points": shape, "result": {"ok": True, "drag": 1.2}},
+        {"points": None, "result": None},  # no outline: no run
+        {"points": shape, "result": {"ok": False, "error": "unstable"}},  # the practice flow broke: no run
+        {"points": kept, "result": {"ok": True, "drag": 1.0}},
+        {"points": shape, "result": {"ok": True, "drag": 1.6}},
+    ]}
+    assert [turn for turn, _ in exam.finished_runs(record)] == [0, 3, 4]
+    measured = {(0, 0): run(1.6, practice=2.0), (0, 3): run(0.99), (0, 4): run(None)}
+    row = exam.against_bare([record], measured)
+    assert (row["worse_runs"], row["measured_runs"]) == (1, 2)
+    assert row["gap_kept"] == pytest.approx(-0.01) and row["gap_all"] == pytest.approx((-0.2 - 0.01) / 2)
+    assert exam.against_bare([record], {}) == {}
+    again = record | {"attempt": 1, "turns": record["turns"] + [{"points": kept, "result": {"ok": True, "drag": 1.0}}]}
+    lines = measured | {(1, turn): line for (_, turn), line in measured.items()} | {(1, 5): run(0.5)}
+    assert exam.against_bare([again], lines)["gap_kept"] == pytest.approx(-0.01)  # the first of the two counts
+    with pytest.raises(ValueError, match="1 of 3"):
+        exam.against_bare([record], {key: line for key, line in measured.items() if key != (0, 4)})

@@ -32,6 +32,10 @@ export interface TunnelConfig {
 export interface Score {
   /** Drag coefficient on the cargo diameter. */
   drag: number;
+  /** Pressure (form) drag component from isotropic density excess across wall links. */
+  pressureDrag: number;
+  /** Viscous skin-friction drag component (`drag - pressureDrag`). */
+  frictionDrag: number;
   liftMean: number;
   /** Half the peak-to-peak swing of the lift: zero for a steady wake. */
   liftSwing: number;

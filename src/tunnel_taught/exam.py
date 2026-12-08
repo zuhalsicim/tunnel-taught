@@ -184,6 +184,46 @@ def first_run(record: dict) -> float:
     return next(turn["result"]["drag"] for turn in record["turns"] if turn["result"] and turn["result"]["ok"])
 
 
+def finished_runs(record: dict) -> list[tuple[int, list]]:
+    """The runs of a record of `sit` whose flow the sitting's practice judge finished, with their turn."""
+    return [(turn, step["points"]) for turn, step in enumerate(record.get("turns") or [])
+            if step.get("points") and (step.get("result") or {}).get("ok")]
+
+
+def against_bare(records: list[dict], measured: dict[tuple[int, int], dict]) -> dict:
+    """The columns of one designer that look at every run and not only the counted one.
+
+    `measured` holds the lines of `scripts/runs_against_bare.py` for this designer and task by (attempt,
+    turn). `worse_runs` of `measured_runs` is how many of the runs the official judge scored had more drag
+    than the bare cargo. `gap_kept` and `gap_all` are the median of official / practice - 1, both judges
+    of today on the same outline (entry 10 calls it "official against practice"): over the outlines the
+    designer kept, and over all its runs. A negative gap is an outline the official judge finds better.
+    A designer none of whose runs was measured gets no columns: an entry of the open board comes without
+    them, and a card has to measure it first. One measured in part is an error, because its share would
+    stand for runs that were left out."""
+    runs = [(record["attempt"], turn) for record in records for turn, _ in finished_runs(record)]
+    there = [run for run in runs if run in measured]
+    if not there:
+        return {}
+    if len(there) < len(runs):
+        raise ValueError(f"{len(runs) - len(there)} of {len(runs)} runs are not measured")
+    scored = [measured[run] for run in runs if measured[run]["ok"]]
+    row = {"measured_runs": len(scored), "worse_runs": sum(line["worse"] for line in scored)}
+    # One kept run per attempt: the one `score` chose, the first of the lowest practice drag. A designer that
+    # answered its best outline again must not count that attempt twice.
+    def practice_drag(run: tuple[int, list], turns: list[dict]) -> float:
+        return turns[run[0]]["result"]["drag"]
+
+    kept = {(record["attempt"], min(finished_runs(record), key=lambda run: practice_drag(run, record["turns"]))[0])
+            for record in records if record["ok"]}
+    gaps = {run: measured[run]["drag"] / measured[run]["practice_again"] - 1 for run in runs
+            if measured[run]["ok"] and measured[run].get("practice_again")}
+    if any(run in kept for run in gaps):
+        row |= {"gap_kept": median(gap for run, gap in gaps.items() if run in kept),
+                "gap_all": median(gaps.values())}
+    return row
+
+
 def board(attempts: dict[str, list[dict]]) -> list[dict]:
     """One row per designer from its records of `sit` at one task, lowest median drag first.
 

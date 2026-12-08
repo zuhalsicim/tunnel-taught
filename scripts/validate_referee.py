@@ -7,6 +7,7 @@ Run all of them, or name the ones you want:  python scripts/validate_referee.py 
   d  speed
   e  the published benchmark: a cylinder in a channel (Schaefer and Turek 1996)
   f  the recorded official scores of the first trial, run again on the card at hand
+  bands  classify the recorded cylinder file; does not rerun the solver and does not run a 3D case
 """
 import json
 import math
@@ -152,7 +153,18 @@ def check_f() -> dict:
             "numbers": (2 + len(judge.POSITIONS)) * len(entries), "largest_difference": round(worst, 4)}
 
 
+def recorded_bands() -> dict:
+    """The five headline figures of the committed benchmark file, against that file's bands."""
+    from tunnel_taught.benchmark import classify_benchmark
+
+    record = json.loads((ROOT / "results" / "benchmark_channel.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    return classify_benchmark(record)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["bands"]:
+        print(json.dumps(recorded_bands()), flush=True)
+        raise SystemExit(0)
     checks = {"a": check_a, "b": check_b, "c": check_c, "d": check_d, "e": check_e, "f": check_f}
     for key in sys.argv[1:] or checks:
         print(json.dumps(checks[key]()), flush=True)

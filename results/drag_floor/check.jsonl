@@ -1,0 +1,11 @@
+{"check": "precision", "real": "<class 'warp._src.types.float64'>", "mean": 1.3480099556855578}
+{"check": "wall distance", "link": [1, 0, 40, 27], "adjoint": 0.0681345494334619, "finite_difference": 0.06813454943577213}
+{"check": "wall distance", "link": [0, 3, 40, 27], "adjoint": -0.04254244655500074, "finite_difference": -0.04254244655443883}
+{"check": "wall distance", "link": [0, 1, 39, 27], "adjoint": -0.03846266279745528, "finite_difference": -0.03846266276585908}
+{"check": "wall distance", "link": [1, 3, 41, 63], "adjoint": 5.9950512857415e-06, "finite_difference": 5.9950266972919044e-06}
+{"check": "wall distance", "link": [1, 0, 41, 29], "adjoint": 0.03400316235727396, "finite_difference": 0.034003162341367243}
+{"check": "wall distance", "link": [1, 6, 41, 54], "adjoint": -4.0552829609206765e-05, "finite_difference": -4.055283886472694e-05}
+{"check": "outline", "parameter": "nose", "adjoint": 0.7956958286097493, "finite_difference": 0.7956958250399103}
+{"check": "outline", "parameter": "tail", "adjoint": 0.09389567918443228, "finite_difference": 0.09389567919848572}
+{"check": "outline", "parameter": "upper station 11", "adjoint": 0.04031132001831439, "finite_difference": 0.040311526694480904}
+{"check": "outline", "parameter": "lower station 21", "adjoint": 0.01885261397793881, "finite_difference": 0.018852614158682002}

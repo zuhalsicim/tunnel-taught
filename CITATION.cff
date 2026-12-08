@@ -17,7 +17,7 @@ authors:
     orcid: "https://orcid.org/0009-0008-0228-3282"
 repository-code: "https://github.com/zuhalsicim/tunnel-taught"
 url: "https://zuhalsicimkaradavut.com/tunnel-taught/"
-license: MIT
+license: Apache-2.0
 doi: "10.5281/zenodo.24893080"
 version: 0.1.0
 date-released: "2026-12-06"

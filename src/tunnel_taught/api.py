@@ -35,6 +35,7 @@ from .pitcrew.llm import Model
 from .tasks import Task, describe
 
 BODY_BYTES = 8192  # an outline of 64 points in JSON is under 3 kB; a wish is at most 500 characters
+JSON_DEPTH = 64  # valid API bodies are at most four levels deep; refuses deep nesting before json.loads recurses
 KEY_DAYS = 1
 KEYS_PER_ADDRESS = 3  # keys one address may take in a day
 KEYS_PER_DAY = 500  # keys the whole API gives out in a day
@@ -196,8 +197,40 @@ def client_address(request: Request, trusted_hops: int) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def _is_json_content_type(header: str) -> bool:
+    media_type = header.split(";", 1)[0].strip().lower()
+    if "/" not in media_type:
+        return False
+    maintype, subtype = media_type.split("/", 1)
+    return maintype == "application" and (subtype == "json" or subtype.endswith("+json"))
+
+
+def _json_too_deep(data: bytes, limit: int = JSON_DEPTH) -> bool:
+    """True when JSON array/object nesting in `data` exceeds `limit`, ignoring brackets inside strings."""
+    depth = 0
+    in_string = False
+    escaped = False
+    for byte in data:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif byte == 0x5C:  # \
+                escaped = True
+            elif byte == 0x22:  # "
+                in_string = False
+        elif byte == 0x22:  # "
+            in_string = True
+        elif byte in (0x5B, 0x7B):  # [ or {
+            depth += 1
+            if depth > limit:
+                return True
+        elif byte in (0x5D, 0x7D):  # ] or }
+            depth = max(0, depth - 1)
+    return False
+
+
 class BodyLimit(BaseHTTPMiddleware):
-    """Refuse a body over BODY_BYTES before it is read whole, whatever Content-Length claims."""
+    """Refuse a body over BODY_BYTES or deeper than JSON_DEPTH before it is read or parsed."""
 
     async def dispatch(self, request: Request, call_next):
         declared = request.headers.get("content-length")
@@ -209,6 +242,11 @@ class BodyLimit(BaseHTTPMiddleware):
                 received += chunk
                 if len(received) > BODY_BYTES:
                     return JSONResponse({"detail": f"the body may have at most {BODY_BYTES} bytes"}, 413)
+            if received and _is_json_content_type(request.headers.get("content-type", "")) and _json_too_deep(received):
+                return JSONResponse(
+                    {"detail": [{"loc": ["body"], "msg": "JSON nesting is too deep", "type": "json_invalid"}]},
+                    422,
+                )
             request._body = received  # starlette reads the cached body later
         return await call_next(request)
 

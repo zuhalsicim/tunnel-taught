@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { startShape } from "../src/shapes.ts";
 import { TUNNEL } from "../src/tunnel/config.ts";
 import { makeCpuTunnel } from "../src/tunnel/cpu.ts";
 
@@ -31,5 +32,23 @@ describe("processor tunnel", () => {
     }
     expect(wrongCells).toBe(0);
     expect(solidCells).toBe(144 + 112);   // the square and the cargo
+  });
+
+  it("decomposes drag into pressure and friction: bare cargo is pressure-dominated, a fairing shifts to friction", () => {
+    const fast = { ...TUNNEL, n: 8, flowThroughs: 2 };
+    const bare = makeCpuTunnel(fast);
+    while (bare.time() < bare.steps) expect(bare.step()).toBe(true);
+    const bareScore = bare.score()!;
+    expect(bareScore.pressureDrag + bareScore.frictionDrag).toBeCloseTo(bareScore.drag, 12);
+    expect(bareScore.pressureDrag).toBeGreaterThan(bareScore.frictionDrag);
+    const barePressureShare = bareScore.pressureDrag / bareScore.drag;
+    expect(barePressureShare).toBeGreaterThan(0.55);
+
+    const sleek = makeCpuTunnel(fast);
+    sleek.setShape(startShape("teardrop", { thickness: 0.3, camber: 0, camberAt: 0.4 }));
+    while (sleek.time() < sleek.steps) expect(sleek.step()).toBe(true);
+    const sleekScore = sleek.score()!;
+    expect(sleekScore.pressureDrag + sleekScore.frictionDrag).toBeCloseTo(sleekScore.drag, 12);
+    expect(sleekScore.pressureDrag / sleekScore.drag).toBeLessThan(barePressureShare);
   });
 });
