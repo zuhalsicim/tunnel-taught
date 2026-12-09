@@ -4,6 +4,8 @@
  {"id": "gemini-4-neon-kaggle", "median": 1.105496, "scored": 1},
  {"id": "gpt-6.2-astra-kaggle", "median": 1.117093, "scored": 3},
  {"id": "lfm3-1.7b-sft", "median": 1.11722, "scored": 10},
+ {"id": "lfm3-1.7b-fair-grpo", "median": 1.117632, "scored": 10},
+ {"id": "lfm3-1.7b-fair-sft", "median": 1.118216, "scored": 10},
  {"id": "qwen3.5-4b-fair-grpo", "median": 1.118804, "scored": 10},
  {"id": "gemini-4-hydrogen-kaggle", "median": 1.12698, "scored": 1},
  {"id": "qwen3.5-4b-fair-sft", "median": 1.127434, "scored": 10},

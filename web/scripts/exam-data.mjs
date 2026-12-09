@@ -45,6 +45,8 @@ const NAMES = {
   "lfm3-1.7b": "LFM3 1.7B (as it comes)",
   "lfm3-1.7b-sft": "LFM3 1.7B, taught here: supervised",
   "lfm3-1.7b-grpo": "LFM3 1.7B, taught here: + tunnel reward",
+  "lfm3-1.7b-fair-sft": "LFM3 1.7B, taught, no home advantage: supervised",
+  "lfm3-1.7b-fair-grpo": "LFM3 1.7B, taught, no home advantage: + tunnel reward",
   "qwen3.5-4b": "Qwen3.5 4B (as it comes)",
   "qwen3.5-4b-fair-sft": "Qwen3.5 4B, taught, no home advantage: supervised",
   "qwen3.5-4b-fair-grpo": "Qwen3.5 4B, taught, no home advantage: + tunnel reward",

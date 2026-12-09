@@ -1,0 +1,2 @@
+{"stage": "base", "task": 15, "points": [[0.0, 0.0], [3.0, 0.0], [3.5, 1.7], [0.5, 1.7], [0.0, 2.0], [-0.5, 2.0], [-0.3, 1.7], [0.0, 0.0]], "practice": 5.731474873727042, "official": 5.667623002740283, "spread": 0.12093045743825481, "error": null}
+{"stage": "base", "task": 47, "points": [[0.0, 0.0], [3.0, 0.0], [3.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0], [0.0, 0.0]], "practice": 6.033393422888278, "official": null, "spread": null, "error": "the grid positions disagree about this shape"}

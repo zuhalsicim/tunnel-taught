@@ -1904,17 +1904,45 @@ judge 2 as in entry 15 (`results/school/qwen3.5-4b-fair/report.json`):
 - **Taught without the exam's cargo, it still gets every attempt scored** and removes a quarter of the
   drag, a little less than entry 20's LFM3 with the head start (1.117 and 1.103). In 63 of the 100 pairs of
   one supervised and one reinforced attempt, the reinforced one is lower.
-- **Larger is not better here, on these runs.** It had fewer GRPO steps than entry 20 (57 against 202) and
-  a different set of tasks, so the comparison with LFM3 that counts is the one below, on the same tasks.
+- **Against LFM3-1.7B on the same tasks,** below, it is not better either.
 
 Scoring the supervised file at home stopped once with an access violation inside the solver on this
 laptop's card; it was run again from the start and all ten attempts scored. The lines as they came from
 Kaggle are in `results/school/qwen3.5-4b-fair/as-sat`. The adapters are on the Hub as
 [ZuhalSicim/tunnel-taught-qwen3.5-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-qwen3.5-designer).
 
-**LFM3-1.7B, the head start measured.** Training on a Colab T4 at commit 23a29c4 (torch 2.14), with the
-exam sat in the same run. Its rows and the head start against entry 20 (`school/report.py --against
-lfm3-1.7b`) come here when the run is scored.
+**LFM3-1.7B, the head start measured.** Trained on a Colab T4 at commit 23a29c4 (torch 2.14) and sat in
+the same run. A first run on Colab finished its training but wrote only to the runtime's disk, which was
+gone before its files were copied; `kaggle/school-2/RUNS.md` keeps the figures its console showed, and no
+row stands on them. The second run copied its results to Drive. Supervised stage 22 minutes; GRPO 202 of
+202 steps, as in entry 20, in 7 hours 16 minutes with its measurement. Mean reward -0.015 over the first
+half of the steps and -0.003 over the second. Held-out training tasks, eight answers each: as it comes
+25 % read as an outline and 5 % ran; supervised 98 % and 81 %, mean drag removed 7.6 %; reinforced 98 % and
+92 %, 10.2 %. The exam, scored at home with judge 2 (`results/school/lfm3-1.7b-fair/report.json`), set
+beside entry 20's rows of the same model at the same revision (as it comes it was not sat again):
+
+| Row | Attempts scored | Best | Median | Worst | Drag removed, median |
+|---|---|---|---|---|---|
+| lfm3-1.7b-sft, with the head start | 10 of 10 | 1.109 | 1.117 | 1.129 | 26 % |
+| lfm3-1.7b-fair-sft | 10 of 10 | 1.108 | 1.118 | 1.163 | 26 % |
+| lfm3-1.7b-grpo, with the head start | 10 of 10 | 1.102 | 1.103 | 1.110 | 27 % |
+| lfm3-1.7b-fair-grpo | 10 of 10 | 1.108 | 1.118 | 1.123 | 26 % |
+
+- **The supervised stage had no head start.** Without the exam's cargo it lands where it did with it:
+  in 42 of the 100 pairs of one attempt from each, the fair one is lower.
+- **The reinforced stage did.** In 3 of the 100 pairs the fair attempt is lower, and its median is 0.015
+  higher. Taught without the exam's cargo, GRPO adds little to the supervised stage on the exam (in 61 of
+  100 pairs the reinforced attempt is lower, medians 1.118 and 1.118). So entry 20's lead on the board came
+  from the reinforcement stage on tasks that included the exam's own; the tunnel still teaches a quarter
+  of the drag without them.
+- **The larger student is not better.** Qwen3.5-4B on the same tasks reached 1.127 and 1.119, LFM3-1.7B
+  1.118 and 1.118. Qwen's GRPO had 57 steps against 202, so this does not say that size does not help; it
+  says that on one T4 the smaller model got further.
+
+What this does not show: one exam task and ten attempts a stage, as in entry 20. The two LFM3 runs also
+differ in their card (A10 and bfloat16 against T4 and float16) and in torch, not only in the tasks. The
+adapters are on the Hub as
+[ZuhalSicim/tunnel-taught-lfm3-fair-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-fair-designer).
 
 ## 34. The open board: anyone may enter a designer, and the official judge scores it
 

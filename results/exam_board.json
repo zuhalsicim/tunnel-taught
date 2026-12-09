@@ -114,6 +114,50 @@
    "gap_all": -0.012893
   },
   {
+   "designer": "lfm3-1.7b-fair-grpo",
+   "attempts": 10,
+   "scored": 10,
+   "refused": 0.2,
+   "best": 1.108255,
+   "median": 1.117632,
+   "worst": 1.123015,
+   "saved": 0.259287,
+   "first_run": 1.134526,
+   "best_run": 1.129888,
+   "minutes": 1.4,
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-09",
+   "by": "zuhalsicim",
+   "own": true,
+   "measured_runs": 80,
+   "worse_runs": 0,
+   "gap_kept": -0.011901,
+   "gap_all": -0.011943
+  },
+  {
+   "designer": "lfm3-1.7b-fair-sft",
+   "attempts": 10,
+   "scored": 10,
+   "refused": 0.4,
+   "best": 1.108488,
+   "median": 1.118216,
+   "worst": 1.163204,
+   "saved": 0.2589,
+   "first_run": 1.186654,
+   "best_run": 1.131648,
+   "minutes": 1.5,
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-09",
+   "by": "zuhalsicim",
+   "own": true,
+   "measured_runs": 80,
+   "worse_runs": 0,
+   "gap_kept": -0.011612,
+   "gap_all": -0.012535
+  },
+  {
    "designer": "qwen3.5-4b-fair-grpo",
    "attempts": 10,
    "scored": 10,
@@ -129,7 +173,11 @@
    "judge": 2,
    "date": "2026-12-08",
    "by": "zuhalsicim",
-   "own": true
+   "own": true,
+   "measured_runs": 80,
+   "worse_runs": 0,
+   "gap_kept": -0.009364,
+   "gap_all": -0.010286
   },
   {
    "designer": "gemini-4-hydrogen-kaggle",
@@ -169,7 +217,11 @@
    "judge": 2,
    "date": "2026-12-08",
    "by": "zuhalsicim",
-   "own": true
+   "own": true,
+   "measured_runs": 80,
+   "worse_runs": 3,
+   "gap_kept": -0.010403,
+   "gap_all": -0.011315
   },
   {
    "designer": "gemini-3.8-flash-kaggle",
@@ -737,7 +789,11 @@
    "judge": 2,
    "date": "2026-12-08",
    "by": "zuhalsicim",
-   "own": false
+   "own": false,
+   "measured_runs": 28,
+   "worse_runs": 27,
+   "gap_kept": -0.024478,
+   "gap_all": -0.024189
   },
   {
    "designer": "gpt-5.4-nano-2026-03-17-kaggle",
