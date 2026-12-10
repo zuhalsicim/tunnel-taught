@@ -329,6 +329,35 @@ put("threeCells", c3["grid"]["cells_across_diameter"], "{:.1f}")
 put("threeDrag", c3["drag_mean"], "{:.3f}")
 put("threeDragRef", "{}--{}".format(*c3["reference_bands"]["drag"]))
 
+# 10. The drag floor (DECISIONS.md entry 29, results/drag_floor/summary.json from scripts/drag_floor.py summary).
+fl = json.loads((RES / "drag_floor" / "summary.json").read_text(encoding="utf-8"))
+assert abs(fl["board"]["long search, 2,048 tries"]["official"] - float(macros["searchBestOfficial"])) < 5e-4
+d_bare, d_best = fl["descents"]["bare"], fl["descents"]["best"]
+put("floorCheck", fl["check"]["largest_relative_difference"] * 1e6, "{:.0f}")
+put("floorBareSteps", d_bare["steps"])
+put("floorBareLo", d_bare["official_last_five_lowest"], "{:.3f}")
+put("floorBareHi", d_bare["official_last_five_highest"], "{:.3f}")
+put("floorBestStart", d_best["official_start"], "{:.3f}")
+put("floorBestLo", d_best["official_last_five_lowest"], "{:.3f}")
+put("floorBestHi", d_best["official_last_five_highest"], "{:.3f}")
+noise = [d["late_median_measured"] for d in (d_best, d_bare)]
+ratio = [d["late_median_measured"] / d["late_median_predicted"] for d in (d_best, d_bare)]
+put("floorNoiseLo", min(noise), "{:.3f}")
+put("floorNoiseHi", max(noise), "{:.3f}")
+put("floorRatioLo", min(ratio), "{:.0f}")
+put("floorRatioHi", max(ratio), "{:.0f}")
+assert d_best["late_moves"] == d_bare["late_moves"]
+put("floorLateMoves", d_bare["late_moves"])
+signs = sorted(d["late_sign_agreement"] for d in (d_best, d_bare))
+put("floorSign", str(signs[0]) if signs[0] == signs[1] else f"{signs[0]} to {signs[1]}")
+put("floorCmaOfficial", fl["cma"]["official"], "{:.4f}")
+put("floorCmaRef", fl["cma"]["reference_48"], "{:.4f}")
+put("floorSearchOfficial", fl["board"]["long search, 2,048 tries"]["official"], "{:.4f}")
+put("floorSearchRef", fl["board"]["long search, 2,048 tries"]["reference_48"], "{:.4f}")
+put("floorSpread", fl["board"]["long search, 2,048 tries"]["official_spread"], "{:.3f}")
+put("floorGap", fl["gap"]["board_best_minus_lowest"], "{:.4f}")
+assert fl["cma"]["reference_48"] > fl["board"]["long search, 2,048 tries"]["reference_48"]  # not lower at 48 cells
+
 # By hand, from measurements whose raw lines live in issues 14 and 15; checked against DECISIONS.md.
 HAND = {
     "tallRunNow": ("58", "DECISIONS.md entry 16, table 'How many of them ran to the end'"),

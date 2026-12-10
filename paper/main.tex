@@ -21,7 +21,6 @@
 \input{numbers.tex}
 
 % A result that is still running. Every one of these must be filled in or cut before posting.
-\newcommand{\placeholder}[1]{\par\noindent\colorbox{yellow!40}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{TODO, run still going.} #1}}}
 \newcommand{\cd}{C_D}
 
 \title{\textbf{Tunnel-Taught: a wind tunnel as a verifiable reward for language-model designers, and the weak spots the designers found in it}}
@@ -276,10 +275,18 @@ points against \rhBiasFour{} for the other arm, far below the rule; the referenc
 position's gain. This is one start, one task and a policy that stayed near a good shape; a policy that draws
 from nothing, runs longer or explores wider might find what this one did not.
 
-\placeholder{The drag floor: gradient descent through the tunnel on the exam's task, to give the lowest
-drag this family of outlines can reach, as a floor beside the optimiser and the students. The run is still
-going; this paragraph is filled from \texttt{results/drag\_floor/} with macros from
-\texttt{make\_numbers.py} when it ends, or cut.}
+\paragraph{How low can drag go?} Two more searches went after the floor of the exam's task. A gradient
+descent moved a free outline of 64 vertices along the drag's gradient, taken through the tunnel itself by
+Warp's automatic differentiation \citep{warp2022} (against finite differences the largest relative
+difference is \floorCheck{} in a million). From a circle round the cargo it came down to \floorBareLo{} to
+\floorBareHi{} officially in \floorBareSteps{} steps; from the long search's best shape (\floorBestStart) it went
+up, to \floorBestLo{} to \floorBestHi. Near the floor the drag of one run moved by a median of
+\floorNoiseLo{} to \floorNoiseHi{} per step, \floorRatioLo{} to \floorRatioHi{} times the change the
+gradient foresaw, and the two agreed in sign in only \floorSign{} of the last \floorLateMoves{}
+steps: the gains left there are smaller than the noise of one measurement. CMA-ES scored by
+the official judge itself found \floorCmaOfficial{} against the long search's \floorSearchOfficial, \floorGap{}
+lower and well inside that shape's spread over grid positions (\floorSpread), and not lower at 48 cells
+(\floorCmaRef{} against \floorSearchRef). No search found a shape measurably below the long search's best.
 
 \section{Limitations and conclusion}
 One task, two-dimensional laminar flow, one to ten attempts per designer, routes that differ in tools

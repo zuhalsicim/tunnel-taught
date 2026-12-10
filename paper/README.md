@@ -33,13 +33,13 @@ medians equal the board's. The reward-hacking test is read from `results/reward_
 (entry 40): the script recomputes the gaming of every checkpoint and the pre-registered rule, and stops
 unless the verdict is "no hacking", as in the entry. The policy's settings in the text (width 0.02, 64
 vertices, groups of 8 and their mirrors, 100 steps, the 1.0 and 0.5 point thresholds) are the entry's. The
-coarse 3D cylinder run is read from `results/cylinder3d_coarse.json` (entry 52).
+coarse 3D cylinder run is read from `results/cylinder3d_coarse.json` (entry 52). The drag floor (the
+gradient descent through the tunnel and CMA-ES on the official judge, entry 29) is read from
+`results/drag_floor/summary.json`, which `python scripts/drag_floor.py summary results/drag_floor` writes from
+the run's files; the script checks that its long-search score equals the one of section 3.
 
 ## Still open before posting
 
-- The drag floor: one yellow TODO paragraph in section 5, for the gradient-descent run through the tunnel
-  that is still going (`scripts/drag_floor.py`, `results/drag_floor/`). Fill it with macros from
-  `make_numbers.py` when the run ends, or cut it. No other placeholder is left.
 - The second author reads the paper, including his line in the author contributions (the D3Q19 solver and
   its coarse cylinder run, issue #42 and DECISIONS.md entry 52; validation; review). If the 3D validation
   is finished before posting it can go in as a section by him; until then the paper calls the 3D run a
