@@ -7,9 +7,11 @@ In a cell:
   !git checkout -q drag-floor
   %run kaggle/floor/colab.py
 
-It runs floor.py with its files in /content/floor. Both descents share the one card. Once Drive is
-mounted, the files are copied into My Drive/tunnel-taught-drag-floor every five minutes, so a recycled
-runtime loses at most the last five minutes.
+Mount Drive first (the Files panel's button, then run the cell it adds): without it this refuses to
+start, because a recycled runtime takes /content with it. It runs floor.py with its files in
+/content/floor, both descents sharing the one card, and copies them into
+My Drive/tunnel-taught-drag-floor every five minutes. Each new step of a descent is also printed, so the
+notebook itself, which lives in Drive, keeps the latest outline even if a copy fails.
 """
 import os
 import runpy
@@ -23,8 +25,16 @@ DRIVE = Path("/content/drive/MyDrive/tunnel-taught-drag-floor")
 EVERY = 300
 
 
+printed: dict[str, int] = {}
+
+
 def mirror() -> bool:
-    """Copy every file of the run into Drive; False while Drive is not mounted."""
+    """Copy every file of the run into Drive and print the descents' new steps; False without Drive."""
+    for file in sorted(OUT.glob("descent_*.jsonl")):
+        lines = file.read_text(encoding="utf-8").splitlines()
+        for line in lines[printed.get(file.name, 0):]:
+            print(file.name, line, flush=True)
+        printed[file.name] = len(lines)
     if not DRIVE.parent.is_dir():
         return False
     DRIVE.mkdir(exist_ok=True)
@@ -38,6 +48,8 @@ def keep_mirroring(stop: threading.Event) -> None:
         mirror()
 
 
+if not DRIVE.parent.is_dir():
+    raise SystemExit("Mount Drive first: the Files panel's Drive button, then run the cell it adds.")
 OUT.mkdir(exist_ok=True)
 os.chdir(OUT)
 stop = threading.Event()
