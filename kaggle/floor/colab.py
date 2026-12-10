@@ -11,8 +11,8 @@ start, because a recycled runtime takes /content with it. It runs floor.py with 
 /content/floor (emptied first), both descents sharing the one card, and copies them every five minutes
 into a folder of their own, My Drive/tunnel-taught-drag-floor/<start time>, so a rerun never mixes its
 files with an earlier run's. A copy goes to a temporary name and replaces the old one only when complete.
-Each new step of a descent is also printed, so the
-notebook itself, which lives in Drive, keeps the latest outline even if a copy fails.
+Each new step of a descent is also printed, so the notebook itself, which lives in Drive, keeps the
+latest outline even if a copy fails.
 """
 import os
 import runpy
