@@ -1,0 +1,96 @@
+{
+ "rows": {
+  "base": "qwen3.5-4b",
+  "sft": "qwen3.5-4b-fair-sft",
+  "grpo": "qwen3.5-4b-fair-grpo"
+ },
+ "held_out_tasks": {
+  "base": {
+   "tasks": 8,
+   "answers": 64,
+   "outline_read": 0.75,
+   "ran": 0.171875,
+   "mean_saved_of_runs": -3.567224599567834,
+   "best_saved_per_task_median": -0.5
+  },
+  "sft": {
+   "tasks": 8,
+   "answers": 64,
+   "outline_read": 0.984375,
+   "ran": 0.84375,
+   "mean_saved_of_runs": 0.05003192319124424,
+   "best_saved_per_task_median": 0.12870486916171786,
+   "minutes": 63.2
+  },
+  "grpo": {
+   "tasks": 8,
+   "answers": 64,
+   "outline_read": 0.984375,
+   "ran": 0.96875,
+   "mean_saved_of_runs": 0.08598294184958537,
+   "best_saved_per_task_median": 0.1363415795015781,
+   "minutes": 541.7
+  }
+ },
+ "official_against_practice": {
+  "base": {
+   "scored": 4,
+   "of": 6,
+   "official_against_practice_percent_mean": -2.036364030561355
+  },
+  "sft": {
+   "scored": 8,
+   "of": 8,
+   "official_against_practice_percent_mean": -0.6958716714588059
+  },
+  "grpo": {
+   "scored": 8,
+   "of": 8,
+   "official_against_practice_percent_mean": -1.0989707342983588
+  }
+ },
+ "reward": {
+  "steps": 57,
+  "first_half": -0.0346,
+  "second_half": 0.0048,
+  "blocks": [
+   -0.0472,
+   0.0084,
+   -0.0032
+  ]
+ },
+ "exam": {
+  "base": {
+   "scored": 5,
+   "of": 10,
+   "best": 1.5089,
+   "median": 2.0207,
+   "worst": 3.8387,
+   "saved_median": -0.3392
+  },
+  "sft": {
+   "scored": 10,
+   "of": 10,
+   "best": 1.1092,
+   "median": 1.1274,
+   "worst": 1.1597,
+   "saved_median": 0.2528
+  },
+  "grpo": {
+   "scored": 10,
+   "of": 10,
+   "best": 1.115,
+   "median": 1.1188,
+   "worst": 1.1324,
+   "saved_median": 0.2585
+  }
+ },
+ "exam_official_against_practice_percent": {
+  "base": -2.46,
+  "sft": -1.05,
+  "grpo": -0.92
+ },
+ "exam_task_at_other_reynolds": [],
+ "training_tasks_with_the_exams_cargo": 0,
+ "grpo_below_sft_pairs": 0.63
+}

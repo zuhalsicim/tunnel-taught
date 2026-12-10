@@ -15,6 +15,7 @@ The language model and the tunnel share one card unless --lm and --tunnel name t
 folder given with --out, next to the weights. Entry 20 of DECISIONS.md has the choices and the results.
 """
 import argparse
+import gc
 import json
 import random
 import sys
@@ -43,6 +44,7 @@ TASKS = 64  # training tasks searched by scripts/school_data.py
 HELD_OUT = 8  # every eighth of them is only ever used to measure
 BEST = 8  # outlines per task the model is shown in the supervised stage
 SAMPLES = 8  # outlines per paper when a stage is measured, and per prompt in GRPO
+VARIANTS = 6  # GRPO prompts per training task: its paper alone twice, and four times with earlier tries
 LORA = {"r": 32, "lora_alpha": 64, "lora_dropout": 0.0, "target_modules": "all-linear", "task_type": "CAUSAL_LM"}
 
 
@@ -115,7 +117,7 @@ def papers(tokenizer, drawn: list[Task], tried: dict[int, list[dict]], numbers: 
     """Prompts for reinforcement: each training task's paper alone, and with one to three earlier tries."""
     rows = []
     for number in numbers:
-        for variant in range(6):
+        for variant in range(VARIANTS):
             earlier = [] if variant < 2 else rng.sample(tried[number], k=rng.randint(1, 3))
             rows.append({"prompt": prompt(tokenizer, drawn[number], earlier), "task": number})
     rng.shuffle(rows)
@@ -202,12 +204,23 @@ def main() -> None:
                         help="the tasks of entry 32, none with the exam's cargo (search with the same flag)")
     parser.add_argument("--batch", type=int, default=8,
                         help="answers per forward pass; lower on a small card, the step stays the same size")
+    parser.add_argument("--sft-batch", type=int, default=None,
+                        help="lessons per pass in the supervised stage, if fewer than --batch; the step stays 16")
+    parser.add_argument("--checkpointing", action="store_true",
+                        help="recompute activations in the backward pass: less memory, slower steps")
+    parser.add_argument("--generation-batch", type=int, default=None,
+                        help="answers generated at once in GRPO, whole groups; all of a step by default")
     parser.add_argument("--epochs", type=float, default=2.0)
     parser.add_argument("--sft-steps", type=int, default=-1, help="stop the supervised stage early (a probe)")
     parser.add_argument("--steps", type=int, default=200, help="GRPO steps")
     parser.add_argument("--hours", type=float, default=7.0, help="the most time GRPO may take")
     parser.add_argument("--smoke", action="store_true", help="a few minutes on a processor, to find mistakes early")
     args = parser.parse_args()
+    # A step of either stage holds 16 lessons and 64 answers, so the batches must divide them.
+    if args.batch < 1 or 64 % args.batch:
+        parser.error("--batch must divide 64")
+    if args.sft_batch is not None and (args.sft_batch < 1 or 16 % args.sft_batch):
+        parser.error("--sft-batch must divide 16")
     global SAMPLES
     args.out.mkdir(parents=True, exist_ok=True)
     dtype = getattr(torch, args.dtype)
@@ -219,11 +232,19 @@ def main() -> None:
     learn = [n for n in range(TASKS) if drawn[n] not in {drawn[h] for h in held_out} and tried[n]]
     # A step of either stage holds the same number of examples whatever --batch is: 16 lessons, 64 answers.
     sft_steps, batch = args.sft_steps, args.batch
-    sft_accumulation, accumulation = 16 // batch, 64 // batch
+    sft_batch = args.sft_batch or batch
+    sft_accumulation, accumulation = 16 // sft_batch, 64 // batch
     if args.smoke:
         SAMPLES, designer.ANSWER_TOKENS = 2, 48
         held_out, learn = held_out[:1], learn[:2]
-        sft_steps, batch, sft_accumulation, accumulation, args.steps = 2, 2, 1, 1, 1
+        sft_steps, batch, sft_batch, sft_accumulation, accumulation, args.steps = 2, 2, 2, 1, 1, 1
+    # GRPO refuses a generation batch that is not a multiple of the batch and of the group, but only when it starts,
+    # after the whole supervised stage: checked here, before anything is loaded.
+    generation = args.generation_batch
+    if generation is not None and (generation < 1 or generation % batch or generation % SAMPLES):
+        parser.error(f"--generation-batch must be a multiple of the batch ({batch}) and of the group ({SAMPLES})")
+    if generation is not None and generation // SAMPLES > VARIANTS * len(learn):  # else GRPO takes no step at all
+        parser.error(f"--generation-batch asks for more prompts than the {VARIANTS * len(learn)} there are")
     log = args.out / "stages.jsonl"
     log.write_text("", encoding="utf-8")
 
@@ -241,9 +262,10 @@ def main() -> None:
         train_dataset=lessons(tokenizer, drawn, tried, learn, rng),
         args=SFTConfig(output_dir=str(args.out / "sft"), num_train_epochs=args.epochs, max_steps=sft_steps,
                        learning_rate=2e-4,
-                       per_device_train_batch_size=batch, gradient_accumulation_steps=sft_accumulation,
+                       per_device_train_batch_size=sft_batch, gradient_accumulation_steps=sft_accumulation,
                        lr_scheduler_type="cosine",
-                       warmup_steps=0.05, logging_steps=5, save_strategy="no", fp16=args.dtype == "float16",
+                       warmup_steps=0.05, logging_steps=1 if 0 < sft_steps < 20 else 5, save_strategy="no",
+                       gradient_checkpointing=args.checkpointing, fp16=args.dtype == "float16",
                        bf16=args.dtype == "bfloat16", report_to="trackio",
                        project="tunnel-taught-school", run_name="sft", seed=18),
     )
@@ -256,6 +278,11 @@ def main() -> None:
     note(official_check(drawn, held_out, args.tunnel, "sft", args.out))
     model.save_pretrained(args.out / "sft-model")
     tokenizer.save_pretrained(args.out / "sft-model")
+    # The supervised trainer holds its optimiser and buffers on the card; GRPO needs that room (Qwen3.5-4B on a T4).
+    sft_history = sft.state.log_history
+    del sft
+    gc.collect()
+    torch.cuda.empty_cache()
 
     def tunnel_reward(_prompts, completions, task, log_metric=None, **_) -> list[float]:
         texts = [c if isinstance(c, str) else c[0]["content"] for c in completions]
@@ -273,10 +300,11 @@ def main() -> None:
         train_dataset=papers(tokenizer, drawn, tried, learn, rng),
         args=GRPOConfig(output_dir=str(args.out / "grpo"), max_steps=args.steps, learning_rate=2e-5,
                         per_device_train_batch_size=batch, gradient_accumulation_steps=accumulation,
-                        num_generations=SAMPLES,
+                        num_generations=SAMPLES, generation_batch_size=args.generation_batch,
                         max_completion_length=512, temperature=SAMPLING["temperature"], top_p=SAMPLING["top_p"],
                         top_k=SAMPLING["top_k"], repetition_penalty=SAMPLING["repetition_penalty"],
-                        mask_truncated_completions=True, logging_steps=1, save_strategy="steps", save_steps=50,
+                        mask_truncated_completions=True, logging_steps=1, gradient_checkpointing=args.checkpointing,
+                        save_strategy="steps", save_steps=50,
                         fp16=args.dtype == "float16", bf16=args.dtype == "bfloat16", report_to="trackio",
                         project="tunnel-taught-school",
                         run_name="grpo", seed=18, log_completions=False),
@@ -290,7 +318,7 @@ def main() -> None:
     note(official_check(drawn, held_out, args.tunnel, "grpo", args.out))
     model.save_pretrained(args.out / "model")
     tokenizer.save_pretrained(args.out / "model")
-    (args.out / "history.json").write_text(json.dumps({"sft": sft.state.log_history,
+    (args.out / "history.json").write_text(json.dumps({"sft": sft_history,
                                                        "grpo": grpo.state.log_history}), encoding="utf-8")
 
 

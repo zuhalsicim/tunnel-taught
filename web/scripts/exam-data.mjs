@@ -45,13 +45,18 @@ const NAMES = {
   "lfm3-1.7b": "LFM3 1.7B (as it comes)",
   "lfm3-1.7b-sft": "LFM3 1.7B, taught here: supervised",
   "lfm3-1.7b-grpo": "LFM3 1.7B, taught here: + tunnel reward",
+  "lfm3-1.7b-fair-sft": "LFM3 1.7B, taught, no home advantage: supervised",
+  "lfm3-1.7b-fair-grpo": "LFM3 1.7B, taught, no home advantage: + tunnel reward",
+  "qwen3.5-4b": "Qwen3.5 4B (as it comes)",
+  "qwen3.5-4b-fair-sft": "Qwen3.5 4B, taught, no home advantage: supervised",
+  "qwen3.5-4b-fair-grpo": "Qwen3.5 4B, taught, no home advantage: + tunnel reward",
   "random-search": "Blind search",
 };
 
 // Drag of the cargo alone in the quick tunnel. tests/slow checks that the page's solver agrees.
 const BARE_CARGO_DRAG = 1.5513;
 
-const note = (judge, runs) => "First sitting of the exam, 5 and 6 December 2026. An attempt is " + runs + " tunnel runs, and its best run is scored officially. The sitting found five weak spots in the judge itself; they are closed, and both drags of a row are what the judge of today measures for the outline of that sitting. An outline that the rules of today refuse has no score. Each row is the middle one of a designer's scored attempts: as many of them were better as were worse, and with an even number it is the worse of the two in the middle. \"Best of n\" is its best official drag and the number of its attempts, those without a score included. Blind search draws every shape by chance. Reynolds number 100. \"Here\" is the quick tunnel of this page: 12 cells per cargo diameter and one position of the body on the grid. \"Official\" is the referee: " + judge.cells + " cells per diameter, curved walls, the mean of " + judge.positions.length + " positions on the grid, and after the ± sign half the spread between them. This is one task with five attempts or fewer per hosted model and ten for each of the three rows taught here, so it is not a ranking of models.";
+const note = (judge, runs) => "First sitting of the exam, 5 and 6 December 2026. An attempt is " + runs + " tunnel runs, and its best run is scored officially. The sitting found five weak spots in the judge itself; they are closed, and both drags of a row are what the judge of today measures for the outline of that sitting. An outline that the rules of today refuse has no score. Each row is the middle one of a designer's scored attempts: as many of them were better as were worse, and with an even number it is the worse of the two in the middle. \"Best of n\" is its best official drag and the number of its attempts, those without a score included. Blind search draws every shape by chance. Reynolds number 100. \"Here\" is the quick tunnel of this page: 12 cells per cargo diameter and one position of the body on the grid. \"Official\" is the referee: " + judge.cells + " cells per diameter, curved walls, the mean of " + judge.positions.length + " positions on the grid, and after the ± sign half the spread between them. This is one task with five attempts or fewer per hosted model and ten for each row taught here, so it is not a ranking of models.";
 
 const [attemptsDir, rescoredFile, boardFile, officialFile] = process.argv.slice(2);
 if (!attemptsDir || !rescoredFile || !boardFile || !officialFile) {

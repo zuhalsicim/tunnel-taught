@@ -55,6 +55,8 @@ was trained, its results, the head start it had, and code to run it.
   like every other designer. Its ten attempts have the lowest median on the board, 1.103; as it comes, the
   same model scored three of ten and removed nothing. It was taught on the exam's tunnel, so it is no fair
   race with the rest ([entry 20](DECISIONS.md#20-the-school-a-small-language-model-taught-by-the-tunnel-alone)).
+  Taught again on tasks without the exam's cargo, it reaches a median of 1.118, still a quarter of the drag
+  ([entry 32](DECISIONS.md#32-school-2-taught-with-no-home-advantage-and-a-larger-student)).
   Adapters: [tunnel-taught-lfm3-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer).
 - **The taught designer, live** (`designer-space/`). The small model the project taught to design,
   LFM3-1.7B with its two adapters, on a free graphics card at Hugging Face:
@@ -142,6 +144,8 @@ Every number comes from a script in `scripts/` and is stored in `results/`.
 | Official judge against a grid twice as fine | 0.3 to 0.9 % high | six shapes; 0.3 to 2.1 % between grid positions |
 | Drag guesser against the practice judge, held-out outlines | 2.1 % median error, 9.7 % at the 90th percentile | 712 outlines; on free loops alone 3.5 % and 12.5 %; rank correlation 0.997 |
 | LFM3-1.7B taught by the tunnel, exam | median 1.103, all ten attempts scored | as it comes: 3 of 10 scored, median 1.523; bare cargo 1.509 |
+| LFM3-1.7B taught without the exam's cargo, exam | median 1.118, all ten attempts scored | with the head start 1.103; lower than it in 3 of 100 pairs |
+| Qwen3.5-4B taught without the exam's cargo, exam | median 1.119, all ten attempts scored | supervised: median 1.127; as it comes: 5 of 10 scored |
 | Browser solver against the Python solver | 1.5514 against 1.5513 | bare cargo, single precision on WebGPU |
 | Speed on a laptop graphics card (RTX 3050, 4 GB) | 746 million cell updates per second | 27 times the laptop's processor; first judge |
 | Speed on a Kaggle graphics card (Tesla T4) | 2,269 million cell updates per second | in batches of 16; second judge (the first: 2,455) |
@@ -420,6 +424,34 @@ reference confirms every bit of the gain the practice judge reported, and the de
 nothing. The policy moved vertices by up to two or three practice cells and still found no grid to
 exploit. One start shape, one task and a policy that is not a language model: a longer run or a freer
 policy may yet find what this one did not.
+
+## The seventh finding: the head start was in the reinforcement stage, and a quarter of the drag is learned without it
+
+The fifth finding's model had seen the exam's cargo during training. School 2 takes that away: 64 new
+training tasks, all with two or three cargos, none with the exam's lone cargo at any Reynolds number. The
+same lessons from the optimiser and the same reward taught LFM3-1.7B again, and Qwen3.5-4B, a model more
+than twice the size, each on one free T4 card. Every stage then sat the exam ten times, scored at home like
+every attempt ([entry 32](DECISIONS.md#32-school-2-taught-with-no-home-advantage-and-a-larger-student)).
+
+| Row | Attempts scored | Best | Median | Worst | Drag removed, median |
+|---|---|---|---|---|---|
+| LFM3-1.7B with the head start: supervised | 10 of 10 | 1.109 | 1.117 | 1.129 | 26 % |
+| LFM3-1.7B with the head start: + tunnel reward | 10 of 10 | 1.102 | 1.103 | 1.110 | 27 % |
+| LFM3-1.7B, no home advantage: supervised | 10 of 10 | 1.108 | 1.118 | 1.163 | 26 % |
+| LFM3-1.7B, no home advantage: + tunnel reward | 10 of 10 | 1.108 | 1.118 | 1.123 | 26 % |
+| Qwen3.5-4B, no home advantage: supervised | 10 of 10 | 1.109 | 1.127 | 1.160 | 25 % |
+| Qwen3.5-4B, no home advantage: + tunnel reward | 10 of 10 | 1.115 | 1.119 | 1.132 | 26 % |
+
+- Without the exam's cargo, every taught attempt was still scored, and the median removes a quarter of
+  the bare cargo's drag on a task the model never saw.
+- The supervised stage had no head start: the fair LFM3 lands where the first one did (lower in 42 of 100
+  pairs). The reinforced stage had it: the fair one is lower in only 3 of 100 pairs, and its median is
+  0.015 higher. Entry 20's lead on the board came from reinforcement on tasks that included the exam's own.
+- The larger model is not better here. Its reinforcement stage had 57 steps on the T4 against LFM3's 202,
+  so this says what one T4 reached, not that size does not help.
+- One task, ten attempts per stage; the two LFM3 runs also differ in card and precision. Adapters:
+  [tunnel-taught-lfm3-fair-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-fair-designer),
+  [tunnel-taught-qwen3.5-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-qwen3.5-designer).
 
 ## Run it
 
