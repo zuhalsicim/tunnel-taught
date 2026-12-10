@@ -1,0 +1,101 @@
+{
+  "solver": "D3Q19",
+  "collision": "two relaxation times, magic parameter 3/16",
+  "walls": "Bouzidi curved cylinder, halfway bounce-back on the channel walls",
+  "precision": "float64",
+  "device": "cuda:0",
+  "case_request": "3D-2Z",
+  "reynolds": 100.0,
+  "grid": {
+    "nx": 799,
+    "ny": 131,
+    "nz": 131,
+    "dx": 0.003129770992366412,
+    "length": 2.500687022900763,
+    "height": 0.41,
+    "depth": 0.41,
+    "cells_across_diameter": 31.951219512195124,
+    "cylinder_cells": 105324
+  },
+  "umax_lattice": 0.08,
+  "umean_lattice": 0.035555555555555556,
+  "viscosity_lattice": 0.011360433604336044,
+  "tau": 0.5340813008130081,
+  "damping_diameters": 8.0,
+  "steps": 89888,
+  "seconds": 4295.2,
+  "million_cell_updates_per_second": 286.951,
+  "flow_throughs_requested": 4.0,
+  "stable": true,
+  "limits": "Bouzidi cylinder. A run is a passed benchmark only when the recorded drag and lift, and the Strouhal number, are inside the Schaefer and Turek interval after at least one flow-through.",
+  "drag_max": 3.3898042005689306,
+  "drag_min": 3.3540476308419183,
+  "drag_mean": 3.367319571181426,
+  "lift_max": -0.004394735174702324,
+  "lift_min": -0.004895514075781478,
+  "lift_mean": -0.0044649221143010075,
+  "spanwise_mean": -7.954595756514711e-16,
+  "strouhal": null,
+  "period_steps": null,
+  "samples": 44944,
+  "reference_bands": {
+    "source": "Schaefer and Turek 1996, published interval, not a force computed here",
+    "table": 9,
+    "drag": [
+      3.29,
+      3.31
+    ],
+    "lift": [
+      -0.011,
+      -0.008
+    ],
+    "strouhal": [
+      0.29,
+      0.35
+    ]
+  },
+  "comparison": {
+    "case": "3D-2Z",
+    "figures": [
+      {
+        "name": "drag",
+        "quantity": "drag_max",
+        "value": 3.3898042005689306,
+        "low": 3.29,
+        "high": 3.31,
+        "side": "above"
+      },
+      {
+        "name": "lift",
+        "quantity": "lift_max",
+        "value": -0.004394735174702324,
+        "low": -0.011,
+        "high": -0.008,
+        "side": "above"
+      },
+      {
+        "name": "strouhal",
+        "quantity": "strouhal",
+        "value": null,
+        "low": 0.29,
+        "high": 0.35,
+        "side": "not_measured"
+      }
+    ],
+    "inside": [],
+    "outside": [
+      "drag",
+      "lift"
+    ],
+    "coarse_run": true,
+    "benchmark_passed": false
+  },
+  "coarse_run": true,
+  "benchmark_passed": false,
+  "issue_42_open": true,
+  "card": "AMD Radeon RX 6950 XT",
+  "via": "ZLUDA",
+  "warp": "1.19.0+cu12",
+  "batch_size": 1,
+  "clip_negative": false
+}

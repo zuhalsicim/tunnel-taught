@@ -1,0 +1,94 @@
+{
+  "solver": "D3Q19",
+  "collision": "two relaxation times, magic parameter 3/16",
+  "walls": "Bouzidi curved cylinder, halfway bounce-back on the channel walls",
+  "precision": "float64",
+  "device": "cpu",
+  "case_request": "3D-1Z",
+  "reynolds": 20.0,
+  "grid": {
+    "nx": 152,
+    "ny": 25,
+    "nz": 25,
+    "dx": 0.016399999999999998,
+    "length": 2.4928,
+    "height": 0.4099999999999999,
+    "depth": 0.4099999999999999,
+    "cells_across_diameter": 6.097560975609757,
+    "cylinder_cells": 725
+  },
+  "umax_lattice": 0.08,
+  "umean_lattice": 0.035555555555555556,
+  "viscosity_lattice": 0.010840108401084013,
+  "tau": 0.532520325203252,
+  "damping_diameters": 3.0,
+  "steps": 8550,
+  "seconds": 162.32,
+  "million_cell_updates_per_second": 5.004,
+  "flow_throughs_requested": 2.0,
+  "stable": true,
+  "limits": "Bouzidi cylinder. A run is a passed benchmark only when the recorded drag and lift are inside the Schaefer and Turek interval after at least one flow-through.",
+  "drag_max": 6.228280466858481,
+  "drag_min": 6.186694878032926,
+  "drag_mean": 6.204229641879867,
+  "lift_max": 0.4892111483175085,
+  "lift_min": 0.4855181445041495,
+  "lift_mean": 0.4870610636165042,
+  "spanwise_mean": 1.1039590294546399e-14,
+  "strouhal": null,
+  "period_steps": null,
+  "samples": 4275,
+  "reference_bands": {
+    "source": "Schaefer and Turek 1996, published interval, not a force computed here",
+    "table": 7,
+    "drag": [
+      6.05,
+      6.25
+    ],
+    "lift": [
+      0.008,
+      0.01
+    ],
+    "strouhal": null
+  },
+  "comparison": {
+    "case": "3D-1Z",
+    "figures": [
+      {
+        "name": "drag",
+        "quantity": "drag_mean",
+        "value": 6.204229641879867,
+        "low": 6.05,
+        "high": 6.25,
+        "side": "inside"
+      },
+      {
+        "name": "lift",
+        "quantity": "lift_mean",
+        "value": 0.4870610636165042,
+        "low": 0.008,
+        "high": 0.01,
+        "side": "above"
+      },
+      {
+        "name": "strouhal",
+        "quantity": "strouhal",
+        "value": null,
+        "low": null,
+        "high": null,
+        "side": "not_measured"
+      }
+    ],
+    "inside": [
+      "drag"
+    ],
+    "outside": [
+      "lift"
+    ],
+    "coarse_run": true,
+    "benchmark_passed": false
+  },
+  "coarse_run": true,
+  "benchmark_passed": false,
+  "issue_42_open": true
+}

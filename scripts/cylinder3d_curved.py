@@ -1,8 +1,9 @@
-"""One coarse 3D cylinder run. Writes results/cylinder3d_coarse.json from the solver.
+"""One curved-wall 3D cylinder run. Writes results/cylinder3d_curved.json from the solver.
 
-The grid is a few cells across the diameter. The file is the run's own drag, lift and,
-when the wake repeats, Strouhal number. It is not a passed Schaefer and Turek 3D benchmark,
-and it does not close issue 42.
+Same grid as results/cylinder3d_coarse.json (about 6 cells across the diameter, Re 20).
+That file is the earlier halfway-bounce-back measurement and is not rewritten: this solver
+puts a Bouzidi wall on the cylinder. The new file is a passed benchmark only when its
+drag and lift are inside the Schaefer and Turek interval.
 """
 
 import json
@@ -31,7 +32,7 @@ def main() -> None:
     if not result.get("stable") or result.get("drag_mean") is None:
         print(json.dumps({"stable": False, "error": result.get("error")}), flush=True)
         raise SystemExit(1)
-    path = ROOT / "results" / "cylinder3d_coarse.json"
+    path = ROOT / "results" / "cylinder3d_curved.json"
     path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(
         json.dumps(

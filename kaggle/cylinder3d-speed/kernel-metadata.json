@@ -1,0 +1,13 @@
+{
+  "id": "zuhalsicim/tunnel-taught-cylinder3d-speed",
+  "title": "tunnel-taught-cylinder3d-speed",
+  "code_file": "cylinder3d_speed.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

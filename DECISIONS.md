@@ -2675,3 +2675,74 @@ A Re 100 attempt on this same coarse grid left the stable range. No force from t
 
 Six cells and staircased walls are not the benchmark grid. This is a coarse run, not a passed 3D
 benchmark. Issue 42 stays open.
+
+## 53. A Bouzidi cylinder: the drag enters the band, the lift does not
+
+The staircase of entry 52 puts the wall halfway between cell centres. The 2D tunnel does not: it places
+the wall on the outline with Bouzidi interpolation (entry 2). The 3D cylinder now does the same. A link
+that meets the circle stores the fraction of the step from the cell centre to the surface. Below one
+half, and only when the next node away from the wall is fluid, the unknown population is the same linear
+mix as in 2D. Otherwise the fraction is raised to one half. The channel walls stay halfway bounce-back
+at the boundary of the grid. The force is the 2D exchange: the population that left toward the wall plus
+the one that comes back, with the rest weights left out.
+
+Same grid, same speed, same two flow-throughs, again on the processor. Script:
+`python scripts/cylinder3d_curved.py`. File: `results/cylinder3d_curved.json`.
+
+Drag 6.204, inside Table 7's 6.05 to 6.25. Lift 0.487, still above 0.008 to 0.010. The spanwise force
+averages to zero, and the lift still has no repeated period. Putting the same cylinder on the channel's
+centre line, for 1,200 steps only, gave a lift of about 10 to the minus 13, so the side force is the
+offset and not a sum that leans one way. Six cells across the diameter are enough for the drag and not
+for the lift. A mesh that coarse has missed this lift before (a Q2-Q1 run at a similar count sat at
+0.432 while its drag was already near the band). No finer grid was run: at 6 cells the processor took
+about three minutes, and the cells grow with the cube of the diameter.
+
+Issue 42 stays open on this file. The steady lift is outside its interval. The finer grid is entry 54.
+
+## 54. Ten cells and a slower inlet: 3D-1Z is inside both bands
+
+Entry 53 used six cells and a peak lattice speed of 0.08. The drag was already inside the band and the
+lift was not, because the 0.005 offset of the cylinder is a third of a cell. Ten cells across the
+diameter makes that offset half a cell. On that grid, still at peak speed 0.08, the lift settled near
+0.0094, inside 0.008 to 0.010, and the drag settled near 6.32, just above 6.25. The extra drag is the
+compressibility of a lattice speed 0.08. The same grid at peak speed 0.04, 1.6 flow-throughs, on the
+processor, is the run that counts.
+
+Script: `python scripts/cylinder3d_case.py 20 10 1.6 0.04`. File:
+`results/cylinder3d_3d-1z_n10.json`. Grid 250 by 41 by 41, exactly 10 cells across the diameter,
+22,500 steps, 1,697 seconds, 5.57 million cell updates a second.
+
+Drag 6.243, inside 6.05 to 6.25. Lift 0.00951, inside 0.008 to 0.010. The flow is steady, so there is
+no Strouhal number, and Table 7 does not ask for one. `benchmark_passed` is true for this case.
+
+What is still open: case 3D-2Z. A Re 100 run at ten cells and peak speed 0.05 left the stable range
+by step 800 (the viscosity is too thin for that spacing). This machine has no CUDA driver, so the T4
+and L4 speeds in issue 42 are not in this file. Issue 42 stays open until 3D-2Z is inside its interval.
+
+## 55. The Radeon runs the 3D solver through ZLUDA
+
+This machine has no NVIDIA card. It has an AMD Radeon RX 6950 XT, and ZLUDA's `nvcuda.dll` makes Warp
+see that card as a CUDA device. Two details decide whether a kernel actually runs. The integrated
+Radeon has to be hidden (`CUDA_VISIBLE_DEVICES` pointing at the 6950 XT only); if Warp also opens the
+integrated chip, the HIP driver crashes. CUDA graphs are refused (error 801), so the solver launches
+each step itself when capture fails. Warp 1.20, built on CUDA 13.4, cannot compile through this ZLUDA.
+Warp 1.19 built on CUDA 12.9 can, with the ZLUDA build that reports driver 13.0.
+
+The timed run is the same 250 by 41 by 41 grid as entry 54, one cylinder, 800 steps after a short
+warmup: 0.84 seconds, 401 million cell updates a second. File:
+`results/cylinder3d_speed_6950xt.json`. Batch size 1. This is not the T4 or the L4 that issue 42 names.
+
+## 56. Re 100 stays up, and the wake does not shed
+
+Coarser Re 100 runs left the stable range during startup. On the 6950 XT, through the same ZLUDA path as
+entry 55, 32 cells across the diameter is enough to finish. The inlet is brought up over the first 0.4
+of a flow-through. A negative Bouzidi extrapolation is replaced by halfway bounce-back; turning that
+replacement off did not change the settled force. Four flow-throughs, 89,888 steps, 4,295 seconds.
+File: `results/cylinder3d_3d-2z_n32.json`.
+Command: `uv run python scripts/cylinder3d_case.py 100 32 4.0 0.08 --damping-diameters 8.0 --device cuda:0 --ramp-flow-throughs 0.4 --no-clip-negative --overwrite-fixture`.
+
+Over the second half the drag sits between 3.354 and 3.390, so the maximum is 3.390, above Table 9's
+3.29 to 3.31. The lift sits between -0.00490 and -0.00439, so its maximum is -0.00439, above -0.011 to
+-0.008. The lift does not cross its mean in a repeated period, so there is no Strouhal number. The
+discrete wake on this grid is steady. Issue 42 stays open on these three figures. Case 3D-1Z, entry 54,
+is the one that passes.

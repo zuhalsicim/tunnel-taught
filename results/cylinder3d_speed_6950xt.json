@@ -1,0 +1,13 @@
+{
+  "card": "AMD Radeon RX 6950 XT",
+  "via": "ZLUDA",
+  "warp": "1.19.0+cu12",
+  "batch_size": 1,
+  "graphs": false,
+  "grid": {"nx": 250, "ny": 41, "nz": 41},
+  "steps": 800,
+  "seconds": 0.84,
+  "million_cell_updates_per_second": 400.925,
+  "stable": true,
+  "note": "One cylinder after a warmup. CUDA graphs are unsupported on this ZLUDA device, so each step is launched from Python. The integrated Radeon was hidden. This is not a T4 or an L4."
+}

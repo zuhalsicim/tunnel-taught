@@ -1,0 +1,93 @@
+{
+  "solver": "D3Q19",
+  "collision": "two relaxation times, magic parameter 3/16",
+  "walls": "Bouzidi curved cylinder, halfway bounce-back on the channel walls",
+  "precision": "float64",
+  "device": "cpu",
+  "case_request": "3D-1Z",
+  "reynolds": 20.0,
+  "grid": {
+    "nx": 250,
+    "ny": 41,
+    "nz": 41,
+    "dx": 0.01,
+    "length": 2.5,
+    "height": 0.41000000000000003,
+    "depth": 0.41000000000000003,
+    "cells_across_diameter": 10.0,
+    "cylinder_cells": 3280
+  },
+  "umax_lattice": 0.04,
+  "umean_lattice": 0.017777777777777778,
+  "viscosity_lattice": 0.008888888888888889,
+  "tau": 0.5266666666666666,
+  "damping_diameters": 3.0,
+  "steps": 22500,
+  "seconds": 1697.24,
+  "million_cell_updates_per_second": 5.571,
+  "flow_throughs_requested": 1.6,
+  "stable": true,
+  "limits": "Bouzidi cylinder on this grid. Drag and lift are inside the Schaefer and Turek interval.",
+  "drag_max": 6.255626306538227,
+  "drag_min": 6.22849158773229,
+  "drag_mean": 6.242504498229173,
+  "lift_max": 0.009640363556025853,
+  "lift_min": 0.009349695835888868,
+  "lift_mean": 0.009514075749859923,
+  "spanwise_mean": -1.6221170748084237e-14,
+  "strouhal": null,
+  "period_steps": null,
+  "samples": 11250,
+  "reference_bands": {
+    "source": "Schaefer and Turek 1996, published interval, not a force computed here",
+    "table": 7,
+    "drag": [
+      6.05,
+      6.25
+    ],
+    "lift": [
+      0.008,
+      0.01
+    ],
+    "strouhal": null
+  },
+  "comparison": {
+    "case": "3D-1Z",
+    "figures": [
+      {
+        "name": "drag",
+        "quantity": "drag_mean",
+        "value": 6.242504498229173,
+        "low": 6.05,
+        "high": 6.25,
+        "side": "inside"
+      },
+      {
+        "name": "lift",
+        "quantity": "lift_mean",
+        "value": 0.009514075749859923,
+        "low": 0.008,
+        "high": 0.01,
+        "side": "inside"
+      },
+      {
+        "name": "strouhal",
+        "quantity": "strouhal",
+        "value": null,
+        "low": null,
+        "high": null,
+        "side": "not_measured"
+      }
+    ],
+    "inside": [
+      "drag",
+      "lift"
+    ],
+    "outside": [],
+    "coarse_run": false,
+    "benchmark_passed": true
+  },
+  "coarse_run": false,
+  "benchmark_passed": true,
+  "issue_42_open": true
+}

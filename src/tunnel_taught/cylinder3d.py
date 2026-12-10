@@ -1,13 +1,15 @@
-"""A coarse 3D D3Q19 cylinder in a square channel.
+"""A 3D D3Q19 cylinder in a square channel.
 
 Schaefer and Turek (1996), cases 3D-1Z (steady, Re 20) and 3D-2Z (unsteady, Re 100).
 The channel is 2.5 by 0.41 by 0.41, the cylinder has diameter 0.1 and its axis is
 parallel to z through (0.5, 0.2). This is the same two-relaxation-time collision as
-the 2D tunnel, with the magic parameter 3/16, halfway bounce-back on the staircase
-of the cylinder, and Zou–He velocity and pressure at the inlet and the outlet.
+the 2D tunnel, with the magic parameter 3/16. The cylinder uses the same Bouzidi
+interpolation as the 2D curved wall. The channel walls stay halfway bounce-back.
+The inlet and outlet are Zou–He velocity and pressure.
 
-It runs on the processor. A grid of a few cells across the diameter is a coarse run:
-the file it writes is a measurement, not a passed 3D benchmark.
+A run passes only when its drag and lift, and the Strouhal number at Re 100, fall
+inside the published interval. The coarse halfway-bounce-back file stays a failed
+measurement.
 """
 
 from __future__ import annotations
@@ -90,6 +92,8 @@ def lattice_ok() -> bool:
 def _side(value: float | None, band: tuple[float, float] | None) -> str:
     if value is None or band is None:
         return "not_measured"
+    if not math.isfinite(value):
+        return "non_finite"
     low, high = band
     if value > high:
         return "above"
@@ -126,13 +130,17 @@ def classify_run(record: dict[str, Any]) -> dict[str, Any]:
                 "side": _side(value, band),
             }
         )
+    inside = [row["name"] for row in figures if row["side"] == "inside"]
+    outside = [row["name"] for row in figures if row["side"] in ("above", "below", "non_finite")]
+    required = {"drag", "lift"} if float(record["reynolds"]) < 50.0 else {"drag", "lift", "strouhal"}
+    passed = required <= set(inside) and not outside
     return {
         "case": bands["case"],
         "figures": figures,
-        "inside": [row["name"] for row in figures if row["side"] == "inside"],
-        "outside": [row["name"] for row in figures if row["side"] in ("above", "below")],
-        "coarse_run": True,
-        "benchmark_passed": False,
+        "inside": inside,
+        "outside": outside,
+        "coarse_run": not passed,
+        "benchmark_passed": passed,
     }
 
 
@@ -141,8 +149,11 @@ def step(
     src: wp.array4d[Real],
     solid: wp.array3d[wp.uint8],
     inlet: wp.array2d[Real],
+    ramp: wp.array[Real],
+    wall: wp.array4d[Real],
     om_p: wp.array[Real],
     om_m: wp.array[Real],
+    clip: Real,
     t: int,
     dst: wp.array4d[Real],
     force: wp.array2d[wp.int64],
@@ -163,27 +174,46 @@ def step(
         if q == 0:
             h[0] = src[0, i, j, k]
         else:
+            o = OPP[q]
             ii = i - CX[q]
             jj = j - CY[q]
             kk = k - CZ[q]
             outside = ii < 0 or ii >= nx or jj < 0 or jj >= ny or kk < 0 or kk >= nz
-            hit = outside
-            if not outside:
-                hit = solid[ii, jj, kk] == wp.uint8(CYLINDER)
-            if hit:
-                # Halfway bounce-back. The population that left along the opposite link comes back.
-                o = OPP[q]
-                h[q] = src[o, i, j, k]
-                if not outside:
-                    fx += Real(CX[o]) * (src[o, i, j, k] + h[q])
-                    fy += Real(CY[o]) * (src[o, i, j, k] + h[q])
-                    fz += Real(CZ[o]) * (src[o, i, j, k] + h[q])
+            qw = wall[o, i, j, k]
+            if qw > Real(0.0) and (not outside or qw <= Real(0.5)):
+                # Bouzidi: q is the fraction of the link from this cell to the cylinder.
+                # q = 1/2 is halfway bounce-back. The momentum is the same exchange as the 2D tunnel.
+                out = src[o, i, j, k]
+                if qw < Real(0.5):
+                    bi = i + CX[q]
+                    bj = j + CY[q]
+                    bk = k + CZ[q]
+                    if bi >= 0 and bi < nx and bj >= 0 and bj < ny and bk >= 0 and bk < nz:
+                        behind = src[o, bi, bj, bk]
+                        guessed = Real(2.0) * qw * out + (Real(1.0) - Real(2.0) * qw) * behind
+                    else:
+                        guessed = out
+                else:
+                    guessed = (out + (Real(2.0) * qw - Real(1.0)) * src[q, i, j, k]) / (Real(2.0) * qw)
+                # clip >= 1 replaces a negative extrapolation with halfway bounce-back.
+                h[q] = guessed if guessed >= Real(0.0) or clip < Real(0.5) else out
+                # Same exchange as the 2D tunnel, which stores populations as the distance from the rest
+                # weight. The weight part is kept out: on this grid it is as large as the physical lift.
+                fx += Real(CX[o]) * (out - W[o] + h[q] - W[q])
+                fy += Real(CY[o]) * (out - W[o] + h[q] - W[q])
+                fz += Real(CZ[o]) * (out - W[o] + h[q] - W[q])
             else:
-                h[q] = src[q, ii, jj, kk]
+                hit = outside
+                if not outside:
+                    hit = solid[ii, jj, kk] == wp.uint8(CYLINDER)
+                if hit:
+                    h[q] = src[o, i, j, k]
+                else:
+                    h[q] = src[q, ii, jj, kk]
     if i == 0:
         # Fixed velocity. Transverse speed is zero; the correction removes the momentum the
         # streamed populations still carry in y and z.
-        ux = inlet[j, k]
+        ux = inlet[j, k] * ramp[0]
         rho_in = (
             h[0] + h[3] + h[4] + h[5] + h[6] + h[15] + h[16] + h[17] + h[18]
             + Real(2.0) * (h[2] + h[8] + h[10] + h[12] + h[14])
@@ -261,6 +291,64 @@ def step(
             wp.atomic_add(force, t, 2, wp.int64(wp.float64(fz) * FORCE_SCALE))
 
 
+def cylinder_wall(nx: int, ny: int, nz: int, dx: float) -> tuple[np.ndarray, np.ndarray]:
+    """Solid mask and Bouzidi fractions for the round cylinder.
+
+    ``wall[direction, i, j, k]`` is the fraction of that lattice link from the cell centre to the
+    surface, or 0 when the link does not meet the cylinder. A fraction below 1/2 is raised to 1/2
+    when the node further from the wall is not fluid, which is the 2D fallback.
+    """
+    x = (np.arange(nx) + 0.5) * dx
+    y = (np.arange(ny) + 0.5) * dx
+    ox = x[:, None] - CENTER_X
+    oy = y[None, :] - CENTER_Y
+    inside = ox * ox + oy * oy <= RADIUS * RADIUS
+    wall = np.zeros((19, nx, ny), dtype=np.float64)
+    for direction in range(1, 19):
+        cx, cy = CX_H[direction], CY_H[direction]
+        span = cx * cx + cy * cy
+        if span == 0:
+            continue
+        a = (dx * dx) * span
+        b = 2.0 * dx * (ox * cx + oy * cy)
+        c = ox * ox + oy * oy - RADIUS * RADIUS
+        disc = b * b - 4.0 * a * c
+        root = np.sqrt(np.maximum(disc, 0.0))
+        t1 = (-b - root) / (2.0 * a)
+        t2 = (-b + root) / (2.0 * a)
+
+        def on_link(t: np.ndarray) -> np.ndarray:
+            return (t > 1.0e-6) & (t <= 1.0)
+
+        distance = np.where(on_link(t1), t1, np.where(on_link(t2), t2, 0.0))
+        both = on_link(t1) & on_link(t2)
+        distance = np.where(both, np.minimum(t1, t2), distance)
+        distance = np.where((~inside) & (disc >= 0.0), distance, 0.0)
+        close = (distance > 0.0) & (distance < 0.5)
+        behind_i = np.clip(np.arange(nx)[:, None] - cx, 0, nx - 1)
+        behind_j = np.clip(np.arange(ny)[None, :] - cy, 0, ny - 1)
+        behind_ok = (
+            (np.arange(nx)[:, None] - cx >= 0)
+            & (np.arange(nx)[:, None] - cx < nx)
+            & (np.arange(ny)[None, :] - cy >= 0)
+            & (np.arange(ny)[None, :] - cy < ny)
+            & ~inside[behind_i, behind_j]
+        )
+        distance = np.where(close & ~behind_ok, 0.5, distance)
+        wall[direction] = distance
+    solid = np.repeat(inside[:, :, None], nz, axis=2).astype(np.uint8)
+    full = np.repeat(wall[:, :, :, None], nz, axis=3)
+    # A link with a z-component reads the node one step off the end plane. That node does not
+    # exist, so the fraction is raised to 1/2, which is halfway bounce-back and needs no neighbour.
+    for direction, cz in enumerate(CZ_H):
+        if cz == 0:
+            continue
+        end = 0 if cz > 0 else nz - 1
+        plane = full[direction, :, :, end]
+        full[direction, :, :, end] = np.where((plane > 0.0) & (plane < 0.5), 0.5, plane)
+    return full, solid
+
+
 def channel_grid(cells_across_diameter: int) -> dict[str, Any]:
     """Cells for the benchmark channel. The height is exact; the diameter is about ``cells_across_diameter``."""
     if cells_across_diameter < 4:
@@ -269,10 +357,7 @@ def channel_grid(cells_across_diameter: int) -> dict[str, Any]:
     dx = HEIGHT / ny
     nx = int(round(LENGTH / dx))
     nz = ny
-    x = (np.arange(nx) + 0.5) * dx
-    y = (np.arange(ny) + 0.5) * dx
-    disk = (x[:, None] - CENTER_X) ** 2 + (y[None, :] - CENTER_Y) ** 2 <= RADIUS**2
-    solid = np.repeat(disk[:, :, None], nz, axis=2).astype(np.uint8)
+    wall, solid = cylinder_wall(nx, ny, nz, dx)
     return {
         "nx": nx,
         "ny": ny,
@@ -280,6 +365,7 @@ def channel_grid(cells_across_diameter: int) -> dict[str, Any]:
         "dx": dx,
         "solid": solid,
         "cells_across_diameter": DIAMETER / dx,
+        "wall": wall,
         "length": nx * dx,
         "height": ny * dx,
         "depth": nz * dx,
@@ -391,6 +477,9 @@ def run_channel(
     damping_diameters: float = 3.0,
     device: str = "cpu",
     progress: bool = False,
+    monitor_stride: int = 1,
+    ramp_flow_throughs: float = 1.0,
+    clip_negative: bool = True,
 ) -> dict[str, Any]:
     """Run the cylinder. Drag and lift are coefficients from the momentum exchanged with the body.
 
@@ -442,6 +531,12 @@ def run_channel(
         dst = wp.zeros_like(src)
         solid_d = wp.array(np.ascontiguousarray(solid), dtype=wp.uint8)
         inlet_d = wp.array(np.ascontiguousarray(profile), dtype=Real)
+        ramp_d = wp.ones(1, dtype=Real)
+        clip_value = 1.0 if clip_negative else 0.0
+        ramp_steps = int(round(ramp_flow_throughs * nx / umean)) if reynolds >= 50.0 else 0
+        if ramp_steps:
+            ramp_d.fill_(0.0)
+        wall_d = wp.array(np.ascontiguousarray(grid["wall"]), dtype=Real)
         even_d = wp.array(np.ascontiguousarray(om_p), dtype=Real)
         odd_d = wp.array(np.ascontiguousarray(om_m), dtype=Real)
         force = wp.zeros((block, 3), dtype=wp.int64)
@@ -450,7 +545,7 @@ def run_channel(
         wp.launch(
             step,
             dim=(nx, ny, nz),
-            inputs=[src, solid_d, inlet_d, even_d, odd_d, 0],
+            inputs=[src, solid_d, inlet_d, ramp_d, wall_d, even_d, odd_d, clip_value, 0],
             outputs=[dst, force, unstable],
         )
         wp.synchronize()
@@ -459,33 +554,59 @@ def run_channel(
             reason = "unstable on the first step"
         else:
             src, dst = dst, src
-            with wp.ScopedCapture() as capture:
+
+            def launch_block() -> None:
                 force.zero_()
                 unstable.zero_()
+                nonlocal src, dst
                 for t in range(block):
                     wp.launch(
                         step,
                         dim=(nx, ny, nz),
-                        inputs=[src, solid_d, inlet_d, even_d, odd_d, t],
+                        inputs=[src, solid_d, inlet_d, ramp_d, wall_d, even_d, odd_d, clip_value, t],
                         outputs=[dst, force, unstable],
                     )
                     src, dst = dst, src
+
+            graph = None
+            # A ramp has to change between blocks, and ZLUDA refuses CUDA graphs (error 801).
+            if not ramp_steps:
+                try:
+                    with wp.ScopedCapture() as capture:
+                        launch_block()
+                    graph = capture.graph
+                except RuntimeError:
+                    graph = None
             # The warmup step is not in the captured block. Keep its force, which is still in the buffer
             # from before the capture zeroed the next block: it was overwritten. Re-read is impossible.
             # The dropped warmup step is one step at the start; the recorded history is the captured run.
             ran = 0
-            for done in range(0, steps, block):
-                wp.capture_launch(capture.graph)
+            stride = max(1, int(monitor_stride))
+            mean_rho, max_speed, min_rho = 1.0, 0.0, 1.0
+            for blocks_done, done in enumerate(range(0, steps, block), start=1):
+                if ramp_steps:
+                    ramp_d.fill_(min(1.0, ran / ramp_steps))
+                if graph is not None:
+                    try:
+                        wp.capture_launch(graph)
+                    except RuntimeError:
+                        graph = None
+                        launch_block()
+                else:
+                    launch_block()
                 wp.synchronize()
                 block_force = force.numpy().copy() / 2.0**FORCE_BITS
                 history.append(block_force)
                 ran = min(steps, done + block)
-                mean_rho, max_speed, min_rho = _monitor(src.numpy(), solid)
+                # Copying every population each block dominates a fine grid. The force is tiny.
+                check = blocks_done % stride == 0 or ran >= steps
+                blown = int(unstable.numpy()[0]) != 0
                 coeff = _drag_scale(umean, diameter_cells, height_cells)
                 drag_now = float(block_force[-1, 0] * coeff)
                 lift_now = float(block_force[-1, 1] * coeff)
-                blown = int(unstable.numpy()[0]) != 0
-                if progress:
+                if check or blown:
+                    mean_rho, max_speed, min_rho = _monitor(src.numpy(), solid)
+                if progress and check:
                     print(
                         f"step {ran} drag {drag_now:.4f} lift {lift_now:.4f} speed {max_speed:.4f} "
                         f"rho {min_rho:.4f}..{mean_rho:.4f}",
@@ -508,7 +629,7 @@ def run_channel(
     out: dict[str, Any] = {
         "solver": "D3Q19",
         "collision": "two relaxation times, magic parameter 3/16",
-        "walls": "halfway bounce-back",
+        "walls": "Bouzidi curved cylinder, halfway bounce-back on the channel walls",
         "precision": "float64",
         "device": device,
         "case_request": BANDS[float(reynolds)]["case"],
@@ -537,8 +658,8 @@ def run_channel(
         "flow_throughs_requested": flow_throughs,
         "stable": stable,
         "limits": (
-            "Coarse grid and halfway bounce-back. This is a coarse run, not a passed "
-            "Schaefer and Turek 3D benchmark. Issue 42 stays open."
+            "Bouzidi cylinder. This run did not finish inside the Schaefer and Turek interval. "
+            "Issue 42 stays open."
         ),
     }
     if not stable or not history:
@@ -551,9 +672,6 @@ def run_channel(
         return out
     forces = np.concatenate(history)[:steps]
     out.update(_summarise(forces, umean, diameter_cells, height_cells))
-    out["coarse_run"] = True
-    out["benchmark_passed"] = False
-    out["issue_42_open"] = True
     published = BANDS[float(reynolds)]
     drag_band = published["drag"] if "drag" in published else published["drag_max"]
     lift_band = published["lift"] if "lift" in published else published["lift_max"]
@@ -565,4 +683,23 @@ def run_channel(
         "strouhal": None if published["strouhal"] is None else list(published["strouhal"]),
     }
     out["comparison"] = classify_run(out)
+    settled = ran * umean >= nx
+    required = {"drag", "lift"} if reynolds < 50.0 else {"drag", "lift", "strouhal"}
+    passed = settled and required <= set(out["comparison"]["inside"]) and not out["comparison"]["outside"]
+    out["coarse_run"] = not passed
+    out["benchmark_passed"] = passed
+    # Issue 42 requires both 3D-1Z and 3D-2Z to pass; one case cannot close it.
+    out["issue_42_open"] = True
+    if passed:
+        out["limits"] = (
+            "Bouzidi cylinder on this grid. Drag and lift"
+            + ("" if reynolds < 50.0 else " and the Strouhal number")
+            + " are inside the Schaefer and Turek interval."
+        )
+    else:
+        out["limits"] = (
+            "Bouzidi cylinder. A run is a passed benchmark only when the recorded drag and lift"
+            + ("" if reynolds < 50.0 else ", and the Strouhal number,")
+            + " are inside the Schaefer and Turek interval after at least one flow-through."
+        )
     return out
