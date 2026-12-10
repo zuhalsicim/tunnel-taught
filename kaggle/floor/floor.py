@@ -62,8 +62,10 @@ if MODE == "smoke":
 wait(start(0, "check.jsonl", "check", double=True))
 best = start(0, "descent_best.jsonl", "descend", "best", "steps=60", "step=0.02", "end_step=0.003", "hours=7")
 bare = start(1, "descent_bare.jsonl", "descend", "bare", "steps=110", "step=0.05", "end_step=0.003", "hours=8")
-wait(best)
-wait(start(0, "memory.jsonl", "memory"))
-wait(bare)
+try:
+    wait(best)
+    wait(start(0, "memory.jsonl", "memory"))
+finally:
+    wait(bare)  # if the first card fails, the second card's descent still ends before the last copy
 descents = [str(OUT / "descent_best.jsonl"), str(OUT / "descent_bare.jsonl")]
 wait(start(0, "score.jsonl", "score", *descents), start(1, "heights.jsonl", "heights", *descents))
