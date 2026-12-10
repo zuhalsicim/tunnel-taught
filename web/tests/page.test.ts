@@ -14,4 +14,27 @@ describe("the descriptions in the head of the page", () => {
     // The page's own description, the one for link previews and the one for X.
     expect(named).toEqual([onBoard, onBoard, onBoard]);
   });
+
+  it("attributes the author in title, meta tags, visible links and Schema.org JSON-LD", () => {
+    expect(page).not.toContain("\u2014");
+    expect(page).toMatch(/<title>[^<]+\| Zuhal Karadavut<\/title>/);
+    expect(page).toContain('<meta name="author" content="Zuhal Karadavut">');
+    expect(page).toContain('<link rel="canonical" href="https://zuhalsicimkaradavut.com/tunnel-taught/">');
+    expect(page).toContain('<a href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut</a>');
+
+    const block = page.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/);
+    expect(block).not.toBeNull();
+    const schema = JSON.parse(block![1]);
+    expect(schema["@context"]).toBe("https://schema.org");
+    expect(schema["@type"]).toBe("WebApplication");
+    expect(schema.author).toMatchObject({
+      "@type": "Person",
+      "@id": "https://zuhalsicimkaradavut.com/#person",
+      name: "Zuhal Karadavut",
+      url: "https://zuhalsicimkaradavut.com/",
+    });
+    expect(schema.isPartOf).toMatchObject({
+      "@id": "https://zuhalsicimkaradavut.com/#website",
+    });
+  });
 });
