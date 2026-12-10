@@ -44,8 +44,12 @@ def mirror() -> bool:
 
 
 def keep_mirroring(stop: threading.Event) -> None:
+    """Copy every five minutes; a failed copy is reported and the next one tried, so the thread lives on."""
     while not stop.wait(EVERY):
-        mirror()
+        try:
+            mirror()
+        except OSError as error:
+            print(f"copy to Drive failed, trying again in {EVERY} s: {error}", flush=True)
 
 
 if not DRIVE.parent.is_dir():

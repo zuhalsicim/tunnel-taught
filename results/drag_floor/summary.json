@@ -179,6 +179,7 @@
  },
  "cma": {
   "candidates": 10,
+  "scored": 10,
   "lowest": "cma-free-1",
   "official": 1.0966247492212657,
   "official_spread": 0.012692816017985553,

@@ -1891,7 +1891,9 @@ cusp; the sharp front does not, and the descent's sharp front was not lower.
 in the last digits only; every quoted score comes from the official judge itself. The gradient with the
 3,000 steps of memory used has cosine 0.99997 with the one of 6,000. The warm start and the cells set when they
 open make the window drag noisy from step to step, which is the limit found above. Fixed stations and 64
-vertices limit the shapes to one smooth family per side, as the build rules do.
+vertices limit the descent to one smooth family per side. The build rules allow more (entry 10 notes
+steps the size of a cell made by single vertices), so the descent did not search every outline the rules
+permit.
 
 **What it does not cover.** One task, one Reynolds number. The descent was not run with a fresh spin-up
 per step or a longer window, which would quiet the noise at several times the cost; with the floor already

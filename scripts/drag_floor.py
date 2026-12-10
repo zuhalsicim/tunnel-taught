@@ -618,10 +618,15 @@ def summary(folder: str) -> None:
     if (here / "cma/verified.json").exists():
         searched = json.loads((here / "cma/verified.json").read_text(encoding="utf-8"))
         cma = [r for r in searched if r["name"].startswith("cma-")]
-        lowest = min(cma, key=lambda r: r["official"]["drag"])
-        out["cma"] = {"candidates": len(cma), "lowest": lowest["name"], "official": lowest["official"]["drag"],
-                      "official_spread": lowest["official"]["spread"], "reference_48": lowest["reference_48"]["drag"]}
-        found["cma"] = lowest["official"]["drag"]
+        # The judge refuses a shape whose positions fail or disagree; a refused result has no drag.
+        scored_ = [r for r in cma if r["official"].get("ok") and "drag" in r["official"]]
+        out["cma"] = {"candidates": len(cma), "scored": len(scored_)}
+        if scored_:
+            lowest = min(scored_, key=lambda r: r["official"]["drag"])
+            out["cma"] |= {"lowest": lowest["name"], "official": lowest["official"]["drag"],
+                           "official_spread": lowest["official"]["spread"],
+                           "reference_48": lowest["reference_48"].get("drag")}
+            found["cma"] = lowest["official"]["drag"]
     out["gap"] = {"board_best": best["official"], "board_best_spread": best["official_spread"],
                   "lowest_found": found, "board_best_minus_lowest": best["official"] - min(found.values())}
     print(json.dumps(out, indent=1))

@@ -474,8 +474,8 @@ official judge instead of the practice one.
 - Far from the floor it works. From a circle just round the cargo it came down to 26 % below the bare
   cargo in 110 steps. It foresaw the direction of each of the first five steps, and from the second on
   their size to within a third.
-- Near the floor it is lost in noise. The drag of one run moved by 0.010 to 0.015 from step to step,
-  four to six times the gain the gradient foresaw, and over the last 20 steps of each descent the two
+- Near the floor it is lost in noise. Over the last 20 steps the drag of one run moved by a median of
+  0.010 to 0.015 per step, four to six times the gain the gradient foresaw, and over the last 20 steps of each descent the two
   agreed in sign 10 times. From the long search's shape the descent made the drag worse.
 - The lowest shape found, by CMA-ES on the official judge, is 0.001 below the long search's winner,
   a tenth of that winner's spread, and it is not lower at 48 cells. No search has found a shape measurably
