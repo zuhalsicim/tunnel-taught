@@ -4,24 +4,26 @@ In a cell:
 
   !git clone -q https://github.com/zuhalsicim/tunnel-taught /content/tt
   %cd /content/tt
-  !git checkout -q drag-floor
   %run kaggle/floor/colab.py
 
 Mount Drive first (the Files panel's button, then run the cell it adds): without it this refuses to
 start, because a recycled runtime takes /content with it. It runs floor.py with its files in
-/content/floor, both descents sharing the one card, and copies them into
-My Drive/tunnel-taught-drag-floor every five minutes. Each new step of a descent is also printed, so the
+/content/floor (emptied first), both descents sharing the one card, and copies them every five minutes
+into a folder of their own, My Drive/tunnel-taught-drag-floor/<start time>, so a rerun never mixes its
+files with an earlier run's. A copy goes to a temporary name and replaces the old one only when complete.
+Each new step of a descent is also printed, so the
 notebook itself, which lives in Drive, keeps the latest outline even if a copy fails.
 """
 import os
 import runpy
 import shutil
 import threading
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = Path("/content/floor")
-DRIVE = Path("/content/drive/MyDrive/tunnel-taught-drag-floor")
+DRIVE = Path("/content/drive/MyDrive/tunnel-taught-drag-floor") / time.strftime("%Y-%m-%d-%H%M")
 EVERY = 300
 
 
@@ -35,11 +37,13 @@ def mirror() -> bool:
         for line in lines[printed.get(file.name, 0):]:
             print(file.name, line, flush=True)
         printed[file.name] = len(lines)
-    if not DRIVE.parent.is_dir():
+    if not DRIVE.parent.parent.is_dir():
         return False
-    DRIVE.mkdir(exist_ok=True)
+    DRIVE.mkdir(parents=True, exist_ok=True)
     for file in OUT.iterdir():
-        shutil.copyfile(file, DRIVE / file.name)
+        part = DRIVE / (file.name + ".part")
+        shutil.copyfile(file, part)
+        os.replace(part, DRIVE / file.name)  # the last complete copy stays until this one is whole
     return True
 
 
@@ -52,9 +56,10 @@ def keep_mirroring(stop: threading.Event) -> None:
             print(f"copy to Drive failed, trying again in {EVERY} s: {error}", flush=True)
 
 
-if not DRIVE.parent.is_dir():
+if not DRIVE.parent.parent.is_dir():
     raise SystemExit("Mount Drive first: the Files panel's Drive button, then run the cell it adds.")
-OUT.mkdir(exist_ok=True)
+shutil.rmtree(OUT, ignore_errors=True)
+OUT.mkdir()
 os.chdir(OUT)
 stop = threading.Event()
 copier = threading.Thread(target=keep_mirroring, args=(stop,), daemon=True)
