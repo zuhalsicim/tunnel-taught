@@ -237,6 +237,11 @@ def main() -> None:
         SAMPLES, designer.ANSWER_TOKENS = 2, 48
         held_out, learn = held_out[:1], learn[:2]
         sft_steps, batch, sft_batch, sft_accumulation, accumulation, args.steps = 2, 2, 2, 1, 1, 1
+    # GRPO refuses a generation batch that is not a multiple of the batch and of the group, but only when it starts,
+    # after the whole supervised stage: checked here, before anything is loaded.
+    generation = args.generation_batch
+    if generation is not None and (generation < 1 or generation % batch or generation % SAMPLES):
+        parser.error(f"--generation-batch must be a multiple of the batch ({batch}) and of the group ({SAMPLES})")
     log = args.out / "stages.jsonl"
     log.write_text("", encoding="utf-8")
 
