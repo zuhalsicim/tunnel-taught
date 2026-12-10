@@ -57,9 +57,11 @@ if not DRIVE.parent.is_dir():
 OUT.mkdir(exist_ok=True)
 os.chdir(OUT)
 stop = threading.Event()
-threading.Thread(target=keep_mirroring, args=(stop,), daemon=True).start()
+copier = threading.Thread(target=keep_mirroring, args=(stop,), daemon=True)
+copier.start()
 try:
     runpy.run_path(str(HERE / "floor.py"), run_name="__main__")
 finally:
     stop.set()
+    copier.join()  # a copy already under way finishes before the last one starts
     print("copied to Drive" if mirror() else "Drive not mounted: the files are only in /content/floor", flush=True)
