@@ -44,6 +44,7 @@ TASKS = 64  # training tasks searched by scripts/school_data.py
 HELD_OUT = 8  # every eighth of them is only ever used to measure
 BEST = 8  # outlines per task the model is shown in the supervised stage
 SAMPLES = 8  # outlines per paper when a stage is measured, and per prompt in GRPO
+VARIANTS = 6  # GRPO prompts per training task: its paper alone twice, and four times with earlier tries
 LORA = {"r": 32, "lora_alpha": 64, "lora_dropout": 0.0, "target_modules": "all-linear", "task_type": "CAUSAL_LM"}
 
 
@@ -116,7 +117,7 @@ def papers(tokenizer, drawn: list[Task], tried: dict[int, list[dict]], numbers: 
     """Prompts for reinforcement: each training task's paper alone, and with one to three earlier tries."""
     rows = []
     for number in numbers:
-        for variant in range(6):
+        for variant in range(VARIANTS):
             earlier = [] if variant < 2 else rng.sample(tried[number], k=rng.randint(1, 3))
             rows.append({"prompt": prompt(tokenizer, drawn[number], earlier), "task": number})
     rng.shuffle(rows)
@@ -242,6 +243,8 @@ def main() -> None:
     generation = args.generation_batch
     if generation is not None and (generation < 1 or generation % batch or generation % SAMPLES):
         parser.error(f"--generation-batch must be a multiple of the batch ({batch}) and of the group ({SAMPLES})")
+    if generation is not None and generation // SAMPLES > VARIANTS * len(learn):  # else GRPO takes no step at all
+        parser.error(f"--generation-batch asks for more prompts than the {VARIANTS * len(learn)} there are")
     log = args.out / "stages.jsonl"
     log.write_text("", encoding="utf-8")
 
