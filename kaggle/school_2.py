@@ -54,7 +54,7 @@ commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capt
 print(json.dumps({"students": args.students, "commit": commit.strip(), "torch": versions[0], "trl": versions[1],
                   "transformers": versions[2], "peft": versions[3], "cuda": versions[4]}), flush=True)
 subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv"], check=False)
-OUT = args.out
+OUT = args.out.resolve()  # the students run from ROOT, so a relative path would land somewhere else for them
 OUT.mkdir(parents=True, exist_ok=True)
 card_name = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], check=True, capture_output=True,
                            text=True).stdout.splitlines()[0].strip()
@@ -78,17 +78,23 @@ for number, (student, hours) in enumerate(zip(args.students, args.hours, strict=
              "TRACKIO_DIR": str(OUT / student / "trackio")})))
 
 
+def copy_out(last: bool) -> bool:
+    """Copies the output to the mirror, e.g. a mounted Drive. The trainers write to the local disk: their SQLite logs
+    do not take well to a network folder."""
+    try:
+        shutil.copytree(OUT, args.mirror, dirs_exist_ok=True)
+        return True
+    except (OSError, shutil.Error) as error:  # a file that changed while it was copied; the next copy has it
+        print(json.dumps({"mirror": str(error)[:300], "last": last}), flush=True)
+        return False
+
+
 def mirror(stop: threading.Event) -> None:
-    """Copies the output to the mirror, e.g. a mounted Drive, so a runtime that ends early loses at most ten minutes.
-    The trainers write to the local disk: their SQLite logs do not take well to a network folder."""
+    """A copy every ten minutes, so a runtime that ends early loses at most ten minutes."""
     while True:
-        try:
-            shutil.copytree(OUT, args.mirror, dirs_exist_ok=True)
-        except (OSError, shutil.Error) as error:  # a file that changed while it was copied; the next copy has it
-            print(json.dumps({"mirror": str(error)[:300]}), flush=True)
-        if stop.is_set():
+        copy_out(last=False)
+        if stop.wait(600):
             return
-        stop.wait(600)
 
 
 stop = threading.Event()
@@ -105,5 +111,8 @@ for student, log, job in jobs:
 if copier:
     stop.set()
     copier.join()
+    # Training has stopped, so this copy sees every final file; a copy still running at the stop may not have.
+    if not copy_out(last=True):
+        codes["mirror"] = 1
 if any(codes.values()):
     sys.exit(f"exit codes {codes}")

@@ -49,6 +49,7 @@ if __name__ == "__main__":
     print(json.dumps({"commit": commit.stdout.strip(), "card": args.card, "sit": args.sit, "hub": hub}), flush=True)
     (args.out / "attempts").mkdir(parents=True, exist_ok=True)
     folders: dict[str, Path] = {}
+    failed = []
     for item in args.sit:
         student, stage = item.split(":")
         base, name = MODELS[student]
@@ -65,5 +66,9 @@ if __name__ == "__main__":
                                    str(args.attempts), "--where", args.where, "--dtype", "float16", "--lm", "cuda:0",
                                    "--tunnel", "cuda:0"], cwd=ROOT, env=env, stdout=lines).returncode
         print(json.dumps({"sat": row, "exit": code}), flush=True)
+        if code:
+            failed.append(row)
         if stage != "base":
             subprocess.run(["rm", "-rf", weights], check=True)  # the output keeps only what leaves the machine
+    if failed:  # an empty or partial sitting must not look like a finished one
+        sys.exit(f"sittings that failed: {failed}")

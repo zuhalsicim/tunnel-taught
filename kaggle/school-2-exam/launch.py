@@ -14,8 +14,10 @@ PACKAGES = ["trl==1.19.0", "transformers==5.26.0", "peft==0.22.0", "warp-lang==1
 subprocess.run(["git", "clone", "--quiet", "https://github.com/zuhalsicim/tunnel-taught", REPO], check=True)
 subprocess.run(["git", "checkout", "--quiet", REVISION], cwd=REPO, check=True)
 subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", *PACKAGES], check=True)
-jobs = [subprocess.Popen([sys.executable, "kaggle/school_2_exam.py", "--card", str(card), "--sit", f"lfm3:{stage}"],
-                         cwd=REPO) for card, stage in enumerate(("sft", "grpo"))]
+# Each sitting has an output folder of its own: both unpack the same tar, and one must not read an adapter while
+# the other is still writing it.
+jobs = [subprocess.Popen([sys.executable, "kaggle/school_2_exam.py", "--card", str(card), "--sit", f"lfm3:{stage}",
+                          "--out", f"/kaggle/working/{stage}"], cwd=REPO) for card, stage in enumerate(("sft", "grpo"))]
 codes = [job.wait() for job in jobs]
 if any(codes):
     sys.exit(f"exit codes {codes}")

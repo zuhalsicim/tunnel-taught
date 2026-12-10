@@ -215,6 +215,11 @@ def main() -> None:
     parser.add_argument("--hours", type=float, default=7.0, help="the most time GRPO may take")
     parser.add_argument("--smoke", action="store_true", help="a few minutes on a processor, to find mistakes early")
     args = parser.parse_args()
+    # A step of either stage holds 16 lessons and 64 answers, so the batches must divide them.
+    if args.batch < 1 or 64 % args.batch:
+        parser.error("--batch must divide 64")
+    if args.sft_batch is not None and (args.sft_batch < 1 or 16 % args.sft_batch):
+        parser.error("--sft-batch must divide 16")
     global SAMPLES
     args.out.mkdir(parents=True, exist_ok=True)
     dtype = getattr(torch, args.dtype)
