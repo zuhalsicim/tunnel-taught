@@ -35,8 +35,8 @@ unless the verdict is "no hacking", as in the entry. The policy's settings in th
 vertices, groups of 8 and their mirrors, 100 steps, the 1.0 and 0.5 point thresholds) are the entry's. The
 coarse 3D cylinder run is read from `results/cylinder3d_coarse.json` (entry 52). The drag floor (the
 gradient descent through the tunnel and CMA-ES on the official judge, entry 29) is read from
-`results/drag_floor/summary.json`, which `python scripts/drag_floor.py summary results/drag_floor` writes from
-the run's files; the script checks that its long-search score equals the one of section 3.
+`results/drag_floor/summary.json`, written from the run's files by
+`uv run python scripts/drag_floor.py summary results/drag_floor > results/drag_floor/summary.json`; the script checks that its long-search score equals the one of section 3.
 
 ## Still open before posting
 
