@@ -20,6 +20,20 @@ jobs:
       - run: uv run --with pylint==3.3.7 pylint --disable=all --enable=duplicate-code --fail-on=R0801 --min-similarity-lines=8 src/tunnel_taught
       # The runner has no GPU. Warp runs the same kernels on the processor.
       - run: uv run pytest -q
+      - name: Check license and Markdown metadata consistency
+        run: |
+          uv run python - <<'PY'
+          import re
+          from pathlib import Path
+          lic = Path("LICENSE").read_text(encoding="utf-8")
+          assert len(lic) >= 10000 and "Apache License" in lic, "LICENSE stub or mismatch"
+          readme = Path("README.md").read_text(encoding="utf-8")
+          assert not re.search(r"(?<![/_a-zA-Z])\b[Ll]icence\b", readme), "Use 'License' spelling"
+          for i, line in enumerate(readme.splitlines(), 1):
+              if line.strip().startswith("|"):
+                  for m in re.finditer(r"\$[^$]+\$", line):
+                      assert "|" not in m.group(0), f"Unescaped | in LaTeX table cell at README.md:{i}"
+          PY
 
   # The package for the Environments Hub needs `verifiers`, which the judge does not and which runs on Linux and
   # macOS only. It is installed here, at a fixed version, next to the judge as this commit has it.
