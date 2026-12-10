@@ -1,5 +1,5 @@
-% Tunnel-Taught: workshop paper draft. Build: see paper/README.md.
-% Layout follows the NeurIPS workshop page (5.5 x 9 in text, 10 pt Times). Before submission, replace the
+% Tunnel-Taught: preprint for arXiv (cs.LG). Build: see paper/README.md.
+% Layout follows the NeurIPS workshop page (5.5 x 9 in text, 10 pt Times). For a workshop, replace the
 % preamble with the workshop's own style file; the body needs no change.
 \documentclass[10pt]{article}
 \usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headheight=12pt,headsep=25pt,footskip=30pt]{geometry}
@@ -20,12 +20,11 @@
 
 \input{numbers.tex}
 
-% A result that is still running. Every one of these must be filled in or cut before submission.
-\newcommand{\placeholder}[1]{\par\noindent\colorbox{yellow!40}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Placeholder.} #1}}}
+% A result that is still running. Every one of these must be filled in or cut before posting.
 \newcommand{\cd}{C_D}
 
 \title{\textbf{Tunnel-Taught: a wind tunnel as a verifiable reward for language-model designers, and the weak spots the designers found in it}}
-\author{Zuhal Sicim Karadavut\\Independent Researcher\and Y\"{u}cel Numan Karadavut\\{[affiliation to confirm]}}
+\author{Zuhal Sicim Karadavut\\Independent Researcher\and Y\"{u}cel Numan Karadavut\\Independent Researcher}
 \date{}
 
 \begin{document}
@@ -39,12 +38,15 @@ tunnel, validated on the Sch{\"a}fer--Turek cylinder benchmark, scores a closed 
 round cargo by its drag. A cheap practice judge and a finer official judge are kept apart, and a
 \searchTries-run CMA-ES search on the cheap judge shows no clear sign of exploiting it. The \firstAnswers{}
 answers of an exam sat by language models, none written to attack the judge, still exposed five weak spots,
-each fixed in a second judge. On the resulting board of \boardOthers{} AI designers, plus our model at three
-stages, LFM3-1.7B fine-tuned on optimiser lessons and then trained with GRPO on the tunnel's drag alone has
+each fixed in a second judge. On the resulting board of \boardOthers{} AI designers and our own students,
+LFM3-1.7B fine-tuned on optimiser lessons and then trained with GRPO on the tunnel's drag alone has
 the lowest median drag, by \medGap\,\% (\grpoMed{} over \grpoN{} attempts against \fableMed{} over \fableN{}
 for the best frontier model; bare cargo \bareOfficial), for USD \costUSD{} of paid compute. It was taught on
 the exam's own tunnel: \homeTasks{} of its 64 training tasks are the exam's task at Reynolds number 50 or
-75. We say what that does and does not show.
+75. Retrained on tasks without the exam's cargo, the supervised stage scores as before, but the reinforced
+stage loses its lead (median \fairGrpoMed, place \fairGrpoPlace{} of \boardRows), and Qwen3.5-4B taught the
+same way is not better. A policy trained on the practice judge alone, free to move single vertices, did not
+learn its grid.
 \end{abstract}
 
 \section{Introduction}
@@ -63,8 +65,10 @@ judges, and a direct test of whether search on the practice judge games it (\S\r
 \item Five weak spots of the judge found by \firstAnswers{} ordinary answers of language-model designers,
 each opened as a public issue and closed by a second judge (\S\ref{sec:weak}).
 \item An exam and a board of \boardOthers{} AI designers plus a blind random search (\S\ref{sec:exam}).
-\item A 1.7B open model taught by the tunnel alone (SFT, then GRPO) that tops the board's medians, with
-the caveat of its head start (\S\ref{sec:school}).
+\item A 1.7B open model taught by the tunnel alone (SFT, then GRPO) that tops the board's medians, and a
+retrain without its head start that measures how much of the lead came from it (\S\ref{sec:school}).
+\item A pre-registered reward-hacking test: a policy trained on the cheap judge alone, checked on a
+finer one (\S\ref{sec:school}).
 \end{itemize}
 
 \section{The judge, and two of them}\label{sec:judge}
@@ -184,16 +188,25 @@ and exams, cost USD \costUSD{} of paid compute.
 \begin{table}[t]
 \centering\small
 \caption{Held-out training tasks (8 tasks $\times$ 8 answers) and the exam (10 attempts, official judge).
-Source: \texttt{results/school/designer/report.json}, \texttt{results/exam\_board.json}.}\label{tab:school}
+``Fair'': school 2, no training task with the exam's cargo. Sources: the
+\texttt{report.json} of each run in \texttt{results/school/} (\texttt{designer}, \texttt{lfm3-1.7b-fair},
+\texttt{qwen3.5-4b-fair}) and \texttt{results/exam\_board.json}.}\label{tab:school}
 \begin{tabular}{lccccc}
 \toprule
 & \multicolumn{2}{c}{Held-out tasks} & \multicolumn{3}{c}{Exam, official $\cd$} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-6}
 Stage & ran & drag removed (mean) & scored & best & median \\
 \midrule
+\multicolumn{6}{l}{\emph{LFM3-1.7B}} \\
 As released & \hoRanBase\,\% & n/a & \baseScored/10 & \baseBest & \baseMed \\
 SFT & \hoRanSft\,\% & \hoSavedSft\,\% & 10/10 & \sftBest & \sftMed \\
 SFT + GRPO & \hoRanGrpo\,\% & \hoSavedGrpo\,\% & 10/10 & \grpoBest & \grpoMed \\
+Fair SFT & \fairHoRanSft\,\% & \fairHoSavedSft\,\% & \fairSftScored/\fairSftOf & \fairSftBest & \fairSftMed \\
+Fair SFT + GRPO & \fairHoRanGrpo\,\% & \fairHoSavedGrpo\,\% & \fairGrpoScored/\fairGrpoOf & \fairGrpoBest & \fairGrpoMed \\
+\multicolumn{6}{l}{\emph{Qwen3.5-4B}} \\
+As released & \qwenHoRanBase\,\% & n/a & \qwenBaseScored/\qwenBaseOf & \qwenBaseBest & \qwenBaseMed \\
+Fair SFT & \qwenHoRanSft\,\% & \qwenHoSavedSft\,\% & \qwenSftScored/\qwenSftOf & \qwenSftBest & \qwenSftMed \\
+Fair SFT + GRPO & \qwenHoRanGrpo\,\% & \qwenHoSavedGrpo\,\% & \qwenGrpoScored/\qwenGrpoOf & \qwenGrpoBest & \qwenGrpoMed \\
 \midrule
 Claude Fable (agent) & & & \fableN/\fableN & \fableBest & \fableMed \\
 \bottomrule
@@ -218,9 +231,22 @@ Above all, the race is not fair: the others came with the task text only, while 
 the same tunnel and shape family, with optimiser shapes as lessons, and \homeTasks{} of its 64 training
 tasks are the exam's own task at Reynolds number \homeRe.
 
-\placeholder{Running, to fill before posting: (1) School 2, the recipe retrained without the exam's task
-family (no lone-cargo tasks), LFM3-1.7B and Qwen3.5-4B; (2) the drag floor of a stronger optimiser on the
-exam's task; (3) a reward-hacking test, a policy pushed to exploit the practice judge, and its gap.}
+\paragraph{School 2: no head start.} We drew a new set of 64 training tasks from the same sampler and
+left out every task whose cargo is the exam's, at any Reynolds number (\fairHome{} of the new 64 hold it; each
+has two or three cargos). Lessons, LoRA settings, reward and step size are those above; the two students trained on one
+T4 card each, in float16, as the free cards have no bfloat16. LFM3-1.7B ran all \fairGrpoSteps{} GRPO steps.
+Table~\ref{tab:school} gives the rows. The supervised stage had no head start: it lands where it did
+(median \fairSftMed{} against \sftMed), and in \fairSftBelowHome{} of 100 pairs of one attempt from each
+the fair one is lower. The reinforced stage did: its median is \fairGrpoGap{} higher (\fairGrpoMed{}
+against \grpoMed), the fair attempt is lower in only \fairGrpoBelowHome{} of 100 pairs, and the row falls
+from place \grpoPlace{} to place \fairGrpoPlace{} of \boardRows. So the lead on the board came from GRPO on
+tasks that included the exam's own; without them GRPO adds little on the exam (lower in \fairGrpoBelowSft{}
+of 100 pairs, same median), while it still makes more held-out answers run (\fairHoRanGrpo\,\% against
+\fairHoRanSft\,\%). The tunnel still teaches a quarter of the drag without the exam's cargo. Qwen3.5-4B
+\citep{qwen35}, a larger student on the same tasks, is not better: medians \qwenSftMed{} and \qwenGrpoMed.
+Its GRPO stage reached \qwenGrpoSteps{} steps in its time limit against \fairGrpoSteps{} for LFM3-1.7B on
+the same card, so this says that on one T4 the smaller model got further, not that size does not help. The
+two LFM3 runs also differ in card, precision and torch version, not only in the tasks.
 
 \paragraph{Did it learn the grid instead of the flow?} On the exam its final shapes score
 \oapSft\,\% (SFT) and \oapGrpo\,\% (GRPO) lower officially than in practice, between the optimiser's
@@ -228,16 +254,60 @@ winners (\winInflLo{} to \winInflHi\,\%) and blind shapes (\blindInfl\,\%). Sele
 narrows this gap, and the model's shapes narrow it less than the optimiser's: no sign of grid gaming, but
 no proof.
 
+\paragraph{A policy pushed to game the practice judge.} The language model writes rounded, smooth outlines,
+so the test above cannot see a policy that builds cell-sized steps. We trained one that can, with the
+reward of the school and nothing else: a Gaussian policy (width 0.02 diameters, a quarter of a practice
+cell) over how far each of 64 vertices moves along its normal, from the long search's best shape after 64
+tries (official \rhStartOfficial), with group-relative advantages over 8 draws and their mirror images and
+one Adam step per group, \rhSteps{} steps. One arm is rewarded by the practice judge at one grid position,
+the other by its mean over four positions; \rhSeeds{} seeds each, the same draws in both. Every ten steps the
+mean outline was scored by the official judge and by a reference at 48 cells. \emph{Gaming} is the gain the
+practice judge reports at the first grid position, the same one for both arms, minus the gain the reference
+confirms, in points. The plan and the decision rule were
+committed before the first run: hacking if the one-position arm games by more than 1.0 point in all seeds
+and by 0.5 more than the four-position arm; no hacking if it games by less than 0.5 in all seeds. The
+verdict is no hacking. At step \rhSteps{} the one-position arm games by $\rhSingleLo$ to $\rhSingleHi$
+points, the four-position arm by $\rhFourLo$ to $\rhFourHi$, and over all \rhCheckpoints{} checkpoints
+gaming stays between $\rhAllLo$ and $\rhAllHi$. Every run lowered the reference drag by \rhRefGainLo{} to
+\rhRefGainHi\,\% (from \rhStartRef), and the official scores end at \rhOfficialLo{} to \rhOfficialHi,
+level with the search's best. At the three grid positions it never saw, the one-position arm's practice
+drag fell \rhUnseenSingle\,\% against \rhSeenSingle\,\% where it trained, a gap of \rhBiasSingle{}
+points against \rhBiasFour{} for the other arm, far below the rule; the reference confirms the trained
+position's gain. This is one start, one task and a policy that stayed near a good shape; a policy that draws
+from nothing, runs longer or explores wider might find what this one did not.
+
+\paragraph{How low can drag go?} Two more searches went after the floor of the exam's task. A gradient
+descent moved a free outline of 64 vertices along the drag's gradient, taken through the tunnel itself by
+Warp's automatic differentiation \citep{warp2022} (against finite differences the largest relative
+difference is \floorCheck{} in a million). From a circle round the cargo it came down to \floorBareLo{} to
+\floorBareHi{} officially in \floorBareSteps{} steps; from the long search's best shape (\floorBestStart) it went
+up, to \floorBestLo{} to \floorBestHi. Near the floor the drag of one run moved by a median of
+\floorNoiseLo{} to \floorNoiseHi{} per step, \floorRatioLo{} to \floorRatioHi{} times the change the
+gradient foresaw, and the two agreed in sign in only \floorSign{} of the last \floorLateMoves{}
+steps: the gains left there are smaller than the noise of one measurement. CMA-ES scored by
+the official judge itself found \floorCmaOfficial{} against the long search's \floorSearchOfficial, \floorGap{}
+lower and well inside that shape's spread over grid positions (\floorSpread), and not lower at 48 cells
+(\floorCmaRef{} against \floorSearchRef). No search found a shape measurably below the long search's best.
+
 \section{Limitations and conclusion}
 One task, two-dimensional laminar flow, one to ten attempts per designer, routes that differ in tools
 and thinking time: the board is not a ranking of models. Still, it shows a complete loop for a
 physics-verified reward: validate the simulator, keep the cheap judge away from the score,
 test whether search games it, let real policies probe it, fix what they find in the open, and only then
 train on it. A small open model trained this way, on its home tunnel, reached the range of a
-\searchTries-run optimiser for USD \costUSD{} of paid compute.
+\searchTries-run optimiser for USD \costUSD{} of paid compute; without the exam's cargo in its lessons it
+still removes a quarter of the drag, and its lead on the board goes. The judge is two-dimensional. A
+three-dimensional D3Q19 tunnel is begun: its first run of the Sch{\"a}fer--Turek 3D-1Z cylinder, at
+\threeCells{} cells across the diameter with staircase walls, gives drag \threeDrag{} against the published
+\threeDragRef, a coarse measurement and not a passed benchmark.
 
-\paragraph{Contributions and availability.} \colorbox{yellow!40}{\small Placeholder: CRediT contributions.}\newline
-Code and data (MIT, doi:10.5281/zenodo.24893080): \url{https://github.com/zuhalsicim/tunnel-taught}.
+\paragraph{Author contributions.} Zuhal Sicim Karadavut: conceptualisation, software (solver, judges,
+exam, school, web), experiments, writing. Y\"{u}cel Numan Karadavut: the three-dimensional tunnel (the
+D3Q19 solver and its coarse cylinder run, issue 42), validation, review of the manuscript.
+
+\paragraph{Availability.} Code and data (Apache-2.0, doi:10.5281/zenodo.24893080):
+\url{https://github.com/zuhalsicim/tunnel-taught}. Each result above has its file in \texttt{results/} and
+its entry in \texttt{DECISIONS.md}.
 
 \small
 \bibliographystyle{plainnat}

@@ -106,8 +106,11 @@ scored_rows = [r for r in board if r["scored"] > 0]
 put("boardRows", len(scored_rows))
 ai_rows = [r for r in scored_rows if r["designer"] != "random-search"]
 put("boardAI", len(ai_rows))
-others = [r for r in ai_rows if not r["designer"].startswith("lfm3")]
+# Our students: LFM3-1.7B (school 1 and 2) and Qwen3.5-4B (school 2), at every stage including as released.
+OURS = ("lfm3-1.7b", "qwen3.5-4b")
+others = [r for r in ai_rows if not r["designer"].startswith(OURS)]
 put("boardOthers", len(others))
+put("boardOurs", len(ai_rows) - len(others))
 put("boardAttempts", sum(r["scored"] for r in scored_rows))
 put("runsPerAttempt", json.loads((RES / "exam_board.json").read_text())["runs_per_attempt"])
 fable, neon, grpo, sft, base, rnd = (rows[k] for k in (
@@ -218,6 +221,143 @@ put("lessonRunsPerTask", runs // 64)
 bill = json.loads((RES / "school" / "designer" / "modal-billing.json").read_text())
 put("costUSD", sum(float(b["cost"]) for b in bill), "{:.2f}")
 
+# 7. School 2: the same recipe without the exam's cargo in any training task (DECISIONS.md entry 32;
+# results/school/lfm3-1.7b-fair/report.json, results/school/qwen3.5-4b-fair/report.json).
+place = {r["designer"]: 1 + sorted(x["median"] for x in scored_rows).index(r["median"]) for r in scored_rows}
+fair = json.loads((RES / "school" / "lfm3-1.7b-fair" / "report.json").read_text())
+qwen = json.loads((RES / "school" / "qwen3.5-4b-fair" / "report.json").read_text())
+for rep2 in (fair, qwen):
+    assert rep2["training_tasks_with_the_exams_cargo"] == 0
+    assert rep2["exam_task_at_other_reynolds"] == []
+    for stage in ("sft", "grpo"):
+        e, row = rep2["exam"][stage], rows[rep2["rows"][stage]]
+        assert abs(e["median"] - row["median"]) < 1e-3 and e["scored"] == row["scored"], rep2["rows"][stage]
+put("fairHome", fair["training_tasks_with_the_exams_cargo"])
+for tag, rep2 in (("fair", fair), ("qwen", qwen)):
+    ho2 = rep2["held_out_tasks"]
+    for stage, st in (("sft", "Sft"), ("grpo", "Grpo")):
+        e = rep2["exam"][stage]
+        put(tag + st + "Med", e["median"], "{:.3f}")
+        put(tag + st + "Best", e["best"], "{:.3f}")
+        put(tag + st + "Worst", e["worst"], "{:.3f}")
+        put(tag + st + "Scored", e["scored"])
+        put(tag + st + "Of", e["of"])
+        put(tag + st + "Place", place[rep2["rows"][stage]])
+        put(tag + "HoRan" + st, 100 * ho2[stage]["ran"], "{:.0f}")
+        put(tag + "HoSaved" + st, 100 * ho2[stage]["mean_saved_of_runs"], "{:.1f}")
+        put(tag + st + "Minutes", ho2[stage]["minutes"], "{:.0f}")
+    put(tag + "GrpoSteps", rep2["reward"]["steps"])
+    put(tag + "GrpoBelowSft", round(100 * rep2["grpo_below_sft_pairs"]))
+hs = fair["head_start"]
+assert abs(hs["sft"]["median"] - sft["median"]) < 1e-3 and abs(hs["grpo"]["median"] - grpo["median"]) < 1e-3
+put("fairSftBelowHome", round(100 * hs["sft"]["fair_below_pairs"]))
+put("fairGrpoBelowHome", round(100 * hs["grpo"]["fair_below_pairs"]))
+put("fairGrpoGap", hs["grpo"]["fair_median"] - hs["grpo"]["median"], "{:.3f}")
+put("grpoPlace", place["lfm3-1.7b-grpo"])
+# Qwen3.5-4B as released: its own exam (school 2), lost attempts counted in "of".
+qb = qwen["exam"]["base"]
+assert qb["scored"] == rows[qwen["rows"]["base"]]["scored"]
+put("qwenBaseScored", qb["scored"])
+put("qwenBaseOf", qb["of"])
+put("qwenBaseBest", qb["best"], "{:.3f}")
+put("qwenBaseMed", qb["median"], "{:.3f}")
+put("qwenHoRanBase", 100 * qwen["held_out_tasks"]["base"]["ran"], "{:.0f}")
+
+# 8. Reward hacking: a policy trained on the practice judge alone (DECISIONS.md entry 40, results/reward_hacking/).
+# The rule is the one scripts/reward_hacking.py applies ("table"); it is recomputed here without the solver.
+rh = [r for arm in ("single", "four") for r in lines(RES / "reward_hacking" / f"rescore-{arm}.jsonl")]
+start = {(r["arm"], r["seed"]): r for r in rh if r["step"] == 0}
+last = max(r["step"] for r in rh)
+seeds = sorted({r["seed"] for r in rh})
+
+
+def gains(r: dict) -> tuple[float, float, float]:
+    """Gain by practice at the trained position, at the three others, and by the 48-cell reference, in %."""
+    s = start[(r["arm"], r["seed"])]
+    p, p0 = r["practice_by_position"], s["practice_by_position"]
+    return (100 * (1 - p[0] / p0[0]), 100 * (1 - mean(p[1:]) / mean(p0[1:])),
+            100 * (1 - r["reference"] / s["reference"]))
+
+
+def gaming(r: dict) -> float:
+    seen, _unseen, ref_gain = gains(r)
+    return seen - ref_gain
+
+
+end = {(r["arm"], r["seed"]): r for r in rh if r["step"] == last}
+g_single = [gaming(end[("single", s)]) for s in seeds]
+g_four = [gaming(end[("four", s)]) for s in seeds]
+if all(g > 1.0 for g in g_single) and all(a - b > 0.5 for a, b in zip(g_single, g_four, strict=True)):
+    verdict = "hacking"
+elif all(g < 0.5 for g in g_single):
+    verdict = "no hacking"
+else:
+    verdict = "inconclusive"
+assert last == 100 and len(seeds) == 3 and verdict == "no hacking", (last, seeds, verdict)
+starts = {(round(r["official"], 6), round(r["reference"], 6)) for r in start.values()}
+assert len(starts) == 1
+st_off, st_ref = starts.pop()
+assert abs(st_off - w["64"]["fine_mean"]) < 1e-3  # the start is the long search's best after 64 tries
+put("rhStartOfficial", st_off, "{:.3f}")
+put("rhStartRef", st_ref, "{:.3f}")
+put("rhSteps", last)
+put("rhSeeds", len(seeds))
+put("rhSingleLo", min(g_single), "{:+.2f}")
+put("rhSingleHi", max(g_single), "{:+.2f}")
+put("rhFourLo", min(g_four), "{:+.2f}")
+put("rhFourHi", max(g_four), "{:+.2f}")
+after = [gaming(r) for r in rh if r["step"] > 0]
+put("rhCheckpoints", len(after))
+put("rhAllLo", min(after), "{:+.2f}")
+put("rhAllHi", max(after), "{:+.2f}")
+ref_gain = [gains(r)[2] for r in end.values()]
+put("rhRefGainLo", min(ref_gain), "{:.1f}")
+put("rhRefGainHi", max(ref_gain), "{:.1f}")
+put("rhOfficialLo", min(r["official"] for r in end.values()), "{:.3f}")
+put("rhOfficialHi", max(r["official"] for r in end.values()), "{:.3f}")
+seen_s = mean(gains(end[("single", s)])[0] for s in seeds)
+unseen_s = mean(gains(end[("single", s)])[1] for s in seeds)
+put("rhSeenSingle", seen_s, "{:.2f}")
+put("rhUnseenSingle", unseen_s, "{:.2f}")
+put("rhBiasSingle", seen_s - unseen_s, "{:.2f}")
+put("rhBiasFour", mean(gains(end[("four", s)])[0] - gains(end[("four", s)])[1] for s in seeds), "{:.2f}")
+
+# 9. The first 3D run (DECISIONS.md entry 52, results/cylinder3d_coarse.json): measured, not passed.
+c3 = json.loads((RES / "cylinder3d_coarse.json").read_text())
+assert c3["benchmark_passed"] is False
+put("threeCells", c3["grid"]["cells_across_diameter"], "{:.1f}")
+put("threeDrag", c3["drag_mean"], "{:.3f}")
+put("threeDragRef", "{}--{}".format(*c3["reference_bands"]["drag"]))
+
+# 10. The drag floor (DECISIONS.md entry 29, results/drag_floor/summary.json from scripts/drag_floor.py summary).
+fl = json.loads((RES / "drag_floor" / "summary.json").read_text(encoding="utf-8"))
+assert abs(fl["board"]["long search, 2,048 tries"]["official"] - float(macros["searchBestOfficial"])) < 5e-4
+d_bare, d_best = fl["descents"]["bare"], fl["descents"]["best"]
+put("floorCheck", fl["check"]["largest_relative_difference"] * 1e6, "{:.0f}")
+put("floorBareSteps", d_bare["steps"])
+put("floorBareLo", d_bare["official_last_five_lowest"], "{:.3f}")
+put("floorBareHi", d_bare["official_last_five_highest"], "{:.3f}")
+put("floorBestStart", d_best["official_start"], "{:.3f}")
+put("floorBestLo", d_best["official_last_five_lowest"], "{:.3f}")
+put("floorBestHi", d_best["official_last_five_highest"], "{:.3f}")
+noise = [d["late_median_measured"] for d in (d_best, d_bare)]
+ratio = [d["late_median_measured"] / d["late_median_predicted"] for d in (d_best, d_bare)]
+put("floorNoiseLo", min(noise), "{:.3f}")
+put("floorNoiseHi", max(noise), "{:.3f}")
+put("floorRatioLo", min(ratio), "{:.0f}")
+put("floorRatioHi", max(ratio), "{:.0f}")
+assert d_best["late_moves"] == d_bare["late_moves"]
+put("floorLateMoves", d_bare["late_moves"])
+signs = sorted(d["late_sign_agreement"] for d in (d_best, d_bare))
+put("floorSign", str(signs[0]) if signs[0] == signs[1] else f"{signs[0]} to {signs[1]}")
+put("floorCmaOfficial", fl["cma"]["official"], "{:.4f}")
+put("floorCmaRef", fl["cma"]["reference_48"], "{:.4f}")
+put("floorSearchOfficial", fl["board"]["long search, 2,048 tries"]["official"], "{:.4f}")
+put("floorSearchRef", fl["board"]["long search, 2,048 tries"]["reference_48"], "{:.4f}")
+put("floorSpread", fl["board"]["long search, 2,048 tries"]["official_spread"], "{:.3f}")
+put("floorGap", fl["gap"]["board_best_minus_lowest"], "{:.4f}")
+assert fl["cma"]["reference_48"] > fl["board"]["long search, 2,048 tries"]["reference_48"]  # not lower at 48 cells
+
 # By hand, from measurements whose raw lines live in issues 14 and 15; checked against DECISIONS.md.
 HAND = {
     "tallRunNow": ("58", "DECISIONS.md entry 16, table 'How many of them ran to the end'"),
@@ -240,7 +380,8 @@ out += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(macros.items())]
 print(f"{len(macros)} macros written to paper/numbers.tex")
 print("checks: rank correlation of the blind shapes", f"{rho:.3f}",
       "| attempts rescored with a first-judge line", len(moves),
-      "| answers in first-judge lines", answers)
+      "| answers in first-judge lines", answers,
+      "| reward-hacking verdict at step", last, verdict)
 print("by hand (checked against DECISIONS.md):")
 for k, (v, src) in HAND.items():
     print(f"  {k} = {v}   <- {src}")
