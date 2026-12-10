@@ -635,7 +635,7 @@ see, is entry 34 of the [decisions](DECISIONS.md).
 The exam over a fixed set of tasks with enough repeats for confidence intervals. The first sitting is one
 task, and so is the taught model's: beyond eight held-out training tasks, it has not been measured on another.
 
-## Licence
+## License
 
 Apache-2.0. See [LICENSE](LICENSE).
 
