@@ -40,7 +40,13 @@ for name, d in drags.items():
     assert abs(median(d) - board[name]["median"]) < 1e-5, name
 
 NAMES = {"lfm3-1.7b-grpo": "LFM3-1.7B, SFT + GRPO (ours)", "lfm3-1.7b-sft": "LFM3-1.7B, SFT (ours)",
-         "lfm3-1.7b": "LFM3-1.7B, as released", "random-search": "Blind random search"}
+         "lfm3-1.7b-fair-grpo": "LFM3-1.7B, fair SFT + GRPO (ours)",
+         "lfm3-1.7b-fair-sft": "LFM3-1.7B, fair SFT (ours)",
+         "qwen3.5-4b-fair-grpo": "Qwen3.5-4B, fair SFT + GRPO (ours)",
+         "qwen3.5-4b-fair-sft": "Qwen3.5-4B, fair SFT (ours)",
+         "lfm3-1.7b": "LFM3-1.7B, as released", "qwen3.5-4b": "Qwen3.5-4B, as released",
+         "random-search": "Blind random search"}
+OURS = ("lfm3-1.7b", "qwen3.5-4b")  # our students at every stage, as in make_numbers.py
 
 
 def label(stem: str) -> str:
@@ -60,9 +66,9 @@ def label(stem: str) -> str:
 
 order = sorted(drags, key=lambda k: median(drags[k]))
 plt.rcParams.update({"font.size": 5.6, "font.family": "serif"})
-fig, ax = plt.subplots(figsize=(5.5, 2.65))
+fig, ax = plt.subplots(figsize=(5.5, 0.6 + 0.085 * len(order)))
 for y, name in enumerate(order):
-    ours = name.startswith("lfm3")
+    ours = name.startswith(OURS)
     colour = "#c0392b" if ours else ("#7f8c8d" if name == "random-search" else "#2c3e50")
     xs = [min(v, CLIP) for v in drags[name]]
     ax.scatter(xs, [y] * len(xs), s=7, color=colour, alpha=0.75, linewidths=0, zorder=3)
