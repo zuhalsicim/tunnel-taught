@@ -1780,6 +1780,123 @@ The sitting now has 109 lines: 75 attempts with a score of judge 2, eight that e
 26 lost ones. Four of the eight were scored when they were sat and lost their score to the rule of entry
 16. Of the 18 new lines, nine are scored, three ended without a score and six are lost.
 
+## 29. The drag floor: a gradient through the tunnel
+
+The long search of entry 10 reached 1.098 officially and gained only 0.001 from its 1,024th to its 2,048th
+run. That flattening says the search stopped finding better shapes, not that none exist. This entry asks
+how much lower the drag of the exam's task can go (one round cargo, Reynolds number 100, no limits), with
+a method that does not search blindly: the drag's gradient with respect to the outline itself.
+
+**What was built** (`scripts/drag_floor.py`):
+
+- **A differentiable copy of the judge's time step.** The kernel is the official step of `tunnel.py` (two
+  relaxation times, curved walls, the same inlet, outlet and damping), with three changes: the force is
+  summed in floating point instead of the judge's fixed-point integers, every step writes to an array of
+  its own while a gradient is taken, and only the drag is kept. NVIDIA Warp records the steps on a tape and
+  runs them backwards. The wall distances of the curved walls are inputs of the step, so the tape gives
+  the drag's gradient with respect to every one of them.
+- **From wall distances to the outline.** Each wall distance is where a lattice link first crosses the
+  outline. Its derivative with respect to the two end points of the crossed edge follows from the crossing
+  formula in closed form. Only links whose first crossing is that edge carry a gradient: links that hit the
+  cargo, or fall back to the halfway rule, get none. The outline has 64 vertices: nose, tail, and heights
+  above and below at 31 fixed stations spaced like a cosine, so it is free in shape and need not be
+  symmetric.
+- **Memory by segments.** A run at the official grid is 64,000 steps, and holding them all for the
+  backward pass does not fit a card. The forward run keeps a checkpoint every 100 steps; the backward pass
+  reruns one segment at a time onto a small pool of arrays and carries the flow's adjoint backwards.
+- **A shorter memory.** The gradient follows the flow back over the scoring window of 8,000 steps plus
+  3,000 more, and holds the flow at the start of that stretch fixed. Wang and Gao (arXiv 1205.5516) showed
+  for this very flow, a cylinder at Reynolds number 100, that the drag's adjoint stays bounded and turns
+  periodic within two to three shedding periods, so older steps add little. The `memory` command measured
+  it here: the gradient with 500 steps of memory points the same way as with 6,000 (cosine 0.9998).
+- **A smooth window.** A plain mean over a window depends on where in the shedding cycle the window starts
+  and ends. A bump weight that falls to zero at both ends removes that dependence, so the gradient is of
+  the mean drag and not of the window's edges.
+- **The descent.** The sides move along a smoothed gradient (neighbouring stations move together), nose and
+  tail by the sign of theirs, with momentum 0.7 and a step that shrinks each round. Every station keeps at
+  least 0.01 of thickness and the build box holds. Each step starts from the flow of the step before;
+  cells that open from wall to air are set to the start flow. Two starts: the long search's winner (60
+  steps) and a circle of radius 0.51 round the cargo (110 steps).
+
+**Checks.** In double precision on an 8-cell grid and a short window (400 steps after 8,000 of spin-up,
+200 of memory), the adjoint against central finite differences for six wall distances and four outline
+parameters: the largest relative difference is 5 in a million
+(`results/drag_floor/check.jsonl`). The practice judge cannot be descended at all: its staircase walls put
+every wall distance at one half, so its drag does not change with small moves of the outline. The descent
+therefore uses curved walls, the official judge's own.
+
+**What it found** (`results/drag_floor/summary.json`, written by `drag_floor.py summary`):
+
+| Shape | Official judge | 48 cells |
+|---|---|---|
+| Bare cargo | 1.509 | 1.496 |
+| Long search, 2,048 practice runs | 1.098 (spread 0.013) | 1.092 |
+| Descent from the circle, last five steps | 1.113 to 1.116 | 1.118 |
+| Descent from the long search's shape: start | 1.099 | 1.092 |
+| Descent from the long search's shape, last five steps | 1.118 to 1.123 | 1.117 |
+
+- Far from the floor the gradient leads. From the circle, the first five steps were foreseen as 0.279,
+  0.055, 0.039, 0.024 and 0.022 lower and measured as 0.116, 0.064, 0.051, 0.035 and 0.022 lower.
+- Near the floor it does not. Over the last 20 steps of each descent the drag of one run moved by a median
+  of 0.010 (from the long search's shape) and 0.014 (from the circle) per step, against a foreseen change
+  of 0.0025 and 0.0026, and foreseen and measured agreed in sign 10 times in 20. The window drag of one run
+  is a noisy measure of the mean drag. Two likely causes, not separated here: each step starts from the
+  flow of the step before, with its shedding, and the outline crosses lattice nodes, which a gradient of
+  the wall distances does not see. Near the floor the gains left are smaller than that noise.
+- From the long search's shape the descent made things worse: 1.099 to 1.118 or more. It kept moving the
+  nose forward (by 0.47 diameters in 60 steps, to a needle of 4 degrees) because the gradient kept
+  pointing there, and the measured drag rose.
+
+**The second search, CMA-ES on the official judge** (`scripts/cma_floor_modal.py`,
+`results/drag_floor/cma/`). Two symmetric families of 10 parameters each, a free one unioned with the cargo
+and one that wraps the whole cargo, 16 outlines per generation each, scored at two official grid positions,
+23 generations. The five best distinct outlines of each were then scored by the full official judge, at 48
+cells and by the practice judge. The lowest, `cma-free-1`, scores 1.0966 officially (spread 0.0127) against
+the long search's 1.0979: 0.0013 lower, a tenth of either spread, and 1.0933 at 48 cells against 1.0918, so
+not lower there.
+
+**The gap and its uncertainty.** The board's best minus the lowest shape any search found is 0.0013
+officially and -0.0015 at 48 cells, while one official score of such a shape moves by about 0.013 between
+grid positions. Neither search found a shape measurably below 1.098. That is a floor of what the searches
+can see, not a proof: a shape whose gain is below the judge's spread cannot be told apart by this judge.
+
+**Two cards.** The run on main was made on an A100 (`scripts/drag_floor_modal.py`). It was repeated on a
+Colab T4 through `kaggle/floor/colab.py`, which refuses to start until Drive is mounted and copies its
+files there every five minutes (a first Colab run finished and was lost with its runtime). The repeat is
+kept in `results/drag_floor/colab/`: the board's scores and the long search's winner in taller tunnels
+agree to the last digit, the gradient check to nine digits, the descent from the long search's shape to
+six, and the descent from the circle parts late, as two
+runs of a shedding flow on different cards do, and ends between 1.113 and 1.117.
+
+**Blockage and the literature.** The tunnel is periodic across, so its height is the spacing of an endless
+row of bodies. The same shapes were run 10 (the exam), 20 and 40 diameters apart (`heights.jsonl`). The
+bare cargo reads 1.502, 1.478 and 1.474: settled by 20. Published drag of a cylinder in free stream at
+Reynolds 100 lies between 1.33 (Posdziech and Grundmann, 2007) and 1.4 (Braza et al., 1986), both as quoted
+by Sahiti et al. (arXiv 2605.02185). In the exam's tunnel, 48 cells instead of 24 move the bare cargo by
+under 1 %, so the grid is not most of that difference; it is not traced further here. Raw numbers are therefore not
+compared. The ratio is: the long search's winner keeps 73 %, 72 % and 72 % of the bare cargo's drag at the
+three spacings, and the descents' ends 73 to 74 %.
+
+The published optimal shapes solve another problem. Pironneau and Glowinski's line, as summarised by Chen
+et al. (arXiv 2009.14339), minimises drag at fixed area; for axisymmetric bodies at Reynolds 100 and above
+it gives a front wedge of about 90 degrees and a cusped rear. Chen et al. themselves work at Reynolds 1 to
+40, in two dimensions. Garcke et al. (arXiv 1405.3480) find, in a confined channel, shapes that
+grow more like an airfoil as the Reynolds number rises. Here the body must hold a cargo and may take any
+area, so length is free. By feature: the long search's winner is pointed at both ends (49 degrees at nose
+and tail), the descents sharpen the nose to 4 to 5 degrees, and the descent from the circle keeps the
+cargo's own blunt rear (170 degrees). The long search's pointed rear goes the published way, toward a
+cusp; the sharp front does not, and the descent's sharp front was not lower.
+
+**Simplified, and what each costs.** The float sum of the force differs from the judge's fixed-point sum
+in the last digits only; every quoted score comes from the official judge itself. The gradient with the
+3,000 steps of memory used has cosine 0.99997 with the one of 6,000. The warm start and the cells set when they
+open make the window drag noisy from step to step, which is the limit found above. Fixed stations and 64
+vertices limit the shapes to one smooth family per side, as the build rules do.
+
+**What it does not cover.** One task, one Reynolds number. The descent was not run with a fresh spin-up
+per step or a longer window, which would quiet the noise at several times the cost; with the floor already
+inside the judge's spread, that cost would buy a number the judge cannot confirm.
+
 ## 30. Can you beat the AI? A place on the board for a visitor's shape
 
 The page always let a visitor draw a shape and put its drag into the table next to the designers. It did

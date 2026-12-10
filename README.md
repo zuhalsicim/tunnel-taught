@@ -453,6 +453,44 @@ every attempt ([entry 32](DECISIONS.md#32-school-2-taught-with-no-home-advantage
   [tunnel-taught-lfm3-fair-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-fair-designer),
   [tunnel-taught-qwen3.5-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-qwen3.5-designer).
 
+## The eighth finding: the board's best sits on the floor that two searches can see
+
+How low can drag go on the exam's task? The long search's winner scores 1.098 officially, and the search
+gained only 0.001 from its 1,024th to its 2,048th run. Two other searches went after the floor
+([entry 29](DECISIONS.md#29-the-drag-floor-a-gradient-through-the-tunnel)): a gradient descent on a free
+outline of 64 vertices, with the drag's gradient taken through the tunnel itself, and CMA-ES scored by the
+official judge instead of the practice one.
+
+| Shape | Official judge | Spread over grid positions | 48 cells |
+|---|---|---|---|
+| Bare cargo | 1.509 | 0.031 | 1.496 |
+| Long search, 2,048 practice runs | 1.098 | 0.013 | 1.092 |
+| CMA-ES on the official judge, lowest of ten | 1.097 | 0.013 | 1.093 |
+| Gradient descent from the bare cargo, last five steps | 1.113 to 1.116 | | 1.118 |
+| Gradient descent from the long search's shape, last five steps | 1.118 to 1.123 | | 1.117 |
+
+- The gradient is right: against finite differences it agrees to five digits or better on all ten wall
+  distances and outline parameters checked.
+- Far from the floor it works. From a circle just round the cargo it came down to 26 % below the bare
+  cargo in 110 steps. It foresaw the direction of each of the first five steps, and from the second on
+  their size to within a third.
+- Near the floor it is lost in noise. The drag of one run moved by 0.010 to 0.015 from step to step,
+  four to six times the gain the gradient foresaw, and over the last 20 steps of each descent the two
+  agreed in sign 10 times. From the long search's shape the descent made the drag worse.
+- The lowest shape found, by CMA-ES on the official judge, is 0.001 below the long search's winner,
+  a tenth of that winner's spread, and it is not lower at 48 cells. No search has found a shape measurably
+  below 1.098.
+- Two cards, same numbers: the run on a Colab T4 repeated the A100 run to six digits, except late in the
+  descent from the bare cargo, where the two flows part and both still end between 1.113 and 1.117.
+
+Against the literature: in a tunnel 40 diameters tall the bare cargo reads 1.474, where published values
+for a cylinder in free stream at Reynolds 100 lie between 1.33 and 1.4 (as quoted by Sahiti et al.,
+arXiv 2605.02185). In the exam's tunnel twice the cells change the bare cargo by under 1 %, so most of
+that excess is not the grid, and where it comes from is not measured here. The comparison is therefore by
+ratio: the long search's winner keeps 73 % of the bare cargo's drag in the exam's tunnel, 10 diameters
+tall, and 72 % at 20 and at 40. The published minimum-drag shapes are for a body of fixed area, not one that must hold a
+cargo with any area it likes, so they are compared by feature in entry 29, not by number.
+
 ## Run it
 
 The judge, with [uv](https://docs.astral.sh/uv/):

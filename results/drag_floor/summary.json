@@ -1,0 +1,196 @@
+{
+ "check": {
+  "compared": 10,
+  "largest_relative_difference": 5.126974427950898e-06
+ },
+ "memory": {
+  "500": 0.9997861090958352,
+  "1500": 0.9998940778205205,
+  "3000": 0.9999732422038482,
+  "6000": 0.9999999999999999
+ },
+ "board": {
+  "bare cargo": {
+   "official": 1.508860421591372,
+   "official_spread": 0.03146996902969934,
+   "reference_48": 1.4962015827415303
+  },
+  "long search, 2,048 tries": {
+   "official": 1.0979328423759032,
+   "official_spread": 0.012509625063845453,
+   "reference_48": 1.0917818207990153
+  },
+  "lfm3-1.7b-grpo": {
+   "official": 1.1017897366873715,
+   "official_spread": 0.010591064039456644,
+   "reference_48": 1.0986463851652066
+  },
+  "claude-fable": {
+   "official": 1.1053980827873517,
+   "official_spread": 0.00893229127584716,
+   "reference_48": 1.1001489775609437
+  }
+ },
+ "descents": {
+  "best": {
+   "steps": 60,
+   "minutes": 10.18,
+   "window_drag_first": 1.0991811845900292,
+   "window_drag_lowest": 1.0991811845900292,
+   "window_drag_last": 1.1142916602378605,
+   "official_start": 1.0987413504098777,
+   "official_last_five_mean": 1.120181806873008,
+   "official_last_five_lowest": 1.117834258983481,
+   "official_last_five_highest": 1.1229589278110503,
+   "reference_48_last_five_mean": 1.1171733878122452,
+   "sign_agreement": 30,
+   "moves": 60,
+   "first_five_predicted": [
+    -0.009357815552223397,
+    -0.00863115013519463,
+    -0.00905578937349097,
+    -0.003586156861892716,
+    -0.0045032235486858994
+   ],
+   "first_five_measured": [
+    0.005304880471516116,
+    -0.0024993691105497096,
+    0.004230263079403107,
+    -0.00041905297641897654,
+    0.005007932783486657
+   ],
+   "late_sign_agreement": 10,
+   "late_moves": 20,
+   "late_median_predicted": 0.002540122594687624,
+   "late_median_measured": 0.01035693971874041,
+   "corners": {
+    "start": {
+     "nose": 49.20791581077128,
+     "tail": 49.271247191395695,
+     "length": 4.5306999999999995
+    },
+    "end": {
+     "nose": 4.406959392874115,
+     "tail": 45.708910476001094,
+     "length": 4.851536402329639
+    }
+   }
+  },
+  "bare": {
+   "steps": 110,
+   "minutes": 13.966666666666667,
+   "window_drag_first": 1.5395507677161357,
+   "window_drag_lowest": 1.1026622140171305,
+   "window_drag_last": 1.1281675816052759,
+   "official_start": 1.5398934823667287,
+   "official_last_five_mean": 1.1144032539219566,
+   "official_last_five_lowest": 1.1130537275940056,
+   "official_last_five_highest": 1.1159814204686527,
+   "reference_48_last_five_mean": 1.117972418140226,
+   "sign_agreement": 69,
+   "moves": 110,
+   "first_five_predicted": [
+    -0.2786879409604849,
+    -0.05453283021684946,
+    -0.039438656891190416,
+    -0.02369906889031547,
+    -0.021591684909144405
+   ],
+   "first_five_measured": [
+    -0.1163556319098138,
+    -0.06447540173145394,
+    -0.05084019756297864,
+    -0.03524032422081014,
+    -0.022103288914263608
+   ],
+   "late_sign_agreement": 10,
+   "late_moves": 20,
+   "late_median_predicted": 0.0026133083003745355,
+   "late_median_measured": 0.013777293228555698,
+   "corners": {
+    "start": {
+     "nose": 174.2751895477764,
+     "tail": 174.2751895477764,
+     "length": 1.02
+    },
+    "end": {
+     "nose": 4.915042683205578,
+     "tail": 169.60566848512516,
+     "length": 3.6274770684273063
+    }
+   }
+  }
+ },
+ "heights": {
+  "10": {
+   "bare cargo": {
+    "drag": 1.5017180891121362,
+    "to_bare": 1.0
+   },
+   "long search, 2,048 tries": {
+    "drag": 1.0956689859364368,
+    "to_bare": 0.7296103002822796
+   },
+   "best: step 60": {
+    "drag": 1.1178757402705237,
+    "to_bare": 0.7443978656016906
+   },
+   "bare: step 110": {
+    "drag": 1.1148652262883214,
+    "to_bare": 0.7423931524640989
+   }
+  },
+  "20": {
+   "bare cargo": {
+    "drag": 1.4781576989537322,
+    "to_bare": 1.0
+   },
+   "long search, 2,048 tries": {
+    "drag": 1.0599870014922554,
+    "to_bare": 0.7171000781868769
+   },
+   "best: step 60": {
+    "drag": 1.0785791616469704,
+    "to_bare": 0.7296780055405516
+   },
+   "bare: step 110": {
+    "drag": 1.0773144996276915,
+    "to_bare": 0.728822439168862
+   }
+  },
+  "40": {
+   "bare cargo": {
+    "drag": 1.4743044134318428,
+    "to_bare": 1.0
+   },
+   "long search, 2,048 tries": {
+    "drag": 1.058990141267775,
+    "to_bare": 0.718298155808059
+   },
+   "best: step 60": {
+    "drag": 1.0796698456193163,
+    "to_bare": 0.732324909145522
+   },
+   "bare: step 110": {
+    "drag": 1.0776002532421254,
+    "to_bare": 0.730921133671247
+   }
+  }
+ },
+ "cma": {
+  "candidates": 10,
+  "lowest": "cma-free-1",
+  "official": 1.0966247492212657,
+  "official_spread": 0.012692816017985553,
+  "reference_48": 1.0932537536237197
+ },
+ "gap": {
+  "board_best": 1.0979328423759032,
+  "board_best_spread": 0.012509625063845453,
+  "lowest_found": {
+   "descent": 1.1130537275940056,
+   "cma": 1.0966247492212657
+  },
+  "board_best_minus_lowest": 0.0013080931546374241
+ }
+}
