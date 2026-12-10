@@ -3,26 +3,66 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tunnel-Taught: Wrap the cargo. Least drag wins.</title>
+    <title>Tunnel-Taught: Wrap the cargo. Least drag wins. | Zuhal Karadavut</title>
     <meta name="description" content="Interactive WebGPU lattice-Boltzmann wind tunnel in the browser. Draw a fairing around round cargo, measure its drag in seconds, and compare against 37 AI designers and random search.">
+    <meta name="author" content="Zuhal Karadavut">
     <link rel="canonical" href="https://zuhalsicimkaradavut.com/tunnel-taught/">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://zuhalsicimkaradavut.com/tunnel-taught/">
-    <meta property="og:title" content="Tunnel-Taught: Wrap the cargo. Least drag wins.">
+    <meta property="og:title" content="Tunnel-Taught: Wrap the cargo. Least drag wins. | Zuhal Karadavut">
     <meta property="og:description" content="Interactive WebGPU wind tunnel in the browser. Draw a fairing around round cargo, measure its drag in seconds, and compare against 37 AI designers and random search.">
     <meta property="og:image" content="https://zuhalsicimkaradavut.com/tunnel-taught/og.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Tunnel-Taught: Wrap the cargo. Least drag wins.">
+    <meta name="twitter:title" content="Tunnel-Taught: Wrap the cargo. Least drag wins. | Zuhal Karadavut">
     <meta name="twitter:description" content="Interactive WebGPU wind tunnel in the browser. Draw a fairing around round cargo, measure its drag in seconds, and compare against 37 AI designers and random search.">
     <meta name="twitter:image" content="https://zuhalsicimkaradavut.com/tunnel-taught/og.png">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f3f0e8'/%3E%3Cpath d='M13 12c5-4 11-3 15 0' fill='none' stroke='%231f4e9c' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M13 20c5 4 11 3 15 0' fill='none' stroke='%23b4380b' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='11' cy='16' r='5.5' fill='%2317181a'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="/src/style.css">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "@id": "https://zuhalsicimkaradavut.com/tunnel-taught/#app",
+        "name": "Tunnel-Taught",
+        "url": "https://zuhalsicimkaradavut.com/tunnel-taught/",
+        "description": "Interactive WebGPU lattice-Boltzmann wind tunnel in the browser. Draw a fairing around round cargo, measure its drag in seconds, and compare against language-model designers and random search.",
+        "applicationCategory": "ScientificApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "browserRequirements": "Requires JavaScript; runs on WebGPU with a processor fallback.",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "image": "https://zuhalsicimkaradavut.com/tunnel-taught/og.png",
+        "sameAs": [
+          "https://github.com/zuhalsicim/tunnel-taught",
+          "https://doi.org/10.5281/zenodo.24893080"
+        ],
+        "author": {
+          "@type": "Person",
+          "@id": "https://zuhalsicimkaradavut.com/#person",
+          "name": "Zuhal Karadavut",
+          "url": "https://zuhalsicimkaradavut.com/",
+          "sameAs": [
+            "https://orcid.org/0009-0008-0228-3282",
+            "https://github.com/zuhalsicim",
+            "https://www.linkedin.com/in/zuhal-sicim-70908b167",
+            "https://x.com/zuhalsicim"
+          ]
+        },
+        "isPartOf": {
+          "@type": "WebSite",
+          "@id": "https://zuhalsicimkaradavut.com/#website",
+          "name": "Zuhal Karadavut",
+          "url": "https://zuhalsicimkaradavut.com/"
+        }
+      }
+    </script>
   </head>
   <body>
     <main>
-      <nav class="tabs"><a href="./" aria-current="page">Race it</a><a href="./break.html">Break it</a><a class="byline" href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut &#8599;</a></nav>
+      <nav class="tabs"><a href="./" aria-current="page">Race it</a><a href="./break.html">Break it</a><a class="byline" rel="author" href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut &#8599;</a></nav>
       <h1>Wrap the cargo. Least drag wins.</h1>
       <p class="lede">The round cargo has to go through the wind tunnel. Draw one closed outline around it and the tunnel measures the drag of what you built. Below is a typical shape of every designer that has sat the exam so far: language models and a blind random search, each with eight tunnel runs per attempt.</p>
 
@@ -167,7 +207,7 @@
       <p class="note" id="note"></p>
       <p class="note">This page is the practice judge. For the official score of a shape, copy its outline and paste it at the <a href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk">official desk</a>: the same judge as the board, on a graphics card at Hugging Face, in a few seconds.</p>
       <p class="note">The project also taught a small open model, LFM3-1.7B, to design with the tunnel as its only teacher. <a href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo">Ask it for an outline</a>: pick a task, read the paper it reads, and see its shape and drag next to the bare cargo.</p>
-      <p class="source">Every answer, the code and the method: <a href="https://github.com/zuhalsicim/tunnel-taught">github.com/zuhalsicim/tunnel-taught</a> &middot; Built by <a href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut</a> (<a href="https://x.com/zuhalsicim">X</a>, <a href="https://bsky.app/profile/zuhalsicimkaradavut.com">Bluesky</a>, <a href="https://www.linkedin.com/in/zuhal-sicim-70908b167/">LinkedIn</a>)</p>
+      <p class="source">Every answer, the code and the method: <a href="https://github.com/zuhalsicim/tunnel-taught">github.com/zuhalsicim/tunnel-taught</a> &middot; Built by <a href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut</a> (<a href="https://x.com/zuhalsicim">X</a>, <a href="https://bsky.app/profile/zuhalsicimkaradavut.com">Bluesky</a>, <a href="https://www.linkedin.com/in/zuhal-sicim-70908b167">LinkedIn</a>)</p>
     </main>
 
     <dialog class="studio" id="studio" aria-labelledby="studio-title">
