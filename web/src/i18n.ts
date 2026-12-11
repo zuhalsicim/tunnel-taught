@@ -290,8 +290,8 @@ const PATTERNS: readonly Rule[] = [
       + " Eine Form von dir gegen den mittleren Versuch jedes Designers."],
   [/^The desk answered with judge (.+) and the board was scored by judge (.+), so the two are not compared\.$/,
     (a, b) => `Der Schalter hat mit Richter ${a} geantwortet, die Tabelle wurde mit Richter ${b} gewertet, daher werden die beiden nicht verglichen.`],
-  [/^No official score: Hugging Face has no free card time left today for calls from this page at your address\. Copy the outline and paste it at $/,
-    () => "Kein offizieller Wert: Hugging Face hat heute keine freie Rechenzeit mehr für Aufrufe von dieser Seite unter deiner Adresse. Kopiere die Hülle und füge sie selbst bei "],
+  [/^No official score: Hugging Face has no free card time left today for calls from this page at your address\. Copy the outline and paste it at$/,
+    () => "Kein offizieller Wert: Hugging Face hat heute keine freie Rechenzeit mehr für Aufrufe von dieser Seite unter deiner Adresse. Kopiere die Hülle und füge sie selbst bei"],
   [/^Imported (.*)\((\d+) points\)\.$/, (what, n) => `${what}importiert (${n} Punkte).`],
   [/^Exported (.+)\.$/, file => `${file} exportiert.`],
   [/^Point (\d+) of (\d+)(.*)$/, (p, of, rest) => `Punkt ${p} von ${of}${rest}`],
@@ -322,6 +322,7 @@ const PATTERNS: readonly Rule[] = [
   [/^started from (an? (ellipse|teardrop|wedge)|NACA \d+)$/,
     (start, kind) => "begonnen mit " + (kind === "ellipse" ? "einer Ellipse" : kind === "teardrop" ? "einem Tropfen"
       : kind === "wedge" ? "einem Keil" : start)],
+  [/^(\d+\.\d+) ±(\d+\.\d+)$/, (d, s) => `${num(d!)} ±${num(s!)}`],
   [/^All \((\d+)\)$/, n => `Alle (${n})`],
   [/^Unlocked \((\d+)\)$/, n => `Freigeschaltet (${n})`],
   [/^Locked \((\d+)\)$/, n => `Gesperrt (${n})`],
@@ -370,6 +371,9 @@ function applyPatterns(text: string): string | null {
 const ATTRIBUTES = ["aria-label", "title", "placeholder"] as const;
 
 function localizeNode(node: Node): void {
+  // translate="no" marks what is shown as written: a player's own name, for one.
+  const host = node instanceof Element ? node : node.parentElement;
+  if (host?.closest("[translate=no]")) return;
   if (node.nodeType === Node.TEXT_NODE) {
     const german = translate(node.nodeValue ?? "");
     if (german !== null && german !== node.nodeValue) node.nodeValue = german;

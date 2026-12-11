@@ -63,3 +63,13 @@ describe("translate", () => {
     expect(translate("   ")).toBeNull();
   });
 });
+
+describe("translate, after review", () => {
+  it("finds the no-card-time message whose trailing space sits before the desk link", () => {
+    expect(translate("No official score: Hugging Face has no free card time left today for calls from this page at your address. Copy the outline and paste it at "))
+      .toBe("Kein offizieller Wert: Hugging Face hat heute keine freie Rechenzeit mehr für Aufrufe von dieser Seite unter deiner Adresse. Kopiere die Hülle und füge sie selbst bei ");
+  });
+  it("writes an official drag with its spread in German", () => {
+    expect(translate("1.103 ±0.004")).toBe("1,103 ±0,004");
+  });
+});
