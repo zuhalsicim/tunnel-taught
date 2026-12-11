@@ -15,14 +15,20 @@ LFM3-1.7B with two adapters, is on Hugging Face with its model card:
 [tunnel-taught-lfm3-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer), with how it
 was trained, its results, the head start it had, and code to run it.
 
+![Live WebGPU wind tunnel demo showing a fairing drawn around round cargo and drag dropping from 1.55 to 1.119](docs/tunnel-taught-preview.gif)
+
+*Live browser wind tunnel at [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/): draw a fairing around the cargo, watch the wake settle, and compare against a $5.82 1.7B model and 37 scored AI designers (42 rows evaluated).*
+
 ## What works today
 
 - **The judge** (`src/tunnel_taught`). A lattice Boltzmann solver in Python on NVIDIA Warp. It scores a
   batch of shapes at once on a graphics card and falls back to the processor. On the recorded
   Schäfer–Turek 2D cylinder check the two drag figures sit above the published bands; lift, peak lift
   and the Strouhal number sit inside (`python scripts/validate_referee.py bands` reads
-  `results/benchmark_channel.jsonl` and does not run a 3D case). A coarse 3D cylinder run is recorded
-  under [Limits](#limits) and is not a passed benchmark. It gives the same score for the same shape
+  `results/benchmark_channel.jsonl` and does not run a 3D case). On the 3D steady cylinder case
+  (Schaefer and Turek 3D-1Z, 10 cells across the diameter), both drag (6.243) and lift (0.00951) sit
+  inside the published Table 7 bands; see [Limits](#limits) for earlier coarse 3D runs, unsteady 3D-2Z,
+  and the 401 MLUPS AMD RX 6950 XT ZLUDA timing. It gives the same score for the same shape
   on any batch size.
 - **The tunnel in the browser** (`web`). The same method in TypeScript and WGSL on WebGPU, with a
   fallback that needs no graphics card. Draw a shape and get its drag in a few seconds.
@@ -90,7 +96,9 @@ was trained, its results, the head start it had, and code to run it.
   ([entry 11](DECISIONS.md#11-answers-are-attacked-before-designers-arrive)).
 - **A first sitting** (`results/exam`, `scripts/exam_board.py`). Thirty designers with a score,
   75 scored attempts, 770 answers, each kept as it was written. One designer repeated its score three
-  times within 0.002, and the blind search ended twenty-first of thirty
+  times within 0.002, and the blind search ended twenty-first of thirty (the full board in
+  `results/exam_board.json` now holds 42 designer rows across all sittings, including the taught
+  LFM3-1.7B and Qwen3.5-4B models and blind random search)
   ([entry 12](DECISIONS.md#12-the-first-sitting-and-what-three-attempts-can-say),
   [entry 13](DECISIONS.md#13-the-rows-that-came-after-the-first-board),
   [entry 14](DECISIONS.md#14-a-fourth-route-the-chat-window-of-a-provider),
@@ -141,6 +149,9 @@ Every number comes from a script in `scripts/` and is stored in `results/`.
 | Coarse 3D cylinder, Re 20, about 6 cells across: drag | 6.286 | 6.05 to 6.25; above the band |
 | Same coarse run: lift | 0.556 | 0.008 to 0.010; above the band |
 | Same coarse run: Strouhal number | not produced | the wake settled; case 3D-1Z has no Strouhal interval |
+| 3D cylinder, Re 20, 10 cells across (case 3D-1Z): drag | 6.243 | 6.05 to 6.25 (Schaefer and Turek, Table 7; inside the band) |
+| Same 3D-1Z run: lift | 0.00951 | 0.008 to 0.010 (inside the band) |
+| 3D cylinder speed on AMD RX 6950 XT via ZLUDA | 401 million cell updates per second | single 3D cylinder (`results/cylinder3d_speed_6950xt.json`) |
 | Official judge against a grid twice as fine | 0.3 to 0.9 % high | six shapes; 0.3 to 2.1 % between grid positions |
 | Drag guesser against the practice judge, held-out outlines | 2.1 % median error, 9.7 % at the 90th percentile | 712 outlines; on free loops alone 3.5 % and 12.5 %; rank correlation 0.997 |
 | LFM3-1.7B taught by the tunnel, exam | median 1.103, all ten attempts scored | as it comes: 3 of 10 scored, median 1.523; bare cargo 1.509 |
