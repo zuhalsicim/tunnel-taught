@@ -19,6 +19,8 @@ was trained, its results, the head start it had, and code to run it.
 
 *Live browser wind tunnel at [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/): draw a fairing around the cargo, watch the wake settle, and compare against a $5.82 1.7B model and 37 scored AI designers (42 rows evaluated).*
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zuhalsicim/tunnel-taught/blob/main/notebooks/explore_tunnel_taught.ipynb) *(1-click notebook to explore all 42 designers, the 5 ppm Warp autodiff summary, and the 3D-1Z / 401 MLUPS ZLUDA results)*
+
 ## What works today
 
 - **The judge** (`src/tunnel_taught`). A lattice Boltzmann solver in Python on NVIDIA Warp. It scores a
