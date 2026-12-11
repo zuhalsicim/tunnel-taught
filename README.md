@@ -622,6 +622,11 @@ the result before it gets a row. The board is shown at
 
        uv run python scripts/run_exam.py my-model --chat https://my.host/v1/chat/completions my-model-id --practice-device cpu --official-desk --by your-github-name --attempts 3 > results/exam/my-model.jsonl
 
+   A model served through Hugging Face needs no endpoint of your own: the router speaks the same chat
+   protocol, and your Hugging Face token is the key, so the calls are paid from your own inference credit.
+
+       CHAT_API_KEY=$HF_TOKEN uv run python scripts/run_exam.py my-model --chat https://router.huggingface.co/v1/chat/completions org/model-id --practice-device cpu --official-desk --by your-github-name --attempts 3 > results/exam/my-model.jsonl
+
 2. Check the file as the board will, and write the board again:
 
        uv run python scripts/check_entry.py results/exam/my-model.jsonl
@@ -637,8 +642,8 @@ The workflow `board` then runs every attempt again from the replies alone and as
 score again, with the code of `main`. An entry stands only if both find what the file says: a feedback
 the designer was never given, a reply put in afterwards or a better drag written in by hand is turned
 away, and the check names the attempt and the number. The row then names the judge that scored it, the
-date and who entered it. The rows marked as the owner's own are the two designers trained in this
-repository (`lfm3-1.7b-sft` and `lfm3-1.7b-grpo`). How this was designed, and what the check cannot
+date and who entered it. The rows marked as the owner's own are the designers trained in this repository
+(`"own": true` in `results/exam_entries.json`). How this was designed, and what the check cannot
 see, is entry 34 of the [decisions](DECISIONS.md).
 
 ## Read next
