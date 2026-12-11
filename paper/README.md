@@ -1,6 +1,6 @@
 # Paper (preprint for arXiv, cs.LG)
 
-About five and a half pages plus references, laid out like a NeurIPS workshop paper. Authors: Zuhal Sicim
+About six and a half pages plus references, laid out like a NeurIPS workshop paper. Authors: Zuhal Sicim
 Karadavut and Yücel Numan Karadavut, both independent researchers. Not posted yet.
 
 Build, from the repository root:
@@ -8,9 +8,13 @@ Build, from the repository root:
 ```
 uv run python paper/make_numbers.py                  # paper/numbers.tex, every number of the paper
 uv run --with matplotlib python paper/make_figure.py # paper/board.pdf, Figure 1
-cd paper && latexmk -pdf main.tex
+cd paper && latexmk -pdf main.tex                    # or: pdflatex main && bibtex main && pdflatex main && pdflatex main
 cd .. && uv run python paper/make_arxiv.py           # paper/arxiv-source.tar.gz for arXiv (not committed)
 ```
+
+For double-blind review (OpenReview or TMLR), flip `\anonymousfalse` to `\anonymoustrue` right before
+`\title` in `paper/main.tex` to anonymize the author list, omit author contributions, and replace the
+GitHub and Zenodo links with `[anonymized for double-blind review]`.
 
 The arXiv bundle holds `main.tex`, `numbers.tex`, `main.bbl` and `board.pdf` only: arXiv does not run
 BibTeX, so it gets the `.bbl` from the build above. The script compiles the bundle on its own in a
@@ -33,7 +37,12 @@ medians equal the board's. The reward-hacking test is read from `results/reward_
 (entry 40): the script recomputes the gaming of every checkpoint and the pre-registered rule, and stops
 unless the verdict is "no hacking", as in the entry. The policy's settings in the text (width 0.02, 64
 vertices, groups of 8 and their mirrors, 100 steps, the 1.0 and 0.5 point thresholds) are the entry's. The
-coarse 3D cylinder run is read from `results/cylinder3d_coarse.json` (entry 52). The drag floor (the
+three-dimensional runs are read from `results/cylinder3d_coarse.json` (entry 52),
+`results/cylinder3d_3d-1z_n10.json` (entry 54, passed 3D-1Z), `results/cylinder3d_speed_6950xt.json` (entry
+55, ZLUDA speed check), and `results/cylinder3d_3d-2z_n32.json` (entry 56, Re 100 3D-2Z status). The
+adversarial and security audit numbers are read from `results/break/` (`hall-of-fame.json`, `redteam.jsonl`,
+`api_attacks_round1.jsonl`, `api_attacks.jsonl`, `grid_break.json`, `grid_candidate.json`; entries 21, 25,
+and 27). The drag floor (the
 gradient descent through the tunnel and CMA-ES on the official judge, entry 29) is read from
 `results/drag_floor/summary.json`, written from the run's files by the command below (to a temporary
 file first, so a failed run leaves the old one whole); `make_numbers.py` checks that its long-search score
@@ -43,19 +52,20 @@ equals the one of section 3.
 uv run python scripts/drag_floor.py summary results/drag_floor > summary.tmp && mv summary.tmp results/drag_floor/summary.json
 ```
 
-## Still open before posting
+## Status before posting
 
-- The second author reads the paper, including his line in the author contributions (the D3Q19 solver and
-  its coarse cylinder run, issue #42 and DECISIONS.md entry 52; validation; review). If the 3D validation
-  is finished before posting it can go in as a section by him; until then the paper calls the 3D run a
-  coarse measurement, not a passed benchmark.
+- The second author (Yücel Numan Karadavut) has reviewed the paper, and the steady 3D-1Z benchmark has
+  passed (`results/cylinder3d_3d-1z_n10.json`, entry 54). The unsteady 3D-2Z benchmark at Re 100 remains
+  open (`results/cylinder3d_3d-2z_n32.json`, entry 56, issue #42) and is reported as such.
 - The Qwen3.5-4B reference cites the model card at the revision used (851bf6e8); swap it for a technical
   report if one is published.
 - arXiv: category cs.LG (cross-list physics.flu-dyn if wanted), license of the paper chosen at upload; the
   code is Apache-2.0. First-time submitters to cs.LG may need an endorsement.
 - For a workshop instead: swap the preamble for the workshop's own style file (ML4PS uses the NeurIPS one);
   the body needs no change.
-- References: all 22 earlier ones were looked up (Crossref, arXiv, publisher pages). Notes: Schaefer and
-  Turek is in volume 48 of Notes on Numerical Fluid Mechanics (not 52) and has three more co-authors;
-  Skalse et al. is titled "Reward Gaming" in the NeurIPS proceedings; the ICLR 2022 venue of LoRA was
-  confirmed on OpenReview in review; Warp is cited as its GTC 2022 talk, as its repository asks.
+- References: all 27 references were verified (Crossref, arXiv, NeurIPS proceedings, publisher pages). Notes:
+  Schaefer and Turek is in volume 48 of Notes on Numerical Fluid Mechanics (not 52) and has three more
+  co-authors; Skalse et al. is titled "Reward Gaming" in the NeurIPS proceedings; the ICLR 2022 venue of LoRA
+  was confirmed on OpenReview in review; Warp is cited as its GTC 2022 talk, as its repository asks; Solver-as-Teacher
+  (arXiv:2611.37497), AeroTransformer (arXiv:2604.18062), Solver-in-the-Loop (NeurIPS 2020), and DrivAerNet++
+  (NeurIPS 2024) cover the SciML and aerodynamic surrogate literature.

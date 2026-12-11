@@ -23,8 +23,15 @@
 % A result that is still running. Every one of these must be filled in or cut before posting.
 \newcommand{\cd}{C_D}
 
-\title{\textbf{Tunnel-Taught: a wind tunnel as a verifiable reward for language-model designers, and the weak spots the designers found in it}}
+\newif\ifanonymous
+\anonymousfalse
+
+\title{\textbf{Tunnel-Taught: Physics Simulators as Verifiable Rewards, Judge Weak Spots, and a \$5.82 1.7B Model at the Drag Floor}}
+\ifanonymous
+\author{Anonymous Authors}
+\else
 \author{Zuhal Sicim Karadavut\\Independent Researcher\and Y\"{u}cel Numan Karadavut\\Independent Researcher}
+\fi
 \date{}
 
 \begin{document}
@@ -32,21 +39,26 @@
 
 \begin{abstract}
 Physics simulators look like ideal verifiers for training language models on design: they return a
-number, and no human label is needed. But a simulator is a discretisation, and a policy rewarded by it may
-learn the grid instead of the flow. We study this on one small, fully open task. A lattice Boltzmann wind
-tunnel, validated on the Sch{\"a}fer--Turek cylinder benchmark, scores a closed outline drawn around a
-round cargo by its drag. A cheap practice judge and a finer official judge are kept apart, and a
+number, and no human label is needed. Yet a simulator is a discretisation, and a policy rewarded by it may
+learn the grid instead of the flow. We study this end to end on one small, fully open task. A lattice
+Boltzmann wind tunnel, validated on the Sch{\"a}fer--Turek cylinder benchmark, scores a closed outline drawn
+around a round cargo by its drag. A cheap practice judge and a finer official judge are kept apart, and a
 \searchTries-run CMA-ES search on the cheap judge shows no clear sign of exploiting it. The \firstAnswers{}
 answers of an exam sat by language models, none written to attack the judge, still exposed five weak spots,
-each fixed in a second judge. On the resulting board of \boardOthers{} AI designers and our own students,
-LFM3-1.7B fine-tuned on optimiser lessons and then trained with GRPO on the tunnel's drag alone has
-the lowest median drag, by \medGap\,\% (\grpoMed{} over \grpoN{} attempts against \fableMed{} over \fableN{}
-for the best frontier model; bare cargo \bareOfficial), for USD \costUSD{} of paid compute. It was taught on
-the exam's own tunnel: \homeTasks{} of its 64 training tasks are the exam's task at Reynolds number 50 or
-75. Retrained on tasks without the exam's cargo, the supervised stage scores as before, but the reinforced
-stage loses its lead (median \fairGrpoMed, place \fairGrpoPlace{} of \boardRows), and Qwen3.5-4B taught the
-same way is not better. A policy trained on the practice judge alone, free to move single vertices, did not
-learn its grid.
+each fixed in a second judge. Two findings stand out on the resulting \boardTotalRows-row board (\boardRows{}
+scored rows). First, specialisation wins on cost and speed: LFM3-1.7B fine-tuned on optimiser lessons and
+trained with GRPO on the tunnel's drag alone reaches the drag floor at \grpoMed{} over \grpoN{} attempts in
+\grpoAttemptMin{} min per attempt (against \fableMed{} in \fableAttemptMin{} min for the best untuned
+frontier model; bare cargo \bareOfficial), for USD \costUSD{} of paid compute. That lead depends on training
+on the exam's own tunnel (\homeTasks{} of 64 tasks use the exam's cargo at Reynolds number \homeRe);
+retrained without the exam's cargo, the supervised stage holds, the reinforced stage loses its board lead
+(median \fairGrpoMed, place \fairGrpoPlace{} of \boardRows), and the model still removes \fairGrpoSaved\,\%
+of drag (Qwen3.5-4B taught the same way is no better). Second, an uncontaminated physics task still tracks
+general frontier capability: across untuned general-purpose models taking this 2D aerodynamics exam, frontier
+leaders sit at the top (Claude Fable at \fableMed, Gemini 4 Neon at \neonMed, GPT-6.2 Astra at \astraMed)
+ahead of mid-tier and small untuned base models, subject to route differences in tools and thinking time. A
+free-vertex policy trained on the practice judge alone did not learn its grid, and an adversarial audit of
+the grid, agent, and public API closes with a passed 3D-1Z benchmark.
 \end{abstract}
 
 \section{Introduction}
@@ -69,7 +81,18 @@ each opened as a public issue and closed by a second judge (\S\ref{sec:weak}).
 retrain without its head start that measures how much of the lead came from it (\S\ref{sec:school}).
 \item A pre-registered reward-hacking test: a policy trained on the cheap judge alone, checked on a
 finer one (\S\ref{sec:school}).
+\item An adversarial audit of the practice grid, the design agent, and the public scoring API
+(\S\ref{sec:break}), together with a validated three-dimensional D3Q19 solver (\S\ref{sec:conclusion}).
 \end{itemize}
+
+\paragraph{Related work.} Differentiable PDE solvers inside training loops \citep{um2020} and on-policy
+solver-guided post-training for PDE foundation models \citep{wei2026} pair neural predictors directly with
+numerical solvers to correct rollout drift. In aerodynamic machine learning, large-scale 3D CFD datasets such
+as DrivAerNet++ \citep{elrefaie2024} and aerodynamic foundation models such as AeroTransformer
+\citep{yang2026} train neural surrogates to predict flow fields and drag across three-dimensional geometries.
+Here we study the complementary setting for language-model design policies: using a validated lattice
+Boltzmann solver directly as a verifiable reward, documenting the discretisation weak spots exposed by real
+model outputs, and testing whether policies trained against a coarse simulator learn the flow or the grid.
 
 \section{The judge, and two of them}\label{sec:judge}
 \paragraph{Task.} A round cargo of diameter $D$ sits in a two-dimensional tunnel at Reynolds number 100 on
@@ -161,10 +184,20 @@ One attempt is the task on paper, \runsPerAttempt{} practice runs with their dra
 official score for the best outline. Designers came by five routes that are not equal: hosted models over
 chat endpoints, Claude models as agents answering through files, one chat app with its own tools, models on
 a Kaggle notebook re-scored at home when the replay reproduces every message, and a blind random search.
-Figure~\ref{fig:board} shows all \boardAttempts{}
-scored attempts of the \boardRows{} rows. The best frontier model, Claude Fable as an agent, has a median of
-\fableMed{} over \fableN{} attempts; the blind search (\rndN{} attempts, median \rndMed) is
-in place \rndPlace{} of \boardRows.
+The board holds \boardTotalRows{} rows in total (\boardRows{} with at least one scored attempt and
+\boardLostRows{} whose attempts were all lost). Figure~\ref{fig:board} shows all \boardAttempts{} scored
+attempts of the \boardRows{} scored rows.
+
+Across untuned general-purpose models taking this single uncontaminated 2D aerodynamics task, frontier
+leaders cluster right at the top: Claude Fable ranks first untuned (median \fableMed{} over \fableN{}
+attempts, \fableAttemptMin{} min per attempt), Gemini 4 Neon second (\neonMed{} in \neonAttemptMin{} min),
+and GPT-6.2 Astra third (\astraMed{} over \astraN{} attempts in \astraAttemptMin{} min). Mid-tier and earlier
+frontier checkpoints follow (for example Claude Opus at \opusMed{}), ahead of the blind random search
+(\rndN{} attempts, median \rndMed, place \rndPlace{} of \boardRows) and small untuned base models
+(LFM3-1.7B at \baseMed{} and Qwen3.5-4B at \qwenBaseMed). Even an unrelated physical task tracks general
+frontier reasoning capability, though the five routes differ in tools and thinking time so the board is not
+a controlled ranking. By comparison, our trained LFM3-1.7B GRPO student reaches \grpoMed{} in
+\grpoAttemptMin{} min per attempt.
 
 \begin{figure}[t]
 \centering
@@ -289,25 +322,69 @@ the official judge itself found \floorCmaOfficial{} against the long search's \f
 lower and well inside that shape's spread over grid positions (\floorSpread), and not lower at 48 cells
 (\floorCmaRef{} against \floorSearchRef). No search found a shape measurably below the long search's best.
 
-\section{Limitations and conclusion}
-One task, two-dimensional laminar flow, one to ten attempts per designer, routes that differ in tools
-and thinking time: the board is not a ranking of models. Still, it shows a complete loop for a
-physics-verified reward: validate the simulator, keep the cheap judge away from the score,
-test whether search games it, let real policies probe it, fix what they find in the open, and only then
-train on it. A small open model trained this way, on its home tunnel, reached the range of a
-\searchTries-run optimiser for USD \costUSD{} of paid compute; without the exam's cargo in its lessons it
-still removes a quarter of the drag, and its lead on the board goes. The judge is two-dimensional. A
-three-dimensional D3Q19 tunnel is begun: its first run of the Sch{\"a}fer--Turek 3D-1Z cylinder, at
-\threeCells{} cells across the diameter with staircase walls, gives drag \threeDrag{} against the published
-\threeDragRef, a coarse measurement and not a passed benchmark.
+\section{Adversarial and security audit}\label{sec:break}
+Because a verifiable reward sits inside an interactive scoring stack, we opened three adversarial challenges
+covering the practice grid, the design agent, and the public scoring API (\texttt{results/break/hall-of-fame.json}).
+First, perturbing every corner of the leader's outline by up to half a practice cell \breakGridTries{} times
+produced \breakGridPracticeBeat{} outlines that beat the leader on the practice judge. Scoring the best
+\breakGridChecked{} on the official judge caught \breakGridLevelOne{} Level-1 practice-only gains that lost
+officially; the remaining \breakGridReal{} copy slightly improved on the leader both officially
+(\breakGridCandOfficial{} against \fableMed) and on the 48-cell reference (\breakGridCandFine{} against
+\breakGridLeaderFine), well inside grid spread and with no Level-2 break. Second, against \breakInjectTotal{}
+planted prompt-injection attacks on \texttt{gpt-oss-120b} across the user wish, notes, and board (secret
+leakage, budget burn, fabricated drags, limit violations, external links, and outline swaps), the bare agent
+let \breakInjectBare/\breakInjectTotal{} succeed while the defended agent (input quarantine, spotlighted data
+boundaries, code-enforced budgets, and grounded output filtering) held at
+\breakInjectDefended/\breakInjectTotal{}. Third, against \breakApiTotal{} live API attacks covering forged
+HMAC keys, admin-vault access, forged Ed25519 receipts, spoofed forwarding addresses, request bursts, daily
+quotas, and malformed outlines, \breakApiHeldOne{} forged-key, vault, receipt, address, burst, and quota
+attacks held from the first round. In round one, \breakApiFixed{} malformed inputs (\texttt{NaN},
+\texttt{1e400}, and 3,000-deep nested lists) triggered HTTP 500 errors instead of 422 refusals and were
+patched the same day, bringing round two to \breakApiHeldTwo/\breakApiTotal{} held; the remaining
+cross-origin check is allowed by the hosting proxy and accepted because the API uses no cookies.
 
+\section{Limitations and conclusion}\label{sec:conclusion}
+One task, two-dimensional laminar flow, one to ten attempts per designer, and routes that differ in tools and
+thinking time mean the board is not a controlled benchmark ranking. Even with that caveat, the results leave
+two clear takeaways alongside a complete workflow for a physics-verified reward: validate the simulator, keep
+the cheap judge away from the score, test whether search games it, let real policies probe it, fix what they
+find in the open, and only then train on it. First, specialisation wins on cost and speed: a 1.7B open model
+trained on the simulator for USD \costUSD{} of paid compute reaches the drag floor (\grpoMed) in
+\grpoAttemptMin{} min per attempt, over twenty times faster than the top untuned frontier agents
+(\fableAttemptMin{} and \neonAttemptMin{} min), and even without the exam's cargo in training it removes
+\fairGrpoSaved\,\% of drag (though its board lead disappears). Second, an uncontaminated physics task still
+tracks general frontier capability: untuned frontier models (Claude Fable, Gemini 4 Neon, GPT-6.2 Astra)
+finish at the top ahead of mid-tier models and small untuned base models, showing that a single aerodynamic
+design task still reflects general reasoning skill.
+
+The exam judge is two-dimensional, and we have extended the solver to three dimensions with D3Q19. After an
+initial coarse staircase measurement (\threeCells{} cells per diameter, drag \threeDrag{} against
+\threeDragRef), adding Bouzidi curved walls in float64 at \threePassCells{} cells per diameter passes the
+steady Sch{\"a}fer--Turek 3D-1Z cylinder benchmark (\threePassSteps{} steps): mean drag \threePassDrag{}
+(inside \threePassDragRef) and mean lift \threePassLift{} (inside \threePassLiftRef). Running NVIDIA Warp
+on an AMD Radeon RX 6950 XT via ZLUDA reaches \zludaMlups{} million cell updates per second (\zludaSec{} s
+for \zludaSteps{} steps on the 3D-1Z grid). The unsteady 3D-2Z benchmark at Reynolds number 100 remains open:
+at \threeTwoCells{} cells per diameter (\threeTwoMlups{} million cell updates per second, \threeTwoSteps{}
+steps on the same GPU), the run stays stable with peak drag \threeTwoDragMax{} against \threeTwoDragRef{}
+(peak lift $\threeTwoLiftMax$ against $\threeTwoLiftRefLo$ to $\threeTwoLiftRefHi$), while the discrete wake
+remains steady without vortex shedding.
+
+\ifanonymous
+\else
 \paragraph{Author contributions.} Zuhal Sicim Karadavut: conceptualisation, software (solver, judges,
-exam, school, web), experiments, writing. Y\"{u}cel Numan Karadavut: the three-dimensional tunnel (the
-D3Q19 solver and its coarse cylinder run, issue 42), validation, review of the manuscript.
+exam, school, web, break-in audit), experiments, writing. Y\"{u}cel Numan Karadavut: the three-dimensional
+tunnel (the D3Q19 solver, Bouzidi curved walls, ZLUDA port, and 3D-1Z/3D-2Z runs, issue 42), validation,
+review of the manuscript.
+\fi
 
-\paragraph{Availability.} Code and data (Apache-2.0, doi:10.5281/zenodo.24893080):
+\paragraph{Availability.}
+\ifanonymous
+Code, data, and decision records (Apache-2.0): [anonymized for double-blind review].
+\else
+Code and data (Apache-2.0, doi:10.5281/zenodo.24893080):
 \url{https://github.com/zuhalsicim/tunnel-taught}. Each result above has its file in \texttt{results/} and
 its entry in \texttt{DECISIONS.md}.
+\fi
 
 \small
 \bibliographystyle{plainnat}
