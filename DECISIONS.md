@@ -2760,8 +2760,9 @@ most files of the page for one feature. Here English stays the only source and t
 sees German: no code reads text back from the page, so names such as the board's "You" row are still
 found in English. A sentence the module does not know stays English, so a new line can never break
 the page; it only shows untranslated. No German text is a key, so the observer cannot translate its
-own output again. A name a player typed is marked `translate="no"` on the board and shown as
-written, so a player called "Pressure" stays "Pressure"; the page's own row labels ("You") still change.
+own output again. Names of designers and players carry `translate="no"`, on the board and in the readout, and are
+shown as written whatever they say; only the page's own labels ("Bare cargo", the default "You")
+change.
 
 Numbers that a pattern captured are written with a decimal comma. Model names keep their point
 ("GPT-6.2", "LFM3-1.7B"), which is why the comma is never applied to whole sentences.

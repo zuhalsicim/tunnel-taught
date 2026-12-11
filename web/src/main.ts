@@ -405,6 +405,8 @@ function load(outline: Outline | null, name: string): void {
   copyButton.textContent = "Copy outline";
   fileSay.textContent = "";
   shapeLabel.textContent = name;
+  // A page label may be translated; a name from the board is set as written just after (see showBoard).
+  shapeLabel.translate = true;
   dragNumber.textContent = "–";
   statusLine.textContent = "measuring";
   dragSplit.hidden = true;
@@ -475,6 +477,8 @@ function showBoard(): void {
       label: "showed " + (mine ? "your shape" : entry.name), own: mine && entry.name === "You",
       entry: mine ? entry.name : null,
     });
+    // The name of a designer or of a player stays as written in every language.
+    shapeLabel.translate = mine ? entry.name === "You" : entry === bare;
     showBoard();
     if (stageBox.getBoundingClientRect().top < 0) {
       stageBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
