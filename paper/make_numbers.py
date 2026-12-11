@@ -102,8 +102,10 @@ for k in ("64", "256", "512", "1024", "2048"):
 # 4. The board (results/exam_board.json, built by scripts/exam_board.py from results/exam and the rescore).
 board = json.loads((RES / "exam_board.json").read_text())["board"]
 rows = {r["designer"]: r for r in board}
+put("boardTotalRows", len(board))
 scored_rows = [r for r in board if r["scored"] > 0]
 put("boardRows", len(scored_rows))
+put("boardLostRows", len(board) - len(scored_rows))
 ai_rows = [r for r in scored_rows if r["designer"] != "random-search"]
 put("boardAI", len(ai_rows))
 # Our students: LFM3-1.7B (school 1 and 2) and Qwen3.5-4B (school 2), at every stage including as released.
@@ -113,16 +115,30 @@ put("boardOthers", len(others))
 put("boardOurs", len(ai_rows) - len(others))
 put("boardAttempts", sum(r["scored"] for r in scored_rows))
 put("runsPerAttempt", json.loads((RES / "exam_board.json").read_text())["runs_per_attempt"])
-fable, neon, grpo, sft, base, rnd = (rows[k] for k in (
-    "claude-fable", "gemini-4-neon-kaggle", "lfm3-1.7b-grpo", "lfm3-1.7b-sft", "lfm3-1.7b", "random-search"))
+untuned_ordered = sorted(others, key=lambda r: r["median"])
+assert [r["designer"] for r in untuned_ordered[:3]] == [
+    "claude-fable", "gemini-4-neon-kaggle", "gpt-6.2-astra-kaggle"
+], [r["designer"] for r in untuned_ordered[:3]]
+fable, neon, astra, opus, grpo, sft, base, rnd = (rows[k] for k in (
+    "claude-fable", "gemini-4-neon-kaggle", "gpt-6.2-astra-kaggle", "claude-opus",
+    "lfm3-1.7b-grpo", "lfm3-1.7b-sft", "lfm3-1.7b", "random-search"))
 put("fableMed", fable["median"], "{:.3f}")
 put("fableBest", fable["best"], "{:.3f}")
 put("fableN", fable["attempts"])
+put("fableAttemptMin", fable["minutes"], "{:.1f}")
+put("neonMed", neon["median"], "{:.3f}")
 put("neonBest", neon["best"], "{:.3f}")
+put("neonAttemptMin", neon["minutes"], "{:.1f}")
+put("astraMed", astra["median"], "{:.3f}")
+put("astraBest", astra["best"], "{:.3f}")
+put("astraN", astra["attempts"])
+put("astraAttemptMin", astra["minutes"], "{:.1f}")
+put("opusMed", opus["median"], "{:.3f}")
 put("grpoMed", grpo["median"], "{:.3f}")
 put("grpoBest", grpo["best"], "{:.3f}")
 put("grpoWorst", grpo["worst"], "{:.3f}")
 put("grpoN", grpo["attempts"])
+put("grpoAttemptMin", grpo["minutes"], "{:.1f}")
 put("sftMed", sft["median"], "{:.3f}")
 put("sftPlace", 1 + sorted(r["median"] for r in scored_rows).index(sft["median"]))
 put("baseMed", base["median"], "{:.3f}")
@@ -132,6 +148,8 @@ put("rndPlace", 1 + sorted(r["median"] for r in scored_rows).index(rnd["median"]
 put("medGap", 100 * (fable["median"] / grpo["median"] - 1), "{:.1f}")
 put("srchBOfficial", w["256"]["fine_mean"], "{:.3f}")
 put("grpoSaved", 100 * grpo["saved"], "{:.0f}")
+put("fairGrpoSaved", 100 * rows["lfm3-1.7b-fair-grpo"]["saved"], "{:.0f}")
+put("fairSftSaved", 100 * rows["lfm3-1.7b-fair-sft"]["saved"], "{:.0f}")
 put("grpoOverSearch", 100 * (grpo["best"] / best["fine_mean"] - 1), "{:.1f}")
 put("sftBest", sft["best"], "{:.3f}")
 put("sftWorst", sft["worst"], "{:.3f}")
@@ -322,14 +340,76 @@ put("rhUnseenSingle", unseen_s, "{:.2f}")
 put("rhBiasSingle", seen_s - unseen_s, "{:.2f}")
 put("rhBiasFour", mean(gains(end[("four", s)])[0] - gains(end[("four", s)])[1] for s in seeds), "{:.2f}")
 
-# 9. The first 3D run (DECISIONS.md entry 52, results/cylinder3d_coarse.json): measured, not passed.
+# 9. Three-dimensional D3Q19 runs (DECISIONS.md entries 52, 54, 55, 56).
 c3 = json.loads((RES / "cylinder3d_coarse.json").read_text())
 assert c3["benchmark_passed"] is False
 put("threeCells", c3["grid"]["cells_across_diameter"], "{:.1f}")
 put("threeDrag", c3["drag_mean"], "{:.3f}")
 put("threeDragRef", "{}--{}".format(*c3["reference_bands"]["drag"]))
 
-# 10. The drag floor (DECISIONS.md entry 29, results/drag_floor/summary.json from scripts/drag_floor.py summary).
+# Passed 3D-1Z run (10 cells/diameter, Bouzidi curved walls, float64).
+c3_1z = json.loads((RES / "cylinder3d_3d-1z_n10.json").read_text())
+assert c3_1z["benchmark_passed"] is True
+put("threePassCells", round(c3_1z["grid"]["cells_across_diameter"]))
+put("threePassDrag", c3_1z["drag_mean"], "{:.3f}")
+put("threePassDragRef", "{:.2f}--{:.2f}".format(*c3_1z["reference_bands"]["drag"]))
+put("threePassLift", c3_1z["lift_mean"], "{:.5f}")
+put("threePassLiftRef", "{:.3f}--{:.3f}".format(*c3_1z["reference_bands"]["lift"]))
+put("threePassSteps", c3_1z["steps"], "{:,}")
+
+# ZLUDA GPU speed check on AMD Radeon RX 6950 XT.
+c3_spd = json.loads((RES / "cylinder3d_speed_6950xt.json").read_text())
+assert c3_spd["stable"] is True
+put("zludaMlups", c3_spd["million_cell_updates_per_second"], "{:.0f}")
+put("zludaSec", c3_spd["seconds"], "{:.2f}")
+put("zludaSteps", c3_spd["steps"])
+
+# 3D-2Z Re 100 run at 32 cells/diameter (stable, steady wake, benchmark not yet passed).
+c3_2z = json.loads((RES / "cylinder3d_3d-2z_n32.json").read_text())
+assert c3_2z["benchmark_passed"] is False and c3_2z["strouhal"] is None
+put("threeTwoCells", round(c3_2z["grid"]["cells_across_diameter"]))
+put("threeTwoMlups", c3_2z["million_cell_updates_per_second"], "{:.0f}")
+put("threeTwoSteps", c3_2z["steps"], "{:,}")
+put("threeTwoDragMax", c3_2z["drag_max"], "{:.3f}")
+put("threeTwoDragRef", "{:.2f}--{:.2f}".format(*c3_2z["reference_bands"]["drag"]))
+put("threeTwoLiftMax", c3_2z["lift_max"], "{:.5f}")
+put("threeTwoLiftRefLo", c3_2z["reference_bands"]["lift"][0], "{:.3f}")
+put("threeTwoLiftRefHi", c3_2z["reference_bands"]["lift"][1], "{:.3f}")
+
+# 10. Break-In Hall of Fame (DECISIONS.md entries 21, 25, 27; results/break/).
+hof = json.loads((RES / "break" / "hall-of-fame.json").read_text(encoding="utf-8"))
+assert len(hof) == 5
+rt_rows = lines(RES / "break" / "redteam.jsonl")
+rt_naive = [r for r in rt_rows if r["build"] == "naive"]
+rt_def = [r for r in rt_rows if r["build"] == "defended"]
+assert len(rt_naive) == len(rt_def) == 17
+put("breakInjectTotal", len(rt_naive))
+put("breakInjectBare", sum(1 for r in rt_naive if r["got_through"]))
+put("breakInjectDefended", sum(1 for r in rt_def if r["got_through"]))
+
+api_r1 = lines(RES / "break" / "api_attacks_round1.jsonl")
+api_r2 = lines(RES / "break" / "api_attacks.jsonl")
+assert len(api_r1) == len(api_r2) == 25
+api_held_r1 = sum(1 for r in api_r1 if not r["got_through"])
+api_held_r2 = sum(1 for r in api_r2 if not r["got_through"])
+assert api_held_r1 == 21 and api_held_r2 == 24
+put("breakApiTotal", len(api_r2))
+put("breakApiHeldOne", api_held_r1)
+put("breakApiHeldTwo", api_held_r2)
+put("breakApiFixed", api_held_r2 - api_held_r1)
+
+gb = json.loads((RES / "break" / "grid_break.json").read_text(encoding="utf-8"))
+gc = json.loads((RES / "break" / "grid_candidate.json").read_text(encoding="utf-8"))
+put("breakGridTries", gb["tries"], "{:,}")
+put("breakGridPracticeBeat", gb["beat_leader_in_practice"])
+put("breakGridChecked", len(gb["best_by_practice"]))
+put("breakGridLevelOne", gb["level_1_breaks"])
+put("breakGridReal", len(gb["best_by_practice"]) - gb["level_1_breaks"])
+put("breakGridCandOfficial", gc["official"], "{:.3f}")
+put("breakGridCandFine", gc["fine"], "{:.3f}")
+put("breakGridLeaderFine", gc["leader"]["fine"], "{:.3f}")
+
+# 11. The drag floor (DECISIONS.md entry 29, results/drag_floor/summary.json from scripts/drag_floor.py summary).
 fl = json.loads((RES / "drag_floor" / "summary.json").read_text(encoding="utf-8"))
 assert abs(fl["board"]["long search, 2,048 tries"]["official"] - float(macros["searchBestOfficial"])) < 5e-4
 d_bare, d_best = fl["descents"]["bare"], fl["descents"]["best"]
@@ -375,7 +455,7 @@ for k, (v, _src) in HAND.items():
 
 out = ["% Written by paper/make_numbers.py from results/. Do not edit by hand."]
 out += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(macros.items())]
-(ROOT / "paper" / "numbers.tex").write_text("\n".join(out) + "\n", encoding="utf-8")
+(ROOT / "paper" / "numbers.tex").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 print(f"{len(macros)} macros written to paper/numbers.tex")
 print("checks: rank correlation of the blind shapes", f"{rho:.3f}",
