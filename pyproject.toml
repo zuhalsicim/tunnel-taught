@@ -1,9 +1,40 @@
 [project]
 name = "tunnel-taught"
-version = "0.1.1"
+version = "0.2.0"
 description = "Shapes scored by drag in a lattice Boltzmann wind tunnel."
+readme = "README.md"
+license = "Apache-2.0"
 requires-python = ">=3.12"
+authors = [{ name = "Zuhal Karadavut" }]
+keywords = [
+    "aerodynamics",
+    "benchmark",
+    "cfd",
+    "grpo",
+    "lattice-boltzmann",
+    "nvidia-warp",
+    "physics-simulation",
+    "reinforcement-learning",
+    "scientific-ml",
+    "webgpu",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Physics",
+]
 dependencies = ["numpy>=2.5.5", "warp-lang>=1.20.0"]
+
+[project.urls]
+Homepage = "https://zuhalsicimkaradavut.com/tunnel-taught/"
+Repository = "https://github.com/zuhalsicim/tunnel-taught"
+Issues = "https://github.com/zuhalsicim/tunnel-taught/issues"
+Leaderboard = "https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-board"
 
 [dependency-groups]
 agent = [
@@ -32,6 +63,16 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tunnel_taught"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+    "/NOTICE",
+    "/pyproject.toml",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

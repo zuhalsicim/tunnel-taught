@@ -1,24 +1,33 @@
 [project]
 name = "tunnel-taught-exam"
-version = "0.1.1"
+version = "0.2.0"
 description = "Design a body for cargo in a lattice Boltzmann wind tunnel; the reward is the drag it removes (single-turn)."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
-tags = ["single-turn", "physics", "design", "simulation", "train", "eval"]
-# The judge is the Tunnel-Taught repository itself, at a fixed commit: the reward is the same for everyone who
-# installs this version.
+authors = [{ name = "Zuhal Karadavut" }]
+keywords = ["single-turn", "physics", "design", "simulation", "train", "eval", "verifiers"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+# The judge is the Tunnel-Taught package at a fixed release version so every installer gets identical rewards.
 dependencies = [
     "verifiers>=0.5.0,<0.6",
-    "tunnel-taught @ git+https://github.com/zuhalsicim/tunnel-taught@915606b7ae0f1510f6df219e484d3589fdb5fac8",
+    "tunnel-taught==0.2.0",
 ]
+
+[project.urls]
+Homepage = "https://zuhalsicimkaradavut.com/tunnel-taught/"
+Repository = "https://github.com/zuhalsicim/tunnel-taught/tree/main/environments/tunnel_taught_exam"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
-
-[tool.hatch.metadata]
-allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["tunnel_taught_exam"]

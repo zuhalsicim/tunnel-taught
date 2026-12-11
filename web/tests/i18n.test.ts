@@ -18,6 +18,7 @@ describe("pickLang", () => {
 describe("translate", () => {
   it("knows the fixed texts and keeps the spaces around a piece next to a link", () => {
     expect(translate("Wrap the cargo. Least drag wins.")).toBe("Verkleide die Last. Der geringste Widerstand gewinnt.");
+    expect(translate("Copy PNG card")).toBe("Karte als PNG kopieren");
     expect(translate(" · Built by ")).toBe(" · Gebaut von ");
   });
 
