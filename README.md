@@ -2,6 +2,14 @@
 
 A wind tunnel that scores designs, and the experiments built around it.
 
+[![Drawing a body around the cargo in the browser tunnel: the drag falls from about 1.5 to 1.119](docs/play.gif)](https://zuhalsicimkaradavut.com/tunnel-taught/)
+
+**[Play it in your browser](https://zuhalsicimkaradavut.com/tunnel-taught/)** (WebGPU, no install;
+[auf Deutsch](https://zuhalsicimkaradavut.com/tunnel-taught/?lang=de); also as a
+[Hugging Face Space](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught)). Beat 1.118, the median of
+a 1.7B model taught in this tunnel without ever seeing the exam's cargo (with that head start, on a
+USD 5.82 run, it reached 1.103).
+
 A round cargo sits in a steady wind. A designer draws a body around it. The tunnel simulates the air
 around the body and returns one number, the drag coefficient. Lower is better. Language models,
 optimisers and people get the same task, the same number of tunnel runs and the same judge.
