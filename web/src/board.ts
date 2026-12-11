@@ -199,7 +199,7 @@ export function renderBoard(
     const best = entry.repeats ? entry.repeats.best.toFixed(3) + " of " + entry.repeats.attempts : "";
     row.append(
       cell(rank !== undefined ? String(rank) : "–", "rank"),
-      cell(entry.name), cell(entry.drag.toFixed(3), "d"), cell(official, "d"), cell(best, "d"),
+      nameCell(entry.name, entry === bare || (entry === yours && entry.name === "You")), cell(entry.drag.toFixed(3), "d"), cell(official, "d"), cell(best, "d"),
       cell(versusCargo, deltaClass), cell(show),
     );
     return row;
@@ -241,6 +241,14 @@ function emptyRow(message: string): HTMLTableRowElement {
   td.textContent = message;
   row.append(td);
   return row;
+}
+
+/** A row's name. Only the page's own labels ("Bare cargo", the default "You") may be translated; a
+ * designer's or a player's name is shown as written, whatever it says (see i18n.ts). */
+function nameCell(name: string, pageLabel: boolean): HTMLTableCellElement {
+  const td = cell(name);
+  td.translate = pageLabel;
+  return td;
 }
 
 function cell(content: string | HTMLElement, className?: string): HTMLTableCellElement {

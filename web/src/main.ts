@@ -10,6 +10,7 @@ import { TUNNEL } from "./tunnel/config.ts";
 import { makeCpuTunnel } from "./tunnel/cpu.ts";
 import { makeGpuTunnel } from "./tunnel/gpu.ts";
 import { cellAt, type Field, type FlowSample } from "./tunnel/probe.ts";
+import { startLanguage } from "./i18n.ts";
 import { guess, picture, readGuesser, type Guesser } from "./school.ts";
 import {
   buildLeaderboardIssueUrl, buildShareData, buildSharePost, buildShareUrls, canvasToPngBlob,
@@ -18,6 +19,9 @@ import {
 import { attachStudio } from "./studio.ts";
 import type { Outline, Point, Score, Tunnel } from "./tunnel/types.ts";
 import { context2d, makeCpuFlowPainter, makeProjection, paintOverlay } from "./view.ts";
+
+// German or English, before anything is written into the page (see i18n.ts).
+startLanguage();
 
 interface Backend {
   tunnel: Tunnel;
@@ -401,6 +405,8 @@ function load(outline: Outline | null, name: string): void {
   copyButton.textContent = "Copy outline";
   fileSay.textContent = "";
   shapeLabel.textContent = name;
+  // A page label may be translated; a name from the board is set as written just after (see showBoard).
+  shapeLabel.translate = true;
   dragNumber.textContent = "–";
   statusLine.textContent = "measuring";
   dragSplit.hidden = true;
@@ -471,6 +477,8 @@ function showBoard(): void {
       label: "showed " + (mine ? "your shape" : entry.name), own: mine && entry.name === "You",
       entry: mine ? entry.name : null,
     });
+    // The name of a designer or of a player stays as written in every language.
+    shapeLabel.translate = mine ? entry.name === "You" : entry === bare;
     showBoard();
     if (stageBox.getBoundingClientRect().top < 0) {
       stageBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
