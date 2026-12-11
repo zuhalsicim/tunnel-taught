@@ -20,6 +20,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        # scorecard-action writes results.sarif before signing results.json via Sigstore Rekor;
+        # continue-on-error keeps SARIF uploads running during external Rekor 5xx outages while
+        # upload-sarif below still fails the job if results.sarif was not produced.
+        continue-on-error: true
         with:
           results_file: results.sarif
           results_format: sarif
