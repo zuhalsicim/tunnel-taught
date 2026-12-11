@@ -1,0 +1,57 @@
+name: publish-pypi
+
+# Trigger manually once PyPI Trusted Publishing is registered for tunnel-taught (and tunnel-taught-exam).
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Package to publish (both, tunnel-taught, or tunnel-taught-exam)"
+        required: false
+        default: "both"
+        type: choice
+        options:
+          - both
+          - tunnel-taught
+          - tunnel-taught-exam
+
+permissions:
+  contents: read
+
+jobs:
+  publish-core:
+    name: Build and publish tunnel-taught to PyPI
+    if: ${{ inputs.package == 'both' || inputs.package == 'tunnel-taught' || inputs.package == '' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/tunnel-taught
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Build tunnel-taught sdist and wheel
+        run: uv build --out-dir dist
+      - name: Publish tunnel-taught via PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1 (v1.14.3)
+
+  publish-exam:
+    name: Build and publish tunnel-taught-exam to PyPI
+    if: ${{ inputs.package == 'both' || inputs.package == 'tunnel-taught-exam' || inputs.package == '' }}
+    needs: publish-core
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/tunnel-taught-exam
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Build tunnel-taught-exam sdist and wheel
+        working-directory: environments/tunnel_taught_exam
+        run: uv build --out-dir dist
+      - name: Publish tunnel-taught-exam via PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1 (v1.14.3)
+        with:
+          packages-dir: environments/tunnel_taught_exam/dist

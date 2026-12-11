@@ -178,6 +178,7 @@ export function renderShareCard(
   canvas: HTMLCanvasElement,
   data: ShareResultData,
   config: TunnelConfig,
+  flowSnapshot: HTMLCanvasElement | null = null,
 ): void {
   const W = 1200, H = 630;
   canvas.width = W;
@@ -326,15 +327,11 @@ export function renderShareCard(
     }
   }
 
-  // Right column: framed wind-tunnel silhouette of the fairing around cargo.
+  // Right column: framed wind-tunnel wake + silhouette of the fairing around cargo.
   const boxX = 590, boxY = 122, boxW = 554, boxH = 408;
   ctx.fillStyle = CARD;
   ctx.fillRect(boxX, boxY, boxW, boxH);
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(boxX, boxY, boxW, boxH);
 
-  // Subtle coordinate grid inside silhouette panel.
   const pad = 28;
   const worldW = config.xMax - config.xMin;
   const worldH = config.yMax * 2;
@@ -343,6 +340,39 @@ export function renderShareCard(
   const cy = boxY + boxH / 2;
   const map = ([x, y]: readonly [number, number]): [number, number] => [cx + x * scale, cy - y * scale];
 
+  // Composite live WebGPU / CPU fluid-wake snapshot when available, aligned to tunnel coordinates.
+  let drewLiveWake = false;
+  if (flowSnapshot && flowSnapshot.width > 0 && flowSnapshot.height > 0) {
+    const srcScaleX = flowSnapshot.width / config.length;
+    const srcScaleY = flowSnapshot.height / config.height;
+    const txLeft = (boxX - cx) / scale;
+    const txRight = (boxX + boxW - cx) / scale;
+    const tyTop = (cy - boxY) / scale;
+    const tyBottom = (cy - (boxY + boxH)) / scale;
+    const sx = Math.max(0, (txLeft + config.centre) * srcScaleX);
+    const sy = Math.max(0, flowSnapshot.height - (tyTop + config.height / 2) * srcScaleY);
+    const sw = Math.min(flowSnapshot.width - sx, (txRight - txLeft) * srcScaleX);
+    const sh = Math.min(flowSnapshot.height - sy, (tyTop - tyBottom) * srcScaleY);
+    if (sw > 4 && sh > 4) {
+      try {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(boxX + 1, boxY + 1, boxW - 2, boxH - 2);
+        ctx.clip();
+        ctx.drawImage(flowSnapshot, sx, sy, sw, sh, boxX, boxY, boxW, boxH);
+        ctx.restore();
+        drewLiveWake = true;
+      } catch {
+        ctx.restore();
+      }
+    }
+  }
+
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+  // Subtle coordinate grid inside silhouette panel.
   ctx.strokeStyle = "rgba(23, 24, 26, 0.08)";
   ctx.lineWidth = 1;
   for (let gx = Math.ceil(config.xMin); gx <= Math.floor(config.xMax); gx++) {
@@ -369,19 +399,21 @@ export function renderShareCard(
   ctx.strokeRect(b1x, b1y, b2x - b1x, b2y - b1y);
   ctx.setLineDash([]);
 
-  // Decorative wake streamlines behind the body.
-  const [, axisY] = map([0, 0]);
-  ctx.strokeStyle = "rgba(31, 78, 156, 0.25)";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(boxX + 20, axisY - 56);
-  ctx.bezierCurveTo(cx - 40, axisY - 56, cx + 10, axisY - 76, boxX + boxW - 24, axisY - 40);
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(180, 56, 11, 0.25)";
-  ctx.beginPath();
-  ctx.moveTo(boxX + 20, axisY + 56);
-  ctx.bezierCurveTo(cx - 40, axisY + 56, cx + 10, axisY + 76, boxX + boxW - 24, axisY + 40);
-  ctx.stroke();
+  // Decorative wake streamlines behind the body when no live fluid snapshot was supplied.
+  if (!drewLiveWake) {
+    const [, axisY] = map([0, 0]);
+    ctx.strokeStyle = "rgba(31, 78, 156, 0.25)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(boxX + 20, axisY - 56);
+    ctx.bezierCurveTo(cx - 40, axisY - 56, cx + 10, axisY - 76, boxX + boxW - 24, axisY - 40);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(180, 56, 11, 0.25)";
+    ctx.beginPath();
+    ctx.moveTo(boxX + 20, axisY + 56);
+    ctx.bezierCurveTo(cx - 40, axisY + 56, cx + 10, axisY + 76, boxX + boxW - 24, axisY + 40);
+    ctx.stroke();
+  }
 
   // Fairing polygon.
   if (data.outline.length >= 3) {

@@ -53,6 +53,12 @@ const dragSplit = byId("drag-split", HTMLElement);
 const splitPressureBar = byId("split-pressure-bar", HTMLElement);
 const splitFrictionBar = byId("split-friction-bar", HTMLElement);
 const splitText = byId("split-text", HTMLElement);
+const hudVerdict = byId("hud-verdict", HTMLElement);
+const hudRankLine = byId("hud-rank", HTMLElement);
+const hudShareButton = byId("hud-share", HTMLButtonElement);
+const hudCopyCardButton = byId("hud-copy-card", HTMLButtonElement);
+const hudDownloadCardButton = byId("hud-download-card", HTMLButtonElement);
+const hudShareSay = byId("hud-share-say", HTMLElement);
 const unlockStatusLine = byId("unlock-status", HTMLElement);
 const beatenSummaryLine = byId("beaten-summary", HTMLElement);
 const importButton = byId("import-design", HTMLButtonElement);
@@ -410,6 +416,8 @@ function load(outline: Outline | null, name: string): void {
   dragNumber.textContent = "–";
   statusLine.textContent = "measuring";
   dragSplit.hidden = true;
+  hudVerdict.hidden = true;
+  hudShareSay.textContent = "";
   guessed = guesser ? guess(guesser, picture(outline)) : null;
   guessLine.textContent = guessed === null ? "" : "The school's guess before the run: " + guessed.toFixed(3);
   syncChallenge();
@@ -425,6 +433,7 @@ function syncChallenge(): void {
   officialButton.disabled = !onShow || askingFor === yours || yours?.official !== null;
   shareButton.disabled = !hasShareable;
   submitBoardButton.disabled = !hasShareable;
+  hudVerdict.hidden = !(onShow && booked && shape !== null);
 }
 
 /**
@@ -630,11 +639,14 @@ function showChallenge(entry: Entry): void {
   if (data) {
     const names = highlightBeatenNames(data.beatenLlms, 3);
     const sample = names.length > 0 ? ` (including ${names.join(", ")})` : "";
-    beatenSummaryLine.textContent = data.beatenLlms.length === 0
+    const summary = data.beatenLlms.length === 0
       ? `Rank #${data.place} of ${data.of}. Keep sculpting to beat your first AI model.`
       : `Rank #${data.place} of ${data.of} · Beat ${data.beatenLlms.length} of ${data.totalLlms} AI models${sample}.`;
+    beatenSummaryLine.textContent = summary;
+    hudRankLine.textContent = summary;
   } else {
     beatenSummaryLine.textContent = "";
+    hudRankLine.textContent = "";
   }
   practiceLine.textContent = "Practice judge, the tunnel of this page: " + entry.drag.toFixed(3)
     + ". Among the designers' typical shapes in the same tunnel, " + placeText(entry.drag, practiceLadder)
@@ -711,10 +723,38 @@ officialButton.addEventListener("click", async () => {
 });
 
 // ---- Universal Share Modal (1200x630 PNG card + every social network / OS share sheet + leaderboard submit).
-function syncShareDialog(resetText: boolean): ShareResultData | null {
+function renderCurrentShareCard(): ShareResultData | null {
   const data = currentShareData();
   if (!data) return null;
-  renderShareCard(shareCardCanvas, data, TUNNEL);
+  const onShow = yours !== null && shape === yours.points && tunnel.health() === "ok";
+  let snapshot: HTMLCanvasElement | null = null;
+  if (onShow) {
+    paintFlow(field);
+    snapshot = flowCanvas.hidden ? viewCanvas : flowCanvas;
+  }
+  renderShareCard(shareCardCanvas, data, TUNNEL, snapshot);
+  if (onShow && flowCanvas.hidden) {
+    paintOverlay(ctx, projection, TUNNEL, pen.stroke());
+    panel.paint(ctx);
+    paintProbe();
+  }
+  return data;
+}
+
+function triggerCardDownload(data: ShareResultData, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `tunnel-taught-rank-${data.place}-drag-${data.practiceDrag.toFixed(3)}.png`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function syncShareDialog(resetText: boolean): ShareResultData | null {
+  const data = renderCurrentShareCard();
+  if (!data) return null;
   const pageBase = location.protocol.startsWith("http") ? location.href.split("#")[0] : SITE_URL;
   if (resetText) {
     shareTextArea.value = buildSharePost(data, pageBase);
@@ -744,6 +784,38 @@ function openShareModal(): void {
 }
 
 shareButton.addEventListener("click", openShareModal);
+hudShareButton.addEventListener("click", openShareModal);
+hudDownloadCardButton.addEventListener("click", async () => {
+  const data = renderCurrentShareCard();
+  if (!data) return;
+  const blob = await canvasToPngBlob(shareCardCanvas);
+  if (!blob) {
+    hudShareSay.textContent = "Could not render PNG image.";
+    return;
+  }
+  triggerCardDownload(data, blob);
+  hudShareSay.textContent = "Downloaded 1200×630 PNG score card.";
+});
+hudCopyCardButton.addEventListener("click", async () => {
+  const data = renderCurrentShareCard();
+  if (!data) return;
+  const blob = await canvasToPngBlob(shareCardCanvas);
+  if (!blob) {
+    hudShareSay.textContent = "Could not render PNG image.";
+    return;
+  }
+  if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      hudShareSay.textContent = "Copied score card image to clipboard. Paste it into any app.";
+      return;
+    } catch {
+      // Fall back to direct PNG download below when clipboard image permission is unavailable.
+    }
+  }
+  triggerCardDownload(data, blob);
+  hudShareSay.textContent = "Downloaded 1200×630 PNG score card.";
+});
 submitBoardButton.addEventListener("click", () => {
   const data = currentShareData();
   if (!data) return;
@@ -773,14 +845,7 @@ shareDownloadButton.addEventListener("click", async () => {
     shareSay.textContent = "Could not render PNG image.";
     return;
   }
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `tunnel-taught-rank-${data.place}-drag-${data.practiceDrag.toFixed(3)}.png`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  triggerCardDownload(data, blob);
   shareSay.textContent = "Downloaded 1200×630 PNG score card.";
 });
 

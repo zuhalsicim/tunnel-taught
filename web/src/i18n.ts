@@ -217,6 +217,7 @@ const EXACT: ReadonlyMap<string, string> = new Map([
   ["You (or @handle)", "Du (oder @Handle)"],
   ["Share via app...", "Über App teilen ..."],
   ["Download PNG card", "Karte als PNG laden"],
+  ["Copy PNG card", "Karte als PNG kopieren"],
   ["Copy image", "Bild kopieren"],
   ["Copy post", "Text kopieren"],
   ["Copy playable link", "Spiel-Link kopieren"],
