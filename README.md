@@ -6,8 +6,9 @@ A wind tunnel that scores designs, and the experiments built around it.
 
 **[Play it in your browser](https://zuhalsicimkaradavut.com/tunnel-taught/)** (WebGPU, no install;
 [auf Deutsch](https://zuhalsicimkaradavut.com/tunnel-taught/?lang=de); also as a
-[Hugging Face Space](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught)). Beat 1.118, the score of
-a 1.7B model trained here for USD 5.82 of paid compute.
+[Hugging Face Space](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught)). Beat 1.118, the median of
+a 1.7B model taught in this tunnel without ever seeing the exam's cargo (with that head start, on a
+USD 5.82 run, it reached 1.103).
 
 A round cargo sits in a steady wind. A designer draws a body around it. The tunnel simulates the air
 around the body and returns one number, the drag coefficient. Lower is better. Language models,
