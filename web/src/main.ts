@@ -10,6 +10,7 @@ import { TUNNEL } from "./tunnel/config.ts";
 import { makeCpuTunnel } from "./tunnel/cpu.ts";
 import { makeGpuTunnel } from "./tunnel/gpu.ts";
 import { cellAt, type Field, type FlowSample } from "./tunnel/probe.ts";
+import { startLanguage } from "./i18n.ts";
 import { guess, picture, readGuesser, type Guesser } from "./school.ts";
 import {
   buildLeaderboardIssueUrl, buildShareData, buildSharePost, buildShareUrls, canvasToPngBlob,
@@ -18,6 +19,9 @@ import {
 import { attachStudio } from "./studio.ts";
 import type { Outline, Point, Score, Tunnel } from "./tunnel/types.ts";
 import { context2d, makeCpuFlowPainter, makeProjection, paintOverlay } from "./view.ts";
+
+// German or English, before anything is written into the page (see i18n.ts).
+startLanguage();
 
 interface Backend {
   tunnel: Tunnel;

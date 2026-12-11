@@ -2746,3 +2746,25 @@ Over the second half the drag sits between 3.354 and 3.390, so the maximum is 3.
 -0.008. The lift does not cross its mean in a repeated period, so there is no Strouhal number. The
 discrete wake on this grid is steady. Issue 42 stays open on these three figures. Case 3D-1Z, entry 54,
 is the one that passes.
+
+## 57. The race page speaks German by translating what it shows
+
+The race page gets a German version for German readers of the launch. The page and its code keep
+writing English, and `web/src/i18n.ts` swaps each English text it knows for its German one as the
+text lands in the page: once for the markup, then through a `MutationObserver` for every line the
+code writes later. A dictionary holds the fixed texts and a short list of patterns holds the
+sentences with numbers in them.
+
+The other way, a `t()` call at each of the roughly 140 places that write text, would have touched
+most files of the page for one feature. Here English stays the only source and the program never
+sees German: no code reads text back from the page, so names such as the board's "You" row are still
+found in English. A sentence the module does not know stays English, so a new line can never break
+the page; it only shows untranslated. No German text is a key, so the observer cannot translate its
+own output again.
+
+Numbers that a pattern captured are written with a decimal comma. Model names keep their point
+("GPT-6.2", "LFM3-1.7B"), which is why the comma is never applied to whole sentences.
+
+The address picks the language first (`?lang=de`, `?lang=en`), then the last choice made with the
+switch in the top bar, then the browser's first language. Canvas text (the "wind" and "cargo" marks,
+the share card) and the share post stay English. Tests: `web/tests/i18n.test.ts`.
