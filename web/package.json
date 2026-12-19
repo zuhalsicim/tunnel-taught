@@ -15,10 +15,10 @@
     "exam-data": "node scripts/exam-data.mjs ../results/exam ../results/exam_rescored.jsonl ../results/exam_board.json ../results/trial_official.json"
   },
   "devDependencies": {
-    "@types/web": "^0.0.368",
+    "@types/web": "^0.0.369",
     "fast-check": "^4.11.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }
 }
