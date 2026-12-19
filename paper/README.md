@@ -1,24 +1,27 @@
 # Paper (preprint for arXiv, cs.LG)
 
-About six and a half pages plus references, laid out like a NeurIPS workshop paper. Authors: Zuhal Sicim
-Karadavut and Yücel Numan Karadavut, both independent researchers. Not posted yet.
+About 13 pages plus references (15 pages total, 7 built-in figures, 6 tables), laid out like a NeurIPS
+workshop paper. Authors: Zuhal Sicim Karadavut and Yücel Numan Karadavut, both independent researchers.
+Not posted on arXiv yet.
 
 Build, from the repository root:
 
 ```
-uv run python paper/make_numbers.py                  # paper/numbers.tex, every number of the paper
-uv run --with matplotlib python paper/make_figure.py # paper/board.pdf, Figure 1
-cd paper && latexmk -pdf main.tex                    # or: pdflatex main && bibtex main && pdflatex main && pdflatex main
-cd .. && uv run python paper/make_arxiv.py           # paper/arxiv-source.tar.gz for arXiv (not committed)
+uv run python paper/make_numbers.py                                  # paper/numbers.tex, every number of the paper
+uv run --with matplotlib python paper/make_figure.py                 # paper/board.pdf, Figure 3
+uv run --with matplotlib --with pillow python paper/make_extra_figures.py  # Figures 1, 2, 4, 5, 6, 7
+cd paper && latexmk -pdf main.tex                                    # or: pdflatex main && bibtex main && pdflatex main && pdflatex main
+cd .. && uv run python paper/make_arxiv.py                           # paper/arxiv-source.tar.gz for arXiv (not committed)
 ```
 
 For double-blind review (OpenReview or TMLR), flip `\anonymousfalse` to `\anonymoustrue` right before
 `\title` in `paper/main.tex` to anonymize the author list, omit author contributions, and replace the
 GitHub and Zenodo links with `[anonymized for double-blind review]`.
 
-The arXiv bundle holds `main.tex`, `numbers.tex`, `main.bbl` and `board.pdf` only: arXiv does not run
-BibTeX, so it gets the `.bbl` from the build above. The script compiles the bundle on its own in a
-temporary folder when `pdflatex` is installed.
+The arXiv bundle holds `main.tex`, `numbers.tex`, `main.bbl`, and all seven figure files (`board.pdf`,
+`fig_wake.png`, `fig_judge_audit.pdf`, `fig_outlines.pdf`, `fig_pareto.pdf`, `fig_rh_and_floor.pdf`, and
+`fig_their_shapes.png`): arXiv does not run BibTeX, so it gets the `.bbl` from the build above. The script
+compiles the bundle on its own in a temporary folder when `pdflatex` is installed.
 
 ## Where the numbers come from
 
@@ -63,9 +66,10 @@ uv run python scripts/drag_floor.py summary results/drag_floor > summary.tmp && 
   code is Apache-2.0. First-time submitters to cs.LG may need an endorsement.
 - For a workshop instead: swap the preamble for the workshop's own style file (ML4PS uses the NeurIPS one);
   the body needs no change.
-- References: all 27 references were verified (Crossref, arXiv, NeurIPS proceedings, publisher pages). Notes:
+- References: all 30 references were verified (Crossref, arXiv, NeurIPS/ICML/ICLR proceedings, publisher pages). Notes:
   Schaefer and Turek is in volume 48 of Notes on Numerical Fluid Mechanics (not 52) and has three more
   co-authors; Skalse et al. is titled "Reward Gaming" in the NeurIPS proceedings; the ICLR 2022 venue of LoRA
   was confirmed on OpenReview in review; Warp is cited as its GTC 2022 talk, as its repository asks; Solver-as-Teacher
-  (arXiv:2611.37497), AeroTransformer (arXiv:2604.18062), Solver-in-the-Loop (NeurIPS 2020), and DrivAerNet++
-  (NeurIPS 2024) cover the SciML and aerodynamic surrogate literature.
+  (arXiv:2611.37497), AeroTransformer (arXiv:2604.18062), Solver-in-the-Loop (NeurIPS 2020), DrivAerNet++
+  (NeurIPS 2024), AirfRANS (NeurIPS 2022), Baqué et al. (ICML 2018), and Ahmed et al. (SAE 1984) cover the
+  SciML, aerodynamic surrogate, and canonical bluff-body literature.

@@ -14,7 +14,18 @@ import tempfile
 from pathlib import Path
 
 PAPER = Path(__file__).resolve().parent
-FILES = ("main.tex", "numbers.tex", "main.bbl", "board.pdf")
+FILES = (
+    "main.tex",
+    "numbers.tex",
+    "main.bbl",
+    "board.pdf",
+    "fig_wake.png",
+    "fig_judge_audit.pdf",
+    "fig_outlines.pdf",
+    "fig_pareto.pdf",
+    "fig_rh_and_floor.pdf",
+    "fig_their_shapes.png",
+)
 OUT = PAPER / "arxiv-source.tar.gz"
 
 
