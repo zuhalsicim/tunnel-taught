@@ -38,7 +38,7 @@ export interface Panel {
 
 // The same colours as --ink and --you in style.css: every movable corner in the one, the picked corner and
 // its mirror partner in the other.
-const INK = "#17181a", PICKED = "#b4380b", PAPER = "#f3f0e8";
+const INK = "#141619", PICKED = "#b4380b", PAPER = "#faf8f5";
 // How far from a handle a press still picks it, in CSS pixels: a finger covers more than a mouse pointer.
 const REACH = { mouse: 10, pen: 14, touch: 22 } as const;
 // Radius of a handle in CSS pixels, unpicked and picked.
@@ -432,13 +432,24 @@ export function attachPanel(
 
   const release = (event: PointerEvent) => {
     // A drag is a step of its own, never merged with the one before.
-    if (move && move.pointer === event.pointerId) finishMove("dragged", null);
+    if (move && move.pointer === event.pointerId) {
+      if (typeof canvas.hasPointerCapture === "function" && canvas.hasPointerCapture(event.pointerId)) {
+        try {
+          canvas.releasePointerCapture(event.pointerId);
+        } catch {
+          // Ignore release errors when capture has already ended.
+        }
+      }
+      finishMove("dragged", null);
+    }
   };
   canvas.addEventListener("pointerup", release);
   // The browser took the pointer away, to scroll or for a gesture: that is not a move the visitor finished.
-  canvas.addEventListener("pointercancel", event => {
+  const abortPointer = (event: PointerEvent) => {
     if (move && move.pointer === event.pointerId) cancelMove();
-  });
+  };
+  canvas.addEventListener("pointercancel", abortPointer);
+  canvas.addEventListener("lostpointercapture", abortPointer);
 
   // ---- The keyboard on the canvas.
 

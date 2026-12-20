@@ -115,7 +115,12 @@ def judged(
 
 def text_of(completion: str | list[dict[str, str]]) -> str:
     """The answer in a completion: plain text, or the last message of a chat."""
-    return completion if isinstance(completion, str) else completion[-1]["content"]
+    if isinstance(completion, str):
+        return completion
+    if not completion:
+        return ""
+    content = completion[-1].get("content")
+    return content if isinstance(content, str) else ""
 
 
 def reward_function(judge_name: str = PRACTICE, device: str | None = None) -> Callable[..., list[float]]:

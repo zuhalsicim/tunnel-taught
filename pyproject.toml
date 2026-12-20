@@ -1,6 +1,6 @@
 [project]
 name = "tunnel-taught"
-version = "0.2.0"
+version = "1.0.0"
 description = "Shapes scored by drag in a lattice Boltzmann wind tunnel."
 readme = "README.md"
 license = "Apache-2.0"
@@ -19,7 +19,7 @@ keywords = [
     "webgpu",
 ]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",

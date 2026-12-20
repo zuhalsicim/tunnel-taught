@@ -177,6 +177,10 @@ def coefficients(
     whether the flow stayed stable."""
     if walls not in ("curved", "staircase"):
         raise ValueError("walls must be 'curved' or 'staircase'")
+    if not shapes:
+        nx = round(task.length * n)
+        steps = int(task.flow_throughs * nx / task.wind_speed)
+        return np.empty((steps, 0)), np.empty((steps, 0)), np.empty(0, dtype=bool)
     kind, q = map(np.stack, zip(*(lattice(task, shape, n, walls, offset) for shape in shapes), strict=True))
     batch, ny, nx = kind.shape
     u = task.wind_speed

@@ -95,3 +95,11 @@ def test_answers_judged_on_several_threads_at_once_all_get_their_reward() -> Non
     with ThreadPoolExecutor(4) as pool:
         together = list(pool.map(lambda _: reward(completions=[answer(KITE)], task=[code]), range(4)))
     assert together == [alone] * 4
+
+
+def test_empty_or_null_chat_completions_do_not_crash() -> None:
+    assert environment.text_of([]) == ""
+    assert environment.text_of([{"role": "assistant", "content": None}]) == ""  # type: ignore[list-item]
+    reward = environment.reward_function("practice", device="cpu")
+    code = environment.encode(SMALL)
+    assert reward(completions=[[], [{"role": "assistant"}]], task=[code, code]) == [school.NO_OUTLINE] * 2

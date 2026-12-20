@@ -11,6 +11,19 @@ export interface Pen {
 const MIN_SPACING = 0.04;
 // A stroke with fewer points is a click or a slip, not an outline.
 const MIN_POINTS = 8;
+// Minimum enclosed area in square cargo diameters, so an accidental straight-line swipe is ignored instead of
+// closing onto itself as an illegal zero-thickness plate.
+const MIN_LOOP_AREA = 1e-3;
+
+function enclosedArea(points: readonly Point[]): number {
+  let twice = 0;
+  for (let i = 0; i < points.length; i++) {
+    const [x1, y1] = points[i];
+    const [x2, y2] = points[(i + 1) % points.length];
+    twice += x1 * y2 - x2 * y1;
+  }
+  return 0.5 * Math.abs(twice);
+}
 
 /**
  * Lets the visitor draw on the canvas and hands every finished stroke over as a closed outline.
@@ -65,10 +78,28 @@ export function attachPen(
     const points = stroke;
     stroke = null;
     owner = null;
-    if (points.length >= MIN_POINTS) onOutline(resample(points, config.maxVertices));
+    if (typeof canvas.hasPointerCapture === "function" && canvas.hasPointerCapture(event.pointerId)) {
+      try {
+        canvas.releasePointerCapture(event.pointerId);
+      } catch {
+        // Ignore release errors when capture has already ended.
+      }
+    }
+    if (points.length >= MIN_POINTS) {
+      const outline = resample(points, config.maxVertices);
+      if (enclosedArea(outline) >= MIN_LOOP_AREA) onOutline(outline);
+    }
   };
+
+  const cancel = (event: PointerEvent) => {
+    if (!stroke || event.pointerId !== owner) return;
+    stroke = null;
+    owner = null;
+  };
+
   canvas.addEventListener("pointerup", finish);
-  canvas.addEventListener("pointercancel", finish);
+  canvas.addEventListener("pointercancel", cancel);
+  canvas.addEventListener("lostpointercapture", cancel);
 
   return { stroke: () => stroke };
 }
@@ -89,9 +120,9 @@ export function resample(stroke: readonly Point[], count: number): Point[] {
   let a = 1;
   for (let m = 0; m < count; m++) {
     const want = total * m / count;
-    while (travelled[a] < want) a++;
+    while (a < path.length - 1 && travelled[a] < want) a++;
     const segment = travelled[a] - travelled[a - 1];
-    const w = segment > 0 ? (want - travelled[a - 1]) / segment : 0;
+    const w = segment > 0 ? Math.max(0, Math.min(1, (want - travelled[a - 1]) / segment)) : 0;
     outline.push([
       Number((path[a - 1][0] + w * (path[a][0] - path[a - 1][0])).toFixed(3)),
       Number((path[a - 1][1] + w * (path[a][1] - path[a - 1][1])).toFixed(3)),

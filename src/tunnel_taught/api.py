@@ -11,6 +11,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import threading
 import time
@@ -75,12 +76,20 @@ class Flag(BaseModel):
     flag: str = Field(max_length=100)
 
 
+_B64URL = re.compile(r"[A-Za-z0-9_-]+")
+
+
 def b64(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 
 
 def unb64(text: str) -> bytes:
-    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+    if not text or len(text) % 4 == 1 or not _B64URL.fullmatch(text):
+        raise ValueError("invalid base64url")
+    raw = base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+    if b64(raw) != text:
+        raise ValueError("non-canonical base64url")
+    return raw
 
 
 def canonical(value: Any) -> bytes:
@@ -242,7 +251,9 @@ class BodyLimit(BaseHTTPMiddleware):
                 received += chunk
                 if len(received) > BODY_BYTES:
                     return JSONResponse({"detail": f"the body may have at most {BODY_BYTES} bytes"}, 413)
-            if received and _is_json_content_type(request.headers.get("content-type", "")) and _json_too_deep(received):
+            content_type = request.headers.get("content-type", "")
+            looks_json = _is_json_content_type(content_type) or received.lstrip().startswith((b"{", b"["))
+            if received and looks_json and _json_too_deep(received):
                 return JSONResponse(
                     {"detail": [{"loc": ["body"], "msg": "JSON nesting is too deep", "type": "json_invalid"}]},
                     422,
@@ -266,7 +277,7 @@ def create(
     counters = counters or Counters()
     public = keep.signer.public_key()
     public_raw = b64(public.public_bytes_raw())
-    app = FastAPI(title="Tunnel-Taught API", version="1", docs_url="/docs", redoc_url=None)
+    app = FastAPI(title="Tunnel-Taught API", version="1.0.0", docs_url="/docs", redoc_url=None)
     app.add_middleware(BodyLimit)
 
     @app.middleware("http")

@@ -49,4 +49,14 @@ describe("the score of a run", () => {
     expect(score?.frictionDrag).toBeCloseTo(1.2, 9);
     expect((score?.pressureDrag ?? 0) + (score?.frictionDrag ?? 0)).toBeCloseTo(score?.drag ?? 0, 12);
   });
+
+  it("returns null instead of NaN when any recorded sample in the averaging window blew up", () => {
+    const badDrag = ramp.slice();
+    badDrag[TOTAL - 10] = Infinity;
+    expect(scoreRun(badDrag, sine(50), TOTAL, TOTAL)).toBeNull();
+
+    const badLift = sine(50);
+    badLift[TOTAL / 2 + 5] = NaN;
+    expect(scoreRun(ramp, badLift, TOTAL, TOTAL)).toBeNull();
+  });
 });

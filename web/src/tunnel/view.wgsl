@@ -34,7 +34,7 @@ fn spin(i: i32, j: i32) -> f32 {                           // vorticity in units
 @fragment fn fs(v: V) -> @location(0) vec4<f32> {
   let g = vec2<f32>(v.uv.x * f32(P.nx), v.uv.y * f32(P.ny)) - 0.5;
   let b = floor(g); let t = g - b; let i = i32(b.x); let j = i32(b.y);
-  let paper = vec3<f32>(0.980, 0.973, 0.941);
+  let paper = vec3<f32>(0.980, 0.973, 0.961);
   let body = mix(mix(vel(i, j).z, vel(i + 1, j).z, t.x), mix(vel(i, j + 1).z, vel(i + 1, j + 1).z, t.x), t.y);
   var c = paper;
   let cold = vec3<f32>(0.122, 0.306, 0.612); let warm = vec3<f32>(0.706, 0.220, 0.043);
@@ -52,5 +52,5 @@ fn spin(i: i32, j: i32) -> f32 {                           // vorticity in units
     let a = pow(max(0.0, (min(abs(w), 1.0) - 0.06) / 0.94), 0.7);
     c = mix(paper, select(cold, warm, w > 0.0), a);
   }
-  return vec4<f32>(mix(c, vec3<f32>(0.090, 0.094, 0.102), smoothstep(0.35, 0.65, body)), 1.0);
+  return vec4<f32>(mix(c, vec3<f32>(0.078, 0.086, 0.098), smoothstep(0.35, 0.65, body)), 1.0);
 }

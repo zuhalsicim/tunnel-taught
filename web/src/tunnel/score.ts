@@ -15,7 +15,11 @@ export function scoreRun(
   if (recorded - half < 2) return null;
 
   let mean = 0;
-  for (let i = half; i < recorded; i++) mean += lift[i];
+  for (let i = half; i < recorded; i++) {
+    if (!Number.isFinite(drag[i]) || !Number.isFinite(lift[i])) return null;
+    if (pressure && !Number.isFinite(pressure[i])) return null;
+    mean += lift[i];
+  }
   mean /= recorded - half;
 
   // Each upward crossing of the lift through its mean starts a new shedding period. It happens between
@@ -37,6 +41,7 @@ export function scoreRun(
   const shedding = crossings > 3 && swing > 0.01;
   const from = shedding ? first : half, to = shedding ? last : recorded - 1;
   const totalDrag = meanBetween(drag, from, to);
+  if (!Number.isFinite(totalDrag)) return null;
   const pressureDrag = pressure ? meanBetween(pressure, from, to) : 0;
   return {
     drag: totalDrag,

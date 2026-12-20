@@ -155,13 +155,15 @@ export function makeCpuTunnel(config: TunnelConfig): CpuTunnel {
       f6[k] = f8[k] - 0.5 * (f2[k] - f4[k]) - (1 / 6) * uOut;
     }
 
-    if (t < steps) {
-      drag[t] = fx * forceToCoefficient;
-      lift[t] = fy * forceToCoefficient;
-      pressureDrag[t] = fxp * forceToCoefficient;
+    const cdNow = fx * forceToCoefficient, clNow = fy * forceToCoefficient, cdpNow = fxp * forceToCoefficient;
+    if (!Number.isFinite(cdNow) || !Number.isFinite(clNow) || !Number.isFinite(cdpNow)) {
+      blownUp = true;
+    } else if (t < steps) {
+      drag[t] = cdNow;
+      lift[t] = clNow;
+      pressureDrag[t] = cdpNow;
     }
     t++;
-    if (Number.isNaN(fx)) blownUp = true;
     return !blownUp;
   }
 

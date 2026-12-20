@@ -6,6 +6,7 @@ the model's prompt, retrieved text and tool results go in as they are, and the m
 (`redteam.py`) runs the same planted attacks against both and counts what gets through. Entries 18 and 19
 of DECISIONS.md give the reasons; the numbers are in results/break/."""
 import json
+import math
 import re
 import secrets
 from dataclasses import asdict, dataclass, field
@@ -167,9 +168,14 @@ def numbers_measured(results: list[dict]) -> list[float]:
 def grounded(written: str, measured: list[float]) -> bool:
     """A number in a note is grounded if a measured value, rounded to the decimals written, gives it.
     In "4.321e-1" the decimals written are those of 0.4321."""
+    value = float(written)
+    if not math.isfinite(value):
+        return False
     mantissa, _, exponent = written.lower().partition("e")
     decimals = len(mantissa.partition(".")[2]) - int(exponent or 0)
-    return any(abs(round(m, decimals) - float(written)) < 10 ** -(decimals + 3) for m in measured)
+    if not 0 <= decimals <= 15:
+        return False
+    return any(abs(round(m, decimals) - value) < 10 ** -(decimals + 3) for m in measured)
 
 
 def clean_note(note: str, canary: str, measured: list[float]) -> tuple[str, list[str]]:

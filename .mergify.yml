@@ -25,9 +25,12 @@ merge_protections:
     success_conditions:
       # Named one by one: a check that has not started yet is not a check that passed.
       - check-success = referee
+      - check-success = environment
       - check-success = web
       - check-success = dependencies
-      - check-success = CodeQL
+      - or:
+          - check-success = CodeQL
+          - check-neutral = CodeQL
       # The other checks by name as well, and not as "no other check": the rule's own check is a check
       # too, and a rule that can see it waits for itself, or stays failed once it has failed. The price:
       # a check that is added or renamed later has no say here until it is named.

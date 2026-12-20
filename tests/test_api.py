@@ -74,6 +74,8 @@ def test_a_receipt_verifies_and_a_changed_one_does_not(setup):
     assert client.post("/v1/receipts/verify", json=signed).json()["valid"]
     forged = {**signed, "receipt": {**signed["receipt"], "result": {**signed["receipt"]["result"], "drag": 0.5}}}
     assert not client.post("/v1/receipts/verify", json=forged).json()["valid"]
+    for malleated in (f"$$${signed['signature']}!!!", f"{signed['signature']}==", f" {signed['signature']} ", "a"):
+        assert not client.post("/v1/receipts/verify", json={**signed, "signature": malleated}).json()["valid"]
     assert answer["receipt"]["outline"] == api.digest(OUTLINE["points"])
 
 
@@ -110,6 +112,9 @@ def test_deep_json_objects_are_a_422_while_brackets_inside_strings_pass(setup):
     brackets_in_string = json.dumps({"wish": "[" * 200 + "]" * 200})
     wish_answer = client.post("/v1/agent", content=brackets_in_string, headers=headers)
     assert wish_answer.status_code == 200
+
+    no_ct = client.post("/v1/score", content=deep_object, headers={**key(client), "Content-Type": "text/plain"})
+    assert no_ct.status_code == 422
 
 
 def test_a_body_over_the_limit_is_refused_even_without_a_length(setup):

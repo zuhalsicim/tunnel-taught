@@ -1,6 +1,6 @@
-// The precision Design Studio pop-up: a calm, zoomed-in CAD workspace focused on the build box
-// so visitors can sculpt every vertex to 0.001 D, add/remove/smooth points, see live School drag
-// guesses against the AI target, and send the finished fairing straight into the wind tunnel.
+// The zoomed-in outline editor: a calm geometry sheet focused on the build box so visitors can
+// move every vertex to 0.001 D, add/remove/smooth points, see live School drag guesses against the
+// AI target, and send the finished fairing straight into the wind tunnel.
 import {
   CARGO_RADIUS, cargoOutline, clampToBox, fromPolar, insertCorner, mirrorPartners, moveCorner,
   moveProblem, nudged, removeCorner, round3, sameCorners, smoothOutline, stepLength, toPolar,
@@ -17,25 +17,25 @@ import { AIRFOIL_RANGE, startShape, type Airfoil, type StartKind } from "./shape
 import { CLEARANCE_RADIUS, gridStep, SNAP_PIXELS, snapPoint, type Snapped } from "./snap.ts";
 import type { Outline, Point, TunnelConfig } from "./tunnel/types.ts";
 
-export interface StudioTargets {
+export interface DrafterTargets {
   bare: number;
   bestAi: number;
   bestAiName: string;
   search: number;
 }
 
-export interface StudioHooks {
+export interface DrafterHooks {
   /** Commits the sculpted outline into the wind tunnel when the visitor clicks "Test in wind tunnel". */
   apply(outline: Outline, label: string, name?: string | null): void;
 }
 
-export interface Studio {
+export interface Drafter {
   open(initial: Outline | null, best: { outline: Outline; drag: number } | null, name?: string | null): void;
   close(): void;
   isOpen(): boolean;
 }
 
-const INK = "#17181a", PICKED = "#b4380b", PAPER = "#f3f0e8", COLD = "#1f4e9c", BETTER = "#1d6b45";
+const INK = "#141619", PICKED = "#b4380b", PAPER = "#faf8f5", COLD = "#1f4e9c", BETTER = "#1f6f54";
 const START_CORNERS = 16;
 const HANDLE_R = 5.5, HANDLE_PICKED_R = 7.5;
 const REACH = { mouse: 12, pen: 16, touch: 24 } as const;
@@ -58,78 +58,86 @@ function pointToSegmentDistance(px: number, py: number, ax: number, ay: number, 
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
-export function attachStudio(
+function tryCapture(canvas: HTMLCanvasElement, pointerId: number): void {
+  try {
+    canvas.setPointerCapture(pointerId);
+  } catch {
+    // Synthetic or mobile WebView pointers without capture still move inside the canvas.
+  }
+}
+
+export function attachDrafter(
   config: TunnelConfig,
   guesser: Guesser | null,
   weights: Float32Array | null,
-  targets: StudioTargets,
-  hooks: StudioHooks,
-): Studio {
-  const dialog = byId("studio", HTMLDialogElement);
-  const canvasWrap = byId("studio-canvas-wrap", HTMLElement);
-  const canvas = byId("studio-canvas", HTMLCanvasElement);
-  const closeButton = byId("studio-close", HTMLButtonElement);
-  const cancelButton = byId("studio-cancel", HTMLButtonElement);
-  const applyButton = byId("studio-apply", HTMLButtonElement);
-  const resetButton = byId("studio-reset", HTMLButtonElement);
-  const bareButton = byId("studio-bare", HTMLButtonElement);
-  const undoButton = byId("studio-undo", HTMLButtonElement);
-  const redoButton = byId("studio-redo", HTMLButtonElement);
-  const addButton = byId("studio-add", HTMLButtonElement);
-  const deleteButton = byId("studio-delete", HTMLButtonElement);
-  const smoothButton = byId("studio-smooth", HTMLButtonElement);
-  const zoomOutButton = byId("studio-zoom-out", HTMLButtonElement);
-  const zoomFitButton = byId("studio-zoom-fit", HTMLButtonElement);
-  const zoomInButton = byId("studio-zoom-in", HTMLButtonElement);
-  const zoomLabel = byId("studio-zoom-label", HTMLElement);
-  const vertexCount = byId("studio-count", HTMLElement);
-  const guessValue = byId("studio-guess", HTMLElement);
-  const gaugeFill = byId("studio-gauge-fill", HTMLElement);
-  const gaugeMarker = byId("studio-gauge-marker", HTMLElement);
-  const gaugeAi = byId("studio-gauge-ai", HTMLElement);
-  const gaugeStatus = byId("studio-gauge-status", HTMLElement);
-  const pointName = byId("studio-point-name", HTMLElement);
-  const say = byId("studio-say", HTMLElement);
-  const mirrorBox = byId("studio-mirror", HTMLInputElement);
-  const snapBox = byId("studio-snap", HTMLInputElement);
-  const pushBox = byId("studio-push", HTMLInputElement);
-  const pushSay = byId("studio-push-say", HTMLElement);
-  const importButton = byId("studio-import", HTMLButtonElement);
-  const importFileInput = byId("studio-import-file", HTMLInputElement);
-  const pasteToggleButton = byId("studio-paste-toggle", HTMLButtonElement);
-  const pasteBox = byId("studio-paste-box", HTMLElement);
-  const pasteText = byId("studio-paste-text", HTMLTextAreaElement);
-  const pasteLoadButton = byId("studio-paste-load", HTMLButtonElement);
-  const pasteCancelButton = byId("studio-paste-cancel", HTMLButtonElement);
-  const exportJsonButton = byId("studio-export-json", HTMLButtonElement);
-  const exportCsvButton = byId("studio-export-csv", HTMLButtonElement);
-  const copyJsonButton = byId("studio-copy-json", HTMLButtonElement);
+  targets: DrafterTargets,
+  hooks: DrafterHooks,
+): Drafter {
+  const dialog = byId("drafter", HTMLDialogElement);
+  const canvasWrap = byId("drafter-canvas-wrap", HTMLElement);
+  const canvas = byId("drafter-canvas", HTMLCanvasElement);
+  const closeButton = byId("drafter-close", HTMLButtonElement);
+  const cancelButton = byId("drafter-cancel", HTMLButtonElement);
+  const applyButton = byId("drafter-apply", HTMLButtonElement);
+  const resetButton = byId("drafter-reset", HTMLButtonElement);
+  const bareButton = byId("drafter-bare", HTMLButtonElement);
+  const undoButton = byId("drafter-undo", HTMLButtonElement);
+  const redoButton = byId("drafter-redo", HTMLButtonElement);
+  const addButton = byId("drafter-add", HTMLButtonElement);
+  const deleteButton = byId("drafter-delete", HTMLButtonElement);
+  const smoothButton = byId("drafter-smooth", HTMLButtonElement);
+  const zoomOutButton = byId("drafter-zoom-out", HTMLButtonElement);
+  const zoomFitButton = byId("drafter-zoom-fit", HTMLButtonElement);
+  const zoomInButton = byId("drafter-zoom-in", HTMLButtonElement);
+  const zoomLabel = byId("drafter-zoom-label", HTMLElement);
+  const vertexCount = byId("drafter-count", HTMLElement);
+  const guessValue = byId("drafter-guess", HTMLElement);
+  const gaugeFill = byId("drafter-gauge-fill", HTMLElement);
+  const gaugeMarker = byId("drafter-gauge-marker", HTMLElement);
+  const gaugeAi = byId("drafter-gauge-ai", HTMLElement);
+  const gaugeStatus = byId("drafter-gauge-status", HTMLElement);
+  const pointName = byId("drafter-point-name", HTMLElement);
+  const say = byId("drafter-say", HTMLElement);
+  const mirrorBox = byId("drafter-mirror", HTMLInputElement);
+  const snapBox = byId("drafter-snap", HTMLInputElement);
+  const pushBox = byId("drafter-push", HTMLInputElement);
+  const pushSay = byId("drafter-push-say", HTMLElement);
+  const importButton = byId("drafter-import", HTMLButtonElement);
+  const importFileInput = byId("drafter-import-file", HTMLInputElement);
+  const pasteToggleButton = byId("drafter-paste-toggle", HTMLButtonElement);
+  const pasteBox = byId("drafter-paste-box", HTMLElement);
+  const pasteText = byId("drafter-paste-text", HTMLTextAreaElement);
+  const pasteLoadButton = byId("drafter-paste-load", HTMLButtonElement);
+  const pasteCancelButton = byId("drafter-paste-cancel", HTMLButtonElement);
+  const exportJsonButton = byId("drafter-export-json", HTMLButtonElement);
+  const exportCsvButton = byId("drafter-export-csv", HTMLButtonElement);
+  const copyJsonButton = byId("drafter-copy-json", HTMLButtonElement);
   const fields = {
-    x: byId("studio-x", HTMLInputElement),
-    y: byId("studio-y", HTMLInputElement),
-    r: byId("studio-r", HTMLInputElement),
-    t: byId("studio-t", HTMLInputElement),
+    x: byId("drafter-x", HTMLInputElement),
+    y: byId("drafter-y", HTMLInputElement),
+    r: byId("drafter-r", HTMLInputElement),
+    t: byId("drafter-t", HTMLInputElement),
   };
   const starts: Record<StartKind, HTMLButtonElement> = {
-    teardrop: byId("studio-start-teardrop", HTMLButtonElement),
-    ellipse: byId("studio-start-ellipse", HTMLButtonElement),
-    wedge: byId("studio-start-wedge", HTMLButtonElement),
-    airfoil: byId("studio-start-airfoil", HTMLButtonElement),
+    teardrop: byId("drafter-start-teardrop", HTMLButtonElement),
+    ellipse: byId("drafter-start-ellipse", HTMLButtonElement),
+    wedge: byId("drafter-start-wedge", HTMLButtonElement),
+    airfoil: byId("drafter-start-airfoil", HTMLButtonElement),
   };
   const sliders: Record<keyof Airfoil, HTMLInputElement> = {
-    thickness: byId("studio-foil-thickness", HTMLInputElement),
-    camber: byId("studio-foil-camber", HTMLInputElement),
-    camberAt: byId("studio-foil-camber-at", HTMLInputElement),
+    thickness: byId("drafter-foil-thickness", HTMLInputElement),
+    camber: byId("drafter-foil-camber", HTMLInputElement),
+    camberAt: byId("drafter-foil-camber-at", HTMLInputElement),
   };
   const sliderValues: Record<keyof Airfoil, HTMLOutputElement> = {
-    thickness: byId("studio-foil-thickness-value", HTMLOutputElement),
-    camber: byId("studio-foil-camber-value", HTMLOutputElement),
-    camberAt: byId("studio-foil-camber-at-value", HTMLOutputElement),
+    thickness: byId("drafter-foil-thickness-value", HTMLOutputElement),
+    camber: byId("drafter-foil-camber-value", HTMLOutputElement),
+    camberAt: byId("drafter-foil-camber-at-value", HTMLOutputElement),
   };
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("The Design Studio canvas has no 2D drawing context.");
+  if (!ctx) throw new Error("The outline editor canvas has no 2D drawing context.");
 
-  // ---- Studio state.
+  // ---- Editor state.
   let openingOutline: Point[] = cargoOutline(START_CORNERS);
   let openingName: string | null = null;
   let designName: string | null = null;
@@ -256,10 +264,10 @@ export function attachStudio(
     const diffBare = 100 * (guessed / targets.bare - 1);
     if (diffAi <= 0) {
       gaugeStatus.textContent = `${Math.abs(diffAi).toFixed(3)} below ${targets.bestAiName} (${Math.abs(diffBare).toFixed(1)} % less drag than bare cargo).`;
-      gaugeStatus.className = "studio-gauge-status better";
+      gaugeStatus.className = "drafter-gauge-status better";
     } else {
       gaugeStatus.textContent = `${diffAi.toFixed(3)} above ${targets.bestAiName} (${diffBare <= 0 ? Math.abs(diffBare).toFixed(1) + " % less" : diffBare.toFixed(1) + " % more"} than bare cargo).`;
-      gaugeStatus.className = "studio-gauge-status";
+      gaugeStatus.className = "drafter-gauge-status";
     }
   }
 
@@ -403,7 +411,7 @@ export function attachStudio(
     const { width, height, dpr, scale } = m;
     ctx!.save();
     ctx!.scale(dpr, dpr);
-    ctx!.fillStyle = "#faf8f3";
+    ctx!.fillStyle = PAPER;
     ctx!.fillRect(0, 0, width, height);
 
     // Coordinate grid.
@@ -419,13 +427,13 @@ export function attachStudio(
       const major = Math.abs(x - Math.round(x)) < 1e-6;
       ctx!.strokeStyle = snapped?.x !== null && snapped?.x !== undefined && Math.abs(snapped.x - x) < 1e-6
         ? "rgba(180,56,11,0.75)"
-        : major ? "rgba(23,24,26,0.14)" : "rgba(23,24,26,0.06)";
+        : major ? "rgba(20,22,25,0.14)" : "rgba(20,22,25,0.06)";
       ctx!.beginPath();
       ctx!.moveTo(sx, 0);
       ctx!.lineTo(sx, height);
       ctx!.stroke();
       if (major) {
-        ctx!.fillStyle = "rgba(107,106,102,0.75)";
+        ctx!.fillStyle = "rgba(92,94,98,0.8)";
         ctx!.font = "11px ui-monospace, Consolas, monospace";
         ctx!.textAlign = "left";
         ctx!.textBaseline = "top";
@@ -438,7 +446,7 @@ export function attachStudio(
       const major = Math.abs(y - Math.round(y)) < 1e-6;
       ctx!.strokeStyle = snapped?.y !== null && snapped?.y !== undefined && Math.abs(snapped.y - y) < 1e-6
         ? "rgba(180,56,11,0.75)"
-        : isAxis ? "rgba(23,24,26,0.28)" : major ? "rgba(23,24,26,0.14)" : "rgba(23,24,26,0.06)";
+        : isAxis ? "rgba(20,22,25,0.28)" : major ? "rgba(20,22,25,0.14)" : "rgba(20,22,25,0.06)";
       ctx!.beginPath();
       if (isAxis) ctx!.setLineDash([4, 4]);
       ctx!.moveTo(0, sy);
@@ -446,7 +454,7 @@ export function attachStudio(
       ctx!.stroke();
       ctx!.setLineDash([]);
       if (major && !isAxis) {
-        ctx!.fillStyle = "rgba(107,106,102,0.75)";
+        ctx!.fillStyle = "rgba(92,94,98,0.8)";
         ctx!.font = "11px ui-monospace, Consolas, monospace";
         ctx!.textAlign = "left";
         ctx!.textBaseline = "bottom";
@@ -459,12 +467,12 @@ export function attachStudio(
     const [bx2, by2] = toScreen([config.xMax, -config.yMax], m);
     ctx!.setLineDash([6, 6]);
     ctx!.lineWidth = 1.2;
-    ctx!.strokeStyle = "rgba(23,24,26,0.45)";
+    ctx!.strokeStyle = "rgba(20,22,25,0.45)";
     ctx!.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
     ctx!.setLineDash([]);
 
     // Wind indicator.
-    ctx!.fillStyle = "rgba(23,24,26,0.55)";
+    ctx!.fillStyle = "rgba(20,22,25,0.55)";
     ctx!.font = "12px ui-sans-serif, Segoe UI, sans-serif";
     ctx!.textAlign = "left";
     ctx!.textBaseline = "bottom";
@@ -475,7 +483,7 @@ export function attachStudio(
     ctx!.beginPath();
     ctx!.setLineDash([3, 3]);
     ctx!.arc(cx, cy, CLEARANCE_RADIUS * scale, 0, 2 * Math.PI);
-    ctx!.strokeStyle = snapped?.circle ? "rgba(180,56,11,0.85)" : "rgba(23,24,26,0.24)";
+    ctx!.strokeStyle = snapped?.circle ? "rgba(180,56,11,0.85)" : "rgba(20,22,25,0.24)";
     ctx!.lineWidth = snapped?.circle ? 1.5 : 1;
     ctx!.stroke();
     ctx!.setLineDash([]);
@@ -503,7 +511,7 @@ export function attachStudio(
       ctx!.closePath();
       ctx!.setLineDash([5, 5]);
       ctx!.lineWidth = 1.4;
-      ctx!.strokeStyle = "rgba(29, 107, 69, 0.55)";
+      ctx!.strokeStyle = "rgba(31, 111, 84, 0.58)";
       ctx!.stroke();
       ctx!.setLineDash([]);
       const right = bestGhost.outline.reduce((far, pt) => pt[0] > far[0] ? pt : far);
@@ -523,7 +531,7 @@ export function attachStudio(
       else ctx!.lineTo(sx, sy);
     });
     ctx!.closePath();
-    ctx!.fillStyle = "rgba(23,24,26,0.08)";
+    ctx!.fillStyle = "rgba(20,22,25,0.08)";
     ctx!.fill();
     ctx!.lineWidth = 2;
     ctx!.strokeStyle = INK;
@@ -616,7 +624,7 @@ export function attachStudio(
       const tw = ctx!.measureText(text).width + 12;
       const bx = Math.min(width - tw - 8, Math.max(8, sx + 12));
       const by = Math.max(8, sy - 30);
-      ctx!.fillStyle = "rgba(23,24,26,0.9)";
+      ctx!.fillStyle = "rgba(20,22,25,0.92)";
       ctx!.fillRect(bx, by, tw, 22);
       ctx!.fillStyle = PAPER;
       ctx!.textAlign = "left";
@@ -686,6 +694,7 @@ export function attachStudio(
   }
 
   canvas.addEventListener("pointerdown", event => {
+    if (drag || pan) return;
     const [sx, sy] = pointerPos(event);
     const m = viewMetrics();
     const reach = REACH[event.pointerType as keyof typeof REACH] ?? REACH.mouse;
@@ -694,7 +703,7 @@ export function attachStudio(
     // Middle mouse or Alt+drag pans the canvas.
     if (event.button === 1 || event.altKey) {
       pan = { pointer: event.pointerId, startX: sx, startY: sy, cx: camX, cy: camY };
-      canvas.setPointerCapture(event.pointerId);
+      tryCapture(canvas, event.pointerId);
       canvas.style.cursor = "grabbing";
       return;
     }
@@ -706,15 +715,16 @@ export function attachStudio(
       const before = cloneOutline(outline);
       const [tx, ty] = toTunnel(sx, sy, m);
       drag = { index: corner, before, pointer: event.pointerId, offset: [outline[corner][0] - tx, outline[corner][1] - ty] };
-      canvas.setPointerCapture(event.pointerId);
+      tryCapture(canvas, event.pointerId);
       say.textContent = "";
       syncPoint(true);
       paint();
       return;
     }
 
-    // Click near an edge inserts a new point right there and starts dragging it!
-    const edge = hitEdge(sx, sy, 10, m);
+    // Pressing near an edge inserts a new point right there and starts dragging it.
+    const edgeReach = event.pointerType === "touch" ? 16 : 10;
+    const edge = hitEdge(sx, sy, edgeReach, m);
     if (edge !== null) {
       const result = insertCorner(outline, edge, lock(), config.maxVertices);
       if ("error" in result) {
@@ -728,13 +738,13 @@ export function attachStudio(
       const before = cloneOutline(outline);
       const [tx, ty] = toTunnel(sx, sy, m);
       drag = { index: picked, before, pointer: event.pointerId, offset: [outline[picked][0] - tx, outline[picked][1] - ty] };
-      canvas.setPointerCapture(event.pointerId);
+      tryCapture(canvas, event.pointerId);
       return;
     }
 
     // Drag empty space pans the view.
     pan = { pointer: event.pointerId, startX: sx, startY: sy, cx: camX, cy: camY };
-    canvas.setPointerCapture(event.pointerId);
+    tryCapture(canvas, event.pointerId);
     canvas.style.cursor = "grabbing";
   });
 
@@ -767,12 +777,18 @@ export function attachStudio(
     if (pan && pan.pointer === event.pointerId) {
       pan = null;
       canvas.style.cursor = "default";
+      if (!cancelled && typeof canvas.hasPointerCapture === "function" && canvas.hasPointerCapture(event.pointerId)) {
+        try { canvas.releasePointerCapture(event.pointerId); } catch { /* capture already released */ }
+      }
       return;
     }
     if (drag && drag.pointer === event.pointerId) {
       const currentDrag = drag;
       drag = null;
       snapped = null;
+      if (!cancelled && typeof canvas.hasPointerCapture === "function" && canvas.hasPointerCapture(event.pointerId)) {
+        try { canvas.releasePointerCapture(event.pointerId); } catch { /* capture already released */ }
+      }
       if (cancelled) {
         outline = currentDrag.before;
         say.textContent = "";
@@ -790,6 +806,7 @@ export function attachStudio(
   }
   canvas.addEventListener("pointerup", event => finishPointer(event, false));
   canvas.addEventListener("pointercancel", event => finishPointer(event, true));
+  canvas.addEventListener("lostpointercapture", event => finishPointer(event, true));
 
   // Mouse wheel zoom toward pointer.
   canvas.addEventListener("wheel", event => {
@@ -808,7 +825,7 @@ export function attachStudio(
     paint();
   }, { passive: false });
 
-  // ---- Keyboard controls inside the studio.
+  // ---- Keyboard controls inside the outline editor.
   dialog.addEventListener("keydown", event => {
     const inField = event.target instanceof HTMLTextAreaElement
       || (event.target instanceof HTMLInputElement && event.target.type !== "checkbox" && event.target.type !== "range");
@@ -1113,7 +1130,7 @@ export function attachStudio(
     const finalOutline = cloneOutline(activeOutline());
     const finalName = designName;
     close();
-    hooks.apply(finalOutline, "designed in studio", finalName);
+    hooks.apply(finalOutline, "edited outline", finalName);
   });
 
   const resizeObserver = new ResizeObserver(() => paint());

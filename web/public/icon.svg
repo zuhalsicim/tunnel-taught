@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#faf8f5"/>
+  <rect x="24" y="24" width="464" height="464" fill="none" stroke="#141619" stroke-width="10"/>
+  <!-- Dashed wind-tunnel legal build zone -->
+  <rect x="76" y="132" width="360" height="248" fill="none" stroke="#141619" stroke-opacity="0.28" stroke-width="4" stroke-dasharray="14 12"/>
+  <!-- Laminar outer streamlines -->
+  <path d="M56 108 C148 108, 176 86, 256 90 C336 94, 384 108, 456 108" fill="none" stroke="#1f6f54" stroke-opacity="0.55" stroke-width="8" stroke-linecap="round"/>
+  <path d="M56 404 C148 404, 176 426, 256 422 C336 418, 384 404, 456 404" fill="none" stroke="#1f6f54" stroke-opacity="0.55" stroke-width="8" stroke-linecap="round"/>
+  <!-- Streamlined teardrop fairing around round cargo -->
+  <path d="M108 256 C108 184, 170 156, 240 172 C314 189, 378 228, 418 256 C378 284, 314 323, 240 340 C170 356, 108 328, 108 256 Z" fill="#1f6f54" fill-opacity="0.16" stroke="#1f6f54" stroke-width="14" stroke-linejoin="round"/>
+  <!-- Round cargo core -->
+  <circle cx="182" cy="256" r="56" fill="#141619"/>
+  <circle cx="182" cy="256" r="40" fill="none" stroke="#faf8f5" stroke-width="5"/>
+</svg>

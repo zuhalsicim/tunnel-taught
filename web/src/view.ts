@@ -5,7 +5,7 @@ import type { Field } from "./tunnel/probe.ts";
 import type { Point, TunnelConfig } from "./tunnel/types.ts";
 
 // The same colours as --paper and --you in style.css.
-const PAPER = "#f3f0e8", ACCENT = "#b4380b";
+const PAPER = "#faf8f5", ACCENT = "#b4380b";
 
 export interface Projection {
   /** Canvas pixels per cargo diameter. */
@@ -52,8 +52,8 @@ export function makeCpuFlowPainter(
     const w = Math.max(-1, Math.min(1, value));
     const a = Math.pow(Math.max(0, (Math.abs(w) - floor) / (1 - floor)), 0.7);
     return w > 0
-      ? [250 - 70 * a, 248 - 192 * a, 240 - 229 * a]   // warm: turning one way, or pressure above the tunnel's edge
-      : [250 - 219 * a, 248 - 170 * a, 240 - 84 * a];   // cold: the other way, or below it
+      ? [250 - 70 * a, 248 - 192 * a, 245 - 234 * a]   // warm: turning one way, or pressure above the tunnel's edge
+      : [250 - 219 * a, 248 - 170 * a, 245 - 89 * a];   // cold: the other way, or below it
   };
 
   return field => {
@@ -64,10 +64,10 @@ export function makeCpuFlowPainter(
       const k = i * ny + j, p = 4 * ((ny - 1 - j) * nx + i);   // image rows run downwards, the tunnel's y runs up
       let r: number, g: number, b: number;
       if (tunnel.solid[k]) {
-        r = 23; g = 24; b = 26;
+        r = 20; g = 22; b = 25;
       } else if (field === "speed") {
         const s = Math.min(1.6, Math.hypot(ux[k], uy[k]) / U) / 1.6;   // 0 still, 1 fast
-        r = 250 - 215 * s; g = 248 - 170 * s; b = 240 - 85 * s;
+        r = 250 - 215 * s; g = 248 - 170 * s; b = 245 - 90 * s;
       } else if (field === "pressure") {
         [r, g, b] = tint(cp[k], 0.03);
       } else {

@@ -10,7 +10,7 @@ export default defineConfig({
   test: {
     projects: [
       // The generated outlines take two to three seconds. A busy machine needs more than the default five.
-      { test: { name: "fast", include: ["tests/*.test.ts"], testTimeout: 30_000 } },
+      { test: { name: "fast", include: ["tests/*.test.ts"], testTimeout: 30_000, css: true } },
       // Two full tunnel runs on the processor take about a minute.
       { test: { name: "slow", include: ["tests/slow/*.test.ts"], testTimeout: 300_000 } },
     ],

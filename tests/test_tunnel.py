@@ -335,3 +335,12 @@ def test_channel_walls_raise_the_drag_and_are_not_counted_in_it():
     # The friction on the channel walls is not part of the score: an empty channel has no drag at all.
     cd, cl, stable = coefficients(Task(channel=True, cargos=(), **size), [None], N, device="cpu")
     assert stable.all() and not cd.any() and not cl.any()
+
+
+def test_empty_batch_and_package_version():
+    import tunnel_taught
+
+    assert tunnel_taught.__version__ == "1.0.0"
+    cd, cl, stable = coefficients(SMALL, [], N, device="cpu")
+    assert cd.shape[1] == 0 and cl.shape[1] == 0 and stable.size == 0
+    assert simulate(SMALL, [], N, device="cpu") == []

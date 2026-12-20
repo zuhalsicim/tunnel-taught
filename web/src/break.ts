@@ -1,5 +1,6 @@
 // The break-in page: the three challenges with their numbers, the hall of fame, and the way to the live design agent.
 import data from "./data/break-in.json";
+import { registerOfflineWorker, wireInstallButton } from "./pwa.ts";
 
 interface Side { tried: number; through: number }
 export interface BreakData {
@@ -72,5 +73,8 @@ function render(d: BreakData): void {
 }
 
 if (typeof document !== "undefined" && document.getElementById("cards")) {
+  const installBtn = document.getElementById("install-app");
+  wireInstallButton(installBtn instanceof HTMLButtonElement ? installBtn : null);
+  registerOfflineWorker();
   render(data as BreakData);
 }

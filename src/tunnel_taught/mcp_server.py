@@ -20,7 +20,8 @@ from .pitcrew import judges, notes, tools
 from .tasks import Task
 
 TASK = Task()
-Point = Annotated[list[float], Field(min_length=2, max_length=2)]
+Coordinate = Annotated[float, Field(allow_inf_nan=False)]
+Point = Annotated[list[Coordinate], Field(min_length=2, max_length=2)]
 Outline = Annotated[list[Point], Field(min_length=3, max_length=64,
                                        description="Corners of one closed outline, [[x, y], ...], in cargo diameters.")]
 

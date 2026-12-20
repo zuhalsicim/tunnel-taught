@@ -2,7 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#faf8f5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>Tunnel-Taught: Wrap the cargo. Least drag wins. | Zuhal Karadavut</title>
     <meta name="description" content="Interactive WebGPU lattice-Boltzmann wind tunnel in the browser. Draw a fairing around round cargo, measure its drag in seconds, and compare against a $5.82 1.7B model and 37 AI designers (42 rows evaluated).">
     <meta name="author" content="Zuhal Karadavut">
@@ -18,7 +22,10 @@
     <meta name="twitter:title" content="Tunnel-Taught: Wrap the cargo. Least drag wins. | Zuhal Karadavut">
     <meta name="twitter:description" content="Interactive WebGPU wind tunnel in the browser. Draw a fairing around round cargo, measure its drag in seconds, and compare against a $5.82 1.7B model and 37 AI designers (42 rows evaluated).">
     <meta name="twitter:image" content="https://zuhalsicimkaradavut.com/tunnel-taught/og.png">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f3f0e8'/%3E%3Cpath d='M13 12c5-4 11-3 15 0' fill='none' stroke='%231f4e9c' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M13 20c5 4 11 3 15 0' fill='none' stroke='%23b4380b' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='11' cy='16' r='5.5' fill='%2317181a'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.webmanifest">
     <link rel="stylesheet" href="/src/style.css">
     <script type="application/ld+json">
       {
@@ -47,7 +54,7 @@
           "sameAs": [
             "https://orcid.org/0009-0008-0228-3282",
             "https://github.com/zuhalsicim",
-            "https://www.linkedin.com/in/zuhal-sicim-70908b167",
+            "https://www.linkedin.com/in/zuhalsicim",
             "https://x.com/zuhalsicim"
           ]
         },
@@ -62,14 +69,14 @@
   </head>
   <body>
     <main>
-      <nav class="tabs"><a href="./" aria-current="page">Race it</a><a href="./break.html">Break it</a><a href="https://github.com/zuhalsicim/tunnel-taught" target="_blank" rel="noopener">GitHub (Source &amp; Star) &#8599;</a><a class="byline" rel="author" href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut &#8599;</a></nav>
+      <nav class="tabs"><a href="./" aria-current="page">Race it</a><a href="./break.html">Break it</a><a href="https://github.com/zuhalsicim/tunnel-taught" target="_blank" rel="noopener">GitHub (Source &amp; Star) &#8599;</a><button id="install-app" type="button" class="install-btn" hidden>Install offline app</button><a class="byline" rel="author" href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut &#8599;</a></nav>
       <h1>Wrap the cargo. Least drag wins.</h1>
       <p class="lede">The round cargo has to go through the wind tunnel. Draw one closed outline around it and the tunnel measures the drag of what you built. Below is a typical shape of every designer that has sat the exam so far: language models and a blind random search, each with eight tunnel runs per attempt.</p>
 
       <div class="stage" id="stage">
         <canvas id="flow" width="1200" height="600" hidden></canvas>
         <canvas id="view" width="1200" height="600" aria-label="Wind tunnel. Draw a closed outline inside the dashed box, or move the points of the outline: Tab picks a point, the arrow keys move it." aria-describedby="step-size"></canvas>
-        <p class="stage-hint" id="stage-hint">Draw around the cargo, or pick a preset below</p>
+        <p class="stage-hint" id="stage-hint">Draw a closed loop around the cargo, or pick a preset below, to compare its drag.</p>
         <div class="bar"><i id="prog"></i></div>
       </div>
       <div class="field-row">
@@ -123,7 +130,7 @@
           <div class="hud-group">
             <span class="label">Tunnel</span>
             <div class="tools">
-              <button id="open-studio" class="primary">Design studio</button>
+              <button id="open-drafter" class="primary">Outline editor</button>
               <button id="clear" title="Reset tunnel to bare cargo">Reset</button>
               <button id="again">Run again</button>
             </div>
@@ -217,112 +224,112 @@
       <p class="note">This page is the practice judge. For the official score of a shape, copy its outline and paste it at the <a href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk">official desk</a>: the same judge as the board, on a graphics card at Hugging Face, in a few seconds.</p>
       <p class="note">The project also taught a small open model, LFM3-1.7B, to design with the tunnel as its only teacher. <a href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo">Ask it for an outline</a>: pick a task, read the paper it reads, and see its shape and drag next to the bare cargo.</p>
       <p class="note">Have a model of your own? <a href="https://github.com/zuhalsicim/tunnel-taught#enter-the-open-board">Put it on the board</a>: it sits the same exam through your own chat endpoint and key, every attempt is checked again from its replies, and it gets a row with your name.</p>
-      <p class="source">Every answer, the code and the method: <a href="https://github.com/zuhalsicim/tunnel-taught">github.com/zuhalsicim/tunnel-taught</a> &middot; Built by <a href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut</a> (<a href="https://x.com/zuhalsicim">X</a>, <a href="https://bsky.app/profile/zuhalsicimkaradavut.com">Bluesky</a>, <a href="https://www.linkedin.com/in/zuhal-sicim-70908b167">LinkedIn</a>)</p>
+      <p class="source">Every answer, the code and the method: <a href="https://github.com/zuhalsicim/tunnel-taught">github.com/zuhalsicim/tunnel-taught</a> &middot; Built by <a href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut</a> (<a href="https://x.com/zuhalsicim">X</a>, <a href="https://bsky.app/profile/zuhalsicimkaradavut.com">Bluesky</a>, <a href="https://www.linkedin.com/in/zuhalsicim">LinkedIn</a>)</p>
     </main>
 
-    <dialog class="studio" id="studio" aria-labelledby="studio-title">
-      <div class="studio-shell">
-        <header class="studio-head">
-          <div class="studio-title-wrap">
-            <h2 id="studio-title">Design studio</h2>
+    <dialog class="drafter" id="drafter" aria-labelledby="drafter-title">
+      <div class="drafter-shell">
+        <header class="drafter-head">
+          <div class="drafter-title-wrap">
+            <h2 id="drafter-title">Outline editor</h2>
             <p class="small">Drag any point, click an edge to add one, scroll to zoom, or drop a design file.</p>
           </div>
-          <div class="studio-meter">
-            <div class="studio-meter-top">
+          <div class="drafter-meter">
+            <div class="drafter-meter-top">
               <span class="label">School's drag guess</span>
-              <b id="studio-guess">–</b>
-              <span class="small" id="studio-count">16 / 64 points</span>
+              <b id="drafter-guess">–</b>
+              <span class="small" id="drafter-count">16 / 64 points</span>
             </div>
-            <div class="studio-gauge" aria-hidden="true">
-              <div class="studio-gauge-fill" id="studio-gauge-fill"></div>
-              <div class="studio-gauge-ai" id="studio-gauge-ai"></div>
-              <div class="studio-gauge-marker" id="studio-gauge-marker" hidden></div>
+            <div class="drafter-gauge" aria-hidden="true">
+              <div class="drafter-gauge-fill" id="drafter-gauge-fill"></div>
+              <div class="drafter-gauge-ai" id="drafter-gauge-ai"></div>
+              <div class="drafter-gauge-marker" id="drafter-gauge-marker" hidden></div>
             </div>
-            <p class="studio-gauge-status" id="studio-gauge-status" aria-live="polite"></p>
+            <p class="drafter-gauge-status" id="drafter-gauge-status" aria-live="polite"></p>
           </div>
-          <button id="studio-close" class="studio-close" type="button" aria-label="Close design studio">&times;</button>
+          <button id="drafter-close" class="drafter-close" type="button" aria-label="Close outline editor">&times;</button>
         </header>
 
-        <div class="studio-body">
-          <div class="studio-canvas-wrap" id="studio-canvas-wrap">
-            <canvas id="studio-canvas" tabindex="0" aria-label="Precision cargo fairing canvas. Drag points, click an edge to insert a point, Tab picks points, arrow keys nudge, Delete removes."></canvas>
-            <div class="studio-canvas-bar">
-              <button id="studio-zoom-out" type="button" aria-label="Zoom out">&minus;</button>
-              <button id="studio-zoom-fit" type="button">Fit</button>
-              <button id="studio-zoom-in" type="button" aria-label="Zoom in">+</button>
-              <span class="small studio-zoom-label" id="studio-zoom-label">100 %</span>
+        <div class="drafter-body">
+          <div class="drafter-canvas-wrap" id="drafter-canvas-wrap">
+            <canvas id="drafter-canvas" tabindex="0" aria-label="Precision cargo fairing canvas. Drag points, click an edge to insert a point, Tab picks points, arrow keys nudge, Delete removes."></canvas>
+            <div class="drafter-canvas-bar">
+              <button id="drafter-zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+              <button id="drafter-zoom-fit" type="button">Fit</button>
+              <button id="drafter-zoom-in" type="button" aria-label="Zoom in">+</button>
+              <span class="small drafter-zoom-label" id="drafter-zoom-label">100 %</span>
             </div>
           </div>
 
-          <aside class="studio-side">
-            <section class="studio-group">
-              <p class="label" id="studio-point-name" aria-live="polite">No point picked</p>
+          <aside class="drafter-side">
+            <section class="drafter-group">
+              <p class="label" id="drafter-point-name" aria-live="polite">No point picked</p>
               <div class="fields">
-                <label>x <input id="studio-x" type="number" step="0.001" inputmode="decimal" disabled></label>
-                <label>y <input id="studio-y" type="number" step="0.001" inputmode="decimal" disabled></label>
-                <label>r <input id="studio-r" type="number" step="0.001" min="0" inputmode="decimal" disabled></label>
-                <label>θ° <input id="studio-t" type="number" step="0.1" inputmode="decimal" disabled></label>
+                <label>x <input id="drafter-x" type="number" step="0.001" inputmode="decimal" disabled></label>
+                <label>y <input id="drafter-y" type="number" step="0.001" inputmode="decimal" disabled></label>
+                <label>r <input id="drafter-r" type="number" step="0.001" min="0" inputmode="decimal" disabled></label>
+                <label>θ° <input id="drafter-t" type="number" step="0.1" inputmode="decimal" disabled></label>
               </div>
               <div class="tools">
-                <button id="studio-add" type="button">Add point</button>
-                <button id="studio-delete" type="button" disabled>Delete point</button>
-                <button id="studio-smooth" type="button">Smooth</button>
+                <button id="drafter-add" type="button">Add point</button>
+                <button id="drafter-delete" type="button" disabled>Delete point</button>
+                <button id="drafter-smooth" type="button">Smooth</button>
               </div>
-              <p class="sub small say studio-say" id="studio-say" role="status"></p>
+              <p class="sub small say drafter-say" id="drafter-say" role="status"></p>
             </section>
 
-            <section class="studio-group">
+            <section class="drafter-group">
               <p class="label">Guides &amp; precision</p>
-              <label class="check"><input id="studio-mirror" type="checkbox" checked> Mirror about wind axis</label>
-              <label class="check"><input id="studio-snap" type="checkbox"> Snap to grid &amp; clearance ring</label>
-              <label class="check"><input id="studio-push" type="checkbox"> Where to push (guesser hint)</label>
-              <p class="small studio-push-say" id="studio-push-say"></p>
-              <p class="small studio-keys">Arrows nudge 0.01 (Shift 0.1, Alt 0.001). Delete removes picked point.</p>
+              <label class="check"><input id="drafter-mirror" type="checkbox" checked> Mirror about wind axis</label>
+              <label class="check"><input id="drafter-snap" type="checkbox"> Snap to grid &amp; clearance ring</label>
+              <label class="check"><input id="drafter-push" type="checkbox"> Where to push (guesser hint)</label>
+              <p class="small drafter-push-say" id="drafter-push-say"></p>
+              <p class="small drafter-keys">Arrows nudge 0.01 (Shift 0.1, Alt 0.001). Delete removes picked point.</p>
             </section>
 
-            <section class="studio-group">
+            <section class="drafter-group">
               <p class="label">Start from</p>
               <div class="tools">
-                <button id="studio-start-teardrop" type="button">Teardrop</button>
-                <button id="studio-start-ellipse" type="button">Ellipse</button>
-                <button id="studio-start-wedge" type="button">Wedge</button>
-                <button id="studio-start-airfoil" type="button">Airfoil</button>
+                <button id="drafter-start-teardrop" type="button">Teardrop</button>
+                <button id="drafter-start-ellipse" type="button">Ellipse</button>
+                <button id="drafter-start-wedge" type="button">Wedge</button>
+                <button id="drafter-start-airfoil" type="button">Airfoil</button>
               </div>
-              <div class="foil studio-foil">
-                <label>Thickness <input id="studio-foil-thickness" type="range"> <output id="studio-foil-thickness-value" for="studio-foil-thickness"></output></label>
-                <label>Camber <input id="studio-foil-camber" type="range"> <output id="studio-foil-camber-value" for="studio-foil-camber"></output></label>
-                <label>Camber at <input id="studio-foil-camber-at" type="range"> <output id="studio-foil-camber-at-value" for="studio-foil-camber-at"></output></label>
+              <div class="foil drafter-foil">
+                <label>Thickness <input id="drafter-foil-thickness" type="range"> <output id="drafter-foil-thickness-value" for="drafter-foil-thickness"></output></label>
+                <label>Camber <input id="drafter-foil-camber" type="range"> <output id="drafter-foil-camber-value" for="drafter-foil-camber"></output></label>
+                <label>Camber at <input id="drafter-foil-camber-at" type="range"> <output id="drafter-foil-camber-at-value" for="drafter-foil-camber-at"></output></label>
               </div>
             </section>
           </aside>
         </div>
 
-        <div class="studio-paste" id="studio-paste-box" hidden>
-          <textarea id="studio-paste-text" rows="3" spellcheck="false" placeholder="Paste JSON [[x, y], ...], exported design JSON, CSV x,y rows, or a #shape=... link"></textarea>
+        <div class="drafter-paste" id="drafter-paste-box" hidden>
+          <textarea id="drafter-paste-text" rows="3" spellcheck="false" placeholder="Paste JSON [[x, y], ...], exported design JSON, CSV x,y rows, or a #shape=... link"></textarea>
           <div class="tools">
-            <button id="studio-paste-load" type="button" class="primary">Load outline</button>
-            <button id="studio-paste-cancel" type="button">Close</button>
+            <button id="drafter-paste-load" type="button" class="primary">Load outline</button>
+            <button id="drafter-paste-cancel" type="button">Close</button>
           </div>
         </div>
 
-        <footer class="studio-foot">
+        <footer class="drafter-foot">
           <div class="tools">
-            <button id="studio-undo" type="button" disabled>Undo</button>
-            <button id="studio-redo" type="button" disabled>Redo</button>
-            <button id="studio-reset" type="button">Reset</button>
-            <button id="studio-bare" type="button">Bare ring</button>
+            <button id="drafter-undo" type="button" disabled>Undo</button>
+            <button id="drafter-redo" type="button" disabled>Redo</button>
+            <button id="drafter-reset" type="button">Reset</button>
+            <button id="drafter-bare" type="button">Bare ring</button>
           </div>
-          <div class="tools studio-io-tools">
-            <button id="studio-import" type="button" title="Import a JSON, CSV, or .dat design file">Import</button>
-            <button id="studio-paste-toggle" type="button" aria-expanded="false">Paste</button>
-            <button id="studio-export-json" type="button">Export JSON</button>
-            <button id="studio-export-csv" type="button">Export CSV</button>
-            <button id="studio-copy-json" type="button">Copy JSON</button>
-            <input id="studio-import-file" type="file" accept=".json,.csv,.txt,.dat,application/json,text/csv,text/plain" hidden>
+          <div class="tools drafter-io-tools">
+            <button id="drafter-import" type="button" title="Import a JSON, CSV, or .dat design file">Import</button>
+            <button id="drafter-paste-toggle" type="button" aria-expanded="false">Paste</button>
+            <button id="drafter-export-json" type="button">Export JSON</button>
+            <button id="drafter-export-csv" type="button">Export CSV</button>
+            <button id="drafter-copy-json" type="button">Copy JSON</button>
+            <input id="drafter-import-file" type="file" accept=".json,.csv,.txt,.dat,application/json,text/csv,text/plain" hidden>
           </div>
           <div class="tools">
-            <button id="studio-cancel" type="button">Cancel</button>
-            <button id="studio-apply" type="button" class="primary">Test in wind tunnel</button>
+            <button id="drafter-cancel" type="button">Cancel</button>
+            <button id="drafter-apply" type="button" class="primary">Test in wind tunnel</button>
           </div>
         </footer>
       </div>
@@ -335,7 +342,7 @@
             <h2 id="share-title">Share your score</h2>
             <p class="small">Post your rank, drag score, and the AI models you beat on any social network or app.</p>
           </div>
-          <button id="share-close" class="studio-close" type="button" aria-label="Close share dialog">&times;</button>
+          <button id="share-close" class="drafter-close" type="button" aria-label="Close share dialog">&times;</button>
         </header>
 
         <div class="share-body">

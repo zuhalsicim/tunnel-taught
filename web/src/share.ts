@@ -186,8 +186,8 @@ export function renderShareCard(
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const PAPER = "#f3f0e8", CARD = "#faf8f3", INK = "#17181a", SOFT = "#6b6a66";
-  const RULE = "#cfcabd", YOU = "#b4380b", COLD = "#1f4e9c", BETTER = "#1d6b45", FRIC = "#8c6d46";
+  const PAPER = "#faf8f5", CARD = "#f4f1ea", INK = "#141619", SOFT = "#5c5e62";
+  const RULE = "#d5d0c5", YOU = "#b4380b", COLD = "#1f4e9c", BETTER = "#1f6f54", FRIC = "#8c6d46";
 
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, W, H);

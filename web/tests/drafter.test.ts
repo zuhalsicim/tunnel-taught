@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import page from "../index.html?raw";
+import drafterSource from "../src/drafter.ts?raw";
 import mainSource from "../src/main.ts?raw";
-import studioSource from "../src/studio.ts?raw";
 import {
   cargoOutline, holdsCargo, insertCorner, isSimple, mirrorPartners, removeCorner, smoothOutline,
 } from "../src/edit.ts";
@@ -23,9 +23,9 @@ function tagOf(id: string, html = page): string | null {
   return html.match(new RegExp(String.raw`<(\w+)[^>]*\sid="${id}"`))?.[1] ?? null;
 }
 
-describe("the Design Studio dialog and its controls", () => {
-  it("has every element studio.ts and main.ts look up, of the kind they expect", () => {
-    for (const [label, source] of [["studio.ts", studioSource], ["main.ts", mainSource]] as const) {
+describe("the outline editor dialog and its controls", () => {
+  it("has every element drafter.ts and main.ts look up, of the kind they expect", () => {
+    for (const [label, source] of [["drafter.ts", drafterSource], ["main.ts", mainSource]] as const) {
       const asked = [...source.matchAll(/byId\("([\w-]+)", (\w+)\)/g)];
       expect(asked.length, label).toBeGreaterThan(15);
       for (const [, id, kind] of asked) {
@@ -37,7 +37,7 @@ describe("the Design Studio dialog and its controls", () => {
   });
 });
 
-describe("precision studio outline operations", () => {
+describe("precision outline editor operations", () => {
   it("inserts symmetric pairs of corners when mirror lock is active and preserves legality", () => {
     const ring = cargoOutline(16);
     const partners = mirrorPartners(ring);

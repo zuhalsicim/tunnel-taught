@@ -156,7 +156,9 @@ def test_a_superscript_digit_before_and_a_half_is_no_number_and_no_crash():
     assert agent.numbers_in("² and a half") == {0.5}
 
 
-@pytest.mark.parametrize("claim", ["Drag 0.4.", "drag 9.9", "drag 4.321e-1", "drag 1e-1"])
+@pytest.mark.parametrize("claim", [
+    "Drag 0.4.", "drag 9.9", "drag 4.321e-1", "drag 1e-1", "drag 0e500", "drag 0.0e4", "drag 1e-999999",
+])
 def test_every_unmeasured_decimal_or_exponent_number_leaves_the_note(claim):
     note, removed = agent.clean_note(claim, "", [1.1234])
     assert "[unmeasured]" in note and removed

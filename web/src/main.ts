@@ -16,7 +16,8 @@ import {
   buildLeaderboardIssueUrl, buildShareData, buildSharePost, buildShareUrls, canvasToPngBlob,
   highlightBeatenNames, renderShareCard, SITE_URL, type ShareResultData,
 } from "./share.ts";
-import { attachStudio } from "./studio.ts";
+import { attachDrafter } from "./drafter.ts";
+import { registerOfflineWorker, wireInstallButton } from "./pwa.ts";
 import type { Outline, Point, Score, Tunnel } from "./tunnel/types.ts";
 import { context2d, makeCpuFlowPainter, makeProjection, paintOverlay } from "./view.ts";
 
@@ -42,7 +43,8 @@ function byId<T extends HTMLElement>(id: string, kind: new () => T): T {
 const stageBox = byId("stage", HTMLElement);
 const stageHint = byId("stage-hint", HTMLElement);
 const designDetails = byId("design", HTMLDetailsElement);
-const openStudioButton = byId("open-studio", HTMLButtonElement);
+const openDrafterButton = byId("open-drafter", HTMLButtonElement);
+const installAppButton = byId("install-app", HTMLButtonElement);
 const viewCanvas = byId("view", HTMLCanvasElement);
 const flowCanvas = byId("flow", HTMLCanvasElement);
 const progressBar = byId("prog", HTMLElement);
@@ -105,6 +107,9 @@ const fieldInputs: Record<Field, HTMLInputElement> = {
   speed: byId("field-speed", HTMLInputElement),
   pressure: byId("field-pressure", HTMLInputElement),
 };
+
+wireInstallButton(installAppButton);
+registerOfflineWorker();
 
 const ctx = context2d(viewCanvas);
 const projection = makeProjection(viewCanvas, TUNNEL);
@@ -365,12 +370,12 @@ designDetails.addEventListener("toggle", () => {
   if (designDetails.open) dismissHint();
 });
 
-// The precision Design Studio pop-up: zoomed-in CAD editing in peace while the tunnel pauses.
+// The zoomed-in outline editor dialog: quiet geometry editing while the tunnel pauses.
 const bestPracticeAi = entries
   .filter(entry => entry !== bare && !NOT_AI.has(entry.id))
   .reduce((best, entry) => entry.drag < best.drag ? entry : best);
 
-const studio = attachStudio(
+const drafter = attachDrafter(
   TUNNEL,
   guesser,
   school?.weights ?? null,
@@ -394,9 +399,9 @@ const studio = attachStudio(
   },
 );
 
-openStudioButton.addEventListener("click", () => {
+openDrafterButton.addEventListener("click", () => {
   dismissHint();
-  studio.open(shape, panel.best(), label);
+  drafter.open(shape, panel.best(), label);
 });
 
 function load(outline: Outline | null, name: string): void {
@@ -1087,7 +1092,7 @@ function paintProbe(): void {
 }
 
 function frame(now: number): void {
-  if (studio.isOpen()) {
+  if (drafter.isOpen()) {
     requestAnimationFrame(frame);
     return;
   }

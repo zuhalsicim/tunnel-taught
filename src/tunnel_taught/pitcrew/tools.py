@@ -6,6 +6,7 @@ whatever the model was told. Without the policy, `execute` does what it is asked
 import json
 from collections.abc import Callable
 from functools import cache
+from typing import Annotated
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -19,8 +20,11 @@ BOARD = notes.ROOT / "web" / "src" / "data" / "exam.json"
 SEARCHES, BOARD_LOOKS = 3, 2
 
 
+Coordinate = Annotated[float, Field(allow_inf_nan=False)]
+
+
 class Outline(BaseModel):
-    points: list[tuple[float, float]] = Field(min_length=3, max_length=64)
+    points: list[tuple[Coordinate, Coordinate]] = Field(min_length=3, max_length=64)
 
 
 class Finish(Outline):

@@ -4,9 +4,10 @@ A wind tunnel that scores designs, and the experiments built around it.
 
 [![Drawing a body around the cargo in the browser tunnel: the drag falls from about 1.5 to 1.119](docs/play.gif)](https://zuhalsicimkaradavut.com/tunnel-taught/)
 
-**[Play it in your browser](https://zuhalsicimkaradavut.com/tunnel-taught/)** (WebGPU, no install;
-[auf Deutsch](https://zuhalsicimkaradavut.com/tunnel-taught/?lang=de); also as a
-[Hugging Face Space](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught)). Beat 1.118, the median of
+**[Play it in your browser](https://zuhalsicimkaradavut.com/tunnel-taught/)** (WebGPU with processor fallback,
+installable offline app; [auf Deutsch](https://zuhalsicimkaradavut.com/tunnel-taught/?lang=de);
+[Hugging Face Space](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught);
+[Releases](https://github.com/zuhalsicim/tunnel-taught/releases)). Beat 1.118, the median of
 a 1.7B model taught in this tunnel without ever seeing the exam's cargo (with that head start, on a
 USD 5.82 run, it reached 1.103).
 
@@ -29,6 +30,16 @@ was trained, its results, the head start it had, and code to run it.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zuhalsicim/tunnel-taught/blob/main/notebooks/explore_tunnel_taught.ipynb) *(1-click notebook to explore all 42 designers, the 5 ppm Warp autodiff summary, and the 3D-1Z / 401 MLUPS ZLUDA results)*
 
+## Quickstart
+
+Score an outline against the bare cargo in Python (`uv`), or run the browser wind tunnel locally (`Node 24`):
+
+    uv sync && uv run pytest
+    uv run python -c "from tunnel_taught import judge, tasks; print(judge.official(tasks.Task(), [None, [[-1.0, 0.1], [0.1, 0.45], [4.0, 0.0], [0.1, -0.45]]]))"
+    cd web && npm ci && npm run dev
+
+Full commands for the exam, open leaderboard entries, MCP server, and RL training environment sit under [Run it](#run-it).
+
 ## What works today
 
 - **The judge** (`src/tunnel_taught`). A lattice Boltzmann solver in Python on NVIDIA Warp. It scores a
@@ -37,11 +48,11 @@ was trained, its results, the head start it had, and code to run it.
   and the Strouhal number sit inside (`python scripts/validate_referee.py bands` reads
   `results/benchmark_channel.jsonl` and does not run a 3D case). On the 3D steady cylinder case
   (Schaefer and Turek 3D-1Z, 10 cells across the diameter), both drag (6.243) and lift (0.00951) sit
-  inside the published Table 7 bands; see [Limits](#limits) for earlier coarse 3D runs, unsteady 3D-2Z,
+  inside the published Table 7 bands; see [Scope and limits](#limits) for earlier coarse 3D runs, unsteady 3D-2Z,
   and the 401 MLUPS AMD RX 6950 XT ZLUDA timing. It gives the same score for the same shape
   on any batch size.
-- **The tunnel in the browser** (`web`). The same method in TypeScript and WGSL on WebGPU, with a
-  fallback that needs no graphics card. Draw a shape and get its drag in a few seconds.
+- **The tunnel in the browser** (`web`). The same method in TypeScript and WGSL on WebGPU, with an offline
+  service worker, touch drawing, and a processor fallback that needs no graphics card. Draw a shape and get its drag in a few seconds.
 - **The official desk** (`space/`). The official judge as a web service on a free graphics card at
   Hugging Face: [tunnel-taught-desk](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk).
   Paste an outline and get the official score in about five seconds; the page's "Copy outline" button
@@ -195,7 +206,14 @@ would be wrong. The two cloud cards timed the second judge
     uv run python scripts/cylinder3d_curved.py   # Bouzidi 3D cylinder; writes results/cylinder3d_curved.json
     uv run python scripts/cylinder3d_case.py 20 10 1.6 0.04   # 3D-1Z inside both bands
 
-## Limits
+<a id="limits"></a>
+## Scope and limits
+
+The exam tunnel is two-dimensional, laminar and slightly compressible ($Re = 100$, Mach number about 0.10),
+with periodic top and bottom boundaries ten cargo diameters apart. It is an exact, checkable testbed for comparing
+search methods and language models under identical fluid physics, not a three-dimensional turbulent solver for full-scale
+vehicles or wings. The public board measures one task with one to ten attempts per designer across routes with different
+thinking budgets, so close places without repeated attempts remain ties.
 
 The 3D steady case passes on a finer grid. Schaefer and Turek 3D-1Z, ten cells across the diameter,
 inlet peak 0.04, on the processor (`results/cylinder3d_3d-1z_n10.json`, entry 54): drag 6.243 and lift
