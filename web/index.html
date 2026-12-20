@@ -71,7 +71,7 @@
     <main>
       <nav class="tabs"><a href="./" aria-current="page">Race it</a><a href="./break.html">Break it</a><a href="https://github.com/zuhalsicim/tunnel-taught" target="_blank" rel="noopener">GitHub (Source &amp; Star) &#8599;</a><button id="install-app" type="button" class="install-btn" hidden>Install offline app</button><a class="byline" rel="author" href="https://zuhalsicimkaradavut.com/">Zuhal Karadavut &#8599;</a></nav>
       <h1>Wrap the cargo. Least drag wins.</h1>
-      <p class="lede">The round cargo has to go through the wind tunnel. Draw one closed outline around it and the tunnel measures the drag of what you built. Below is a typical shape of every designer that has sat the exam so far: language models and a blind random search, each with eight tunnel runs per attempt.</p>
+      <p class="lede">Draw one loop around the round cargo and race 37 AI models in your browser.</p>
 
       <div class="stage" id="stage">
         <div class="stage-viewport" id="stage-viewport">
@@ -83,23 +83,28 @@
         </div>
         <div class="bar"><i id="prog"></i></div>
         <div class="stage-bar" id="stage-bar" role="toolbar" aria-label="Drawing and zoom controls">
-          <div class="bar-group" role="group" aria-label="Tool mode">
+          <div class="bar-group" role="group" aria-label="Primary controls">
             <button id="mode-draw" type="button" aria-pressed="true" title="Draw a closed outline around the cargo">Draw</button>
             <button id="mode-mirror" type="button" aria-pressed="false" title="Draw one side and mirror it smoothly across the wind axis">Mirror</button>
-            <button id="mode-move" type="button" aria-pressed="false" title="Drag individual points directly on the wind tunnel">Move pts</button>
-            <button id="mode-pan" type="button" aria-pressed="false" title="Drag to pan around when zoomed in">Pan</button>
-          </div>
-          <div class="bar-group" role="group" aria-label="Zoom controls">
-            <button id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
             <button id="zoom-focus" type="button" title="Zoom straight into the cargo and build box">Focus</button>
             <button id="zoom-fit" type="button" title="Reset zoom to the full tunnel">Fit</button>
-            <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
-            <span class="small zoom-label" id="zoom-label">100 %</span>
-          </div>
-          <div class="bar-group" role="group" aria-label="Quick edits">
             <button id="bar-undo" type="button" title="Undo last change" disabled>Undo</button>
-            <button id="bar-redo" type="button" title="Redo change" disabled>Redo</button>
-            <button id="bar-smooth" type="button" title="Smooth the outline without cutting the cargo" disabled>Smooth</button>
+            <button id="more-toggle" type="button" aria-expanded="false" aria-controls="stage-bar-extra more-tools">More</button>
+          </div>
+          <div class="bar-extra" id="stage-bar-extra" hidden>
+            <div class="bar-group" role="group" aria-label="Tool mode">
+              <button id="mode-move" type="button" aria-pressed="false" title="Drag individual points directly on the wind tunnel">Move pts</button>
+              <button id="mode-pan" type="button" aria-pressed="false" title="Drag to pan around when zoomed in">Pan</button>
+            </div>
+            <div class="bar-group" role="group" aria-label="Zoom controls">
+              <button id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+              <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+              <span class="small zoom-label" id="zoom-label">100 %</span>
+            </div>
+            <div class="bar-group" role="group" aria-label="Quick edits">
+              <button id="bar-redo" type="button" title="Redo change" disabled>Redo</button>
+              <button id="bar-smooth" type="button" title="Smooth the outline without cutting the cargo" disabled>Smooth</button>
+            </div>
           </div>
         </div>
       </div>
@@ -140,112 +145,128 @@
           </div>
           <div class="hud-verdict" id="hud-verdict" hidden>
             <p class="hud-rank" id="hud-rank"></p>
+            <div class="hud-name-row">
+              <label for="hud-player-name" class="small">Name</label>
+              <input id="hud-player-name" type="text" maxlength="32" placeholder="Your name or @handle" autocomplete="nickname">
+            </div>
             <div class="tools hud-share-tools">
               <button id="hud-share" type="button" class="primary">Share score &amp; card</button>
               <button id="hud-copy-card" type="button">Copy PNG card</button>
-              <button id="hud-download-card" type="button">Download PNG card</button>
+              <button id="hud-download-card" type="button">Download PNG</button>
+              <a id="hud-post-x" class="inline-btn" target="_blank" rel="noopener">Post to X</a>
+              <button id="hud-copy-link" type="button">Copy link</button>
+              <button id="hud-submit-board" type="button">Save to public board</button>
             </div>
+            <p class="sub small hud-save-note">Saved on this device instantly. Public board opens a pre-filled GitHub entry.</p>
             <p class="sub small say hud-share-say" id="hud-share-say" role="status"></p>
           </div>
         </div>
         <div class="hud-controls">
           <div class="hud-group">
-            <span class="label">Start from</span>
+            <span class="label">Quick try</span>
             <div class="tools">
               <button id="start-teardrop">Teardrop</button>
-              <button id="start-ellipse">Ellipse</button>
-              <button id="start-wedge">Wedge</button>
               <button id="start-airfoil">Airfoil</button>
               <button id="start-wall" type="button" title="Tall flat wall around the cargo: watch high drag and shedding">Blunt wall</button>
-              <button id="start-reverse" type="button" title="Sharp nose upwind, blunt back downwind">Reverse drop</button>
-              <button id="start-random" type="button" title="Generate a random valid fairing to test or improve">Surprise me</button>
-            </div>
-          </div>
-          <div class="hud-group">
-            <span class="label">Tunnel</span>
-            <div class="tools">
-              <button id="open-drafter" class="primary">Outline editor</button>
               <button id="clear" title="Reset tunnel to bare cargo">Reset</button>
-              <button id="again">Run again</button>
             </div>
           </div>
-          <div class="hud-group">
-            <span class="label">Design</span>
-            <div class="tools">
-              <button id="import-design" type="button" title="Import a JSON, CSV, or .dat design file">Import</button>
-              <button id="export-design" type="button" title="Download this design as JSON" disabled>Export</button>
-              <button id="copy" type="button" disabled>Copy outline</button>
-              <input id="import-file" type="file" accept=".json,.csv,.txt,.dat,application/json,text/csv,text/plain" hidden>
-            </div>
-          </div>
-          <p class="sub small say file-say" id="file-say" role="status"></p>
         </div>
       </section>
 
-      <details class="design" id="design">
-        <summary>Design: move points, airfoil sliders &amp; history</summary>
-        <div class="design-body">
-          <section aria-label="The picked point">
-            <p class="label" id="point-name" aria-live="polite">No point picked</p>
-            <div class="fields">
-              <label>x <input id="point-x" type="number" step="0.001" inputmode="decimal" disabled></label>
-              <label>y <input id="point-y" type="number" step="0.001" inputmode="decimal" disabled></label>
-              <label>r <input id="point-r" type="number" step="0.001" min="0" inputmode="decimal" disabled></label>
-              <label>θ° <input id="point-t" type="number" step="0.1" inputmode="decimal" disabled></label>
+      <details class="more-tools" id="more-tools">
+        <summary>More tools: presets, Outline editor, files &amp; LLM prompt</summary>
+        <div class="more-tools-body">
+          <div class="hud-controls more-controls">
+            <div class="hud-group">
+              <span class="label">More presets</span>
+              <div class="tools">
+                <button id="start-ellipse">Ellipse</button>
+                <button id="start-wedge">Wedge</button>
+                <button id="start-reverse" type="button" title="Sharp nose upwind, blunt back downwind">Reverse drop</button>
+                <button id="start-random" type="button" title="Generate a random valid fairing to test or improve">Surprise me</button>
+              </div>
             </div>
-            <label class="check"><input id="mirror" type="checkbox" checked> Mirror about the wind axis</label>
-            <label class="check"><input id="push" type="checkbox" aria-describedby="push-key"> Where to push</label>
-            <div id="push-key" class="push-key" hidden>
-              <span class="ramp" aria-hidden="true"></span>
-              <p class="sub small" id="push-say"></p>
+            <div class="hud-group">
+              <span class="label">Precision</span>
+              <div class="tools">
+                <button id="open-drafter" class="primary">Outline editor</button>
+                <button id="again">Run again</button>
+                <button id="import-design" type="button" title="Import a JSON, CSV, or .dat design file">Import</button>
+                <button id="export-design" type="button" title="Download this design as JSON" disabled>Export</button>
+                <button id="copy" type="button" disabled>Copy outline</button>
+                <input id="import-file" type="file" accept=".json,.csv,.txt,.dat,application/json,text/csv,text/plain" hidden>
+              </div>
             </div>
-            <p class="sub small" id="step-size"></p>
-            <p class="sub say" id="design-say" role="status"></p>
-          </section>
-          <section aria-label="Drag settling and airfoil sliders">
-            <p class="label">Drag of this shape</p>
-            <p class="pair"><span>School's guess</span> <b id="design-guess">–</b></p>
-            <p class="pair"><span>Tunnel</span> <b id="design-drag">–</b></p>
-            <canvas id="settle" width="480" height="120" role="img" aria-label="The drag over the run as the flow settles. The shaded part is averaged into the number."></canvas>
-            <div class="foil">
-              <p class="label">Airfoil shape</p>
-              <label>Thickness <input id="foil-thickness" type="range"> <output id="foil-thickness-value" for="foil-thickness"></output></label>
-              <label>Camber <input id="foil-camber" type="range"> <output id="foil-camber-value" for="foil-camber"></output></label>
-              <label>Camber at <input id="foil-camber-at" type="range"> <output id="foil-camber-at-value" for="foil-camber-at"></output></label>
+            <p class="sub small say file-say" id="file-say" role="status"></p>
+          </div>
+
+          <details class="design" id="design">
+            <summary>Design: move points, airfoil sliders &amp; history</summary>
+            <div class="design-body">
+              <section aria-label="The picked point">
+                <p class="label" id="point-name" aria-live="polite">No point picked</p>
+                <div class="fields">
+                  <label>x <input id="point-x" type="number" step="0.001" inputmode="decimal" disabled></label>
+                  <label>y <input id="point-y" type="number" step="0.001" inputmode="decimal" disabled></label>
+                  <label>r <input id="point-r" type="number" step="0.001" min="0" inputmode="decimal" disabled></label>
+                  <label>θ° <input id="point-t" type="number" step="0.1" inputmode="decimal" disabled></label>
+                </div>
+                <label class="check"><input id="mirror" type="checkbox" checked> Mirror about the wind axis</label>
+                <label class="check"><input id="push" type="checkbox" aria-describedby="push-key"> Where to push</label>
+                <div id="push-key" class="push-key" hidden>
+                  <span class="ramp" aria-hidden="true"></span>
+                  <p class="sub small" id="push-say"></p>
+                </div>
+                <p class="sub small" id="step-size"></p>
+                <p class="sub say" id="design-say" role="status"></p>
+              </section>
+              <section aria-label="Drag settling and airfoil sliders">
+                <p class="label">Drag of this shape</p>
+                <p class="pair"><span>School's guess</span> <b id="design-guess">–</b></p>
+                <p class="pair"><span>Tunnel</span> <b id="design-drag">–</b></p>
+                <canvas id="settle" width="480" height="120" role="img" aria-label="The drag over the run as the flow settles. The shaded part is averaged into the number."></canvas>
+                <div class="foil">
+                  <p class="label">Airfoil shape</p>
+                  <label>Thickness <input id="foil-thickness" type="range"> <output id="foil-thickness-value" for="foil-thickness"></output></label>
+                  <label>Camber <input id="foil-camber" type="range"> <output id="foil-camber-value" for="foil-camber"></output></label>
+                  <label>Camber at <input id="foil-camber-at" type="range"> <output id="foil-camber-at-value" for="foil-camber-at"></output></label>
+                </div>
+              </section>
+              <section aria-label="History of moves">
+                <p class="label">History</p>
+                <div class="tools">
+                  <button id="undo" aria-keyshortcuts="Control+Z" disabled>Undo</button>
+                  <button id="redo" aria-keyshortcuts="Control+Shift+Z" disabled>Redo</button>
+                </div>
+                <ol id="history"></ol>
+              </section>
             </div>
-          </section>
-          <section aria-label="History of moves">
-            <p class="label">History</p>
-            <div class="tools">
-              <button id="undo" aria-keyshortcuts="Control+Z" disabled>Undo</button>
-              <button id="redo" aria-keyshortcuts="Control+Shift+Z" disabled>Redo</button>
-            </div>
-            <ol id="history"></ol>
+          </details>
+
+          <section class="engage-strip" aria-label="Ways to play and test models">
+            <article class="engage-card">
+              <p class="label">1 · Sculpt &amp; zoom</p>
+              <p class="small">Tap <b>Focus</b> or pinch to zoom into the cargo. Try <b>Mirror</b> to trace just one side, then refine inside <b>Outline editor</b> with <b>Where to push</b> hints.</p>
+              <button id="engage-focus" type="button">Zoom to cargo</button>
+            </article>
+            <article class="engage-card">
+              <p class="label">2 · Pit your own LLM</p>
+              <p class="small">Copy the wind-tunnel prompt into ChatGPT, Claude, Gemini, or any local model. Paste its JSON outline into <b>Outline editor &rarr; Paste</b> and watch it race live.</p>
+              <div class="tools">
+                <button id="copy-llm-prompt" type="button" class="primary">Copy LLM prompt</button>
+                <a class="inline-btn" href="https://github.com/zuhalsicim/tunnel-taught#enter-the-open-board" target="_blank" rel="noopener">Enter open board &#8599;</a>
+              </div>
+              <p class="sub small say engage-say" id="llm-prompt-say" role="status"></p>
+            </article>
+            <article class="engage-card">
+              <p class="label">3 · Watch LFM3-1.7B</p>
+              <p class="small">A $5.82 trained 1.7B model learned from this tunnel alone and sits at the top of the exam board. Ask it for a fairing live on Hugging Face.</p>
+              <a class="inline-btn" href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo" target="_blank" rel="noopener">Ask LFM3-1.7B &#8599;</a>
+            </article>
           </section>
         </div>
       </details>
-
-      <section class="engage-strip" aria-label="Ways to play and test models">
-        <article class="engage-card">
-          <p class="label">1 · Sculpt &amp; zoom</p>
-          <p class="small">Tap <b>Focus</b> or pinch to zoom into the cargo. Try <b>Mirror</b> to trace just one side, then refine inside <b>Outline editor</b> with <b>Where to push</b> hints.</p>
-          <button id="engage-focus" type="button">Zoom to cargo</button>
-        </article>
-        <article class="engage-card">
-          <p class="label">2 · Pit your own LLM</p>
-          <p class="small">Copy the wind-tunnel prompt into ChatGPT, Claude, Gemini, or any local model. Paste its JSON outline into <b>Outline editor &rarr; Paste</b> and watch it race live.</p>
-          <div class="tools">
-            <button id="copy-llm-prompt" type="button" class="primary">Copy LLM prompt</button>
-            <a class="inline-btn" href="https://github.com/zuhalsicim/tunnel-taught#enter-the-open-board" target="_blank" rel="noopener">Enter open board &#8599;</a>
-          </div>
-          <p class="sub small say engage-say" id="llm-prompt-say" role="status"></p>
-        </article>
-        <article class="engage-card">
-          <p class="label">3 · Watch LFM3-1.7B</p>
-          <p class="small">A $5.82 trained 1.7B model learned from this tunnel alone and sits at the top of the exam board. Ask it for a fairing live on Hugging Face.</p>
-          <a class="inline-btn" href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo" target="_blank" rel="noopener">Ask LFM3-1.7B &#8599;</a>
-        </article>
-      </section>
 
       <div class="row">
         <aside class="sidebar">

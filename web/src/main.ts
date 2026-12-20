@@ -61,6 +61,13 @@ const zoomLabel = byId("zoom-label", HTMLElement);
 const barUndoButton = byId("bar-undo", HTMLButtonElement);
 const barRedoButton = byId("bar-redo", HTMLButtonElement);
 const barSmoothButton = byId("bar-smooth", HTMLButtonElement);
+const moreToggleButton = byId("more-toggle", HTMLButtonElement);
+const stageBarExtra = byId("stage-bar-extra", HTMLElement);
+const moreToolsDetails = byId("more-tools", HTMLDetailsElement);
+const hudPlayerNameInput = byId("hud-player-name", HTMLInputElement);
+const hudPostXLink = byId("hud-post-x", HTMLAnchorElement);
+const hudCopyLinkButton = byId("hud-copy-link", HTMLButtonElement);
+const hudSubmitBoardButton = byId("hud-submit-board", HTMLButtonElement);
 const startWallButton = byId("start-wall", HTMLButtonElement);
 const startReverseButton = byId("start-reverse", HTMLButtonElement);
 const startRandomButton = byId("start-random", HTMLButtonElement);
@@ -450,6 +457,21 @@ function applyCamera(next: Camera): void {
   zoomFitButton.disabled = camera.zoom <= 1.001;
 }
 
+function setMoreOpen(open: boolean): void {
+  stageBarExtra.hidden = !open;
+  moreToolsDetails.open = open;
+  moreToggleButton.setAttribute("aria-expanded", String(open));
+  moreToggleButton.textContent = open ? "Less" : "More";
+}
+moreToggleButton.addEventListener("click", () => {
+  setMoreOpen(Boolean(stageBarExtra.hidden));
+});
+moreToolsDetails.addEventListener("toggle", () => {
+  stageBarExtra.hidden = !moreToolsDetails.open;
+  moreToggleButton.setAttribute("aria-expanded", String(moreToolsDetails.open));
+  moreToggleButton.textContent = moreToolsDetails.open ? "Less" : "More";
+});
+
 function setToolMode(next: ToolMode, announce = true): void {
   toolMode = next;
   stageBox.dataset.mode = next;
@@ -666,7 +688,6 @@ function load(outline: Outline | null, name: string): void {
   dragNumber.textContent = "–";
   statusLine.textContent = "measuring";
   dragSplit.hidden = true;
-  hudVerdict.hidden = true;
   hudShareSay.textContent = "";
   guessed = guesser ? guess(guesser, picture(outline)) : null;
   guessLine.textContent = guessed === null ? "" : "The school's guess before the run: " + guessed.toFixed(3);
@@ -683,7 +704,7 @@ function syncChallenge(): void {
   officialButton.disabled = !onShow || askingFor === yours || yours?.official !== null;
   shareButton.disabled = !hasShareable;
   submitBoardButton.disabled = !hasShareable;
-  hudVerdict.hidden = !(onShow && booked && shape !== null);
+  hudVerdict.hidden = !hasShareable;
 }
 
 /**
@@ -922,6 +943,45 @@ function currentShareData(): ShareResultData | null {
   });
 }
 
+function syncHudVerdictLinks(): void {
+  const data = currentShareData();
+  if (!data) return;
+  const pageBase = location.protocol.startsWith("http") ? location.href.split("#")[0] : SITE_URL;
+  const postText = buildSharePost(data, pageBase);
+  const urls = buildShareUrls(data, postText, pageBase);
+  hudPostXLink.href = urls.x;
+}
+
+function setPlayerName(raw: string, source: "hud" | "share"): void {
+  playerName = raw.trim().slice(0, 32);
+  savePlayerName(playerName);
+  if (source !== "hud" && hudPlayerNameInput.value !== raw) hudPlayerNameInput.value = raw;
+  if (source !== "share" && shareNameInput.value !== raw) shareNameInput.value = raw;
+  if (yours) {
+    yours.name = playerName || "You";
+    showBoard();
+  }
+  syncHudVerdictLinks();
+  if (shareDialog.open) syncShareDialog(false);
+}
+
+hudPlayerNameInput.value = playerName;
+hudPlayerNameInput.addEventListener("input", () => setPlayerName(hudPlayerNameInput.value, "hud"));
+hudCopyLinkButton.addEventListener("click", () => {
+  if (!yours?.points) return;
+  const pageBase = location.protocol.startsWith("http") ? location.href.split("#")[0] : SITE_URL;
+  navigator.clipboard.writeText(shapeLink(pageBase, yours.points)).then(
+    () => { hudShareSay.textContent = "Copied direct playable shape link."; },
+    () => { hudShareSay.textContent = "Copy failed."; },
+  );
+});
+hudSubmitBoardButton.addEventListener("click", () => {
+  const data = currentShareData();
+  if (!data) return;
+  const pageBase = location.protocol.startsWith("http") ? location.href.split("#")[0] : SITE_URL;
+  window.open(buildLeaderboardIssueUrl(data, pageBase), "_blank", "noopener");
+});
+
 /** The practice place of the visitor's shape. The official place waits for the desk. */
 function showChallenge(entry: Entry): void {
   const data = currentShareData();
@@ -933,6 +993,7 @@ function showChallenge(entry: Entry): void {
       : `Rank #${data.place} of ${data.of} · Beat ${data.beatenLlms.length} of ${data.totalLlms} AI models${sample}.`;
     beatenSummaryLine.textContent = summary;
     hudRankLine.textContent = summary;
+    syncHudVerdictLinks();
   } else {
     beatenSummaryLine.textContent = "";
     hudRankLine.textContent = "";
@@ -1115,15 +1176,7 @@ shareCloseButton.addEventListener("click", () => shareDialog.close());
 shareDialog.addEventListener("click", event => {
   if (event.target === shareDialog) shareDialog.close();
 });
-shareNameInput.addEventListener("input", () => {
-  playerName = shareNameInput.value.trim().slice(0, 32);
-  savePlayerName(playerName);
-  if (yours) {
-    yours.name = playerName || "You";
-    showBoard();
-  }
-  syncShareDialog(false);
-});
+shareNameInput.addEventListener("input", () => setPlayerName(shareNameInput.value, "share"));
 shareTextArea.addEventListener("input", () => syncShareDialog(false));
 
 shareDownloadButton.addEventListener("click", async () => {
