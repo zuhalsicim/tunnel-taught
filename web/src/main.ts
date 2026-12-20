@@ -1,8 +1,11 @@
+import {
+  buildLlmChallengePrompt, focusOn, funPreset, identityCamera, panBy, rescaleCamera, zoomAt, type Camera,
+} from "./camera.ts";
 import { isUnlocked, renderBoard, unlockSummary, type BoardFilter, type Entry } from "./board.ts";
 import { askDesk, DESK_PAGE, placeOf, readShapeLink, shapeLink, type Rung } from "./challenge.ts";
 import challenge from "./data/challenge.json";
 import exam from "./data/exam.json";
-import { attachPen } from "./draw.ts";
+import { attachPen, type ToolMode } from "./draw.ts";
 import type { Shape } from "./edit.ts";
 import { downloadTextFile, exportFileName, readDesignFile, serializeDesignJson, type ParseDesignResult } from "./io.ts";
 import { attachPanel } from "./panel.ts";
@@ -41,7 +44,33 @@ function byId<T extends HTMLElement>(id: string, kind: new () => T): T {
 }
 
 const stageBox = byId("stage", HTMLElement);
+const stageViewport = byId("stage-viewport", HTMLElement);
+const stagePlane = byId("stage-plane", HTMLElement);
 const stageHint = byId("stage-hint", HTMLElement);
+const modeButtons: Record<ToolMode, HTMLButtonElement> = {
+  draw: byId("mode-draw", HTMLButtonElement),
+  mirror: byId("mode-mirror", HTMLButtonElement),
+  move: byId("mode-move", HTMLButtonElement),
+  pan: byId("mode-pan", HTMLButtonElement),
+};
+const zoomOutButton = byId("zoom-out", HTMLButtonElement);
+const zoomFocusButton = byId("zoom-focus", HTMLButtonElement);
+const zoomFitButton = byId("zoom-fit", HTMLButtonElement);
+const zoomInButton = byId("zoom-in", HTMLButtonElement);
+const zoomLabel = byId("zoom-label", HTMLElement);
+const barUndoButton = byId("bar-undo", HTMLButtonElement);
+const barRedoButton = byId("bar-redo", HTMLButtonElement);
+const barSmoothButton = byId("bar-smooth", HTMLButtonElement);
+const startWallButton = byId("start-wall", HTMLButtonElement);
+const startReverseButton = byId("start-reverse", HTMLButtonElement);
+const startRandomButton = byId("start-random", HTMLButtonElement);
+const attemptLine = byId("attempt-line", HTMLElement);
+const nextTargetBar = byId("next-target-bar", HTMLElement);
+const nextTargetFill = byId("next-target-fill", HTMLElement);
+const nextTargetLine = byId("next-target-line", HTMLElement);
+const engageFocusButton = byId("engage-focus", HTMLButtonElement);
+const copyLlmPromptButton = byId("copy-llm-prompt", HTMLButtonElement);
+const llmPromptSay = byId("llm-prompt-say", HTMLElement);
 const designDetails = byId("design", HTMLDetailsElement);
 const openDrafterButton = byId("open-drafter", HTMLButtonElement);
 const installAppButton = byId("install-app", HTMLButtonElement);
@@ -234,6 +263,10 @@ const panel = attachPanel(viewCanvas, projection, TUNNEL, tunnel, guesser, schoo
     awaitRow(step);
     showBoard();
   },
+  onHistoryChange: ({ canUndo, canRedo }) => {
+    barUndoButton.disabled = !canUndo;
+    barRedoButton.disabled = !canRedo;
+  },
 });
 
 let shape: Outline | null = null;
@@ -251,6 +284,8 @@ let yoursScoreDetails: { pressureDrag: number; frictionDrag: number; liftSwing: 
 const UNLOCK_STORAGE_KEY = "tunnel-taught:best-own-drag";
 const PLAYER_NAME_KEY = "tunnel-taught:player-name";
 const BEST_RECORD_KEY = "tunnel-taught:best-own-record";
+const ATTEMPTS_KEY = "tunnel-taught:attempts";
+const LAST_OWN_DRAG_KEY = "tunnel-taught:last-own-drag";
 
 interface SavedRecord {
   outline: Point[];
@@ -329,8 +364,29 @@ function saveBestRecord(record: SavedRecord): void {
   }
 }
 
+function readNumberKey(key: string): number | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const value = Number(raw);
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+function saveNumberKey(key: string, value: number): void {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
 let playerName = readPlayerName();
 let bestOwnDrag: number | null = readBestOwnDrag();
+let attemptCount = Math.floor(readNumberKey(ATTEMPTS_KEY) ?? 0);
+let lastOwnDrag: number | null = readNumberKey(LAST_OWN_DRAG_KEY);
+let lastDeltaMessage = "";
 const savedBest = readSavedRecord();
 if (savedBest) {
   if (bestOwnDrag === null || savedBest.drag < bestOwnDrag) bestOwnDrag = savedBest.drag;
@@ -365,6 +421,194 @@ let mainImportToken = 0;
 function dismissHint(): void {
   stageHint.hidden = true;
 }
+
+function showStageHint(text: string): void {
+  stageHint.textContent = text;
+  stageHint.hidden = false;
+}
+
+let toolMode: ToolMode = "draw";
+let camera: Camera = identityCamera();
+let lastViewportW = 0;
+let lastViewportH = 0;
+let spaceDown = false;
+let stagePan: { pointer: number; startX: number; startY: number; cam: Camera } | null = null;
+const stageTouches = new Map<number, Point>();
+let stagePinch: { dist: number; midX: number; midY: number; cam: Camera } | null = null;
+
+function applyCamera(next: Camera): void {
+  const vw = stageViewport.clientWidth;
+  const vh = stageViewport.clientHeight;
+  if (vw > 0 && vh > 0) {
+    lastViewportW = vw;
+    lastViewportH = vh;
+  }
+  camera = next;
+  stagePlane.style.transform = `translate(${camera.tx.toFixed(2)}px, ${camera.ty.toFixed(2)}px) scale(${camera.zoom.toFixed(4)})`;
+  zoomLabel.textContent = `${Math.round(camera.zoom * 100)} %`;
+  zoomOutButton.disabled = camera.zoom <= 1.001;
+  zoomFitButton.disabled = camera.zoom <= 1.001;
+}
+
+function setToolMode(next: ToolMode, announce = true): void {
+  toolMode = next;
+  stageBox.dataset.mode = next;
+  for (const [id, button] of Object.entries(modeButtons) as [ToolMode, HTMLButtonElement][]) {
+    button.setAttribute("aria-pressed", String(id === next));
+  }
+  panel.setHandlesMode(next === "move");
+  if (!announce) return;
+  if (next === "mirror") showStageHint("Mirror on: draw the top or bottom half from nose to tail");
+  else if (next === "move") showStageHint("Drag any point directly, or tap Focus to zoom closer");
+  else if (next === "pan") showStageHint(camera.zoom > 1.01 ? "Drag to pan around the zoomed tunnel" : "Tap Focus or + to zoom in before panning");
+  else showStageHint("Draw around the cargo, or tap Mirror to draw one side");
+}
+
+function focusCargo(): void {
+  const vw = stageViewport.clientWidth || 960;
+  const vh = stageViewport.clientHeight || 480;
+  applyCamera(focusOn(vw, vh, TUNNEL, 0.9, 0, 2.2));
+}
+
+function resetCamera(): void {
+  applyCamera(identityCamera());
+}
+
+for (const [id, button] of Object.entries(modeButtons) as [ToolMode, HTMLButtonElement][]) {
+  button.addEventListener("click", () => setToolMode(id));
+}
+zoomInButton.addEventListener("click", () => {
+  const vw = stageViewport.clientWidth || 960;
+  const vh = stageViewport.clientHeight || 480;
+  applyCamera(zoomAt(camera, 1.35, vw / 2, vh / 2, vw, vh));
+});
+zoomOutButton.addEventListener("click", () => {
+  const vw = stageViewport.clientWidth || 960;
+  const vh = stageViewport.clientHeight || 480;
+  applyCamera(zoomAt(camera, 1 / 1.35, vw / 2, vh / 2, vw, vh));
+});
+zoomFocusButton.addEventListener("click", focusCargo);
+zoomFitButton.addEventListener("click", resetCamera);
+barUndoButton.addEventListener("click", () => panel.undo());
+barRedoButton.addEventListener("click", () => panel.redo());
+barSmoothButton.addEventListener("click", () => {
+  if (panel.smooth()) dismissHint();
+});
+engageFocusButton.addEventListener("click", () => {
+  focusCargo();
+  stageBox.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+copyLlmPromptButton.addEventListener("click", () => {
+  navigator.clipboard.writeText(buildLlmChallengePrompt(TUNNEL)).then(
+    () => { llmPromptSay.textContent = "Copied prompt. Paste the model's JSON into Outline editor -> Paste."; },
+    () => { llmPromptSay.textContent = "Copy failed."; },
+  );
+});
+
+stageBox.dataset.mode = toolMode;
+applyCamera(identityCamera());
+
+window.addEventListener("resize", () => {
+  const vw = stageViewport.clientWidth;
+  const vh = stageViewport.clientHeight;
+  if (vw > 0 && vh > 0 && lastViewportW > 0 && lastViewportH > 0) {
+    applyCamera(rescaleCamera(camera, lastViewportW, lastViewportH, vw, vh));
+  }
+});
+
+// Wheel zoom: Ctrl/Cmd+scroll always zooms; normal scroll zooms once already zoomed in so page scrolling never gets trapped.
+stageViewport.addEventListener("wheel", event => {
+  if (!(event.ctrlKey || event.metaKey || camera.zoom > 1.001)) return;
+  event.preventDefault();
+  const rect = stageViewport.getBoundingClientRect();
+  const ax = event.clientX - rect.left;
+  const ay = event.clientY - rect.top;
+  const factor = event.deltaY < 0 ? 1.18 : 1 / 1.18;
+  applyCamera(zoomAt(camera, factor, ax, ay, rect.width, rect.height));
+}, { passive: false });
+
+document.addEventListener("keydown", event => {
+  if (event.code === "Space" && !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLButtonElement)) {
+    spaceDown = true;
+  }
+});
+document.addEventListener("keyup", event => {
+  if (event.code === "Space") spaceDown = false;
+});
+window.addEventListener("blur", () => { spaceDown = false; });
+
+function viewportPoint(event: PointerEvent): Point {
+  const rect = stageViewport.getBoundingClientRect();
+  return [event.clientX - rect.left, event.clientY - rect.top];
+}
+
+// Capture-phase touch pinch and pan handler so a second finger cancels any active stroke immediately.
+stageViewport.addEventListener("pointerdown", event => {
+  const [px, py] = viewportPoint(event);
+  if (event.pointerType === "touch") {
+    stageTouches.set(event.pointerId, [px, py]);
+    if (stageTouches.size === 2) {
+      pen.cancel();
+      panel.cancel();
+      stagePan = null;
+      const pts = [...stageTouches.values()];
+      stagePinch = {
+        dist: Math.max(12, Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1])),
+        midX: (pts[0][0] + pts[1][0]) / 2,
+        midY: (pts[0][1] + pts[1][1]) / 2,
+        cam: { ...camera },
+      };
+      event.stopPropagation();
+      return;
+    }
+    if (stageTouches.size > 2) return;
+  }
+  const wantsPan = toolMode === "pan" || spaceDown || (event.pointerType === "mouse" && event.button === 1);
+  if (!wantsPan) return;
+  stagePan = { pointer: event.pointerId, startX: px, startY: py, cam: { ...camera } };
+  stageBox.classList.add("panning");
+  try {
+    stageViewport.setPointerCapture(event.pointerId);
+  } catch {
+    // Ignore when capture is unsupported.
+  }
+}, true);
+
+stageViewport.addEventListener("pointermove", event => {
+  const [px, py] = viewportPoint(event);
+  if (event.pointerType === "touch" && stageTouches.has(event.pointerId)) {
+    stageTouches.set(event.pointerId, [px, py]);
+    if (stagePinch && stageTouches.size === 2) {
+      const pts = [...stageTouches.values()];
+      const dist = Math.max(12, Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]));
+      const midX = (pts[0][0] + pts[1][0]) / 2;
+      const midY = (pts[0][1] + pts[1][1]) / 2;
+      const vw = stageViewport.clientWidth || 1;
+      const vh = stageViewport.clientHeight || 1;
+      const zoomed = zoomAt(stagePinch.cam, dist / stagePinch.dist, stagePinch.midX, stagePinch.midY, vw, vh);
+      applyCamera(panBy(zoomed, midX - stagePinch.midX, midY - stagePinch.midY, vw, vh));
+      return;
+    }
+  }
+  if (stagePan && stagePan.pointer === event.pointerId) {
+    const vw = stageViewport.clientWidth || 1;
+    const vh = stageViewport.clientHeight || 1;
+    applyCamera(panBy(stagePan.cam, px - stagePan.startX, py - stagePan.startY, vw, vh));
+  }
+});
+
+function endStagePointer(event: PointerEvent): void {
+  if (event.pointerType === "touch") {
+    stageTouches.delete(event.pointerId);
+    if (stagePinch && stageTouches.size < 2) stagePinch = null;
+  }
+  if (stagePan && stagePan.pointer === event.pointerId) {
+    stagePan = null;
+    stageBox.classList.remove("panning");
+  }
+}
+stageViewport.addEventListener("pointerup", endStagePointer);
+stageViewport.addEventListener("pointercancel", endStagePointer);
 
 designDetails.addEventListener("toggle", () => {
   if (designDetails.open) dismissHint();
@@ -413,6 +657,7 @@ function load(outline: Outline | null, name: string): void {
   // The bare cargo has no outline to export or copy.
   exportButton.disabled = outline === null;
   copyButton.disabled = outline === null;
+  barSmoothButton.disabled = outline === null;
   copyButton.textContent = "Copy outline";
   fileSay.textContent = "";
   shapeLabel.textContent = name;
@@ -461,7 +706,34 @@ function awaitRow(next: Shape): void {
   yoursName = next.entry ?? "You";
 }
 
+function syncPlayerProgress(): void {
+  const { unlocked, total, next } = unlockSummary(entries, bare, bestOwnDrag);
+  if (attemptCount === 0 && bestOwnDrag === null) {
+    attemptLine.textContent = "";
+  } else {
+    const parts: string[] = [];
+    if (attemptCount > 0) parts.push(`Attempt #${attemptCount}`);
+    if (bestOwnDrag !== null) parts.push(`Personal best ${bestOwnDrag.toFixed(3)}`);
+    if (lastDeltaMessage) parts.push(lastDeltaMessage);
+    attemptLine.textContent = parts.join(" · ");
+  }
+  if (next) {
+    const span = Math.max(0.05, bare.drag - next.drag);
+    const doneRatio = bestOwnDrag === null ? 0 : Math.max(0, Math.min(1, (bare.drag - bestOwnDrag) / span));
+    nextTargetFill.style.width = `${Math.round(doneRatio * 100)}%`;
+    nextTargetBar.hidden = false;
+    nextTargetLine.textContent = bestOwnDrag === null
+      ? `Measure one fairing to unlock models (first: ${next.name}, ${next.drag.toFixed(3)})`
+      : `Next to beat: ${next.name} (${next.drag.toFixed(3)}) · ${(bestOwnDrag - next.drag).toFixed(3)} to go`;
+  } else {
+    nextTargetFill.style.width = "100%";
+    nextTargetBar.hidden = false;
+    nextTargetLine.textContent = `${unlocked} of ${total} designer shapes beaten`;
+  }
+}
+
 function syncUnlockStatus(newlyUnlocked: readonly Entry[] = []): void {
+  syncPlayerProgress();
   const { unlocked, total, next } = unlockSummary(entries, bare, bestOwnDrag);
   if (newlyUnlocked.length > 0) {
     const hardest = newlyUnlocked.reduce((best, item) => item.drag < best.drag ? item : best);
@@ -527,15 +799,22 @@ function roughDrag(): number | null {
 
 /** Books the drag of a finished run: the panel's step gets it, and a shape waiting for its row gets one. */
 function book(score: Score): void {
+  if (!Number.isFinite(score.drag)) return;
   const drag = score.drag;
   booked = true;
   panel.measured(shape, drag);
   let newlyUnlocked: Entry[] = [];
   if (awaitingOwn && shape !== null) {
-    const prev = bestOwnDrag;
-    if (prev === null || drag < prev) {
+    attemptCount++;
+    saveNumberKey(ATTEMPTS_KEY, attemptCount);
+    const prevBest = bestOwnDrag;
+    const prevRun = lastOwnDrag;
+    lastOwnDrag = drag;
+    saveNumberKey(LAST_OWN_DRAG_KEY, drag);
+    if (prevBest === null || drag < prevBest) {
+      lastDeltaMessage = prevBest === null ? "First score recorded." : "New personal best.";
       newlyUnlocked = entries.filter(entry =>
-        entry !== bare && (prev === null || prev > entry.drag) && drag <= entry.drag,
+        entry !== bare && (prevBest === null || prevBest > entry.drag) && drag <= entry.drag,
       );
       bestOwnDrag = drag;
       saveBestOwnDrag(drag);
@@ -547,6 +826,11 @@ function book(score: Score): void {
         liftSwing: score.liftSwing,
         official: null,
       });
+    } else if (prevRun !== null && Math.abs(drag - prevRun) >= 0.0005) {
+      const diff = Math.abs(drag - prevRun).toFixed(3);
+      lastDeltaMessage = drag < prevRun ? `${diff} better than last run.` : `${diff} slower than last run.`;
+    } else {
+      lastDeltaMessage = "";
     }
   }
   const wasOwn = awaitingOwn;
@@ -583,7 +867,7 @@ function report(): void {
     statusLine.textContent = "let go of the point to measure this shape";
     return;
   }
-  if (tunnel.health() === "unstable") {
+  if (tunnel.health() === "unstable" || (score && !Number.isFinite(score.drag))) {
     dragSplit.hidden = true;
     statusLine.textContent = "The flow became unstable for this shape. That happens to tall ones; try a lower one.";
     return;
@@ -908,12 +1192,48 @@ shareNativeButton.addEventListener("click", async () => {
   }
 });
 
-const pen = attachPen(viewCanvas, projection, TUNNEL, outline => {
+const pen = attachPen(viewCanvas, projection, TUNNEL, (outline, mirrored) => {
   dismissHint();
   activeEntryId = null;
-  loadFromElsewhere({ outline, name: "Your shape", label: "drew a new outline", own: true, entry: "You" });
+  loadFromElsewhere({
+    outline,
+    name: "Your shape",
+    label: mirrored ? "drew a mirrored outline" : "drew a new outline",
+    own: true,
+    entry: "You",
+  });
   showBoard();
-}, event => panel.grab(event));
+}, event => toolMode === "pan" || stageTouches.size >= 2 || spaceDown || panel.grab(event), {
+  getMode: () => toolMode,
+  getZoom: () => camera.zoom,
+  onShortStroke: mode => {
+    showStageHint(mode === "mirror"
+      ? "Trace a longer curve from nose to tail along one side"
+      : "Draw a fuller curve around the cargo (or tap Mirror to draw one side)");
+  },
+  onDrawingChange: drawing => {
+    if (drawing && toolMode === "mirror") showStageHint("Mirror preview: release when the green outline wraps the cargo");
+  },
+});
+
+startWallButton.addEventListener("click", () => {
+  dismissHint();
+  activeEntryId = null;
+  loadFromElsewhere({ outline: funPreset("wall", TUNNEL), name: "Blunt wall", label: "loaded blunt wall", own: true, entry: "You" });
+  showBoard();
+});
+startReverseButton.addEventListener("click", () => {
+  dismissHint();
+  activeEntryId = null;
+  loadFromElsewhere({ outline: funPreset("reverse", TUNNEL), name: "Reverse drop", label: "loaded reverse drop", own: true, entry: "You" });
+  showBoard();
+});
+startRandomButton.addEventListener("click", () => {
+  dismissHint();
+  activeEntryId = null;
+  loadFromElsewhere({ outline: funPreset("random", TUNNEL), name: "Random fairing", label: "rolled random fairing", own: true, entry: "You" });
+  showBoard();
+});
 
 byId("clear", HTMLButtonElement).addEventListener("click", () => {
   activeEntryId = bare.id;
@@ -1025,6 +1345,7 @@ for (const input of Object.values(fieldInputs)) {
 showField();
 
 function aim(event: PointerEvent): void {
+  if (stagePan || stagePinch) return;
   const box = viewCanvas.getBoundingClientRect();
   probeAt = projection.toTunnel(
     (event.clientX - box.left) * viewCanvas.width / box.width,
@@ -1103,7 +1424,14 @@ function frame(now: number): void {
   }
   if (health === "ok") tunnel.advanceFrame();
   paintFlow(field);
-  paintOverlay(ctx, projection, TUNNEL, pen.stroke());
+  const rect = viewCanvas.getBoundingClientRect();
+  const uiScale = rect.width > 0 ? viewCanvas.width / rect.width : 1;
+  paintOverlay(ctx, projection, TUNNEL, pen.stroke(), {
+    uiScale,
+    preview: pen.preview(),
+    mirrorAxis: toolMode === "mirror",
+    best: panel.handlesVisible() ? null : panel.best(),
+  });
   panel.paint(ctx);
   paintProbe();
   readProbe(now);

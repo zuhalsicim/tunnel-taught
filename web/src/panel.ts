@@ -3,7 +3,7 @@
 // Also starting shapes, snapping while Ctrl is held, and the guesser's hint of where to push.
 import {
   cargoOutline, clampToBox, fromPolar, History, mirrorPartners, moveCorner, moveProblem, nudged, round3,
-  sameCorners, stepLength, toPolar, type Shape, type Step, type StepSize,
+  sameCorners, smoothOutline, stepLength, toPolar, type Shape, type Step, type StepSize,
 } from "./edit.ts";
 import { outwardNormals, shade, type Push } from "./hint.ts";
 import type { HintAnswer, HintRequest } from "./hint.worker.ts";
@@ -19,6 +19,8 @@ export interface PanelHooks {
   commit(step: Step): void;
   /** Puts a step of the history back into the tunnel, after undo, redo or a click in the list. */
   restore(step: Step): void;
+  /** Called whenever undo/redo availability changes so toolbar controls stay in sync. */
+  onHistoryChange?(state: { canUndo: boolean; canRedo: boolean }): void;
 }
 
 export interface Panel {
@@ -30,6 +32,17 @@ export interface Panel {
   previewing(): boolean;
   /** Whether the pointer press is on a handle; if so, the panel takes it and the pen draws nothing. */
   grab(event: PointerEvent): boolean;
+  /** Cancels any vertex drag in progress (used when a second touch starts pinch-zoom). */
+  cancel(): void;
+  /** Shows or hides vertex handles directly on the tunnel canvas (for Move pts mode). */
+  setHandlesMode(on: boolean): void;
+  /** True when vertex handles are currently visible on the canvas (Design panel open or Move pts mode). */
+  handlesVisible(): boolean;
+  /** Steps backward / forward through history. */
+  undo(): void;
+  redo(): void;
+  /** Gently smooths the current outline while keeping cargo clearance and symmetry. */
+  smooth(): boolean;
   /** The visitor's lowest-drag measured shape so far, if any. */
   best(): { outline: Outline; drag: number } | null;
   /** The ghost of the best shape, the outline, its handles and, while a corner moves, the guides. */
@@ -147,7 +160,8 @@ export function attachPanel(
   // Per corner, what the guesser says about pushing it; undefined until the worker has said.
   let hints: (Push | null | undefined)[] = [];
 
-  const open = () => details.open;
+  let handlesMode = false;
+  const open = () => details.open || handlesMode;
 
   /** Takes the outline of the current step for the handles, and the mirror lock that goes with it. */
   function showStep(step: Step, fresh: boolean): void {
@@ -233,6 +247,10 @@ export function attachPanel(
     }
     undoButton.disabled = history.cursor <= 0;
     redoButton.disabled = history.cursor >= history.steps.length - 1;
+    hooks.onHistoryChange?.({
+      canUndo: history.cursor > 0,
+      canRedo: history.cursor < history.steps.length - 1,
+    });
   }
 
   function restore(step: Step): void {
@@ -953,6 +971,39 @@ export function attachPanel(
     ctx.lineJoin = "miter";
   }
 
+  function smooth(): boolean {
+    cancelMove();
+    preview = null;
+    const current = history.current();
+    const targetOutline = current?.outline ?? null;
+    if (!targetOutline) return false;
+    const res = smoothOutline(targetOutline, config, lock(), 0.3);
+    if (!res.changed) {
+      say.textContent = "Already smooth within the cargo and box rules.";
+      return false;
+    }
+    const step = history.push(
+      { outline: res.outline, name: "Your shape", label: "smoothed outline", own: true, entry: "You" },
+      performance.now(),
+      null,
+    );
+    picked = null;
+    say.textContent = "Smoothed outline.";
+    hooks.commit(step);
+    showStep(step, false);
+    return true;
+  }
+
+  function setHandlesMode(on: boolean): void {
+    handlesMode = on;
+    canvas.tabIndex = open() ? 0 : -1;
+    if (!open()) {
+      cancelMove();
+      picked = null;
+      showPoint();
+    }
+  }
+
   return {
     record(shape) {
       cancelMove();
@@ -972,6 +1023,12 @@ export function attachPanel(
     previewing: () => preview !== null || (move !== null && !sameCorners(move.outline, move.before)),
     best: () => history.best(),
     grab,
+    cancel: cancelMove,
+    setHandlesMode,
+    handlesVisible: open,
+    undo,
+    redo,
+    smooth,
     paint,
   };
 }

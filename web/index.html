@@ -74,10 +74,34 @@
       <p class="lede">The round cargo has to go through the wind tunnel. Draw one closed outline around it and the tunnel measures the drag of what you built. Below is a typical shape of every designer that has sat the exam so far: language models and a blind random search, each with eight tunnel runs per attempt.</p>
 
       <div class="stage" id="stage">
-        <canvas id="flow" width="1200" height="600" hidden></canvas>
-        <canvas id="view" width="1200" height="600" aria-label="Wind tunnel. Draw a closed outline inside the dashed box, or move the points of the outline: Tab picks a point, the arrow keys move it." aria-describedby="step-size"></canvas>
-        <p class="stage-hint" id="stage-hint">Draw a closed loop around the cargo, or pick a preset below, to compare its drag.</p>
+        <div class="stage-viewport" id="stage-viewport">
+          <div class="stage-plane" id="stage-plane">
+            <canvas id="flow" width="1200" height="600" hidden></canvas>
+            <canvas id="view" width="1200" height="600" aria-label="Wind tunnel. Draw a closed outline inside the dashed box, or move the points of the outline: Tab picks a point, the arrow keys move it." aria-describedby="step-size"></canvas>
+          </div>
+          <p class="stage-hint" id="stage-hint">Draw around the cargo, or tap Mirror to draw one side</p>
+        </div>
         <div class="bar"><i id="prog"></i></div>
+        <div class="stage-bar" id="stage-bar" role="toolbar" aria-label="Drawing and zoom controls">
+          <div class="bar-group" role="group" aria-label="Tool mode">
+            <button id="mode-draw" type="button" aria-pressed="true" title="Draw a closed outline around the cargo">Draw</button>
+            <button id="mode-mirror" type="button" aria-pressed="false" title="Draw one side and mirror it smoothly across the wind axis">Mirror</button>
+            <button id="mode-move" type="button" aria-pressed="false" title="Drag individual points directly on the wind tunnel">Move pts</button>
+            <button id="mode-pan" type="button" aria-pressed="false" title="Drag to pan around when zoomed in">Pan</button>
+          </div>
+          <div class="bar-group" role="group" aria-label="Zoom controls">
+            <button id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+            <button id="zoom-focus" type="button" title="Zoom straight into the cargo and build box">Focus</button>
+            <button id="zoom-fit" type="button" title="Reset zoom to the full tunnel">Fit</button>
+            <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+            <span class="small zoom-label" id="zoom-label">100 %</span>
+          </div>
+          <div class="bar-group" role="group" aria-label="Quick edits">
+            <button id="bar-undo" type="button" title="Undo last change" disabled>Undo</button>
+            <button id="bar-redo" type="button" title="Redo change" disabled>Redo</button>
+            <button id="bar-smooth" type="button" title="Smooth the outline without cutting the cargo" disabled>Smooth</button>
+          </div>
+        </div>
       </div>
       <div class="field-row">
         <fieldset class="field">
@@ -107,6 +131,13 @@
             </div>
             <p class="sub small split-text" id="split-text"></p>
           </div>
+          <div class="player-progress" id="player-progress">
+            <p class="sub small attempt-line" id="attempt-line"></p>
+            <div class="target-meter" id="next-target-bar" aria-hidden="true">
+              <span class="target-fill" id="next-target-fill"></span>
+            </div>
+            <p class="sub small next-target-line" id="next-target-line"></p>
+          </div>
           <div class="hud-verdict" id="hud-verdict" hidden>
             <p class="hud-rank" id="hud-rank"></p>
             <div class="tools hud-share-tools">
@@ -125,6 +156,9 @@
               <button id="start-ellipse">Ellipse</button>
               <button id="start-wedge">Wedge</button>
               <button id="start-airfoil">Airfoil</button>
+              <button id="start-wall" type="button" title="Tall flat wall around the cargo: watch high drag and shedding">Blunt wall</button>
+              <button id="start-reverse" type="button" title="Sharp nose upwind, blunt back downwind">Reverse drop</button>
+              <button id="start-random" type="button" title="Generate a random valid fairing to test or improve">Surprise me</button>
             </div>
           </div>
           <div class="hud-group">
@@ -190,6 +224,28 @@
           </section>
         </div>
       </details>
+
+      <section class="engage-strip" aria-label="Ways to play and test models">
+        <article class="engage-card">
+          <p class="label">1 · Sculpt &amp; zoom</p>
+          <p class="small">Tap <b>Focus</b> or pinch to zoom into the cargo. Try <b>Mirror</b> to trace just one side, then refine inside <b>Outline editor</b> with <b>Where to push</b> hints.</p>
+          <button id="engage-focus" type="button">Zoom to cargo</button>
+        </article>
+        <article class="engage-card">
+          <p class="label">2 · Pit your own LLM</p>
+          <p class="small">Copy the wind-tunnel prompt into ChatGPT, Claude, Gemini, or any local model. Paste its JSON outline into <b>Outline editor &rarr; Paste</b> and watch it race live.</p>
+          <div class="tools">
+            <button id="copy-llm-prompt" type="button" class="primary">Copy LLM prompt</button>
+            <a class="inline-btn" href="https://github.com/zuhalsicim/tunnel-taught#enter-the-open-board" target="_blank" rel="noopener">Enter open board &#8599;</a>
+          </div>
+          <p class="sub small say engage-say" id="llm-prompt-say" role="status"></p>
+        </article>
+        <article class="engage-card">
+          <p class="label">3 · Watch LFM3-1.7B</p>
+          <p class="small">A $5.82 trained 1.7B model learned from this tunnel alone and sits at the top of the exam board. Ask it for a fairing live on Hugging Face.</p>
+          <a class="inline-btn" href="https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-designer-demo" target="_blank" rel="noopener">Ask LFM3-1.7B &#8599;</a>
+        </article>
+      </section>
 
       <div class="row">
         <aside class="sidebar">

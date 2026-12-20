@@ -154,6 +154,8 @@ export function attachDrafter(
   let snapped: Snapped | null = null;
   let drag: { index: number; before: Point[]; pointer: number; offset: Point } | null = null;
   let pan: { pointer: number; startX: number; startY: number; cx: number; cy: number } | null = null;
+  const activeTouches = new Map<number, Point>();
+  let pinch: { dist: number; midX: number; midY: number; zoom: number; baseScale: number; cx: number; cy: number } | null = null;
   let foilPreview: Point[] | null = null;
   let guessed: number | null = null;
   let guessQueued = false;
@@ -694,11 +696,41 @@ export function attachDrafter(
   }
 
   canvas.addEventListener("pointerdown", event => {
-    if (drag || pan) return;
     const [sx, sy] = pointerPos(event);
     const m = viewMetrics();
     const reach = REACH[event.pointerType as keyof typeof REACH] ?? REACH.mouse;
     canvas.focus({ preventScroll: true });
+
+    if (event.pointerType === "touch") {
+      activeTouches.set(event.pointerId, [sx, sy]);
+      if (activeTouches.size === 2) {
+        if (drag) {
+          outline = drag.before;
+          drag = null;
+          snapped = null;
+          updateGuessNow();
+          syncPoint(true);
+        }
+        pan = null;
+        const pts = [...activeTouches.values()];
+        const dist = Math.max(12, Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]));
+        const midX = (pts[0][0] + pts[1][0]) / 2;
+        const midY = (pts[0][1] + pts[1][1]) / 2;
+        pinch = {
+          dist,
+          midX,
+          midY,
+          zoom,
+          baseScale: Math.min(m.width / boxWidth, m.height / boxHeight),
+          cx: camX,
+          cy: camY,
+        };
+        paint();
+        return;
+      }
+      if (activeTouches.size > 2) return;
+    }
+    if (drag || pan) return;
 
     // Middle mouse or Alt+drag pans the canvas.
     if (event.button === 1 || event.altKey) {
@@ -751,6 +783,25 @@ export function attachDrafter(
   canvas.addEventListener("pointermove", event => {
     const [sx, sy] = pointerPos(event);
     const m = viewMetrics();
+    if (event.pointerType === "touch" && activeTouches.has(event.pointerId)) {
+      activeTouches.set(event.pointerId, [sx, sy]);
+      if (pinch && activeTouches.size === 2) {
+        const pts = [...activeTouches.values()];
+        const dist = Math.max(12, Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]));
+        const midX = (pts[0][0] + pts[1][0]) / 2;
+        const midY = (pts[0][1] + pts[1][1]) / 2;
+        zoom = Math.max(0.85, Math.min(8, pinch.zoom * (dist / pinch.dist)));
+        const m2 = viewMetrics();
+        const prevScale = pinch.baseScale * pinch.zoom;
+        const anchorX = pinch.cx + (pinch.midX - m.width / 2) / prevScale;
+        const anchorY = pinch.cy - (pinch.midY - m.height / 2) / prevScale;
+        camX = anchorX - (midX - m2.width / 2) / m2.scale;
+        camY = anchorY + (midY - m2.height / 2) / m2.scale;
+        syncUi();
+        paint();
+        return;
+      }
+    }
     if (pan && pan.pointer === event.pointerId) {
       camX = pan.cx - (sx - pan.startX) / m.scale;
       camY = pan.cy + (sy - pan.startY) / m.scale;
@@ -774,6 +825,13 @@ export function attachDrafter(
   });
 
   function finishPointer(event: PointerEvent, cancelled: boolean): void {
+    if (event.pointerType === "touch") {
+      activeTouches.delete(event.pointerId);
+      if (pinch && activeTouches.size < 2) {
+        pinch = null;
+        return;
+      }
+    }
     if (pan && pan.pointer === event.pointerId) {
       pan = null;
       canvas.style.cursor = "default";

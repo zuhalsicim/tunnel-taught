@@ -73,4 +73,21 @@ describe("translate, after review", () => {
   it("writes an official drag with its spread in German", () => {
     expect(translate("1.103 ±0.004")).toBe("1,103 ±0,004");
   });
+
+  it("translates the new zoom, mirror-draw, and progress strings without looping", () => {
+    for (const english of [
+      "Mirror",
+      "Move pts",
+      "Blunt wall",
+      "Reverse drop",
+      "Surprise me",
+      "Next to beat: LFM3 1.7B (as it comes) (1.539) · 0.042 to go",
+      "Attempt #4 · Personal best 1.210 · 0.035 better than last run.",
+      "Attempt #1 · Personal best 1.410 · First score recorded.",
+    ]) {
+      const german = translate(english);
+      expect(german, english).not.toBeNull();
+      expect(translate(german!), german!).toBeNull();
+    }
+  });
 });
