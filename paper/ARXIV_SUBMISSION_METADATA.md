@@ -1,7 +1,7 @@
 # arXiv Submission Pack (`tunnel-taught`, `cs.LG`)
 
-- **Upload File:** `C:\Users\nuba\.gemini\antigravity\scratch\tunnel-taught\paper\arxiv-source.tar.gz` (`740,020` bytes; `main.tex`, `numbers.tex`, `main.bbl`, and all 7 figures; `\pdfoutput=1` on line 1; test-compiled twice independently with `pdflatex`, `0` errors, `0` warnings).
-- **PDF Preview:** `C:\Users\nuba\.gemini\antigravity\scratch\tunnel-taught\paper\main.pdf` (`14` pages, Page 1 designed as a standalone title + abstract + vortex-street vs. `$5.82` fairing teaser card).
+- **Upload File:** `C:\Users\nuba\.gemini\antigravity\scratch\tunnel-taught\paper\arxiv-source.tar.gz` (`741,534` bytes; `main.tex`, `numbers.tex`, `main.bbl`, and all 7 figures; `\pdfoutput=1` on line 1; test-compiled twice independently with `pdflatex`, `0` errors, `0` warnings).
+- **PDF Preview:** `C:\Users\nuba\.gemini\antigravity\scratch\tunnel-taught\paper\main.pdf` (`15` pages, Page 1 designed as a standalone title + abstract + vortex-street vs. `$5.82` fairing teaser card, plus a 6-row Field Notes table of verified surprises and quotes).
 - **Endorsement Status:** **Cleared** (`cs.LG` endorsed by Philipp Holl on 20 Dec 2026, confirmed by `help@arxiv.org`).
 - **Primary Category:** `cs.LG` (Machine Learning)
 - **Optional Cross-List:** `physics.flu-dyn` (Fluid Dynamics; add only if arXiv allows without extra endorsement hold)
@@ -33,7 +33,7 @@ Physics simulators offer deterministic rewards for language models, yet every so
 
 **Comments:**
 ```text
-14 pages, 7 figures, 6 tables. Live WebGPU wind tunnel: https://zuhalsicimkaradavut.com/tunnel-taught/ | Code & data (Apache-2.0): https://github.com/zuhalsicim/tunnel-taught
+15 pages, 7 figures, 8 tables. Live WebGPU wind tunnel: https://zuhalsicimkaradavut.com/tunnel-taught/ | Code & data (Apache-2.0): https://github.com/zuhalsicim/tunnel-taught
 ```
 
 **DOI (optional, Zenodo software archive):**

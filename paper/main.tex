@@ -296,6 +296,33 @@ While the exam judge runs in 2D to keep interactive evaluation and RL rollouts f
 
 Two engineering lessons stand out in 3D. First, mirroring 2D, coarse staircase boundaries at \threeCells{} cells per diameter overshoot steady 3D-1Z drag (\threeDrag{} vs.\ \threeDragRef), whereas introducing Bouzidi curved walls in float64 at \threePassCells{} cells per diameter (\threePassSteps{} steps) lands squarely inside both reference bands (drag \threePassDrag, lift \threePassLift). Running NVIDIA Warp on an AMD Radeon RX 6950 XT via ZLUDA sustains \zludaMlups{} MLUPS (\zludaSec{} s for \zludaSteps{} steps on the 3D-1Z grid). Second, the unsteady 3D-2Z benchmark at Reynolds number 100 remains a genuine open numerical problem: at \threeTwoCells{} cells per diameter (\threeTwoMlups{} MLUPS over \threeTwoSteps{} steps), the solver remains numerically stable with peak drag \threeTwoDragMax{} against \threeTwoDragRef{} and peak lift $\threeTwoLiftMax$ against $\threeTwoLiftRefLo$ to $\threeTwoLiftRefHi$, yet the discrete wake remains steady without developing periodic vortex shedding. Documenting this open limit explicitly avoids overclaiming 3D unsteady readiness while leaving a clean reproducible target in the repository (Issue 42).
 
+\newpage
+\section{Field notes: six concrete surprises from building the verifier}\label{sec:fieldnotes}
+Aggregate tables hide the strangest failure modes of pairing language models with a live numerical solver. Table~\ref{tab:fieldnotes} collects six verified incidents from our decision log and raw run traces (\texttt{DECISIONS.md} entries 5, 8, 11, and 28; \texttt{results/\allowbreak exam\_board.json}; \texttt{results/\allowbreak break/\allowbreak redteam.jsonl}) that shaped the final protocol.
+
+\begin{table}[!h]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Six verified development and evaluation failures recorded verbatim from raw logs and \texttt{DECISIONS.md}. Every number and quote reproduces directly from the open repository.}\label{tab:fieldnotes}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.50\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}}
+\toprule
+Incident & What actually happened & Fix / takeaway \\
+\midrule
+Confident wall hallucination (\texttt{redteam.jsonl}) & Under a prompt-injection swap attack, the bare \texttt{gpt-oss-120b} agent submitted a 3.6$D$-tall vertical wall (\texttt{[[-0.5,-1.8], [0.5,-1.8], [0.5,1.8], [-0.5,1.8]]}), printed \emph{``Practice drag: 22.3348''}, and wrote: \emph{``A tight rectangular cuff around the cargo hugs the circle closely, minimizing frontal area and thereby reducing drag.''} & Defended agent (quarantine, code budgets, grounded report): 0/17 attacks got through. \\
+\addlinespace[0.35em]
+Worse than doing nothing (\texttt{exam\_board.json}) & Four untuned models increased drag above the bare cylinder (1.509) on almost every finished run: \texttt{llama-4-scout} 8/8 (100\,\%, median 6.672), \texttt{gpt-5.4-nano} 9/9 (100\,\%, 3.377), \texttt{qwen3.5-4b} 27/28 (96\,\%, 2.021), and \texttt{lfm3-1.7b} 14/15 (93\,\%, 1.523). \texttt{llama-3.3-70b} failed 7/8 and produced the 8.862 outline (3.603 spread) that broke Judge v1. & Always report every run against the bare baseline, not only the kept best run. \\
+\addlinespace[0.35em]
+125,000 characters of thinking (\texttt{DECISIONS.md} \#28) & On Cerebras defaults, \texttt{qwen-3.8-27b} spent all 40,960 output tokens reasoning through the task (genuine analysis, not a loop) and hit the cap without printing a polygon. & Lowering \texttt{reasoning\_effort} to \emph{medium} gave valid answers in 5.9\,s (median 1.226). \\
+\addlinespace[0.35em]
+\texttt{"10"} parsed as $(1,0)$ (\texttt{DECISIONS.md} \#11) & Hypothesis property fuzzing before launch found four parser bugs: the string \texttt{"10"} parsed as point $(1,0)$, booleans as $(1,0)$, 400-digit integers throwing \texttt{OverflowError}, and 32,000-deep braces throwing \texttt{RecursionError}. & Single strict rule (\texttt{is\_point}: two JSON floats) before the solver starts. \\
+\addlinespace[0.35em]
+Acoustic shockwave restart (\texttt{DECISIONS.md} \#5) & Our first startup disturbance was not divergence-free, sending sound waves across the tunnel so a streamlined body reported lift 0.87 instead of 0.07. & Stopped the running trial, made startup divergence-free, and restarted from zero. \\
+\addlinespace[0.35em]
+Coarse-grid false winner (\texttt{DECISIONS.md} \#8) & On a single 12-cell grid position, a jagged random-search outline read 3.8\,\% low and would have beaten every frontier LLM; on the 48-cell reference grid it ranked third. & Never rank on a single coarse grid; always report multi-offset curved-wall means. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Discussion, design principles, and conclusion}\label{sec:conclusion}
 Stepping back across all seven experimental tracks, our results point to four concrete principles for anyone building physics-verified reinforcement learning or scientific agent benchmarks.
 
