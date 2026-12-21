@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The public API as a Hugging Face Space on ZeroGPU: the app of `tunnel_taught.api`, with judges that run on
 the graphics card ZeroGPU lends for one call.
 

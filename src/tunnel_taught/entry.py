@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The open board: an entry from anyone, checked against the official judge before it gets a row.
 
 An entry is one file of attempts, as `scripts/run_exam.py` writes them with `--practice-device cpu

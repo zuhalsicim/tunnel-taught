@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Time the 3D cylinder on the graphics card this kernel was given.
 
   kaggle kernels push -p kaggle/cylinder3d-speed --accelerator NvidiaTeslaT4

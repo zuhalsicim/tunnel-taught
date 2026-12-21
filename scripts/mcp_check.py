@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The MCP server as a client sees it: started over stdio, asked for its tools, made to sit the exam.
 
   uv run --group agent python scripts/mcp_check.py > results/break/mcp_check.json

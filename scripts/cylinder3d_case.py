@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Run one 3D cylinder case and write its JSON measurement record.
 
 The grid is set by how many cells cross the diameter. A run is a passed benchmark

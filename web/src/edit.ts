@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // The geometry of the Design panel: moving one corner of an outline, exactly and without breaking it, and
 // the list of moves that undo walks back through. Nothing here touches the page.
 import { isInside } from "./tunnel/lattice.ts";

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Put the API Space on Hugging Face: the files of api-space/, the notes and the board it reads, and its secrets.
 
   uv run python scripts/deploy_api.py

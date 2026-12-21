@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // "Can you beat the AI?": where a visitor's drag would stand among the designers, under each judge apart.
 import type { Outline, Point, TunnelConfig } from "./tunnel/types.ts";
 

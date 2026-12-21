@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The public API in front of the judges and the design agent, with its access rules.
 
 Keys are signed, not stored: a key is its own record, and the server keeps only counters. Every score and

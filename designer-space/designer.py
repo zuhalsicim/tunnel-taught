@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The taught designer as this page runs it, on a lent card (app.py) and on the processor (processor.py): the
 model with both adapters, the paper as its prompt, and the practice judge on its answer.
 

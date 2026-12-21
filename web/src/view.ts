@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // What goes on the 2D canvas: the flow picture of the processor back end, and the markings that
 // lie on top of the flow whichever back end computes it.
 import type { PenPreview } from "./draw.ts";

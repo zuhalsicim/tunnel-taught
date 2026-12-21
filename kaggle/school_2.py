@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Entry 32 on Kaggle's two T4 cards: the students taught on the tasks without the exam's cargo, then their exam.
 
   python kaggle/school_2.py lfm3 qwen --hours 9.5 9.5 --sit=    (training only; kaggle/school_2_exam.py sits)

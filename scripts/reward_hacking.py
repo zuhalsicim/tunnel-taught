@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Does a designer trained by reinforcement learn the practice judge's grid instead of the air?
 
 A policy over outlines is trained by a policy gradient with group-relative advantages (the advantage of

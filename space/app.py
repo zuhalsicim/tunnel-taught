@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The official desk: one outline in, the official judge's answer out.
 
 Runs as a Hugging Face Space on ZeroGPU. The web process there has no graphics card. A card is lent for

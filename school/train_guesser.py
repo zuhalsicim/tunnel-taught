@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Teach a small picture model to guess the practice drag of an outline in the standard tunnel.
 
   python school/train_guesser.py --data results/school --out guesser

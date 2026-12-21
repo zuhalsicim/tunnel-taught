@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // Starting shapes for the Design panel: a teardrop, an ellipse, a wedge and a family of airfoils. Each is
 // drawn at a size of its own and then scaled about the cargo centre until it wraps the cargo snugly.
 import { clearance, round3 } from "./edit.ts";

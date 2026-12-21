@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // Drawing with the pointer: one stroke is one closed outline, or in mirror mode one side mirrored across y = 0.
 import { mirrorHalfStroke } from "./camera.ts";
 import { holdsCargo, isSimple } from "./edit.ts";

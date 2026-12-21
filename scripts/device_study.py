@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Where do a processor and a graphics card part on an outline: in the flow, or in the stretch the mean is
 taken over? Three outlines of one attempt sat on Kaggle are run again on both devices in the practice
 judge's settings. Each device's drag history is then averaged over each device's window, which tells the

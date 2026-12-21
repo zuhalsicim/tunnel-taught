@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Challenge (a), my own attempt: a shape that wins on the coarse practice grid and loses on the official one.
 
   uv run python scripts/grid_break.py --tries 1024 > results/break/grid_break.json

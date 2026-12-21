@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // The same tunnel as cpu.ts, as a WebGPU compute program in single precision.
 // One GPU step is "stream, boundary rules, collide" in a single pass (step.wgsl). Forces are summed
 // per row on the GPU (reduce.wgsl) and read back once per block of steps, so the drag is known

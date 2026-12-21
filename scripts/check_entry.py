@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Check an entry for the open board as the board's workflow does (DECISIONS.md, entry 34).
 
   python scripts/check_entry.py results/exam/my-model.jsonl

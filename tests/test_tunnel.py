@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Fast checks of the referee: a small tunnel and a few hundred steps."""
 import math
 import sys

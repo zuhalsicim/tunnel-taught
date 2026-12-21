@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // Two full measurements on the processor, checked against the drag the referee gave the same shapes.
 import { describe, expect, it } from "vitest";
 import { TUNNEL } from "../../src/tunnel/config.ts";

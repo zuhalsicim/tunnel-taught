@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "A wind tunnel in the browser: draw a shape around the cargo and measure its drag.",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=24"

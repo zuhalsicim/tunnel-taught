@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // The numbers of the break-in page, counted from the result files of results/break/.
 //   node scripts/break-data.mjs ../results/break > src/data/break-in.json
 // Nothing on the page is typed by hand except the hall of fame, which is results/break/hall-of-fame.json.

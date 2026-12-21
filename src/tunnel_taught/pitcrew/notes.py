@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Retrieval over the repository's own writing: the decisions, the README and the docs.
 
 Ranked with BM25 over words. The corpus is a few hundred passages of the project's own prose, and the

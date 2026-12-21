@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Where the agent's tunnel runs happen: on this machine, at the official desk, or (in the tests) in a
 stand-in that answers at once.
 

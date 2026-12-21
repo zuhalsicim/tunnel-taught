@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // Pure geometry and camera helpers for main-stage zoom/pan, mirror-draw symmetry,
 // weird/fun experiment presets, and the copy-ready prompt for racing any external LLM.
 import { clampToBox, holdsCargo, isSimple, round3 } from "./edit.ts";

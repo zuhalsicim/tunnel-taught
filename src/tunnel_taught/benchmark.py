@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Classify the recorded 2D Schäfer–Turek cylinder check. This does not rerun the solver.
 
 The five figures are the ones in the README table, taken from the slowest wind of

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The trained designer sits the exam: the practice half of each attempt, as one JSON line.
 
   python school/sit_exam.py designer/model lfm3-1.7b-grpo --where Colab > attempts/lfm3-1.7b-grpo.jsonl

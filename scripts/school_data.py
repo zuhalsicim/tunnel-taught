@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The school's data, made by the tunnel alone. One JSON line per batch of runs.
 
   python scripts/school_data.py search --first 0 --count 32 > search-0.jsonl

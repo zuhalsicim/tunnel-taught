@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // Snapping for a dragged corner while Ctrl (Cmd on a Mac) is held: to the lines of a grid and to a circle
 // just outside the cargo. Distances on the screen decide what is close, so it feels the same at every size.
 import { CARGO_RADIUS, round3 } from "./edit.ts";

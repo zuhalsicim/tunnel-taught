@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Entry 34 on one Modal graphics card: both arms of scripts/reward_hacking.py at once, then each arm's
 checkpoints through the official judge and the 48-cell reference. The result comes back as one .tgz.
 

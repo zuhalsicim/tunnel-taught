@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 /** A point in tunnel coordinates: cargo diameters, origin at the cargo centre, x downwind, y up. */
 export type Point = readonly [x: number, y: number];
 

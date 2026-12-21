@@ -1,7 +1,10 @@
 name: publish-pypi
 
-# Trigger manually once PyPI Trusted Publishing is registered for tunnel-taught (and tunnel-taught-exam).
+# Builds sdist/wheel distributions, writes SHA256SUMS.txt, attests SLSA build provenance, and
+# publishes to PyPI when triggered via workflow_dispatch or when PYPI_TRUSTED_PUBLISHER_READY is set.
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       package:
@@ -19,39 +22,65 @@ permissions:
 
 jobs:
   publish-core:
-    name: Build and publish tunnel-taught to PyPI
-    if: ${{ inputs.package == 'both' || inputs.package == 'tunnel-taught' || inputs.package == '' }}
+    name: Build, attest, and publish tunnel-taught
+    if: ${{ github.event_name == 'release' || inputs.package == 'both' || inputs.package == 'tunnel-taught' || inputs.package == '' }}
     runs-on: ubuntu-latest
     environment:
       name: pypi
       url: https://pypi.org/p/tunnel-taught
     permissions:
+      contents: read
+      attestations: write
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Build tunnel-taught sdist and wheel
         run: uv build --out-dir dist
+      - name: Generate SHA256SUMS.txt
+        run: |
+          sha256sum dist/* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Attest tunnel-taught build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: dist/*
       - name: Publish tunnel-taught via PyPI Trusted Publishing
+        if: ${{ github.event_name == 'workflow_dispatch' || vars.PYPI_TRUSTED_PUBLISHER_READY == 'true' }}
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1 (v1.14.3)
 
   publish-exam:
-    name: Build and publish tunnel-taught-exam to PyPI
-    if: ${{ inputs.package == 'both' || inputs.package == 'tunnel-taught-exam' || inputs.package == '' }}
+    name: Build, attest, and publish tunnel-taught-exam
+    if: ${{ github.event_name == 'release' || inputs.package == 'both' || inputs.package == 'tunnel-taught-exam' || inputs.package == '' }}
     needs: publish-core
     runs-on: ubuntu-latest
     environment:
       name: pypi
       url: https://pypi.org/p/tunnel-taught-exam
     permissions:
+      contents: read
+      attestations: write
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Build tunnel-taught-exam sdist and wheel
         working-directory: environments/tunnel_taught_exam
         run: uv build --out-dir dist
+      - name: Generate SHA256SUMS-exam.txt
+        run: |
+          sha256sum environments/tunnel_taught_exam/dist/* > SHA256SUMS-exam.txt
+          cat SHA256SUMS-exam.txt
+      - name: Attest tunnel-taught-exam build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: environments/tunnel_taught_exam/dist/*
       - name: Publish tunnel-taught-exam via PyPI Trusted Publishing
+        if: ${{ github.event_name == 'workflow_dispatch' || vars.PYPI_TRUSTED_PUBLISHER_READY == 'true' }}
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1 (v1.14.3)
         with:
           packages-dir: environments/tunnel_taught_exam/dist

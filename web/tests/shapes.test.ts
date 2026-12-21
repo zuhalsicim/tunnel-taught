@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { clearance, holdsCargo, isSimple, mirrorPartners, round3 } from "../src/edit.ts";
 import { AIRFOIL_RANGE, startShape, WRAP, type Airfoil, type StartKind } from "../src/shapes.ts";

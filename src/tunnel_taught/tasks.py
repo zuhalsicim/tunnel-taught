@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Tasks: the rules of one tunnel, how a task is drawn at random, how it is put to a designer in words,
 and how an answer is read.
 

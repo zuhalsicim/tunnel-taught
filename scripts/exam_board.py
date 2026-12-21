@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The exam board: one row per designer from the attempts in results/exam.
 
   python scripts/exam_board.py > results/exam_board.json

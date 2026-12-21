@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The agent's tools: what the model is told about them, and what a call does.
 
 Every call goes through `execute`. With the policy on, it checks the arguments against a schema, counts

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The drag floor of entry 29 in a Colab notebook with one card.
 
 In a cell:

@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // The table of entries, least drag first.
 import type { Outline } from "./tunnel/types.ts";
 

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The school: what the trained designer and the drag guesser share with the rest of the repository.
 
 Both learn from the tunnel and from nothing else. The designer is a small language model that answers the

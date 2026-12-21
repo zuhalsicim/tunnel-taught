@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // The flow at one cell, as the probe reads it: speed, swirl and pressure, each in a unit that means
 // something without the lattice. The same sums as the view shader and the processor's picture.
 //

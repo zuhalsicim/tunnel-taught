@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // The break-in page: the three challenges with their numbers, the hall of fame, and the way to the live design agent.
 import data from "./data/break-in.json";
 import { registerOfflineWorker, wireInstallButton } from "./pwa.ts";

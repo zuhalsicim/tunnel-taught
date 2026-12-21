@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Every outline a designer ran in the exam, measured by the official judge against the bare cargo.
 
   python scripts/runs_against_bare.py >> results/exam_runs.jsonl

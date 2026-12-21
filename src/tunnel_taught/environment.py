@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The exam as an environment for reinforcement learning: the prompt, the parser and the reward, and no
 trainer in sight.
 

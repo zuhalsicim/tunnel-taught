@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import weights from "../public/school/guesser.bin?inline";
 import { COLUMNS, guess, picture, readGuesser, ROWS } from "../src/school.ts";

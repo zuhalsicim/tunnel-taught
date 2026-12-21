@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The designer on the Space's processor, for a visitor who has no card time left at Hugging Face.
 
 app.py starts this file as a process of its own and keeps it for the life of the Space. It reads one task

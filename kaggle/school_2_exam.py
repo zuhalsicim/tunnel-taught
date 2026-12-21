@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Entry 32's exam: stages of the school-2 students sit, one after the other, on one card.
 
   python kaggle/school_2_exam.py --card 1 --sit qwen:base qwen:sft qwen:grpo \\

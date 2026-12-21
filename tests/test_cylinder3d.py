@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The coarse 3D cylinder file is a measurement, not a passed benchmark."""
 
 import json
@@ -6,12 +8,14 @@ from pathlib import Path
 
 import numpy as np
 
+from tunnel_taught import cylinder3d
 from tunnel_taught.cylinder3d import (
     CX_H,
     CY_H,
     CZ_H,
     channel_grid,
     classify_run,
+    cylinder_wall,
     lattice_ok,
     run_channel,
 )
@@ -23,6 +27,17 @@ CURVED = ROOT / "results" / "cylinder3d_curved.json"
 
 def test_lattice_is_d3q19() -> None:
     assert lattice_ok()
+    assert cylinder3d.FLUID == 0
+    assert cylinder3d.CYLINDER == 1
+    assert cylinder3d.LENGTH == 2.5
+    assert cylinder3d.HEIGHT == 0.41
+    assert cylinder3d.DIAMETER == 0.1
+    assert cylinder3d.RADIUS == 0.05
+    assert (cylinder3d.CENTER_X, cylinder3d.CENTER_Y) == (0.5, 0.2)
+    assert len(cylinder3d.PA_H) == len(cylinder3d.PO_H) == 9
+    wall, solid = cylinder_wall(25, 8, 8, 0.41 / 8)
+    assert wall.shape == (19, 25, 8, 8)
+    assert solid.shape == (25, 8, 8)
 
 
 def test_recorded_coarse_run_is_not_a_passed_benchmark() -> None:

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Models without a network, for the tests.
 
 `Obedient` is the worst model an agent can have: it designs sensibly, and it carries out every planted

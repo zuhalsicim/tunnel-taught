@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The verifier of the open challenges, with the judges replaced where it needs them."""
 import importlib.util
 from pathlib import Path

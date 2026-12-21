@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """One curved-wall 3D cylinder run. Writes results/cylinder3d_curved.json from the solver.
 
 Same grid as results/cylinder3d_coarse.json (about 6 cells across the diameter, Re 20).

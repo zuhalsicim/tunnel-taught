@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The MCP server through a real MCP client, connected in-process, with the stand-in judge."""
 import asyncio
 import time

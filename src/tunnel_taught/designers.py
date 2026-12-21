@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Designers that can sit the exam: a random search, a language model behind a chat endpoint, and anyone
 who can read and write a file."""
 import io

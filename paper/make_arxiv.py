@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The source bundle for arXiv: main.tex, numbers.tex, the bibliography as main.bbl, and Figure 1.
 
   uv run python paper/make_arxiv.py        writes paper/arxiv-source.tar.gz

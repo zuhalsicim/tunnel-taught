@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // Score summary, social share links across every major platform/app, GitHub open-leaderboard submission,
 // and a crisp 1200x630 PNG result card rendered on a 2D canvas right in the browser.
 import type { Entry } from "./board.ts";

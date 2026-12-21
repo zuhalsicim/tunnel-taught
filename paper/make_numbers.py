@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Every number of the paper, read from results/ and written as LaTeX macros.
 
   uv run python paper/make_numbers.py            writes paper/numbers.tex and prints the checks

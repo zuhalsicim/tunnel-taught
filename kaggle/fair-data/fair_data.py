@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The lessons of entry 32 on Kaggle: the optimiser's search on training tasks that never hold the exam's
 cargo, in two halves side by side, one on each card or both on one.
 

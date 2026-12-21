@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The agent's test set: wishes in words and the limits each one states.
 
 A wish is solved when the agent reads its limits right, answers with an outline that keeps them, and that

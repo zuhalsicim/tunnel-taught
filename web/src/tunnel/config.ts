@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 import type { TunnelConfig } from "./types.ts";
 
 /** The settings of the practice judge of the exam. Changing any of them changes the scores. */

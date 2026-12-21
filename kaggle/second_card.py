@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The referee on a graphics card of Kaggle: its speed there, and its recorded scores run again.
 
   kaggle kernels push -p kaggle --accelerator NvidiaTeslaT4

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The referee: a batch of shapes in a 2D lattice Boltzmann wind tunnel, scored by drag.
 
 D2Q9 lattice, two relaxation times, fixed-velocity inlet and fixed-pressure outlet (Zou and He),

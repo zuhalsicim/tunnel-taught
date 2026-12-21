@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """How fine must the judge be? Scores every trial shape on several grids, each at four positions of the
 body on the grid, and compares with a much finer run. One JSON line per grid and wall type.
 

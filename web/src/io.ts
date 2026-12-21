@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // Import and export of Tunnel-Taught fairing designs (JSON, raw coordinate arrays, CSV/DAT, and #shape links).
 // Pure parsing and serialization live here with no page coupling so they can be tested thoroughly.
 import { holdsCargo, isSimple } from "./edit.ts";

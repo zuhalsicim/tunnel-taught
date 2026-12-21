@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The school's shared rules: its tasks never include the exam's, its answers read back exactly, its reward
 is the board's "saved", and its picture is the body."""
 import json

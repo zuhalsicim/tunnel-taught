@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The counted outline of every scored attempt, measured again by the official judge as it is now.
 
   python scripts/rescore_exam.py >> results/exam_rescored.jsonl

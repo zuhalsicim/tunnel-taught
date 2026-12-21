@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Clones the repository at REVISION and sits LFM3-1.7B's two taught stages of entry 32 (DECISIONS.md), one on
 each of Kaggle's T4 cards, from the tar of the kernel zuhalsicim/tunnel-taught-school-2, which
 kernel-metadata.json names as its input.

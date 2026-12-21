@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The exam paper, the limits of a task and the outline family."""
 import numpy as np
 

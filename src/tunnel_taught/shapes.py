@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """A family of smooth closed outlines described by a handful of numbers.
 
 The optimiser baselines and the training data search in this family. It is the

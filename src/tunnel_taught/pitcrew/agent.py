@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The design agent: a wish in words in, an outline and its measured drag out.
 
 It is built twice over on purpose. `NAIVE` is the agent as tutorials build one: the wish goes straight into

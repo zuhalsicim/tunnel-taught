@@ -1,15 +1,14 @@
 # Tunnel-Taught
 
-A wind tunnel that scores designs, and the experiments built around it.
+Sub-cell grid discretization can shift a bluff body's measured drag by up to 10 %, letting search agents and neural surrogates exploit staircase grid artifacts rather than reducing physical wake drag. Tunnel-Taught pairs a deterministic D2Q9/D3Q19 lattice Boltzmann wind tunnel on NVIDIA Warp and WebGPU with a four-offset Bouzidi curved-wall referee that separates fast practice feedback from grid-invariant drag verification.
+
+- **Live WebGPU wind tunnel:** [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/) (WebGPU with CPU fallback, offline PWA; [auf Deutsch](https://zuhalsicimkaradavut.com/tunnel-taught/?lang=de))
+- **Open leaderboard & official scoring desk:** [Hugging Face Leaderboard](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-board) · [Official Referee Desk](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk) · [Taught LFM3-1.7B Designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer)
+- **Install & run (`Python >= 3.12`):** `uv add tunnel-taught` or `pip install tunnel-taught` (from checkout: `uv sync && uv run python examples/quickstart.py`)
 
 [![Drawing a body around the cargo in the browser tunnel: the drag falls from about 1.5 to 1.119](docs/play.gif)](https://zuhalsicimkaradavut.com/tunnel-taught/)
 
-**[Play it in your browser](https://zuhalsicimkaradavut.com/tunnel-taught/)** (WebGPU with processor fallback,
-installable offline app; [auf Deutsch](https://zuhalsicimkaradavut.com/tunnel-taught/?lang=de);
-[Hugging Face Space](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught);
-[Releases](https://github.com/zuhalsicim/tunnel-taught/releases)). Beat 1.118, the median of
-a 1.7B model taught in this tunnel without ever seeing the exam's cargo (with that head start, on a
-USD 5.82 run, it reached 1.103).
+Beat 1.118, the median of a 1.7B model taught in this tunnel without ever seeing the exam's cargo (with that head start, on a USD 5.82 run, it reached 1.103).
 
 A round cargo sits in a steady wind. A designer draws a body around it. The tunnel simulates the air
 around the body and returns one number, the drag coefficient. Lower is better. Language models,
@@ -18,27 +17,44 @@ optimisers and people get the same task, the same number of tunnel runs and the 
 The judge is a flow solver and not a model, so nobody can talk it round. Whether it can be cheated
 is a different question, and one this repository is built to answer with numbers.
 
-The tunnel runs in a browser at [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/):
-draw a body and read its drag a few seconds later. The small model the tunnel taught to design,
-LFM3-1.7B with two adapters, is on Hugging Face with its model card:
-[tunnel-taught-lfm3-designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer), with how it
-was trained, its results, the head start it had, and code to run it.
-
 ![Live WebGPU wind tunnel demo showing a fairing drawn around round cargo and drag dropping from 1.55 to 1.119](docs/tunnel-taught-preview.gif)
 
-*Live browser wind tunnel at [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/): draw a fairing around the cargo, watch the wake settle, and compare against a $5.82 1.7B model and 37 scored AI designers (42 rows evaluated).*
+*Live browser wind tunnel at [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/): draw a fairing around the cargo, watch the wake settle, and compare against a USD 5.82 1.7B model and 37 scored AI designers (42 rows evaluated).*
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zuhalsicim/tunnel-taught/blob/main/notebooks/explore_tunnel_taught.ipynb) *(1-click notebook to explore all 42 designers, the 5 ppm Warp autodiff summary, and the 3D-1Z / 401 MLUPS ZLUDA results)*
 
-## Quickstart
+## Drop into your codebase in 3 lines
 
-Score an outline against the bare cargo in Python (`uv`), or run the browser wind tunnel locally (`Node 24`):
+```python
+from tunnel_taught import judge, tasks
 
-    uv sync && uv run pytest
-    uv run python -c "from tunnel_taught import judge, tasks; print(judge.official(tasks.Task(), [None, [[-1.0, 0.1], [0.1, 0.45], [4.0, 0.0], [0.1, -0.45]]]))"
+kite = [[-1.0, 0.1], [0.1, 0.45], [4.0, 0.0], [0.1, -0.45]]
+print(judge.official(tasks.Task(), [None, kite]))  # bare cargo vs fairing across 4 sub-cell offsets
+```
+
+Verify locally from a checkout (`uv` for Python, `Node 24` for the WebGPU wind tunnel):
+
+    uv sync && uv run python examples/quickstart.py && uv run pytest -q
     cd web && npm ci && npm run dev
 
-Full commands for the exam, open leaderboard entries, MCP server, and RL training environment sit under [Run it](#run-it).
+Companion `v1.2.0` verification suites: [vericore](https://github.com/zuhalsicim/vericore) · [invaria](https://github.com/zuhalsicim/invaria) · [physdeck](https://github.com/zuhalsicim/physdeck). Full commands for the exam, open leaderboard entries, MCP server, and RL training environment sit under [Run it](#run-it).
+
+## Where teams use this
+
+- **Benchmarking physics-grounded RL and shape-optimization agents against reward hacking:** Train policies or language-model adapters (TRL `GRPOTrainer` or `verifiers`) on the fast 12-cell staircase practice judge, then audit final designs on the 24-cell, 4-offset Bouzidi curved-wall official referee to verify that gains hold in the continuum flow rather than exploiting grid alignment.
+- **Validating coarse-grid surrogate CFD rankings against higher-resolution momentum-exchange drag:** Measure rank correlation, sub-cell position spread, and ranking inversions between fast neural predictors (such as the included CNN drag guesser) or coarse staircase solvers and finer curved-boundary simulations.
+- **Interactive aerodynamic design exploration in WebGPU with CPU parity:** Draw, smooth, and nudge 64-vertex cargo fairings directly in the browser on WebGPU WGSL shaders (with deterministic TypeScript CPU fallback), inspecting pressure-versus-friction drag splits, vortex shedding swing, and live outward-normal sensitivity hints.
+- **Serving quota-enforced CFD verification gates to tool-using agents:** Expose wind-tunnel scoring over stdio MCP (`tunnel_taught.mcp_server`) or an Ed25519-signed FastAPI receipt service (`tunnel_taught.api`) where run budgets, polygon thickness rules, and cargo containment checks execute deterministically in code.
+
+## How it compares to existing tools
+
+| Capability | `tunnel-taught` | Uncalibrated neural CFD surrogates | Single-grid CFD RL benchmarks | Offline batch OpenFOAM / SU2 pipelines |
+|---|---|---|---|---|
+| Sub-cell grid-discretization audit | Built-in 4-offset Bouzidi referee + 5 % spread gate | None (inherits training mesh bias) | Usually fixed single mesh without sub-cell shift checks | Manual mesh-independence study per geometry |
+| Batch-order & device determinism | 40-bit fixed-point momentum-exchange sums on GPU and CPU | Floating-point batch reduction drift | Solver-dependent | MPI decomposition can perturb reductions |
+| Interactive browser + Python parity | WebGPU WGSL + TypeScript CPU + NVIDIA Warp Python | Separate inference runtime only | Python/C++ batch runner only | Desktop post-processing (`ParaView`) |
+| Differentiable adjoint & RL environments | Checkpointed `wp.Tape` autodiff + TRL / `verifiers` package | Differentiable surrogate, unverified at tail | Custom gym wrappers without signed official desk | Discrete adjoints available (`SU2`), heavy per-step setup |
+| Physical regime | 2D laminar $Re = 100$ exam + 3D `D3Q19` channel benchmark | Trained distribution only | Benchmark-specific | Full 3D turbulent RANS / LES / compressible industrial CFD |
 
 ## What works today
 
@@ -205,6 +221,16 @@ would be wrong. The two cloud cards timed the second judge
     cat results/reward_hacking/rescore-*.jsonl | uv run python scripts/reward_hacking.py table   # the sixth finding
     uv run python scripts/cylinder3d_curved.py   # Bouzidi 3D cylinder; writes results/cylinder3d_curved.json
     uv run python scripts/cylinder3d_case.py 20 10 1.6 0.04   # 3D-1Z inside both bands
+
+<a id="architecture"></a>
+## Architecture
+
+The codebase splits cleanly across four surfaces documented in [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/how-the-tunnel-works.md](docs/how-the-tunnel-works.md):
+
+1. **Python Warp referee & 3D channel solver (`src/tunnel_taught/`):** 2D D2Q9 TRT wind tunnel (`tunnel.py`), dual-resolution practice and four-offset Bouzidi official judges (`judge.py`), geometric legality checks (`geometry.py`), and 3D D3Q19 channel benchmark modules (`cylinder3d_kernel.py`, `cylinder3d_metrics.py`, `cylinder3d.py`).
+2. **Differentiable adjoint drag-floor suite (`scripts/drag_floor*.py`):** Segment-checkpointed `wp.Tape` reverse-mode D2Q9 solver (`drag_floor_adjoint.py`), gradient verification and projected momentum descent (`drag_floor.py`), and 48-cell / blockage reporting (`drag_floor_reporting.py`).
+3. **Browser WebGPU wind tunnel & editors (`web/`):** Four WGSL shaders plus CPU fallback (`web/src/tunnel/`), inline handle & settling-curve panel (`web/src/panel/`), zoomed geometry sheet (`web/src/drafter/`), and stage camera, leaderboard progression, and share-card controllers (`web/src/app/`, `web/src/main.ts`).
+4. **Agent, API, MCP, and RL packages:** Quota-enforced MCP server (`mcp_server.py`), Ed25519-receipt FastAPI desk (`api.py`), prompt-injection-hardened design agent (`pitcrew/`), and `tunnel-taught-exam` (`environments/tunnel_taught_exam/`).
 
 <a id="limits"></a>
 ## Scope and limits
@@ -666,13 +692,15 @@ see, is entry 34 of the [decisions](DECISIONS.md).
 
 ## Read next
 
+- [Architecture](ARCHITECTURE.md): subsystem diagram, module layout, and extension guide.
 - [How the tunnel works](docs/how-the-tunnel-works.md): the method from the ground up, and how far
   its numbers can be trusted.
 - [Report](docs/report.md): the project as a short report, archived on Zenodo with release v0.1.0:
   [doi.org/10.5281/zenodo.24893080](https://doi.org/10.5281/zenodo.24893080) (all versions).
 - [Decisions](DECISIONS.md): each choice, the reason, and the measurement behind it.
 - [The brief for an agent at the desk](docs/desk-brief.md): what the four Claude models were told.
-- [Contributing](CONTRIBUTING.md): set-up and the rules of the house.
+- [Security](SECURITY.md) and [Threat model](docs/threat-model.md): input bounds, API quotas, signed receipts, and vulnerability reporting.
+- [Contributing](CONTRIBUTING.md) and [Changelog](CHANGELOG.md): set-up, house rules, and release history.
 
 ## What comes next
 
@@ -681,10 +709,11 @@ task, and so is the taught model's: beyond eight held-out training tasks, it has
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ## Related Verification & Scientific Computing Suites
 
+- **Companion `v1.2.0` Suites:** [vericore](https://github.com/zuhalsicim/vericore) · [invaria](https://github.com/zuhalsicim/invaria) · [physdeck](https://github.com/zuhalsicim/physdeck)
 - **Formal Verification (Lean 4 & Safe Rust):** [prob-consistency-guard](https://github.com/zuhalsicim/prob-consistency-guard) · [sql-rewrite-scorecard](https://github.com/zuhalsicim/sql-rewrite-scorecard) ([Interactive SQL 3VL Lab](https://zuhalsicimkaradavut.com/sql-null/)) · [clawvm-lean4-audit](https://github.com/zuhalsicim/clawvm-lean4-audit) · [when-tests-pass](https://github.com/zuhalsicim/when-tests-pass) ([Interactive WASM Mysteries](https://zuhalsicimkaradavut.com/when-tests-pass/)) · [Scientia Finita](https://scientia-finita.github.io)
 - **Numerical Reliability & Physics Simulation:** [tunnel-taught](https://github.com/zuhalsicim/tunnel-taught) ([WebGPU Wind Tunnel](https://zuhalsicimkaradavut.com/tunnel-taught/)) · [sciml-precision-audit](https://github.com/zuhalsicim/sciml-precision-audit) · [mixed-precision-stencils](https://github.com/zuhalsicim/mixed-precision-stencils) ([Float32 Microscope](https://zuhalsicimkaradavut.com/float32/)) · [cooling-surrogate](https://github.com/zuhalsicim/cooling-surrogate) · [dynamics-release-gate](https://github.com/zuhalsicim/dynamics-release-gate)
 - **Inverse Problems, CompBio & Scientific Imaging:** [differentiable-optics](https://github.com/zuhalsicim/differentiable-optics) · [sparse-tomography-lab](https://github.com/zuhalsicim/sparse-tomography-lab) · [inverse-uq-bench](https://github.com/zuhalsicim/inverse-uq-bench) · [geo-med-vision](https://github.com/zuhalsicim/geo-med-vision) · [esm2-precision-audit](https://github.com/zuhalsicim/esm2-precision-audit)

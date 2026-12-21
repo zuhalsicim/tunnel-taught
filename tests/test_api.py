@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The API's access rules, attacked from a test client with the stand-in judge."""
 import json
 

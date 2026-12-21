@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The numbers of entries 20 and 32, from the run's files: the stages on held-out tasks, the reinforced stage's
 reward over its steps, and the rows of the exam.
 

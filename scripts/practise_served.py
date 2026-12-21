@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The practice half of attempts by a model that this run serves itself, on a rented card elsewhere. One JSON
 line per attempt, for scripts/score_exam.py at home.
 

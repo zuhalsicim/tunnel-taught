@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // Sums the force along each grid row, so that one small buffer is read back per block of
 // steps instead of the whole grid.
 struct Params { nx: u32, ny: u32, u: f32, omP: f32, omM: f32, p0: f32, p1: f32, p2: f32, damping: f32, thicker: f32 };

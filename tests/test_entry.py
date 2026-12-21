@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The open board: an honest entry stands, and an entry that was changed after it was sat is turned away."""
 import copy
 import io

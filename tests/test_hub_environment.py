@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The package for the Environments Hub (environments/tunnel_taught_exam): found by its id, it holds the prompts of
 `environment` and rewards an answer exactly as `environment` does.
 

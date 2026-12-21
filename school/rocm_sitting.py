@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The trained designer sits the exam on an AMD Instinct card: PyTorch on ROCm answers, the tunnel runs on the
 machine's processor, because NVIDIA Warp has no ROCm backend.
 

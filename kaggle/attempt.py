@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """One attempt at the exam by a model behind the proxy of Kaggle Benchmarks: its practice half.
 
   python attempt.py openai/gpt-6.2-sol 0        prints the attempt as one JSON line

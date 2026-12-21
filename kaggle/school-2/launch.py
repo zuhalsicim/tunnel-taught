@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Clones the repository at REVISION and runs entry 32's school 2 (DECISIONS.md) on Kaggle's two T4 cards:
 LFM3-1.7B learns on the first card (kaggle/school_2.py) while Qwen3.5-4B, taught in version 5 of this kernel,
 sits its exam on the second (kaggle/school_2_exam.py, adapters from the Hub at a fixed commit).

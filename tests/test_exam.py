@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The exam: runs are counted, refused answers are free, the best practice run gets the official score."""
 import io
 import json

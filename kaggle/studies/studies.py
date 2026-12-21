@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The two long studies on a graphics card of Kaggle: the grid study of entry 8 and the long search of entry 10.
 
   kaggle kernels push -p kaggle/studies --accelerator NvidiaTeslaT4

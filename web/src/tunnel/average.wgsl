@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // The pressure picture's two passes (see probe.ts): fold the density of now into a running average, and
 // take the mean of that average over the edge rows, column by column. Densities are kept as their excess over 1.
 struct Average { nx: u32, ny: u32, blend: f32, edge: u32 };

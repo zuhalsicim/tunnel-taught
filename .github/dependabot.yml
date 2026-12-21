@@ -9,8 +9,9 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      python:
-        patterns: ["*"]
+      python-deps:
+        patterns:
+          - "*"
   - package-ecosystem: npm
     directory: /web
     schedule:
@@ -18,8 +19,18 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      web:
-        patterns: ["*"]
+      vite-vitest:
+        patterns:
+          - "vite*"
+          - "@vitejs/*"
+          - "vitest*"
+      web-tooling:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "vite*"
+          - "@vitejs/*"
+          - "vitest*"
   # Actions are pinned by commit hash in the workflows; this keeps the hashes current.
   - package-ecosystem: github-actions
     directory: /
@@ -29,4 +40,5 @@ updates:
       default-days: 7
     groups:
       actions:
-        patterns: ["*"]
+        patterns:
+          - "*"

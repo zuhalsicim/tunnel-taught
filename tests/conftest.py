@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 from hypothesis import settings
 
 # The weekly run in .github/workflows/fuzz.yml: far more answers than a pull request waits for, and new

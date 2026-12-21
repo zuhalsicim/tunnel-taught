@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The environment: its prompts are the exam's paper, its tasks travel as text and come back the same, and its
 reward is the board's "saved" under the judge it names, for every answer in the order it came."""
 import json

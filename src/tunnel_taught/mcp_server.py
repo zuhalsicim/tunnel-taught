@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The tunnel as an MCP server: the task, both judges, the board and the notes, for any MCP client.
 
   uv run --group agent python -m tunnel_taught.mcp_server                    # stdio, judges on this machine

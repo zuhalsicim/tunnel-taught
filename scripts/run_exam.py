@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Sit the exam: one designer makes several attempts at each task. One JSON line per attempt.
 
   python scripts/run_exam.py random-search --attempts 5 > results/exam/random-search.jsonl

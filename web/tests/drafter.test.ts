@@ -1,10 +1,16 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import page from "../index.html?raw";
+import appDomSource from "../src/app/dom.ts?raw";
 import drafterSource from "../src/drafter.ts?raw";
-import mainSource from "../src/main.ts?raw";
+import drafterControllerSource from "../src/drafter/controller.ts?raw";
+import drafterDomSource from "../src/drafter/dom.ts?raw";
+import { computeGaugeView, nacaName, pointToSegmentDistance } from "../src/drafter/types.ts";
 import {
   cargoOutline, holdsCargo, insertCorner, isSimple, mirrorPartners, removeCorner, smoothOutline,
 } from "../src/edit.ts";
+import mainSource from "../src/main.ts?raw";
 import { TUNNEL } from "../src/tunnel/config.ts";
 import type { Point } from "../src/tunnel/types.ts";
 
@@ -24,8 +30,10 @@ function tagOf(id: string, html = page): string | null {
 }
 
 describe("the outline editor dialog and its controls", () => {
-  it("has every element drafter.ts and main.ts look up, of the kind they expect", () => {
-    for (const [label, source] of [["drafter.ts", drafterSource], ["main.ts", mainSource]] as const) {
+  it("has every element drafter and main look up, of the kind they expect", () => {
+    const drafterAll = drafterSource + "\n" + drafterDomSource + "\n" + drafterControllerSource;
+    const mainAll = mainSource + "\n" + appDomSource;
+    for (const [label, source] of [["drafter", drafterAll], ["main", mainAll]] as const) {
       const asked = [...source.matchAll(/byId\("([\w-]+)", (\w+)\)/g)];
       expect(asked.length, label).toBeGreaterThan(15);
       for (const [, id, kind] of asked) {
@@ -95,5 +103,21 @@ describe("precision outline editor operations", () => {
     expect(isSimple(res.outline)).toBe(true);
     expect(holdsCargo(res.outline)).toBe(true);
     expect(res.outline[1][1]).toBeLessThan(kinked[1][1]);
+  });
+
+  it("computes gauge view percentages, NACA labels, and point-to-segment distance accurately", () => {
+    expect(nacaName({ thickness: 0.12, camber: 0, camberAt: 0.4 })).toBe("NACA 0012");
+    expect(nacaName({ thickness: 0.15, camber: 0.02, camberAt: 0.4 })).toBe("NACA 2415");
+    expect(pointToSegmentDistance(1, 3, 0, 0, 4, 0)).toBeCloseTo(3, 6);
+
+    const targets = { bare: 1.551, bestAi: 1.127, bestAiName: "Claude Fable", search: 1.11 };
+    const unavailable = computeGaugeView(null, targets);
+    expect(unavailable.markerHidden).toBe(true);
+    expect(unavailable.valueText).toBe("–");
+
+    const beating = computeGaugeView(1.115, targets);
+    expect(beating.better).toBe(true);
+    expect(beating.markerHidden).toBe(false);
+    expect(beating.statusText).toContain("below Claude Fable");
   });
 });

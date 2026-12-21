@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The two judges. A designer may call the practice judge while searching; only the official score counts.
 
 One run of the tunnel depends a little on where the body happens to sit on the grid. The official judge

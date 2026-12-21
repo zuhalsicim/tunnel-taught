@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Score attempts whose practice half was sat on another machine. One JSON line per attempt.
 
   python scripts/score_exam.py attempts/gpt-6.2-sol-kaggle.jsonl >> results/exam/gpt-6.2-sol-kaggle.jsonl

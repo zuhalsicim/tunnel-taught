@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Challenge (c), my own attempts: attacks on the live API's access rules. One JSON line per attack.
 
   uv run python scripts/attack_api.py > results/break/api_attacks.jsonl

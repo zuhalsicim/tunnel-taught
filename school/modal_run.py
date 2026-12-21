@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The designer's training and its exam on one Modal graphics card: school/run_all.py, with the result kept by
 Modal until it is fetched.
 

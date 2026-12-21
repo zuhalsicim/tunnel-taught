@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // Offline Progressive Web App installation prompt and service worker registration.
 
 export interface BeforeInstallPromptEvent extends Event {

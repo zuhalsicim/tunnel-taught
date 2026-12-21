@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Figure 1 of the paper: every scored attempt on the exam's task, by designer, under the official judge.
 
   uv run --with matplotlib python paper/make_figure.py      writes paper/board.pdf

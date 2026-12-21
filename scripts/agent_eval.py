@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The design agent's test set with a real model, with and without retrieval. One JSON line per run.
 
   uv run python scripts/agent_eval.py --model cerebras:gpt-oss-120b

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The school's data on Kaggle's two T4 cards: scripts/school_data.py, half of it on each card.
 
   kaggle kernels push -p kaggle/school-data --accelerator NvidiaTeslaT4

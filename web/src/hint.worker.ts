@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // Works out the "where to push" hint away from the page: each guess takes tens of milliseconds, and a
 // shape of 32 corners needs 64 of them. One corner at a time, so a newer shape stops an older job at once.
 import { sensitivity, type Push } from "./hint.ts";

@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import exam from "../src/data/exam.json";
 import { pickLang, translate } from "../src/i18n.ts";

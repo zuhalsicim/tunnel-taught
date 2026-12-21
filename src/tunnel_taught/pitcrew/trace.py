@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Every step of the agent as an OpenTelemetry span, written as one JSON line per span.
 
 The names and attributes follow the OpenTelemetry conventions for generative AI (`gen_ai.*`), so the same

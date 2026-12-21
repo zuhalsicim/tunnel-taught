@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Chat models with tool calls, behind the OpenAI-style endpoint that every free provider in use offers.
 
 A model is a function from the messages and the tool table to one assistant message. The scripted models

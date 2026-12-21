@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 import type { Outline, TunnelConfig } from "./types.ts";
 
 /** The Reynolds number the air has at the outlet, at the end of the damping stretch. No vortex survives it. */

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Bodies from other people's work, in this tunnel at the exam's settings (entry 49 of DECISIONS.md).
 
 Each body comes from a public source, named in SHAPES. None of them is a task of the exam: they have no

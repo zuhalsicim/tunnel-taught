@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Result files with one JSON line per run, read so that a run that stopped can go on."""
 import json
 from pathlib import Path

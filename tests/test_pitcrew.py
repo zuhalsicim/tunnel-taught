@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The design agent without a network: a scripted model and a stand-in judge.
 
 These run on every pull request. The measured runs with real models are scripts/redteam.py and

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """How much of a winning score is the grid? An optimiser searches for the lowest drag on a coarse judge;
 the winners after 64, 128, ... tries are then scored again by a finer judge at four grid positions.
 

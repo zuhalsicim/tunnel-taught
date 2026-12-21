@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Ask the live page once for each fixed task, and keep what it showed, for the page to show before anybody
 asks. A visitor whose daily card time at Hugging Face is used up still sees the model at work.
 

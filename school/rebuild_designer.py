@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """A taught designer rebuilt from its adapters as school/train_designer.py built it before the exam: the base at
 its pinned revision, the supervised adapter merged in, then (for the GRPO stage) the GRPO adapter merged in.
 

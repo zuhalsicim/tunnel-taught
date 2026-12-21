@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """tunnel-taught-exam: design a body that carries cargo through a wind tunnel with the least drag.
 
 The model reads the exam paper of Tunnel-Taught and answers with one outline as JSON. A lattice Boltzmann

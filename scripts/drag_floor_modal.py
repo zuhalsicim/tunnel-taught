@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Adjoint drag-floor descent on one Modal A100-40GB card: gradient check, both descents (from best known
 and bare cargo) in parallel, gradient memory study, official + 48-cell scoring, and tunnel-height blockage.
 

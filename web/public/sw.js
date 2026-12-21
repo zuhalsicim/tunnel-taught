@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // Offline cache worker for Tunnel-Taught.
 // scripts/stamp-sw.mjs expands PRECACHE_URLS with hashed dist/assets/* bundles during `npm run build`.
 const CACHE_NAME = "tunnel-taught-v1.0.0";

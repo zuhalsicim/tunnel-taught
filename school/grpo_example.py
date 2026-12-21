@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 r"""The smallest training run against the tunnel: TRL's GRPO, rewarded by the practice judge, checked by the
 official one.
 

@@ -4,7 +4,7 @@ name: board
 # pull_request_target runs this workflow and the code of main, not of the pull request, so an entry cannot
 # bring a checker of its own. Nothing of the pull request is run: its files are taken in as data only.
 on:
-  pull_request_target:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- intentionally runs main referee without checking out PR code
     paths:
       - "results/exam/**"
 

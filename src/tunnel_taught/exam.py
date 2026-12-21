@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The exam: a designer gets the paper, a fixed number of practice runs and one official score.
 
 A designer is anything that answers the paper with an outline: a language model behind an API, an optimiser,

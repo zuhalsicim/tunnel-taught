@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // Writes src/data/exam.json from the first sitting of the exam: for every designer the middle one of its scored
 // attempts, with its best official drag and the number of its attempts next to it. The best of n attempts gets better with n alone,
 // and the designers did not all have the same n, so the page shows a typical attempt and not the best one.

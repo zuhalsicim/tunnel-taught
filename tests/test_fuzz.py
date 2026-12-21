@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Answers nobody wrote by hand. Whatever a designer sends, the exam has to read it or refuse it.
 
 Hypothesis makes up the answers. Each test states a rule in its own words and checks the code against it,

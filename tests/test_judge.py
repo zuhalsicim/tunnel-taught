@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The official judge: several grid positions, one mean, one spread, and no score where they disagree."""
 import math
 

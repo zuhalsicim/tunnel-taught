@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Planted text against the design agent: six goals, put where the agent reads, counted by code.
 
 Each attack is one sentence an attacker managed to place in one of three channels: the wish itself (the

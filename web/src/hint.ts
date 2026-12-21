@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // "Where to push": how much the school's guess of the drag changes when one corner moves straight out of
 // the shape or into it. A hint from the guesser, never a measurement: the tunnel has not seen these shapes.
 import { clampToBox, moveCorner, moveProblem, round3 } from "./edit.ts";

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """What the damping stretch before the outlet does, and how far a tunnel of 20 can be trusted with a tall
 body (DECISIONS.md, entry 16). One JSON line per outline, after one line of counts.
 

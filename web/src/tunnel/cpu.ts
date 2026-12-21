@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // 2D lattice Boltzmann tunnel in plain numbers (D2Q9, two relaxation times, halfway bounce-back,
 // Zou-He inlet and outlet, periodic top and bottom). Same settings and same order of steps as the
 // practice judge in Python, so a shape gets the same drag here.

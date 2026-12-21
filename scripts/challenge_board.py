@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The official ladder of the page's challenge, written from the files in results/.
 
   uv run python scripts/challenge_board.py         writes web/src/data/challenge.json

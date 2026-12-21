@@ -1,0 +1,19 @@
+[files]
+extend-exclude = [
+    "results/**",
+    "*.bin",
+    "*.jsonl",
+    "web/src/data/*.json",
+    "designer-space/recorded.json",
+    "web/src/i18n.ts",
+    "web/tests/i18n.test.ts",
+    "DECISIONS.md",
+    "uv.lock",
+    "web/package-lock.json",
+]
+
+[default.extend-words]
+als = "als"
+ois = "ois"
+ser = "ser"
+unparseable = "unparseable"

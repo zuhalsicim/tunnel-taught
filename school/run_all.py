@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Everything the designer needs on one or two graphics cards: training, the exam for each stage, and official
 scores for the drag guesser's held-out shapes.
 

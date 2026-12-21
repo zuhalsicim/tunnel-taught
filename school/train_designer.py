@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Teach a small language model to design outlines, from the tunnel alone.
 
   python school/train_designer.py --data results/school --out designer

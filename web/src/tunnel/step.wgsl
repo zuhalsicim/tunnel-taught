@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 // One tunnel step for every cell: stream, boundary rules, collide (pull scheme, two buffers).
 // Populations are stored as the difference to the rest state (f - w), which keeps single
 // precision accurate at low speed. Each cell adds the force it hands to the body to `force`.

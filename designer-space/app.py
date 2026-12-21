@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Ask the taught designer: LFM3-1.7B with the adapters of the school answers one exam paper, and the
 practice judge measures its outline against the bare cargo.
 

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The long checks of the referee. Each check prints one JSON line.
 
 Run all of them, or name the ones you want:  python scripts/validate_referee.py a b c d

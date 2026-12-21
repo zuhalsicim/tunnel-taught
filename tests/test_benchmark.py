@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The recorded cylinder check is not a clean pass on all five figures."""
 
 import json

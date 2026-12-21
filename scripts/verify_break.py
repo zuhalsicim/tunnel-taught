@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The verifier of the three open challenges (docs/break-in.md). Anyone can run it; the maintainer runs it
 on every submission before it goes into the hall of fame.
 

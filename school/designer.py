@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The trained designer as a designer of the exam, and what training and the exam share about it: how a chat
 is turned into text for the model, and how the model answers.
 

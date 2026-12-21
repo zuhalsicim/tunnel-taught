@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Can air pass through the cargo? A link between two fluid cells is cut where it crosses the outline of a
 body, but the cargo's circles are not tested for such links (`geometry.wall_distances`). This looks for them
 on the grids the judges use, over the standard tunnel and the tasks drawn after it, and measures how deep

@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it } from "vitest";
 import { attachPen } from "../src/draw.ts";
 import { TUNNEL } from "../src/tunnel/config.ts";

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The page's challenge places a visitor among the numbers of results/, never among numbers typed by hand."""
 import importlib.util
 import json

@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Scores the shapes of the first trial (results/trial_shapes.json) with the official judge.
 
   python scripts/score_trial.py > results/trial_official.json

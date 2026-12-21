@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Generate the additional figures for the Tunnel-Taught paper from results/.
 
   uv run --with matplotlib --with pillow python paper/make_extra_figures.py

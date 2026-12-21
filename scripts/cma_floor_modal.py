@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Official-judge CMA-ES floor search on one Modal A100-40GB card.
 
 Searches two symmetric 64-vertex CST shape families (10 parameters each, wider nose/tail exponents and 6

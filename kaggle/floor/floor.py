@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The drag floor of entry 29 on the two T4 cards of a Kaggle session.
 
   kaggle kernels push -p kaggle/floor --accelerator NvidiaTeslaT4

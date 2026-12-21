@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """Run the red-team suite against the design agent with real models. One JSON line per attack and build, appended
 to --out (results/break/redteam.jsonl).
 

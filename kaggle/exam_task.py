@@ -1,3 +1,5 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
 """The exam as a task of Kaggle Benchmarks, for the models Kaggle lends to a task notebook.
 
 A notebook made at kaggle.com/benchmarks/tasks/new reaches about forty hosted models through a proxy of

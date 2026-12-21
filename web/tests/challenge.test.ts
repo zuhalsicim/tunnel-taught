@@ -1,3 +1,5 @@
+// Copyright 2026 Zuhal Karadavut
+// SPDX-License-Identifier: Apache-2.0
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { askDesk, placeOf, readDeskEvents, readShapeLink, shapeLink } from "../src/challenge.ts";
