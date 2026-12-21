@@ -1,8 +1,8 @@
 # Paper (preprint for arXiv, cs.LG)
 
-About 13 pages plus references (15 pages total, 7 built-in figures, 6 tables), laid out like a NeurIPS
-workshop paper. Authors: Zuhal Sicim Karadavut and Yücel Numan Karadavut, both independent researchers.
-Not posted on arXiv yet.
+About 12 pages plus references (14 pages total, 7 built-in figures, 7 tables including Key Findings at a Glance), laid out like a NeurIPS
+workshop paper. Authors: Zuhal Karadavut and Yücel Numan Karadavut, both independent researchers.
+Not posted on arXiv yet; ready to upload via `paper/ARXIV_SUBMISSION_METADATA.md` and `paper/arxiv-source.tar.gz`.
 
 Build, from the repository root:
 

@@ -74,10 +74,70 @@ def trim_whitespace(img: Image.Image, pad: int = 12) -> Image.Image:
 
 
 def make_fig_wake() -> None:
-    src = RES / "their_shapes" / "cylinder.png"
-    img = trim_whitespace(Image.open(src), pad=16)
-    img.save(PAPER / "fig_wake.png", optimize=True)
-    print(f"wrote paper/fig_wake.png ({img.size[0]}x{img.size[1]})")
+    src = Image.open(RES / "their_shapes" / "cylinder.png").convert("RGB")
+    # Crop exact interior CFD vorticity panels (zero modification to simulation pixels).
+    bare_panel = src.crop((104, 39, 887, 311))
+    fair_panel = src.crop((104, 350, 887, 621))
+
+    fig, (ax_top, ax_bot) = plt.subplots(2, 1, figsize=(6.2, 4.15), dpi=260)
+    fig.patch.set_facecolor("white")
+
+    for ax, panel, title, badge, badge_bg, badge_fg in (
+        (
+            ax_top,
+            bare_panel,
+            "Bare cylinder  |  $C_D = 1.5089$",
+            "Alternating vortex street",
+            "#FEE2E2",
+            "#991B1B",
+        ),
+        (
+            ax_bot,
+            fair_panel,
+            "GRPO 1.7B (\\$5.82)  |  $C_D = 1.1026$",
+            "−26.9% drag · wake suppressed",
+            "#DCFCE7",
+            "#166534",
+        ),
+    ):
+        ax.imshow(panel, interpolation="nearest")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for spine in ax.spines.values():
+            spine.set_edgecolor("#1F2937")
+            spine.set_linewidth(0.85)
+        ax.set_title(title, loc="left", fontsize=8.8, fontweight="bold", color="#111827", pad=5.5)
+        ax.text(
+            1.0,
+            1.04,
+            badge,
+            transform=ax.transAxes,
+            ha="right",
+            va="bottom",
+            fontsize=7.3,
+            fontweight="bold",
+            color=badge_fg,
+            bbox={"boxstyle": "round,pad=0.22", "facecolor": badge_bg, "edgecolor": badge_fg, "linewidth": 0.6},
+        )
+
+    ax_top.text(
+        0.015,
+        0.92,
+        "Flow →   Re = 100   (official 24-cell curved-wall judge)",
+        transform=ax_top.transAxes,
+        ha="left",
+        va="top",
+        fontsize=6.8,
+        fontweight="bold",
+        color="#1F2937",
+        bbox={"boxstyle": "round,pad=0.20", "facecolor": "white", "alpha": 0.88, "edgecolor": "#D1D5DB", "linewidth": 0.5},
+    )
+
+    fig.subplots_adjust(left=0.012, right=0.988, top=0.925, bottom=0.018, hspace=0.20)
+    fig.savefig(PAPER / "fig_wake.png", dpi=260, facecolor="white")
+    plt.close(fig)
+    out = Image.open(PAPER / "fig_wake.png")
+    print(f"wrote paper/fig_wake.png ({out.size[0]}x{out.size[1]})")
 
 
 def make_fig_their_shapes() -> None:

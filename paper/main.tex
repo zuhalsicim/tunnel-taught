@@ -1,8 +1,9 @@
+\pdfoutput=1
 % Tunnel-Taught: preprint for arXiv (cs.LG). Build: see paper/README.md.
 % Layout follows the NeurIPS workshop page (5.5 x 9 in text, 10 pt Times). For a workshop, replace the
 % preamble with the workshop's own style file; the body needs no change.
 \documentclass[10pt]{article}
-\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headheight=12pt,headsep=25pt,footskip=30pt]{geometry}
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=0.82in,bottom=0.80in,headheight=12pt,headsep=20pt,footskip=24pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{times}
 \usepackage{microtype}
@@ -13,6 +14,10 @@
 \usepackage{xcolor}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Tunnel-Taught: Mirroring Frontier Rankings in a Wind Tunnel, Then Matching Them for \$5.82},
+  pdfauthor={Zuhal Karadavut and Yucel Numan Karadavut}
+}
 \usepackage{url}
 \def\UrlBreaks{\do\/\do-\do.}
 \usepackage{enumitem}
@@ -26,27 +31,53 @@
 \newif\ifanonymous
 \anonymousfalse
 
-\title{\textbf{Tunnel-Taught: Physics Simulators as Verifiable Rewards, Judge Weak Spots, and a \$5.82 1.7B Model at the Drag Floor}}
+\title{\vspace{-0.8cm}\textbf{Tunnel-Taught: Mirroring Frontier Rankings\\in a Wind Tunnel, Then Matching Them for \$5.82}}
 \ifanonymous
 \author{Anonymous Authors}
 \else
-\author{Zuhal Sicim Karadavut\\Independent Researcher\and Y\"{u}cel Numan Karadavut\\Independent Researcher}
+\author{Zuhal Karadavut\\Independent Researcher, Germany\\{\small ORCID: \href{https://orcid.org/0009-0008-0228-3282}{0009-0008-0228-3282}}\and Y\"{u}cel Numan Karadavut\\Independent Researcher, Germany}
 \fi
-\date{}
+\date{\vspace{-0.5cm}}
 
 \begin{document}
 \maketitle
+\vspace{-0.6cm}
 
 \begin{abstract}
-Physics simulators look like ideal verifiers for training language models on engineering design: they return a deterministic scalar score from conservation laws, and no human annotator is required. Yet every simulator is a finite discretisation with a grid, wall model, and stopping rule, so a policy rewarded by it can exploit numerical artefacts instead of physical structure. We investigate this end to end on an open aerodynamic design benchmark backed by a lattice Boltzmann wind tunnel validated on the Sch{\"a}fer--Turek cylinder benchmark. Separating a cheap 12-cell staircase practice judge from a 24-cell curved-wall official judge averaged over four sub-cell offsets, we test smooth optimisation, frontier language models, small fine-tuned students, free-vertex reinforcement learning, exact reverse-mode automatic differentiation, canonical external aerodynamic shapes, adversarial security attacks, and a three-dimensional D3Q19 extension. Four empirical findings emerge. First, ordinary non-adversarial language-model outputs stress-test numerical verifiers faster than smooth optimisers: \searchTries{} CMA-ES runs showed no clear sign of gaming the coarse judge, yet \firstAnswers{} honest exam answers exposed five genuine solver weak spots, each patched publicly in a second judge that lowered maximum sub-cell offset disagreement from \spreadMaxOne{} to \spreadMaxTwo{} in $\cd$. Second, specialisation wins sharply on speed and cost while requiring geometry-disjoint leakage audits: LFM3-1.7B trained with SFT and GRPO on tunnel drag alone reaches the drag floor (\grpoMed{} over \grpoN{} attempts in \grpoAttemptMin{} min per attempt, suppressing the bare cylinder's von K{\'a}rm{\'a}n vortex street, for USD \costUSD{} of paid compute) over 20 times faster than the top untuned frontier models (Claude Fable at \fableMed{} in \fableAttemptMin{} min, Gemini 4 Neon at \neonMed{} in \neonAttemptMin{} min, GPT-6.2 Astra at \astraMed{} in \astraAttemptMin{} min). Auditing the training split revealed \homeTasks{} of 64 tasks sharing the exam's cargo at Reynolds number \homeRe; retraining strictly without the exam's cargo preserves SFT performance (\fairSftMed) and \fairGrpoSaved\,\% drag reduction while shifting GRPO from place \grpoPlace{} to \fairGrpoPlace{} of \boardRows{} (\fairGrpoMed). Third, exact 5\,ppm differentiable physics through the simulator descends rapidly from a bare cylinder (\floorBareLo{} to \floorBareHi) yet climbs backward from the drag floor (\floorBestStart{} to \floorBestLo--\floorBestHi) because unsteady shedding noise exceeds the true gradient signal by \floorRatioLo{} to \floorRatioHi{} times. Fourth, a pre-registered 64-vertex grid-gaming policy did not hack the practice judge, while the official 5\,\% multi-offset refusal gate automatically caught 15 of 16 adversarial practice-only corner attacks and flagged sharp-corner grid instability on unseen architectural bodies. Taken together, these findings show that coupling language models to numerical PDE solvers is a two-way scientific instrument: a validated solver can teach a 1.7B model aerodynamic physics for USD \costUSD, and the model's proposals simultaneously expose where finite discretisations, task splits, and exact gradients fail.
+Physics simulators offer deterministic rewards for language models, yet every solver is a finite discretisation with grid and boundary weak spots. We evaluate an open 2D/3D lattice Boltzmann wind tunnel validated on the Sch{\"a}fer--Turek benchmark across \boardOthers{} untuned models, \searchTries{} smooth CMA-ES runs, \floorCheck{}\,ppm reverse-mode autodiff, and fine-tuned 1.7B--4B models. The cheap 12-cell practice judge tracks the 24-cell curved-wall official judge tightly (Spearman $\rho = \blindRho$ over \blindN{} blind shapes), and the uncontaminated exam ranks the same top three untuned models as December 2026 general intelligence leaderboards (Claude Fable, Gemini 4 Neon, GPT-6.2 Astra). Three surprises emerge. First, \firstAnswers{} non-adversarial model answers exposed five simulator bugs that smooth search missed; patching them cut max sub-cell offset spread from \spreadMaxOne{} to \spreadMaxTwo{} in $\cd$. Second, LFM3-1.7B trained on tunnel drag for USD \costUSD{} suppresses von K{\'a}rm{\'a}n shedding to tie the top frontier median (\grpoMed{} vs.\ \fableMed, over 20$\times$ faster: \grpoAttemptMin{} vs.\ \fableAttemptMin--\neonAttemptMin{} min); a leakage audit caught \homeTasks{}/64 tasks sharing the exam cargo at lower $\mathrm{Re}$, and retraining with zero overlap keeps SFT intact (\fairSftMed) while shifting GRPO from rank \grpoPlace{} to \fairGrpoPlace{} of \boardRows{} (\fairGrpoMed). Third, exact \floorCheck{}\,ppm autodiff climbs uphill from the drag floor (\floorBestStart{} to \floorBestLo--\floorBestHi) because shedding noise exceeds the gradient \floorRatioLo--\floorRatioHi$\times$. Code, data, and a live WebGPU wind tunnel: \url{https://zuhalsicimkaradavut.com/tunnel-taught/}.
 \end{abstract}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{fig_wake.png}
+\caption{Real vorticity fields from the official 24-cell curved-wall judge ($\mathrm{Re}=100$, unit cargo diameter). \textbf{Top:} bare circular cargo ($\cd = 1.5089$) shedding an alternating von K{\'a}rm{\'a}n vortex street. \textbf{Bottom:} streamlined fairing from our USD \costUSD{} GRPO-trained 1.7B model ($\cd = 1.1026$, $-26.9\,\%$ drag), suppressing wake shedding into symmetric shear layers. Source: \texttt{results/their\_shapes/cylinder.png}.}\label{fig:wake}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Key findings at a glance across all seven experimental tracks (details and raw sources in \S\ref{sec:judge}--\S\ref{sec:three_d}).}\label{tab:glance}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}}
+\toprule
+Track & Headline finding & Key metric \\
+\midrule
+Benchmark alignment (\S\ref{sec:judge}, \S\ref{sec:exam}) & Cheap 12-cell practice judge preserves order of 24-cell curved-wall judge; uncontaminated exam top-3 untuned models match Dec 2026 frontier order (Claude Fable, Gemini 4 Neon, GPT-6.2 Astra) & $\rho = \blindRho$ (\blindN{} shapes); \fableMed, \neonMed, \astraMed \\
+\addlinespace[0.35em]
+Honest-LLM fuzzing & \firstAnswers{} non-adversarial answers broke Judge v1 in 5 ways smooth CMA-ES missed; 5\,\% offset gate also caught 15/16 corner attacks (\S\ref{sec:weak}, \S\ref{sec:break}) & Spread \spreadMaxOne{} $\to$ \spreadMaxTwo{} in $\cd$ \\
+\addlinespace[0.35em]
+Cost frontier \& leakage (\S\ref{sec:school}) & USD \costUSD{} LFM3-1.7B matches top frontier median 20$\times$+ faster; auditing \homeTasks{}/64 overlapping low-$\mathrm{Re}$ tasks moves Fair GRPO from \#\grpoPlace{} to \#\fairGrpoPlace{} of \boardRows{} & \grpoAttemptMin{} vs.\ \fableAttemptMin--\neonAttemptMin{} min; \fairGrpoSaved\,\% drag cut \\
+\addlinespace[0.35em]
+Autodiff \& 3D limits (\S\ref{sec:school}, \S\ref{sec:three_d}) & Exact \floorCheck{}\,ppm autodiff climbs uphill near the floor under shedding noise; 3D D3Q19 passes steady 3D-1Z while unsteady 3D-2Z stays open & \floorRatioLo--\floorRatioHi$\times$ noise/grad; 3D-1Z \threePassDrag \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Introduction}
 Reinforcement learning with verifiable rewards (RLVR) trains language models on problems whose answers a deterministic program can verify \citep{lambert2024,deepseek2025,shao2024}, and language models increasingly propose candidates for programmatic evaluators in algorithm discovery and engineering optimisation \citep{romeraparedes2024,yang2024,lehman2022}. Physical design is an attractive frontier for RLVR: rather than relying on preference labels or LLM judges, a numerical PDE solver computes an objective directly from fluid or structural dynamics.
 
 Yet a numerical simulator is not nature. It has a spatial mesh, a boundary discretisation, an integration horizon, and a force-averaging window. Whenever an optimiser or RL policy is rewarded by a finite solver, Goodhart's law applies directly to the numerics \citep{amodei2016,skalse2022,gao2023,manheim2018}: a candidate can earn a lower reported drag by sitting favourably on staircase cells, leaking momentum across thin walls, or destabilising the outlet rather than reducing real aerodynamic resistance. Because engineering design spaces are geometric and continuous, these proxy failures are subtle and easy to miss if the evaluator is never audited against finer grids, alternative geometries, and adversarial inputs.
 
-We construct, validate, attack, and train against one physics-verified reward end to end, keeping every solver file, issue, raw exam log, training checkpoint, and decision record open:
+We construct, validate, attack, and train against one physics-verified reward end to end, keeping every solver file, issue, raw exam log, training checkpoint, and decision record open (summarised in Table~\ref{tab:glance}):
 \begin{itemize}
 \item \textbf{Dual-judge wind tunnel and smooth-search audit (\S\ref{sec:judge}):} A GPU lattice Boltzmann solver (NVIDIA Warp and a browser WebGPU twin) validated on the Sch{\"a}fer--Turek cylinder benchmark, separating a fast 12-cell staircase practice judge from a 24-cell curved-wall official judge across four sub-cell offsets, audited with \searchTries{} CMA-ES evaluations.
 \item \textbf{Judge weak spots exposed by honest model outputs (\S\ref{sec:weak}):} Five concrete solver and scoring bugs uncovered by \firstAnswers{} non-adversarial exam answers, fixed in Judge v2 with a full rescore of all prior attempts.
@@ -55,12 +86,6 @@ We construct, validate, attack, and train against one physics-verified reward en
 \item \textbf{Generalisation to canonical external aerodynamic bodies (\S\ref{sec:external}):} Testing the same tunnel and refusal gate on the Ahmed 25-degree vehicle body, NACA 2412 grid convergence, NACA 0012 lift-to-drag optimisation, and a sharp square building plan across three wind angles.
 \item \textbf{End-to-end verifier security audit and 3D D3Q19 extension (\S\ref{sec:break} and \S\ref{sec:three_d}):} Adversarial corner perturbations on the practice grid, prompt-injection red-teaming on the design agent, live scoring API attacks, and a three-dimensional D3Q19 solver passing the steady 3D-1Z cylinder benchmark with Bouzidi curved walls while documenting the open 3D-2Z steady-wake problem.
 \end{itemize}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.92\linewidth]{fig_wake.png}
-\caption{Real vorticity fields from the official 24-cell curved-wall judge at Reynolds number 100 on unit cargo diameter. \textbf{Top:} the bare round cargo ($\cd = 1.5089$) sheds a strong alternating von K{\'a}rm{\'a}n vortex street downstream. \textbf{Bottom:} a streamlined fairing designed by our USD \costUSD{} GRPO-trained 1.7B model ($\cd = 1.1026$, 27\,\% lower drag) suppresses alternating vortex shedding and stabilises the wake into a symmetric shear layer. Source: \texttt{results/their\_shapes/cylinder.png}.}\label{fig:wake}
-\end{figure}
 
 \paragraph{Related work.} Differentiable PDE solvers inside training loops \citep{um2020} and on-policy solver-guided post-training for PDE foundation models \citep{wei2026} couple neural predictors directly to numerical integrators to suppress rollout drift. In aerodynamic machine learning, large-scale CFD datasets such as AirfRANS \citep{bonnet2022} and DrivAerNet++ \citep{elrefaie2024}, geodesic shape optimisation \citep{baque2018}, and aerodynamic foundation models such as AeroTransformer \citep{yang2026} predict flow fields or forces over canonical 2D aerofoils and 3D vehicles. Our study examines the complementary RLVR setting for language-model design policies: using a validated lattice Boltzmann solver directly as the scalar reward, auditing what happens when language models probe the tails of geometry space, comparing learned policies against exact differentiable CFD near the physical floor, and verifying the surrounding harness end to end.
 
@@ -125,7 +150,7 @@ Every weak spot was logged as a public issue with minimal reproducing geometry b
 \caption{Every scored attempt on the exam task under Judge v2 (dots; ``$>$'' marks values clipped above 1.56) and each designer's median (vertical bar), with our fine-tuned student models in red. Reproduced directly from \texttt{results/exam\_board.json} via \texttt{paper/make\_figure.py}.}\label{fig:board}
 \end{figure}
 
-\paragraph{General frontier capability tracks an uncontaminated physics task.} Because the cargo geometry, tunnel aspect ratio, and polygon schema were created from scratch for this study, no untuned model could have memorised exact answers. Even so, general frontier reasoning models cluster tightly at the top of the untuned rankings: Claude Fable leads untuned models (median \fableMed{} over \fableN{} attempts, \fableAttemptMin{} min per attempt), followed immediately by Gemini 4 Neon (\neonMed{} in \neonAttemptMin{} min) and GPT-6.2 Astra (\astraMed{} over \astraN{} attempts in \astraAttemptMin{} min). Earlier frontier and mid-tier models follow (for example Claude Opus at \opusMed), well ahead of blind random search (\rndN{} attempts, median \rndMed, place \rndPlace{} of \boardRows) and small untuned base models (LFM3-1.7B at \baseMed{} with only \baseScored/10 attempts scored; Qwen3.5-4B at \qwenBaseMed{} with \qwenBaseScored/\qwenBaseOf{} scored).
+\paragraph{General frontier capability tracks an uncontaminated physics task.} Because the cargo geometry, tunnel aspect ratio, and polygon schema were created from scratch for this study, no untuned model could have memorised exact answers. Even so, general frontier reasoning models cluster tightly at the top of the untuned rankings: the top three untuned models on our fluid-dynamics exam match the top-three ordering of December 2026 composite general-intelligence leaderboards (Artificial Analysis overall intelligence tier: Claude Fable, Gemini 4 Neon, and GPT-6.2 Astra), with Claude Fable leading untuned models (median \fableMed{} over \fableN{} attempts, \fableAttemptMin{} min per attempt), followed immediately by Gemini 4 Neon (\neonMed{} in \neonAttemptMin{} min) and GPT-6.2 Astra (\astraMed{} over \astraN{} attempts in \astraAttemptMin{} min). Individual mid-table rankings scatter across heterogeneous routes and small sample counts ($n = 1$ to $5$), so we treat the leaderboard alignment as a qualitative top-tier signal rather than a one-to-one correlation across all \boardOthers{} models. Earlier frontier and mid-tier models follow (for example Claude Opus at \opusMed), well ahead of blind random search (\rndN{} attempts, median \rndMed, place \rndPlace{} of \boardRows) and small untuned base models (LFM3-1.7B at \baseMed{} with only \baseScored/10 attempts scored; Qwen3.5-4B at \qwenBaseMed{} with \qwenBaseScored/\qwenBaseOf{} scored).
 
 \paragraph{The speed-and-cost Pareto frontier.} Plotting official median drag against wall-clock time per attempt (Figure~\ref{fig:pareto}) exposes a dramatic practical divide. Reaching $\cd \approx 1.105$ with untuned frontier agents required \fableAttemptMin{} to \neonAttemptMin{} minutes per attempt of extended multi-turn reasoning. By contrast, our specialised LFM3-1.7B student trained with SFT and GRPO on tunnel drag reaches \grpoMed{} in \grpoAttemptMin{} minutes per attempt (over 20 times faster), and even the cargo-disjoint Fair GRPO student reaches \fairGrpoMed{} in \fairGrpoMinutes{} training minutes on a free T4 and 1.4 minutes per exam attempt, matching GPT-6.2 Astra's median drag (\astraMed) at half the latency using a 1.7B-parameter model.
 
@@ -288,7 +313,7 @@ Stepping back across all seven experimental tracks, our results point to four co
 
 \ifanonymous
 \else
-\paragraph{Author contributions.} Zuhal Sicim Karadavut: conceptualisation, software (solver, judges,
+\paragraph{Author contributions.} Zuhal Karadavut: conceptualisation, software (solver, judges,
 exam, school, web, external shapes, break-in audit), experiments, writing. Y\"{u}cel Numan Karadavut: the three-dimensional
 tunnel (the D3Q19 solver, Bouzidi curved walls, ZLUDA port, and 3D-1Z/3D-2Z runs, issue 42), validation,
 review of the manuscript.
