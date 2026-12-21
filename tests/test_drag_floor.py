@@ -5,9 +5,11 @@
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -77,6 +79,22 @@ def test_smooth_and_settings_and_corner_helpers() -> None:
     assert np.isclose(rep.corner(square, 0), 90.0, atol=1e-9)
 
 
+def _assert_json_close(actual: Any, expected: Any) -> None:
+    if isinstance(expected, dict):
+        assert isinstance(actual, dict) and set(actual) == set(expected)
+        for key, value in expected.items():
+            _assert_json_close(actual[key], value)
+    elif isinstance(expected, list):
+        assert isinstance(actual, list) and len(actual) == len(expected)
+        for a_item, e_item in zip(actual, expected, strict=True):
+            _assert_json_close(a_item, e_item)
+    elif isinstance(expected, float):
+        assert isinstance(actual, (int, float))
+        assert math.isclose(float(actual), expected, rel_tol=1e-12, abs_tol=1e-12)
+    else:
+        assert actual == expected
+
+
 def test_summary_cli_reproduces_recorded_drag_floor_summary() -> None:
     expected = json.loads((ROOT / "results" / "drag_floor" / "summary.json").read_text(encoding="utf-8"))
     proc = subprocess.run(
@@ -86,4 +104,4 @@ def test_summary_cli_reproduces_recorded_drag_floor_summary() -> None:
         text=True,
     )
     actual = json.loads(proc.stdout)
-    assert actual == expected
+    _assert_json_close(actual, expected)
