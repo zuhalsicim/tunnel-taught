@@ -130,7 +130,13 @@ def make_fig_wake() -> None:
         fontsize=6.8,
         fontweight="bold",
         color="#1F2937",
-        bbox={"boxstyle": "round,pad=0.20", "facecolor": "white", "alpha": 0.88, "edgecolor": "#D1D5DB", "linewidth": 0.5},
+        bbox={
+            "boxstyle": "round,pad=0.20",
+            "facecolor": "white",
+            "alpha": 0.88,
+            "edgecolor": "#D1D5DB",
+            "linewidth": 0.5,
+        },
     )
 
     fig.subplots_adjust(left=0.012, right=0.988, top=0.925, bottom=0.018, hspace=0.20)
