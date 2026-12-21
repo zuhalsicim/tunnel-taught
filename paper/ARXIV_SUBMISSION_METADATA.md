@@ -33,12 +33,12 @@ Physics simulators offer deterministic rewards for language models, yet every so
 
 **Comments:**
 ```text
-15 pages, 7 figures, 8 tables. Live WebGPU wind tunnel: https://zuhalsicimkaradavut.com/tunnel-taught/ | Code & data (Apache-2.0): https://github.com/zuhalsicim/tunnel-taught
+15 pages, 7 figures, 8 tables. Live WebGPU wind tunnel: https://zuhalsicimkaradavut.com/tunnel-taught/ | Code & data (Apache-2.0): https://github.com/zuhalsicim/tunnel-taught | Zenodo: https://doi.org/10.5281/zenodo.24893080
 ```
 
-**DOI (optional, Zenodo software archive):**
+**DOI (journal version only — leave blank):**
 ```text
-10.5281/zenodo.24893080
+(leave blank; software/data Zenodo DOI is placed in Comments above)
 ```
 
 ## Day-0 Launch Checklist (Once arXiv ID `2701.XXXXX` Is Live)
