@@ -2070,9 +2070,9 @@ open now: anyone can enter a designer, a model behind an endpoint, an optimiser,
 row. The question was how to do that without money and without a row that rests on someone's word.
 
 **What was chosen.** An entry is a pull request that adds one file, `results/exam/<name>.jsonl`. (Until
-entry 58 it also had to bring the board written again.) The file holds whole attempts as `scripts/run_exam.py` writes them:
-every reply of the designer, what the exam told it, and the official score. A workflow
-(`.github/workflows/board.yml`) then checks every attempt of that file with the code of `main`:
+entry 58 it also had to bring the board written again.) The file holds whole attempts as
+`scripts/run_exam.py` writes them: every reply of the designer, what the exam told it, and the official
+score. A workflow (`.github/workflows/board.yml`) then checks every attempt of that file with the code of `main`:
 
 1. **The practice half is run again from the replies alone** (`exam.replay`, entry 15). Every answer has
    to be told word for word what the file says it was told, and every practice drag in the file has to
@@ -2772,7 +2772,7 @@ the share card) and the share post stay English. Tests: `web/tests/i18n.test.ts`
 ## 58. An entry is one file, and the board is written from the files after the merge
 
 An entry of the open board (entry 34) had to bring four files: its own attempts, and the board, the page's
-table and the challenge's ladder written again from them. The last two steps needed Node on the entrant's
+table and the challenge's ladder written again from them. One of the steps needed Node on the entrant's
 machine, and because every entry rewrote the same three files, any two open entries were in conflict with
 each other: the second had to be written again after the first was merged.
 
