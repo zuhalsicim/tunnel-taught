@@ -20,6 +20,14 @@ found honestly measure 1.1 to 1.5 % less drag under the official judge than unde
 circles, Reynolds number 50 to 150, sometimes a limit on length or area), never the exam's own task.
 `exam = true` gives the exam's task alone, to evaluate on.
 
+The packages are not on PyPI yet. Install both from the release tag, in one command, because the environment
+needs exactly this version of the judge:
+
+    pip install "tunnel-taught @ git+https://github.com/zuhalsicim/tunnel-taught@v1.0.0" \
+      "tunnel-taught-exam @ git+https://github.com/zuhalsicim/tunnel-taught@v1.0.0#subdirectory=environments/tunnel_taught_exam"
+
+Then:
+
     vf-run tunnel-taught-exam -n 8 -r 4
     vf-run tunnel-taught-exam --env.taskset.exam true --env.taskset.task.judge official -r 8
 

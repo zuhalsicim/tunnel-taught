@@ -4,7 +4,7 @@ Sub-cell grid discretization can shift a bluff body's measured drag by up to 10 
 
 - **Live WebGPU wind tunnel:** [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/) (WebGPU with CPU fallback, offline PWA; [auf Deutsch](https://zuhalsicimkaradavut.com/tunnel-taught/?lang=de))
 - **Open leaderboard & official scoring desk:** [Hugging Face Leaderboard](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-board) · [Official Referee Desk](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk) · [Taught LFM3-1.7B Designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer)
-- **Install & run (`Python >= 3.12`):** `uv add tunnel-taught` or `pip install tunnel-taught` (from checkout: `uv sync && uv run python examples/quickstart.py`)
+- **Install & run (`Python >= 3.12`):** `pip install git+https://github.com/zuhalsicim/tunnel-taught@v1.0.0` (from checkout: `uv sync && uv run python examples/quickstart.py`)
 
 [![Drawing a body around the cargo in the browser tunnel: the drag falls from about 1.5 to 1.119](docs/play.gif)](https://zuhalsicimkaradavut.com/tunnel-taught/)
 
