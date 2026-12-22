@@ -26,11 +26,14 @@ def board(root: Path) -> dict[str, dict]:
 
 @pytest.fixture
 def repository(tmp_path):
-    """The files the board is written from, in a folder of their own."""
+    """The files the board is written from, in a folder of their own, with the rows this project sat. An entry
+    of the open board stays out: it may have any name, also one that a test below gives to its own."""
     for name in READ_BY_THE_BOARD:
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, tmp_path / name)
-    shutil.copytree(ROOT / "results/exam", tmp_path / "results/exam")
+    (tmp_path / "results/exam").mkdir()
+    for name in json.loads((ROOT / "results/exam_entries.json").read_text(encoding="utf-8")):
+        shutil.copy(ROOT / f"results/exam/{name}.jsonl", tmp_path / f"results/exam/{name}.jsonl")
     (tmp_path / "web/src/data").mkdir(parents=True)
     return tmp_path
 
