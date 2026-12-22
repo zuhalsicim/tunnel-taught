@@ -477,8 +477,9 @@ the exam ten times, scored at home like every attempt sat elsewhere
   and shapes drawn blind (1.5 %) on the same task (entry 10).
 - Its training reward did not climb over 202 steps, and the gain over the supervised stage is not
   explained by the curve. Ten attempts against ten show the gain; they do not show its cause.
-- It had a head start the other designers did not: the same tunnel, the same shape family, and seven
-  training tasks that are the exam's own task at a lower Reynolds number. The three rows are on the page's
+- It had a head start the other designers did not: the same tunnel, the same shape family, and the exam's
+  cargo in 30 of the 64 tasks drawn for it. Nine of those ran at the exam's Reynolds number with a limit on
+  length or area, and seven were the exam's own task at a lower one. The three rows are on the page's
   board, named as taught here, and not in the table of the third finding. One task, one run.
 
 ## The sixth finding: a designer trained on the practice judge learned the air, not the grid

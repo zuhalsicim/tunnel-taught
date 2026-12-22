@@ -2,7 +2,9 @@
 
 About 13 pages plus references (15 pages total, 7 built-in figures, 8 tables including Key Findings at a Glance and Field Notes), laid out like a NeurIPS
 workshop paper. Authors: Zuhal Karadavut and Yücel Numan Karadavut, both independent researchers.
-On arXiv since 22 December 2026 (version 1, submitted on 21 December).
+On arXiv since 22 December 2026 (version 1, submitted on 21 December). The text here is version 2: version 1
+said that 7 of the 64 training tasks shared the exam's cargo, and it was 30 (`make_numbers.py` now counts them
+from the draw).
 
 Build, from the repository root:
 

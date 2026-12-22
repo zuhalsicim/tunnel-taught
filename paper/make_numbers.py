@@ -12,6 +12,9 @@ import json
 from pathlib import Path
 from statistics import mean, median
 
+from tunnel_taught import school
+from tunnel_taught.tasks import Task
+
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
 macros: dict[str, str] = {}
@@ -227,6 +230,17 @@ put("oapSft", -oap["sft"], "{:.2f}")
 put("oapGrpo", -oap["grpo"], "{:.2f}")
 put("homeTasks", len(rep["exam_task_at_other_reynolds"]))
 put("homeRe", "/".join(str(int(r)) for r in sorted(set(rep["exam_task_at_other_reynolds"]))))
+# The exam's cargo in the first school's tasks, counted from the draw itself. The model learns from the draws
+# that are neither held out nor a copy of a held-out task (school/train_designer.py).
+drawn = school.training_tasks(64)
+held_out = {task for n, task in enumerate(drawn) if n % 8 == 7}
+learned = [task for task in drawn if task not in held_out]
+same_cargo = [task for task in drawn if task.cargos == Task().cargos]
+assert len(same_cargo) == rep["training_tasks_with_the_exams_cargo"]
+put("homeCargo", len(same_cargo))
+put("homeCargoLimited", sum(task.reynolds == Task().reynolds for task in same_cargo))
+put("learnedTasks", len(learned))
+put("homeCargoLearned", sum(task.cargos == Task().cargos for task in learned))
 stage_names = {"base": "lfm3-1.7b", "sft": "lfm3-1.7b-sft", "grpo": "lfm3-1.7b-grpo"}
 for stage in ("base", "sft", "grpo"):
     e = rep["exam"][stage]
@@ -253,6 +267,7 @@ for rep2 in (fair, qwen):
         e, row = rep2["exam"][stage], rows[rep2["rows"][stage]]
         assert abs(e["median"] - row["median"]) < 1e-3 and e["scored"] == row["scored"], rep2["rows"][stage]
 put("fairHome", fair["training_tasks_with_the_exams_cargo"])
+put("fairShared", sum(task in drawn for task in school.training_tasks(64, lone_cargo=False)))
 for tag, rep2 in (("fair", fair), ("qwen", qwen)):
     ho2 = rep2["held_out_tasks"]
     for stage, st in (("sft", "Sft"), ("grpo", "Grpo")):

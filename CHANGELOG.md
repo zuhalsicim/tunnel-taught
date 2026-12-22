@@ -4,6 +4,10 @@ All notable changes to Tunnel-Taught are recorded in this file. Architectural ch
 
 ## [Unreleased]
 
+### Fixed
+
+- The paper's count of the first school's training tasks that hold the exam's cargo: 30 of 64 (26 of the 54 the model learned from), not 7. Nine of them ran at Reynolds 100 with a limit on length or area; seven were the exam's own task at a lower Reynolds number. `paper/make_numbers.py` now counts them from the draw. No measurement and no place on the board changes.
+
 ### Added
 
 - The paper is on arXiv: [arXiv:2612.35076](https://arxiv.org/abs/2612.35076). `CITATION.cff` now names it as the preferred citation.

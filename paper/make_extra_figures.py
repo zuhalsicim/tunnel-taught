@@ -354,7 +354,7 @@ def make_fig_pareto() -> None:
             ax.scatter(x, y, s=16, color="#5d6d7e", alpha=0.55, linewidths=0, zorder=3)
 
     # Legend proxies
-    ax.scatter([], [], s=50, color="#c0392b", marker="*", label="LFM3-1.7B School 1 (same-cargo lower-Re)")
+    ax.scatter([], [], s=50, color="#c0392b", marker="*", label="LFM3-1.7B School 1 (exam cargo in training)")
     ax.scatter([], [], s=30, color="#d35400", marker="s", label="School 2 Fair (zero cargo overlap)")
     ax.scatter([], [], s=32, color="#1f618d", marker="D", label="Top untuned frontier models")
     ax.scatter([], [], s=16, color="#5d6d7e", alpha=0.65, label="Other untuned models")
