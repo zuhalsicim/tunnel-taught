@@ -4,6 +4,10 @@ All notable changes to Tunnel-Taught are recorded in this file. Architectural ch
 
 ## [Unreleased]
 
+### Added
+
+- The paper is on arXiv: [arXiv:2612.35076](https://arxiv.org/abs/2612.35076). `CITATION.cff` now names it as the preferred citation.
+
 ### Changed
 
 - Split large Python and TypeScript modules (`src/tunnel_taught/cylinder3d.py`, `scripts/drag_floor.py`, `web/src/drafter.ts`, `web/src/panel.ts`, and `web/src/main.ts`) into focused submodules while keeping all public imports, CLI commands, and browser entrypoints backwards-compatible.

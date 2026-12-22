@@ -29,3 +29,16 @@ keywords:
   - reward-hacking
   - nvidia-warp
   - webgpu
+preferred-citation:
+  type: article
+  title: "Tunnel-Taught: Mirroring Frontier Rankings in a Wind Tunnel, Then Matching Them for $5.82"
+  authors:
+    - family-names: Karadavut
+      given-names: Zuhal
+      orcid: "https://orcid.org/0009-0008-0228-3282"
+    - family-names: Karadavut
+      given-names: Yücel Numan
+  journal: "arXiv preprint arXiv:2612.35076"
+  year: 2026
+  doi: "10.48550/arXiv.2612.35076"
+  url: "https://arxiv.org/abs/2612.35076"

@@ -11,6 +11,7 @@ shape on a grid twice as fine at four positions. Both judges, the attacks on the
 in this repository.
 
 - **Live WebGPU wind tunnel:** [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/) (WebGPU with CPU fallback, offline PWA; [auf Deutsch](https://zuhalsicimkaradavut.com/tunnel-taught/?lang=de))
+- **Paper:** [arXiv:2612.35076](https://arxiv.org/abs/2612.35076) (preprint, 15 pages)
 - **Open leaderboard & official scoring desk:** [Hugging Face Leaderboard](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-board) · [Official Referee Desk](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk) · [Taught LFM3-1.7B Designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer)
 - **Install & run (`Python >= 3.12`):** `pip install git+https://github.com/zuhalsicim/tunnel-taught@v1.0.0` (from checkout: `uv sync && uv run python examples/quickstart.py`)
 
@@ -699,6 +700,7 @@ see, is entry 34 of the [decisions](DECISIONS.md).
 - [Architecture](ARCHITECTURE.md): subsystem diagram, module layout, and extension guide.
 - [How the tunnel works](docs/how-the-tunnel-works.md): the method from the ground up, and how far
   its numbers can be trusted.
+- [Paper](https://arxiv.org/abs/2612.35076): the full account with every result, on arXiv (preprint, not peer-reviewed).
 - [Report](docs/report.md): the project as a short report, archived on Zenodo with release v0.1.0:
   [doi.org/10.5281/zenodo.24893080](https://doi.org/10.5281/zenodo.24893080) (all versions).
 - [Decisions](DECISIONS.md): each choice, the reason, and the measurement behind it.

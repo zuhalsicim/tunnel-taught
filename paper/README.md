@@ -1,8 +1,8 @@
-# Paper (preprint for arXiv, cs.LG)
+# Paper (preprint, [arXiv:2612.35076](https://arxiv.org/abs/2612.35076), cs.LG)
 
 About 13 pages plus references (15 pages total, 7 built-in figures, 8 tables including Key Findings at a Glance and Field Notes), laid out like a NeurIPS
 workshop paper. Authors: Zuhal Karadavut and Yücel Numan Karadavut, both independent researchers.
-Not posted on arXiv yet; ready to upload via `paper/ARXIV_SUBMISSION_METADATA.md` and `paper/arxiv-source.tar.gz`.
+On arXiv since 22 December 2026 (version 1, submitted on 21 December).
 
 Build, from the repository root:
 
@@ -55,15 +55,14 @@ equals the one of section 3.
 uv run python scripts/drag_floor.py summary results/drag_floor > summary.tmp && mv summary.tmp results/drag_floor/summary.json
 ```
 
-## Status before posting
+## Status
 
 - The second author (Yücel Numan Karadavut) has reviewed the paper, and the steady 3D-1Z benchmark has
   passed (`results/cylinder3d_3d-1z_n10.json`, entry 54). The unsteady 3D-2Z benchmark at Re 100 remains
   open (`results/cylinder3d_3d-2z_n32.json`, entry 56, issue #42) and is reported as such.
 - The Qwen3.5-4B reference cites the model card at the revision used (851bf6e8); swap it for a technical
   report if one is published.
-- arXiv: category cs.LG (cross-list physics.flu-dyn if wanted), license of the paper chosen at upload; the
-  code is Apache-2.0. First-time submitters to cs.LG may need an endorsement.
+- arXiv: category cs.LG, second category cs.AI; the code is Apache-2.0.
 - For a workshop instead: swap the preamble for the workshop's own style file (ML4PS uses the NeurIPS one);
   the body needs no change.
 - References: all 30 references were verified (Crossref, arXiv, NeurIPS/ICML/ICLR proceedings, publisher pages). Notes:
