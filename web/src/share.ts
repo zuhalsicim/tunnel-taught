@@ -120,12 +120,12 @@ export function buildSharePost(data: ShareResultData, url: string = SITE_URL): s
   const topNames = highlightBeatenNames(data.beatenLlms, 3);
   let llmLine: string;
   if (data.beatenLlms.length === 0) {
-    llmLine = `Tested my fairing against ${data.totalLlms} AI models in the browser wind tunnel.`;
+    llmLine = `Tested my fairing against ${data.totalLlms} AI designers in the browser wind tunnel.`;
   } else if (data.beatenLlms.length === data.totalLlms) {
-    llmLine = `Beat all ${data.totalLlms} AI models (including ${topNames.join(", ")}).`;
+    llmLine = `Beat all ${data.totalLlms} AI designers (including ${topNames.join(", ")}).`;
   } else {
     const sample = topNames.length > 0 ? ` (including ${topNames.join(", ")})` : "";
-    llmLine = `Beat ${data.beatenLlms.length} of ${data.totalLlms} AI models${sample}.`;
+    llmLine = `Beat ${data.beatenLlms.length} of ${data.totalLlms} AI designers${sample}.`;
   }
   return `Rank #${data.place} of ${data.of} in Tunnel-Taught: drag ${data.practiceDrag.toFixed(3)}${saved}${official}.\n${llmLine}\nCan you beat my fairing? ${url}`;
 }
@@ -142,7 +142,7 @@ export function buildLeaderboardIssueUrl(data: ShareResultData, pageUrl: string 
     ...(data.officialDrag !== null && data.officialDrag !== undefined
       ? [`- **Official judge drag:** \`${data.officialDrag.toFixed(4)}\` (±${((data.officialSpread ?? 0) / 2).toFixed(4)})`]
       : [`- **Official judge drag:** *(pending official desk verification)*`]),
-    `- **AI models beaten:** ${data.beatenLlms.length} / ${data.totalLlms}`,
+    `- **AI designers beaten:** ${data.beatenLlms.length} / ${data.totalLlms}`,
     `- **Playable link:** ${playable}`,
     ``,
     `#### Outline JSON (${data.outline.length} points)`,
@@ -157,7 +157,7 @@ export function buildLeaderboardIssueUrl(data: ShareResultData, pageUrl: string 
 /** Builds 1-click share URLs for every major social network, messaging app, and link aggregator. */
 export function buildShareUrls(data: ShareResultData, postText: string, pageUrl: string = SITE_URL): ShareUrls {
   const enc = encodeURIComponent;
-  const title = `Rank #${data.place} of ${data.of} in Tunnel-Taught (drag ${data.practiceDrag.toFixed(3)}, beat ${data.beatenLlms.length}/${data.totalLlms} AI models)`;
+  const title = `Rank #${data.place} of ${data.of} in Tunnel-Taught (drag ${data.practiceDrag.toFixed(3)}, beat ${data.beatenLlms.length}/${data.totalLlms} AI designers)`;
   return {
     x: `https://x.com/intent/tweet?text=${enc(postText)}`,
     bluesky: `https://bsky.app/intent/compose?text=${enc(postText)}`,
@@ -174,7 +174,7 @@ export function buildShareUrls(data: ShareResultData, postText: string, pageUrl:
 
 /**
  * Renders a 1200x630 editorial PNG score card onto `canvas`, showing rank, drag score, pressure vs friction
- * split, the actual sculpted fairing silhouette around the cargo, and the top AI models beaten.
+ * split, the actual sculpted fairing silhouette around the cargo, and the top AI designers beaten.
  */
 export function renderShareCard(
   canvas: HTMLCanvasElement,
@@ -280,12 +280,12 @@ export function renderShareCard(
     nextY += 62;
   }
 
-  // Beaten AI models section.
+  // Beaten AI designers section.
   ctx.fillStyle = INK;
   ctx.font = '600 26px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif';
   const beatHead = data.beatenLlms.length === data.totalLlms
-    ? `Beat all ${data.totalLlms} AI models`
-    : `Beat ${data.beatenLlms.length} of ${data.totalLlms} AI models`;
+    ? `Beat all ${data.totalLlms} AI designers`
+    : `Beat ${data.beatenLlms.length} of ${data.totalLlms} AI designers`;
   ctx.fillText(beatHead, leftX, nextY + 12);
 
   // Chips of top beaten LLMs.

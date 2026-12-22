@@ -125,8 +125,8 @@ export function wireShareAndOfficialDesk(p: ShareControllerParams) {
       const names = highlightBeatenNames(data.beatenLlms, 3);
       const sample = names.length > 0 ? ` (including ${names.join(", ")})` : "";
       const summary = data.beatenLlms.length === 0
-        ? `Rank #${data.place} of ${data.of}. Keep sculpting to beat your first AI model.`
-        : `Rank #${data.place} of ${data.of} · Beat ${data.beatenLlms.length} of ${data.totalLlms} AI models${sample}.`;
+        ? `Rank #${data.place} of ${data.of}. Keep sculpting to beat your first AI designer.`
+        : `Rank #${data.place} of ${data.of} · Beat ${data.beatenLlms.length} of ${data.totalLlms} AI designers${sample}.`;
       dom.beatenSummaryLine.textContent = summary;
       dom.hudRankLine.textContent = summary;
       syncHudVerdictLinks();

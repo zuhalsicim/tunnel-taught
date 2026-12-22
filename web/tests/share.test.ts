@@ -55,7 +55,7 @@ describe("social score sharing and leaderboard submission", () => {
     const post = buildSharePost(data, SITE_URL);
     expect(post.length).toBeLessThanOrEqual(280);
     expect(post).toContain("Rank #1 of 6");
-    expect(post).toContain("Beat all 4 AI models");
+    expect(post).toContain("Beat all 4 AI designers");
     expect(post).toContain(SITE_URL);
 
     const urls = buildShareUrls(data, post, SITE_URL);

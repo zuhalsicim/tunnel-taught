@@ -39,8 +39,8 @@ const EXACT: ReadonlyMap<string, string> = new Map([
   ["Draw a closed loop around the cargo, or pick a preset below, to compare its drag.",
     "Zeichne eine geschlossene Hülle um die Last, oder wähle unten eine Vorlage, um den Widerstand zu vergleichen."],
   ["Draw around the cargo, or tap Mirror to draw one side", "Zeichne um die Last, oder tippe auf Spiegeln für eine Seite"],
-  ["Draw one loop around the round cargo and race 37 AI models in your browser.",
-    "Zeichne eine Schleife um die runde Last und tritt im Browser gegen 37 KI-Modelle an."],
+  ["Draw one loop around the round cargo and race 37 AI designers in your browser.",
+    "Zeichne eine Schleife um die runde Last und tritt im Browser gegen 37 KI-Designer an."],
   ["Primary controls", "Hauptwerkzeuge"],
   ["More", "Mehr"],
   ["Less", "Weniger"],
@@ -280,8 +280,8 @@ const EXACT: ReadonlyMap<string, string> = new Map([
 
   // Share dialog.
   ["Share your score", "Teile dein Ergebnis"],
-  ["Post your rank, drag score, and the AI models you beat on any social network or app.",
-    "Poste deinen Rang, deinen Widerstand und die KI-Modelle, die du geschlagen hast, in jedem Netzwerk oder jeder App."],
+  ["Post your rank, drag score, and the AI designers you beat on any social network or app.",
+    "Poste deinen Rang, deinen Widerstand und die KI-Designer, die du geschlagen hast, in jedem Netzwerk oder jeder App."],
   ["Close share dialog", "Teilen schließen"],
   ["Preview of your shareable score card", "Vorschau deiner Ergebniskarte"],
   ["Name or @handle on card & board", "Name oder @Handle auf Karte und Bestenliste"],
@@ -349,10 +349,10 @@ const PATTERNS: readonly Rule[] = [
       + `Unterbiete ${num(drag!)}, um ${name} freizuschalten.`],
   [/^All (\d+) designer shapes unlocked(?: \(your best: (\d+\.\d+)\)\.)?$/,
     (total, best) => `Alle ${total} Designer-Formen freigeschaltet` + (best ? ` (dein Bestwert: ${num(best)}).` : "")],
-  [/^Rank #(\d+) of (\d+)\. Keep sculpting to beat your first AI model\.$/,
-    (p, of) => `Rang ${p} von ${of}. Feile weiter, bis du dein erstes KI-Modell schlägst.`],
-  [/^Rank #(\d+) of (\d+) · Beat (\d+) of (\d+) AI models(?: \(including (.+)\))?\.$/,
-    (p, of, n, total, names) => `Rang ${p} von ${of} · ${n} von ${total} KI-Modellen geschlagen`
+  [/^Rank #(\d+) of (\d+)\. Keep sculpting to beat your first AI designer\.$/,
+    (p, of) => `Rang ${p} von ${of}. Feile weiter, bis du deinen ersten KI-Designer schlägst.`],
+  [/^Rank #(\d+) of (\d+) · Beat (\d+) of (\d+) AI designers(?: \(including (.+)\))?\.$/,
+    (p, of, n, total, names) => `Rang ${p} von ${of} · ${n} von ${total} KI-Designern geschlagen`
       + (names ? ` (darunter ${names})` : "") + "."],
   [new RegExp(String.raw`^Practice judge, the tunnel of this page: (\d+\.\d+)\. Among the designers' typical shapes in the same tunnel, ${PLACE}\. The long search's winner reads (\d+\.\d+) here\.$`),
     (d, p, of, rest, search) => `Übungsrichter, der Kanal dieser Seite: ${num(d!)}. Unter den typischen Formen der Designer `

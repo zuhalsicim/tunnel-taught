@@ -38,8 +38,8 @@ describe("translate", () => {
     expect(translate("26.9 % less drag than the bare cargo.")).toBe("26,9 % weniger Widerstand als die nackte Last.");
     expect(translate("Pressure 0.81 (73 %) · Friction 0.29 (27 %) · Steady wake"))
       .toBe("Druck 0,81 (73 %) · Reibung 0,29 (27 %) · ruhiger Nachlauf");
-    expect(translate("Rank #4 of 43 · Beat 30 of 37 AI models (including Claude Opus, Grok 4.7)."))
-      .toBe("Rang 4 von 43 · 30 von 37 KI-Modellen geschlagen (darunter Claude Opus, Grok 4.7).");
+    expect(translate("Rank #4 of 43 · Beat 30 of 37 AI designers (including Claude Opus, Grok 4.7)."))
+      .toBe("Rang 4 von 43 · 30 von 37 KI-Designern geschlagen (darunter Claude Opus, Grok 4.7).");
     expect(translate("Practice judge, the tunnel of this page: 1.120. Among the designers' typical shapes in the same tunnel, "
       + "place 5 of 41, just behind Claude Fable (1.105). The long search's winner reads 1.090 here."))
       .toBe("Übungsrichter, der Kanal dieser Seite: 1,120. Unter den typischen Formen der Designer im selben Kanal: "

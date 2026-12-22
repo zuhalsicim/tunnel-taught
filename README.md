@@ -1,6 +1,14 @@
 # Tunnel-Taught
 
-Sub-cell grid discretization can shift a bluff body's measured drag by up to 10 %, letting search agents and neural surrogates exploit staircase grid artifacts rather than reducing physical wake drag. Tunnel-Taught pairs a deterministic D2Q9/D3Q19 lattice Boltzmann wind tunnel on NVIDIA Warp and WebGPU with a four-offset Bouzidi curved-wall referee that separates fast practice feedback from grid-invariant drag verification.
+A wind tunnel that scores designs. A round cargo sits in a steady wind, and a language model, an
+optimiser or a person draws a body around it. The tunnel simulates the air and returns one number, the
+drag. Lower is better. Everyone gets the same task, the same eight runs and the same judge.
+
+The hard part is the judge. On the first coarse grid the same body could read up to 10 % apart depending
+only on where it sat between the grid points, and 24 of the 38 scored rows of the board lie within 10 %
+of the best. So designers practise in a fast, coarse tunnel, and the official judge measures the final
+shape on a grid twice as fine at four positions. Both judges, the attacks on them and every answer are
+in this repository.
 
 - **Live WebGPU wind tunnel:** [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/) (WebGPU with CPU fallback, offline PWA; [auf Deutsch](https://zuhalsicimkaradavut.com/tunnel-taught/?lang=de))
 - **Open leaderboard & official scoring desk:** [Hugging Face Leaderboard](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-board) · [Official Referee Desk](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk) · [Taught LFM3-1.7B Designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer)
@@ -10,18 +18,14 @@ Sub-cell grid discretization can shift a bluff body's measured drag by up to 10 
 
 Beat 1.118, the median of a 1.7B model taught in this tunnel without ever seeing the exam's cargo (with that head start, on a USD 5.82 run, it reached 1.103).
 
-A round cargo sits in a steady wind. A designer draws a body around it. The tunnel simulates the air
-around the body and returns one number, the drag coefficient. Lower is better. Language models,
-optimisers and people get the same task, the same number of tunnel runs and the same judge.
-
 The judge is a flow solver and not a model, so nobody can talk it round. Whether it can be cheated
 is a different question, and one this repository is built to answer with numbers.
 
 ![Live WebGPU wind tunnel demo showing a fairing drawn around round cargo and drag dropping from 1.55 to 1.119](docs/tunnel-taught-preview.gif)
 
-*Live browser wind tunnel at [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/): draw a fairing around the cargo, watch the wake settle, and compare against a USD 5.82 1.7B model and 37 scored AI designers (42 rows evaluated).*
+*Live browser wind tunnel at [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/): draw a fairing around the cargo, watch the wake settle, and compare against a USD 5.82 1.7B model and 37 scored AI designers.*
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zuhalsicim/tunnel-taught/blob/main/notebooks/explore_tunnel_taught.ipynb) *(1-click notebook to explore all 42 designers, the 5 ppm Warp autodiff summary, and the 3D-1Z / 401 MLUPS ZLUDA results)*
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zuhalsicim/tunnel-taught/blob/main/notebooks/explore_tunnel_taught.ipynb) *(1-click notebook with every row of the board, the 5 ppm Warp autodiff summary, and the 3D-1Z / 401 MLUPS ZLUDA results)*
 
 ## Drop into your codebase in 3 lines
 
@@ -39,7 +43,7 @@ Verify locally from a checkout (`uv` for Python, `Node 24` for the WebGPU wind t
 
 Companion `v1.2.0` verification suites: [vericore](https://github.com/zuhalsicim/vericore) · [invaria](https://github.com/zuhalsicim/invaria) · [physdeck](https://github.com/zuhalsicim/physdeck). Full commands for the exam, open leaderboard entries, MCP server, and RL training environment sit under [Run it](#run-it).
 
-## Where teams use this
+## What you can use it for
 
 - **Benchmarking physics-grounded RL and shape-optimization agents against reward hacking:** Train policies or language-model adapters (TRL `GRPOTrainer` or `verifiers`) on the fast 12-cell staircase practice judge, then audit final designs on the 24-cell, 4-offset Bouzidi curved-wall official referee to verify that gains hold in the continuum flow rather than exploiting grid alignment.
 - **Validating coarse-grid surrogate CFD rankings against higher-resolution momentum-exchange drag:** Measure rank correlation, sub-cell position spread, and ranking inversions between fast neural predictors (such as the included CNN drag guesser) or coarse staircase solvers and finer curved-boundary simulations.
