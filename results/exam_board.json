@@ -224,6 +224,24 @@
    "gap_all": -0.011315
   },
   {
+   "designer": "board-check-test",
+   "attempts": 1,
+   "scored": 1,
+   "refused": 0,
+   "best": 1.13065,
+   "median": 1.13065,
+   "worst": 1.13065,
+   "saved": 0.25066,
+   "first_run": 3.197481,
+   "best_run": 1.142852,
+   "minutes": 4.9,
+   "lost": 0,
+   "judge": 2,
+   "date": "2026-12-22",
+   "by": "zuhalsicim",
+   "own": false
+  },
+  {
    "designer": "gemini-3.8-flash-kaggle",
    "attempts": 1,
    "scored": 1,
