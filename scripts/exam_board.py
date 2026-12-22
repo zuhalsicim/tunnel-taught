@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The exam board: one row per designer from the attempts in results/exam.
 
-  python scripts/exam_board.py > results/exam_board.json
+  python scripts/exam_board.py > results/exam_board.json      `npm --prefix web run board-data` does this and the rest
   python scripts/exam_board.py --table        the same board as the Markdown table of the README
 
 An attempt that the endpoint broke off, before the first answer or in the middle, is no attempt. Those are

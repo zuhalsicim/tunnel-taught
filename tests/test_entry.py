@@ -2,15 +2,22 @@
 # SPDX-License-Identifier: Apache-2.0
 """The open board: an honest entry stands, and an entry that was changed after it was sat is turned away."""
 import copy
+import importlib.util
 import io
 import json
 import math
 from datetime import date
+from pathlib import Path
 
 import pytest
 
 from tunnel_taught import entry, exam, judge
 from tunnel_taught.tunnel import Task
+
+spec = importlib.util.spec_from_file_location(
+    "check_entry", Path(__file__).resolve().parents[1] / "scripts/check_entry.py")
+check_entry = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(check_entry)
 
 SMALL = Task(length=8.0, height=4.0, inlet_distance=2.0, flow_throughs=0.4)
 KITE = [[-1.0, 0.1], [0.1, 0.45], [2.0, 0.0], [0.1, -0.45]]
@@ -204,9 +211,35 @@ def test_a_name_must_be_fit_for_the_board(honest, name):
         entry.rules(name, [changed(honest, designer=name)], TODAY)
 
 
-def test_a_pull_request_that_adds_one_entry_and_the_board_is_an_entry():
-    files = "added\tresults/exam/my-model.jsonl\nmodified\tresults/exam_board.json\nmodified\tweb/src/data/exam.json\n"
-    assert entry.changes(files) == "results/exam/my-model.jsonl"
+def as_the_workflow_checks(folder: Path, files: str, line: dict) -> None:
+    """The route of .github/workflows/board.yml: the list of changes, then the file, its rules and its attempts."""
+    path = folder / Path(entry.changes(files)).name
+    path.write_text(json.dumps(line) + "\n", encoding="utf-8")
+    lines = check_entry.read(path)
+    entry.rules(path.stem, lines, TODAY)
+    for attempt in lines:
+        check(attempt)
+
+
+def test_one_added_file_is_a_whole_entry(tmp_path, honest):
+    as_the_workflow_checks(tmp_path, "added\tresults/exam/my-model.jsonl\n", honest)
+
+
+@pytest.mark.parametrize("tamper", [lower_drag, swap_reply, other_outline])
+def test_one_added_file_that_was_changed_after_the_sitting_is_turned_away(tmp_path, honest, tamper):
+    line = copy.deepcopy(honest)
+    tamper(line)
+    with pytest.raises(entry.Rejected, match="attempt 0"):
+        as_the_workflow_checks(tmp_path, "added\tresults/exam/my-model.jsonl\n", line)
+
+
+def test_an_entry_that_still_brings_the_written_files_is_told_to_leave_them_out():
+    files = "".join(f"modified\t{path}\n" for path in entry.WRITTEN_FROM_THE_ENTRIES)
+    with pytest.raises(entry.Rejected) as turned_away:
+        entry.changes("added\tresults/exam/my-model.jsonl\n" + files)
+    # All of them at once: one answer has to be enough to put the pull request right.
+    assert all(path in str(turned_away.value) for path in entry.WRITTEN_FROM_THE_ENTRIES)
+    assert "written from the entry files after the merge" in str(turned_away.value)
 
 
 @pytest.mark.parametrize(("files", "complaint"), [
@@ -217,7 +250,9 @@ def test_a_pull_request_that_adds_one_entry_and_the_board_is_an_entry():
     ("renamed\tresults/exam/my-model.jsonl\n", "renamed"),
     ("added\tresults/exam/My Model.jsonl\n", "My Model"),
     ("added\tresults/exam/a.jsonl\nadded\tresults/exam/b.jsonl\n", "adds 2"),
-    ("modified\tresults/exam_board.json\n", "adds 0"),
+    ("added\tresults/exam/my-model.jsonl\nmodified\tresults/exam_board.json\n", "Take results/exam_board.json out"),
+    ("added\tresults/exam/my-model.jsonl\nmodified\tresults/exam_entries.json\n", "exam_entries.json"),
+    ("", "adds 0"),
 ])
 def test_a_pull_request_that_changes_anything_else_is_no_entry(files, complaint):
     with pytest.raises(entry.Rejected, match=complaint):

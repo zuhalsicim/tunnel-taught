@@ -15,6 +15,14 @@ Web side (the tunnel in the browser), with Node 24:
     npm test
     npm run dev
 
+## Put a designer on the open board
+
+The smallest contribution is a result: a model, an optimiser or a person that sat the exam. It is one new
+file, `results/exam/<name>.jsonl`, written by `scripts/run_exam.py`, and a pull request that adds this file
+and nothing else. It needs the Python side only. The commands are in the README, "Enter the open board".
+The board and the page's data are written from the entry files after the merge, so leave
+`results/exam_board.json` and `web/src/data/` as they are.
+
 ## Rules of the house
 
 - A number in the README or in `DECISIONS.md` comes from a script in `scripts/` and a file in `results/`.
@@ -39,7 +47,13 @@ Web side (the tunnel in the browser), with Node 24:
   package, and by two review bots, CodeRabbit and Macroscope. A finding is fixed or answered in its
   thread, not waved through.
 - A pull request that enters a designer on the open board also has to pass the check `board`, which runs
-  every attempt of the entry again with the code of `main` (README, "Enter the open board").
+  every attempt of the entry again with the code of `main` and turns away a pull request that changes
+  anything besides the entry's own file.
+- `results/exam_board.json` and the two files the page reads, `web/src/data/exam.json` and
+  `web/src/data/challenge.json`, are written by `npm --prefix web run board-data`. The workflows `web` and
+  `site` write them again before they build, so the copies in the repository may lack the newest open
+  entries. A change to a row this project sat, or to how the board is counted, comes with new copies;
+  `tests/test_exam_board.py` checks it.
 - A pull request that changes the page gets a built copy of it from Vercel, so a change can be tried
   before it is merged. The link in the pull request opens for whoever is signed in to the project's
   Vercel account, and the copies ask search engines not to list them (`web/vercel.json`). The page itself

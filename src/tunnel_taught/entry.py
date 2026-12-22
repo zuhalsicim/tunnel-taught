@@ -28,11 +28,11 @@ NAME = re.compile(r"[a-z0-9][a-z0-9.-]{0,62}")
 RESERVED = frozenset({"cargo"})
 ENTRANT = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}")  # a GitHub user name
 LONGEST_REPLY = 200_000  # characters; the longest reply of the sitting so far was below 60,000
-# What an entry's pull request may change besides its own file: the board, and the files of the page that
-# are written from it. A pull request that changes anything else is no entry.
 # The fields of a line that `scripts/run_exam.py` writes around what the exam returns.
 HEAD = {"designer", "task", "attempt", "seconds", "practice_device", "entry"}
-WRITTEN_FROM_THE_BOARD = ("results/exam_board.json", "web/src/data/exam.json", "web/src/data/challenge.json")
+# Written from the entry files when the page is published (DECISIONS.md, entry 58). Until then an entry had to
+# bring them, so a pull request that still does is told why they have to go.
+WRITTEN_FROM_THE_ENTRIES = ("results/exam_board.json", "web/src/data/exam.json", "web/src/data/challenge.json")
 
 
 class Rejected(ValueError):
@@ -93,19 +93,22 @@ def desk(token: str | None = None, url: str = DESK, timeout: float = 900.0) -> e
 
 def changes(files: str) -> str:
     """The entry file of a pull request, from the list of its files that GitHub gives: one line per file,
-    its status and its path, apart by a tab. A pull request that adds anything but one entry file, or
-    changes anything but that and the files written from the board, is turned away."""
-    entries = []
+    its status and its path, apart by a tab. A pull request that does anything but add one entry file is
+    turned away."""
+    entries, written = [], []
     for line in files.splitlines():
         status, _, path = line.partition("\t")
         if status == "added" and path.startswith("results/exam/") and path.endswith(".jsonl") \
                 and NAME.fullmatch(path.removeprefix("results/exam/").removesuffix(".jsonl")):
             entries.append(path)
-        elif status in ("added", "modified") and path in WRITTEN_FROM_THE_BOARD:
-            continue
+        elif path in WRITTEN_FROM_THE_ENTRIES:
+            written.append(path)
         else:
-            raise Rejected(f"an entry adds one file under results/exam/ and writes the board again; "
+            raise Rejected(f"an entry adds one file under results/exam/ and changes nothing else; "
                            f"this pull request also changes {path!r} ({status})")
+    if written:
+        raise Rejected(f"an entry is its own file alone. Take {', '.join(written)} out of the pull request: "
+                       f"they are written from the entry files after the merge")
     if len(entries) != 1:
         raise Rejected(f"an entry adds exactly one file under results/exam/, and this one adds {len(entries)}")
     return entries[0]

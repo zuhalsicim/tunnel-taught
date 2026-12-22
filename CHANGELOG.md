@@ -14,6 +14,7 @@ All notable changes to Tunnel-Taught are recorded in this file. Architectural ch
 
 ### Changed
 
+- An entry of the open board is one file, `results/exam/<name>.jsonl`. The board and the page's data are written from the entry files when the page is published, and the board is published next to it as `exam_board.json` (DECISIONS.md, entry 58).
 - Split large Python and TypeScript modules (`src/tunnel_taught/cylinder3d.py`, `scripts/drag_floor.py`, `web/src/drafter.ts`, `web/src/panel.ts`, and `web/src/main.ts`) into focused submodules while keeping all public imports, CLI commands, and browser entrypoints backwards-compatible.
 - Added 2-line `Apache-2.0` SPDX headers across all tracked source files and automated enforcement via `scripts/check_spdx.py` in CI.
 - Added `examples/quickstart.py` demonstrating coarse-versus-fine wind-tunnel drag verification on CPU/Warp in CI.

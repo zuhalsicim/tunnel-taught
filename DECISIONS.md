@@ -2069,8 +2069,8 @@ Until now every row of the board was sat in this repository or on a machine it c
 open now: anyone can enter a designer, a model behind an endpoint, an optimiser, a person, and get a
 row. The question was how to do that without money and without a row that rests on someone's word.
 
-**What was chosen.** An entry is a pull request that adds one file, `results/exam/<name>.jsonl`, and
-the board written again from it. The file holds whole attempts as `scripts/run_exam.py` writes them:
+**What was chosen.** An entry is a pull request that adds one file, `results/exam/<name>.jsonl`. (Until
+entry 58 it also had to bring the board written again.) The file holds whole attempts as `scripts/run_exam.py` writes them:
 every reply of the designer, what the exam told it, and the official score. A workflow
 (`.github/workflows/board.yml`) then checks every attempt of that file with the code of `main`:
 
@@ -2083,9 +2083,9 @@ every reply of the designer, what the exam told it, and the official score. A wo
    card, and its drag, spread and the bare cargo have to match the file within 0.0001. That is the
    fourth decimal, which four cards of four generations gave alike (entry 17); a fifth-decimal
    difference between cards is no cheat.
-3. **The board and the page's data in the pull request have to be the ones `main`'s scripts write**
-   from the files: `scripts/exam_board.py`, `web/scripts/exam-data.mjs` and, where `main` has it,
-   `scripts/challenge_board.py`. An honest attempt cannot come with a page that says something else.
+3. **The board and the page's data are written by `main`'s scripts** from the files:
+   `scripts/exam_board.py`, `web/scripts/exam-data.mjs` and `scripts/challenge_board.py`. An entry does not
+   bring them (entry 58), so an honest attempt cannot come with a page that says something else.
    Every field of an attempt is either checked or turned away, so no number the board or the page reads
    goes unchecked. An entry is shown under the name it was entered with, and the page's descriptions,
    which an entry cannot change, count the designers this project sat.
@@ -2099,9 +2099,8 @@ tests in `tests/test_entry.py` tamper with an honest entry in these ways and exp
 the workflow and the code of the pull request, so an entry could bring a checker that accepts it. The
 board check runs on `pull_request_target`, which takes both from `main`. It never runs anything from
 the pull request and never checks out its branch: it reads the list of the pull request's files through
-GitHub's API, refuses a pull request that changes anything besides one new file under `results/exam/`
-and the files written from the board, and only then downloads the entry and the board as text, which
-`json.loads` reads. Its token can only read. The ordinary checks of `ci.yml` still run on the pull
+GitHub's API, refuses a pull request that changes anything besides one new file under `results/exam/`,
+and only then downloads the entry as text, which `json.loads` reads. Its token can only read. The ordinary checks of `ci.yml` still run on the pull
 request as on any other.
 
 **What it costs: nothing.** Replaying an attempt is eight practice runs on a processor, a minute or two
@@ -2136,7 +2135,6 @@ desk, and name yourself:
     uv run python scripts/run_exam.py my-model --chat https://my.host/v1/chat/completions my-model-id \
         --practice-device cpu --official-desk --by my-github-name --attempts 3 > results/exam/my-model.jsonl
     uv run python scripts/check_entry.py results/exam/my-model.jsonl      # the same check as the workflow
-    uv run python scripts/exam_board.py > results/exam_board.json
 
 The endpoint's key is read from `CHAT_API_KEY` and written nowhere. It goes only to an https address, or
 to plain http on the entrant's own machine, and a redirect is not followed, since it would carry the key
@@ -2155,7 +2153,7 @@ the repository owner, zuhalsicim, as the one who entered them (`results/exam_ent
 date and name in its lines. Whether a row is the owner's comes only from that file, never from an
 entry. The board is shown on the page and in a small Space,
 [tunnel-taught-board](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-board), which reads the
-board from `main` and needs no card.
+board published with the page and needs no card.
 
 **What the check cannot see.** It confirms that the file is one honest exam: the replies, the feedback,
 the drags and the score belong together. It cannot see who wrote the replies. A person could sit under a
@@ -2770,3 +2768,48 @@ Numbers that a pattern captured are written with a decimal comma. Model names ke
 The address picks the language first (`?lang=de`, `?lang=en`), then the last choice made with the
 switch in the top bar, then the browser's first language. Canvas text (the "wind" and "cargo" marks,
 the share card) and the share post stay English. Tests: `web/tests/i18n.test.ts`.
+
+## 58. An entry is one file, and the board is written from the files after the merge
+
+An entry of the open board (entry 34) had to bring four files: its own attempts, and the board, the page's
+table and the challenge's ladder written again from them. The last two steps needed Node on the entrant's
+machine, and because every entry rewrote the same three files, any two open entries were in conflict with
+each other: the second had to be written again after the first was merged.
+
+**What was chosen.** An entry adds `results/exam/<name>.jsonl` and nothing else. The three other files
+follow from the entry files, so they are written where they are used, by one command,
+`npm --prefix web run board-data`:
+
+- The workflow `site` writes them before every publication of the page and now also runs when something
+  under `results/` changes. It publishes the board next to the page, as `exam_board.json`, and the board's
+  Space reads it there. What is published therefore matches every merged entry, without another commit.
+- The check `web` writes them before its tests and its build, so an entry that the page could not show
+  fails in its pull request and not after the merge.
+- The check `board` is left with what only it can say: is this one honest exam. It still runs the workflow
+  and the code of `main`, takes the entry in as text and runs nothing of the pull request.
+
+The three files stay in the repository, because the tests of the page, its previews, the agent's tools and
+the paper read them there. Such a copy may lack the newest open entries. It may differ in nothing else:
+`tests/test_exam_board.py` writes the board from the files and fails if a row of the copy is not the one
+written, or if a row this project sat is missing from it.
+
+An entry that still brings the three files is turned away, and the message names the files to take out.
+Accepting them would have kept the conflicts.
+
+**What was not chosen.**
+
+- **A workflow that commits the three files to `main` after the merge.** `main` takes pull requests only,
+  from everyone, and workflows here may not open any. Both rules would have needed an exception, for files
+  that can be written from what is already there.
+- **Taking the three files out of the repository.** Whoever works on the page would need the Python side
+  to start it, and everything that reads the files from `main` would have to change.
+
+**What it costs.** The checks `web` and `site` install the Python side as well. A row shows on the page
+and the Space after the publication that follows the merge, not at the merge itself.
+
+**What the check needs from the repository's settings.** GitHub blocks `pull_request_target` in public
+repositories unless a policy of the repository allows it
+([its reasons](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)).
+Every run of `board` up to 10 December ended there, before its first step. The event is still the right
+one here: on `pull_request` the workflow itself would come from the pull request, and with it the checker.
+The policy has to allow the event for `.github/workflows/board.yml` alone.

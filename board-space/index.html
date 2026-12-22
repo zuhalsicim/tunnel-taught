@@ -56,15 +56,15 @@
   <ol>
     <li>Sit the exam with the practice runs on a processor and the official scores from the desk:
       <code>scripts/run_exam.py my-model --chat URL MODEL --practice-device cpu --official-desk --by your-github-name</code>.</li>
-    <li>Check the file as the board will: <code>scripts/check_entry.py results/exam/my-model.jsonl</code>.</li>
-    <li>Open a pull request that adds the file and the board written again. A workflow runs every attempt
-      again and scores it again; a file that was changed after it was sat is turned away.</li>
+    <li>Open a pull request that adds this one file, <code>results/exam/my-model.jsonl</code>. Every attempt is
+      run again and scored again; a file that was changed after it was sat is turned away. The row appears
+      here after the merge.</li>
   </ol>
   <p>The whole procedure is in the
     <a href="https://github.com/zuhalsicim/tunnel-taught#enter-the-open-board">README</a>.</p>
 </main>
 <script>
-  const BOARD = "https://raw.githubusercontent.com/zuhalsicim/tunnel-taught/main/results/exam_board.json";
+  const BOARD = "https://zuhalsicimkaradavut.com/tunnel-taught/exam_board.json";
   const cell = (text, className) => {
     const td = document.createElement("td");
     td.textContent = text;

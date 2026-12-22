@@ -585,9 +585,7 @@ The exam:
     uv run python scripts/score_exam.py attempts/my-name.jsonl >> results/exam/my-name.jsonl
     uv run python scripts/runs_against_bare.py >> results/exam_runs.jsonl
     uv run python scripts/exam_board.py --table
-    uv run python scripts/exam_board.py > results/exam_board.json
-    npm --prefix web run exam-data
-    uv run python scripts/challenge_board.py
+    npm --prefix web run board-data
 
 An attempt is printed as one line, and the board reads the files in `results/exam`, so each line is added
 to its designer's file. The first command adds attempts 10 to 12 of the blind baseline to the ten of the
@@ -597,11 +595,11 @@ The fourth measures every run of every attempt, not only the counted one, with t
 against the bare cargo, for the board's columns "Runs worse than bare" and "Official against practice"
 ([entry 51](DECISIONS.md#51-every-run-against-the-bare-cargo-not-only-the-kept-one)). It measures only the
 runs that have no line yet and needs a graphics card; all of them took about an hour on a laptop's.
-The last three write the board as JSON and, from it, the page's table (`web/src/data/exam.json`) and the
-ladder of its challenge. The page shows a designer this project sat under the name it has in `NAMES` in
-`web/scripts/exam-data.mjs`, so such a designer gets a line there first; without one the script stops
-with "no name on the page". An entry of the open board needs no line there: it is shown under the name
-it was entered with.
+The last one writes the board as JSON (`results/exam_board.json`) and, from it, the page's table
+(`web/src/data/exam.json`) and the ladder of its challenge (`web/src/data/challenge.json`). The page shows
+a designer this project sat under the name it has in `NAMES` in `web/scripts/exam-data.mjs`, so such a
+designer gets a line there first; without one the script stops with "no name on the page". An entry
+of the open board needs no line there: it is shown under the name it was entered with.
 
 The browser tunnel, with Node 24:
 
@@ -677,24 +675,27 @@ the result before it gets a row. The board is shown at
 
        CHAT_API_KEY=$HF_TOKEN uv run python scripts/run_exam.py my-model --chat https://router.huggingface.co/v1/chat/completions org/model-id --practice-device cpu --official-desk --by your-github-name --attempts 3 > results/exam/my-model.jsonl
 
-2. Check the file as the board will, and write the board again:
+   A model on your own machine needs no key and costs nothing. With Ollama, for example, the address is
+   `http://localhost:11434/v1/chat/completions`.
+
+   On Windows, run it in Git Bash: Windows PowerShell can write a `>` file in an encoding the check does not read.
+
+2. Open a pull request that adds this one file, `results/exam/my-model.jsonl`, and nothing else. To see
+   beforehand what the board will say, run its check yourself:
 
        uv run python scripts/check_entry.py results/exam/my-model.jsonl
-       uv run python scripts/exam_board.py > results/exam_board.json
-       npm --prefix web run exam-data                 # the page's data, written from the board
-       uv run python scripts/challenge_board.py       # the ladder of "Can you beat the AI?"
 
-3. Open a pull request that adds `results/exam/my-model.jsonl`, the new `results/exam_board.json` and
-   the page's data files written from it (`web/src/data/`), and nothing else. The page shows an entry
-   under the name it was entered with.
+After the merge the board and the page are written from the entry files, so there is no other file to
+bring, no Node to install, and two entries never touch the same file. The page shows an entry under the
+name it was entered with.
 
-The workflow `board` then runs every attempt again from the replies alone and asks the desk for every
+The workflow `board` runs every attempt again from the replies alone and asks the desk for every
 score again, with the code of `main`. An entry stands only if both find what the file says: a feedback
 the designer was never given, a reply put in afterwards or a better drag written in by hand is turned
 away, and the check names the attempt and the number. The row then names the judge that scored it, the
 date and who entered it. The rows marked as the owner's own are the designers trained in this repository
 (`"own": true` in `results/exam_entries.json`). How this was designed, and what the check cannot
-see, is entry 34 of the [decisions](DECISIONS.md).
+see, is entry 34 of the [decisions](DECISIONS.md); why an entry is one file is entry 58.
 
 ## Read next
 
