@@ -665,8 +665,9 @@ the result before it gets a row. The board is shown at
 
 1. Sit the exam. The practice runs go to your processor and the official scores to the
    [official desk](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk), so no graphics card is
-   needed. The key of your endpoint is read from `CHAT_API_KEY` and written nowhere; a Hugging Face token
-   in `HF_TOKEN` gives the desk more card time than the allowance for visitors who are not signed in.
+   needed. The key of your endpoint is read from `CHAT_API_KEY` and written nowhere. Put a free Hugging Face
+   token in `HF_TOKEN` first, read access is enough: without one the desk's allowance was used up after one
+   attempt on 22 December, and the script then waits and asks again every ten minutes.
 
        uv run python scripts/run_exam.py my-model --chat https://my.host/v1/chat/completions my-model-id --practice-device cpu --official-desk --by your-github-name --attempts 3 > results/exam/my-model.jsonl
 
