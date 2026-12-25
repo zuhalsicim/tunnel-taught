@@ -1,5 +1,15 @@
 # Tunnel-Taught
 
+<p>
+  <a href="https://arxiv.org/abs/2612.35076"><img src="https://img.shields.io/badge/arXiv-2612.35076-b31b1b.svg" alt="arXiv:2612.35076"></a>
+  <a href="https://zuhalsicimkaradavut.com/tunnel-taught/"><img src="https://img.shields.io/badge/Live%20Demo-tunnel--taught-1d4ed8" alt="Live Demo"></a>
+  <a href="https://github.com/zuhalsicim/tunnel-taught/releases/latest"><img src="https://img.shields.io/github/v/release/zuhalsicim/tunnel-taught" alt="Latest Release"></a>
+  <a href="https://github.com/zuhalsicim/tunnel-taught/actions/workflows/ci.yml"><img src="https://github.com/zuhalsicim/tunnel-taught/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://securityscorecards.dev/viewer/?uri=github.com/zuhalsicim/tunnel-taught"><img src="https://api.securityscorecards.dev/projects/github.com/zuhalsicim/tunnel-taught/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://doi.org/10.5281/zenodo.24893080"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24893080.svg" alt="DOI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-1B6B73.svg" alt="License: Apache-2.0"></a>
+</p>
+
 A wind tunnel that scores designs. A round cargo sits in a steady wind, and a language model, an
 optimiser or a person draws a body around it. The tunnel simulates the air and returns one number, the
 drag. Lower is better. Everyone gets the same task, the same eight runs and the same judge.
