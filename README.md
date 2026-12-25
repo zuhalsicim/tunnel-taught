@@ -10,6 +10,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-1B6B73.svg" alt="License: Apache-2.0"></a>
 </p>
 
+**[Play in the browser → zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/)** (no install — beat `1.118`, the uncontaminated 1.7B model median)
+
+[![Drawing a body around the cargo in the browser tunnel: the drag falls from about 1.5 to 1.119](docs/play.gif)](https://zuhalsicimkaradavut.com/tunnel-taught/)
+
 A wind tunnel that scores designs. A round cargo sits in a steady wind, and a language model, an
 optimiser or a person draws a body around it. The tunnel simulates the air and returns one number, the
 drag. Lower is better. Everyone gets the same task, the same eight runs and the same judge.
@@ -24,8 +28,6 @@ in this repository.
 - **Paper:** [arXiv:2612.35076](https://arxiv.org/abs/2612.35076) (preprint, 15 pages)
 - **Open leaderboard & official scoring desk:** [Hugging Face Leaderboard](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-board) · [Official Referee Desk](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk) · [Taught LFM3-1.7B Designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer)
 - **Install & run (`Python >= 3.12`):** `pip install git+https://github.com/zuhalsicim/tunnel-taught@v1.0.0` (from checkout: `uv sync && uv run python examples/quickstart.py`)
-
-[![Drawing a body around the cargo in the browser tunnel: the drag falls from about 1.5 to 1.119](docs/play.gif)](https://zuhalsicimkaradavut.com/tunnel-taught/)
 
 Beat 1.118, the median of a 1.7B model taught in this tunnel without ever seeing the exam's cargo (with that head start, on a USD 5.82 run, it reached 1.103).
 
