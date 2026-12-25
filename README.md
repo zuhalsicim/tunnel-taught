@@ -709,7 +709,7 @@ see, is entry 34 of the [decisions](DECISIONS.md); why an entry is one file is e
 - [Decisions](DECISIONS.md): each choice, the reason, and the measurement behind it.
 - [The brief for an agent at the desk](docs/desk-brief.md): what the four Claude models were told.
 - [Security](SECURITY.md) and [Threat model](docs/threat-model.md): input bounds, API quotas, signed receipts, and vulnerability reporting.
-- [Contributing](CONTRIBUTING.md) and [Changelog](CHANGELOG.md): set-up, house rules, and release history.
+- [Contributing](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md) and [Changelog](CHANGELOG.md): set-up, house rules, and release history.
 
 ## What comes next
 

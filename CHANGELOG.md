@@ -11,6 +11,7 @@ All notable changes to Tunnel-Taught are recorded in this file. Architectural ch
 ### Added
 
 - The paper is on arXiv: [arXiv:2612.35076](https://arxiv.org/abs/2612.35076). `CITATION.cff` now names it as the preferred citation.
+- A Code of Conduct (`CODE_OF_CONDUCT.md`), the Contributor Covenant 2.0, linked from the README.
 
 ### Changed
 
