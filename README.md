@@ -205,6 +205,7 @@ Every number comes from a script in `scripts/` and is stored in `results/`.
 | The trial's six official scores, run again on that card | 36 numbers, none differs | drag, spread and four grid positions a shape, at the four decimals on record; the second judge's scores |
 | Speed on a Colab graphics card (NVIDIA L4) | 4,947 million cell updates per second | in batches of 16; second judge |
 | The second judge's trial scores and grid study, run again on that card | 36 and 156 numbers, none differs | the 156 drags of the study equal the laptop card's in every digit |
+| Six shapes scored five times on one card | the same score every time | with the force summed as float32 instead of integers: never the same twice, by up to 0.00000002 |
 
 The two drag values sit just above their bands. The remainder is the compressibility of the method and
 shrinks with the square of the wind speed; `DECISIONS.md`, entry 3, has the whole series. The laptop's

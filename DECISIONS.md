@@ -2813,3 +2813,36 @@ repositories unless a policy of the repository allows it
 Every run of `board` up to 10 December ended there, before its first step. The event is still the right
 one here: on `pull_request` the workflow itself would come from the pull request, and with it the checker.
 The policy has to allow the event for `.github/workflows/board.yml` alone.
+
+## 59. What the integer sum of the force is worth
+
+The judge sums the force on a body as 40-bit fixed-point integers. The reason was given in the code and
+never measured: integer adds have the same total in any order, and the threads of a card add in a
+different order every time. `scripts/repeatability.py` measures it (`results/repeatability.jsonl`). It
+scores the six trial shapes five times on the laptop's card, three times in a batch of 6, once in a batch
+of 16 and once alone, at 12 cells with curved walls. Then it does the same with one change to the solver,
+the type of the sum.
+
+| Force summed as | Different scores in five runs, each of six shapes | Largest gap | Speed in batches of 16 |
+|---|---|---|---|
+| integers | 1 | 0 | 674 million cell updates per second |
+| float32 | 5 | 0.00000002 | 672 |
+| float64 | 1 | 0 | 679 |
+
+- **With float32 no shape ever got the same score twice.** The gap is in the eighth decimal. The four
+  grid positions of an official score lie 0.003 or more apart for these shapes, so no comparison of two
+  designs hangs on it. The check does: a replay could then only be compared within a tolerance, and
+  someone has to choose the tolerance.
+- **float64 repeated as well.** Adding single-precision numbers in double precision leaves so many spare
+  digits that the order did not show in these 30 scores. That is an observation and no rule. For integers
+  it is a rule, as long as the sum stays in range, which `FORCE_LIMIT` sees to.
+- **The integers cost nothing that can be seen here.** The speeds are medians of five runs in turns. The
+  card got slower as it warmed up, from 17 to 24 seconds a batch, which is much more than the differences
+  between the sums. So these three speeds can be held against each other and against nothing else.
+- **Across cards.** The drag-floor study is kept twice, from an A100 and from a T4 (entry 29). Nine of its
+  outlines are the same in both. They make 54 simulations at 24 and 48 cells, and all 54 drags are equal
+  in every digit. With the 156 of entry 16 (RTX 3050 and L4) that is two pairs of cards.
+- **Where it ends.** The gradient descent sums the force in floating point (entry 29), and its next shape
+  depends on the last. The two cards start 0.000000002 apart, reach 0.00001 at step 40 and 0.001 at step
+  60. A processor and a card differ in the seventh decimal even with the integer sum (entry 16). The same
+  digits are promised for a shape on a card, not for a search and not for every machine.

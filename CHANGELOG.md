@@ -12,6 +12,7 @@ All notable changes to Tunnel-Taught are recorded in this file. Architectural ch
 
 - The paper is on arXiv: [arXiv:2612.35076](https://arxiv.org/abs/2612.35076). `CITATION.cff` now names it as the preferred citation.
 - A Code of Conduct (`CODE_OF_CONDUCT.md`), the Contributor Covenant 2.0, linked from the README.
+- `scripts/repeatability.py` measures what the integer sum of the force is worth: the same score in every run, where a float32 sum never gave the same score twice, at no measurable cost in speed (DECISIONS.md, entry 59).
 
 ### Changed
 
