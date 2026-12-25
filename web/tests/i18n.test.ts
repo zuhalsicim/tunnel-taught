@@ -92,4 +92,33 @@ describe("translate, after review", () => {
       expect(translate(german!), german!).toBeNull();
     }
   });
+
+  it("translates Card 1 and Card 2 inline text nodes cleanly without looping", () => {
+    const card1 = [
+      "Tap ", "Focus", " or pinch to zoom into the cargo. Try ", "Mirror",
+      " to trace just one side, then refine inside ", "Outline editor",
+      " with ", "Where to push", " hints.",
+    ];
+    expect(card1.map(text => translate(text)).join("")).toBe(
+      "Tippe auf Fokus oder zoome mit zwei Fingern auf die Last. Nutze Spiegeln"
+      + ", um nur eine Seite zu zeichnen, und verfeinere die Form dann im Hülleneditor"
+      + " mit Wo drücken? als Hinweis.",
+    );
+
+    const card2 = [
+      "Copy the wind-tunnel prompt into ChatGPT, Claude, Gemini, or any local model. Paste its JSON outline into ",
+      "Outline editor → Paste",
+      " and watch it race live.",
+    ];
+    expect(card2.map(text => translate(text)).join("")).toBe(
+      "Kopiere den Windkanal-Prompt in ChatGPT, Claude, Gemini oder ein beliebiges lokales Modell."
+      + " Füge seine JSON-Hülle unter Hülleneditor → Einfügen ein und sieh zu, wie es live antritt.",
+    );
+
+    for (const node of [...card1, ...card2]) {
+      const german = translate(node);
+      expect(german, node).not.toBeNull();
+      expect(translate(german!), german!).toBeNull();
+    }
+  });
 });
