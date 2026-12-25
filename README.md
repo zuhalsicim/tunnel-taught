@@ -24,7 +24,7 @@ is a different question, and one this repository is built to answer with numbers
 
 ![Live WebGPU wind tunnel demo showing a fairing drawn around round cargo and drag dropping from 1.55 to 1.119](docs/tunnel-taught-preview.gif)
 
-*Live browser wind tunnel at [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/): draw a fairing around the cargo, watch the wake settle, and compare against a USD 5.82 1.7B model and 37 scored AI designers.*
+*Live browser wind tunnel at [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/): draw a fairing around the cargo, watch the wake settle, and compare against a 1.7B model taught in this tunnel and 37 scored AI designers.*
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zuhalsicim/tunnel-taught/blob/main/notebooks/explore_tunnel_taught.ipynb) *(1-click notebook with every row of the board, the 5 ppm Warp autodiff summary, and the 3D-1Z / 401 MLUPS ZLUDA results)*
 

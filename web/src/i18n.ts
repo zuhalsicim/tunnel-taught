@@ -243,6 +243,8 @@ const EXACT: ReadonlyMap<string, string> = new Map([
   [" Your browser has no WebGPU, so the flow is computed on the processor and takes about a minute per shape.",
     " Dein Browser hat kein WebGPU, daher wird die Strömung auf dem Prozessor berechnet und braucht etwa eine Minute pro Form."],
 
+  ["This tunnel taught a small model to draw. It leads the exam board at 1.103, but it had seen the exam's cargo in training. Taught without that cargo it reaches 1.118. Ask the first one for a fairing live on Hugging Face.",
+    "Dieser Kanal hat einem kleinen Modell das Zeichnen beigebracht. Es führt die Rangliste der Prüfung mit 1,103 an, hatte die Last der Prüfung aber schon im Training gesehen. Ohne diese Last gelernt erreicht es 1,118. Frag das erste live auf Hugging Face nach einer Verkleidung."],
   // Outline editor.
   ["Drag any point, click an edge to add one, scroll to zoom, or drop a design file.",
     "Ziehe einen Punkt, klicke auf eine Kante für einen neuen, scrolle zum Zoomen oder lege eine Entwurfsdatei ab."],
