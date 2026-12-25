@@ -1,25 +1,36 @@
 // Copyright 2026 Zuhal Karadavut
 // SPDX-License-Identifier: Apache-2.0
 /**
- * German for the race page.
+ * German and Turkish for the race page.
  *
  * English stays the only source. The page and its code keep writing English, and this module swaps each
- * English text it knows for its German one the moment it appears in the page. A text it does not know
+ * English text it knows for its translation the moment it appears in the page. A text it does not know
  * stays English, so a new or changed sentence can never break the page; it only shows untranslated.
  * Only what is shown changes: no code reads text back from the page, so the program sees English
  * throughout (the board's "You" row, for example, is still found by its English name).
  */
 
-export type Lang = "en" | "de";
+export type Lang = "en" | "de" | "tr";
+
+const LANGS: readonly Lang[] = ["en", "de", "tr"];
+const LABELS: Readonly<Record<Lang, string>> = {
+  en: "English",
+  de: "Deutsch",
+  tr: "Türkçe",
+};
+const isLang = (value: string | null): value is Lang => value === "en" || value === "de" || value === "tr";
 
 const STORE_KEY = "tunnel-taught-lang";
 
-/** The address decides first (?lang=de, ?lang=en), then the last choice made here, then the browser. */
+/** The address decides first (?lang=de, ?lang=tr, ?lang=en), then the last choice made here, then the browser. */
 export function pickLang(search: string, stored: string | null, browser: readonly string[]): Lang {
   const asked = new URLSearchParams(search).get("lang");
-  if (asked === "de" || asked === "en") return asked;
-  if (stored === "de" || stored === "en") return stored;
-  return browser[0]?.toLowerCase().startsWith("de") ? "de" : "en";
+  if (isLang(asked)) return asked;
+  if (isLang(stored)) return stored;
+  const first = browser[0]?.toLowerCase() ?? "";
+  if (first.startsWith("de")) return "de";
+  if (first.startsWith("tr")) return "tr";
+  return "en";
 }
 
 /** "1.103" as German writes it, "1,103". Only for numbers the patterns captured: model names such as
@@ -428,52 +439,77 @@ const PATTERNS: readonly Rule[] = [
   [/^(\d+) of (\d+) designer shapes beaten$/, (u, total) => `${u} von ${total} Designer-Formen geschlagen`],
   [/^(\d+\.\d+) (better|slower) than last run\.$/, (d, way) => `${num(d!)} ${way === "better" ? "besser" : "langsamer"} als beim letzten Lauf.`],
   [/^Attempt #(\d+) · Personal best (\d+\.\d+)(?: · (.+))?$/,
-    (n, best, rest) => `Versuch #${n} · Bestwert ${num(best!)}` + (rest ? ` · ${translate(rest) ?? rest}` : "")],
+    (n, best, rest) => `Versuch #${n} · Bestwert ${num(best!)}` + (rest ? ` · ${translate(rest, GERMAN) ?? rest}` : "")],
   [/^Attempt #(\d+)$/, n => `Versuch #${n}`],
   [/^Personal best (\d+\.\d+)$/, best => `Bestwert ${num(best!)}`],
 ];
 
+export interface Table {
+  readonly title?: string;
+  readonly exact: ReadonlyMap<string, string>;
+  readonly patterns: readonly Rule[];
+}
+
+export const GERMAN: Table = {
+  title: "Tunnel-Taught: Verkleide die Last. Der geringste Widerstand gewinnt. | Zuhal Karadavut",
+  exact: EXACT,
+  patterns: PATTERNS,
+};
+
+export const TURKISH: Table = {
+  exact: new Map(),
+  patterns: [],
+};
+
+const TABLES: Readonly<Record<Exclude<Lang, "en">, Table>> = {
+  de: GERMAN,
+  tr: TURKISH,
+};
+
 /**
- * The German for one English text, or null when there is none. Spaces around the text are kept, so a
- * piece of a sentence next to a link keeps its gap. A long text made of two known pieces (the exam note
- * and the line on where the flow is computed) is found piece by piece.
+ * The translation for one English text in the given table, or null when there is none. Spaces around the text
+ * are kept, so a piece of a sentence next to a link keeps its gap. A long text made of two known pieces (the
+ * exam note and the line on where the flow is computed) is found piece by piece.
  */
-export function translate(text: string): string | null {
+export function translate(text: string, table: Table = GERMAN): string | null {
   const lead = text.length - text.trimStart().length;
   const core = text.trim();
   if (core === "") return null;
-  const whole = EXACT.get(core) ?? EXACT.get(text) ?? applyPatterns(core);
+  const whole = table.exact.get(core) ?? table.exact.get(text) ?? applyPatterns(core, table.patterns);
   if (whole !== null && whole !== undefined) {
-    return EXACT.has(text) ? whole : text.slice(0, lead) + whole + text.slice(lead + core.length);
+    return table.exact.has(text) ? whole : text.slice(0, lead) + whole + text.slice(lead + core.length);
   }
   if (text.length > 200) {
     for (let cut = 1; cut < text.length; cut++) {
-      const head = EXACT.get(text.slice(0, cut));
+      const head = table.exact.get(text.slice(0, cut));
       if (head === undefined) continue;
-      const tail = EXACT.get(text.slice(cut));
+      const tail = table.exact.get(text.slice(cut));
       if (tail !== undefined) return head + tail;
     }
   }
   return null;
 }
 
-function applyPatterns(text: string): string | null {
-  for (const [pattern, german] of PATTERNS) {
+function applyPatterns(text: string, patterns: readonly Rule[]): string | null {
+  for (const [pattern, replace] of patterns) {
     const match = pattern.exec(text);
-    if (match) return german(...match.slice(1).map(group => group ?? ""));
+    if (match) return replace(...match.slice(1).map(group => group ?? ""));
   }
   return null;
 }
 
 const ATTRIBUTES = ["aria-label", "title", "placeholder"] as const;
 
-function localizeNode(node: Node): void {
+export function localizeNode(node: Node, table: Table, lang?: Exclude<Lang, "en">): void {
   // translate="no" marks what is shown as written: a player's own name, for one.
   const host = node instanceof Element ? node : node.parentElement;
   if (host?.closest("[translate=no]")) return;
   if (node.nodeType === Node.TEXT_NODE) {
-    const german = translate(node.nodeValue ?? "");
-    if (german !== null && german !== node.nodeValue) node.nodeValue = german;
+    const translated = translate(node.nodeValue ?? "", table);
+    if (translated !== null && translated !== node.nodeValue) {
+      node.nodeValue = translated;
+      if (lang === "tr") node.parentElement?.setAttribute("lang", "tr");
+    }
     return;
   }
   if (!(node instanceof Element)) return;
@@ -481,25 +517,31 @@ function localizeNode(node: Node): void {
   if (node.tagName === "SCRIPT" || node.tagName === "STYLE") return;
   for (const name of ATTRIBUTES) {
     const value = node.getAttribute(name);
-    const german = value === null ? null : translate(value);
-    if (german !== null && german !== value) node.setAttribute(name, german);
+    const translated = value === null ? null : translate(value, table);
+    if (translated !== null && translated !== value) {
+      node.setAttribute(name, translated);
+      if (lang === "tr") node.setAttribute("lang", "tr");
+    }
   }
-  Array.from(node.childNodes).forEach(localizeNode);
+  Array.from(node.childNodes).forEach(child => localizeNode(child, table, lang));
 }
 
 /**
- * Puts the page into German now and keeps it German: every text the code writes later is translated as
- * it lands. A translated text is not translated again (no German text is a key), so this cannot loop.
+ * Puts the page into the selected language now and keeps it there: every text the code writes later is
+ * translated as it lands. A translated text is not translated again (no translation is a key), so this
+ * cannot loop.
  */
-export function speakGerman(root: HTMLElement): MutationObserver {
-  document.documentElement.lang = "de";
-  document.title = "Tunnel-Taught: Verkleide die Last. Der geringste Widerstand gewinnt. | Zuhal Karadavut";
-  localizeNode(root);
+export function speak(root: HTMLElement, lang: Exclude<Lang, "en">): MutationObserver {
+  const table = TABLES[lang];
+  // Keep <html lang="en"> for Turkish until its table is filled, so Turkish casing rules do not turn English "i" into "İ".
+  document.documentElement.lang = lang === "tr" ? "en" : lang;
+  if (table.title) document.title = table.title;
+  localizeNode(root, table, lang);
   const observer = new MutationObserver(records => {
     for (const record of records) {
-      if (record.type === "characterData") localizeNode(record.target);
-      else if (record.type === "attributes") localizeNode(record.target);
-      else record.addedNodes.forEach(localizeNode);
+      if (record.type === "characterData") localizeNode(record.target, table, lang);
+      else if (record.type === "attributes") localizeNode(record.target, table, lang);
+      else record.addedNodes.forEach(node => localizeNode(node, table, lang));
     }
   });
   observer.observe(root, {
@@ -508,18 +550,20 @@ export function speakGerman(root: HTMLElement): MutationObserver {
   return observer;
 }
 
-/** The switch in the top bar: the other language, kept for the next visit. */
+/** The switch in the top bar: the other languages, kept for the next visit. */
 export function addSwitch(nav: HTMLElement, lang: Lang): void {
-  const other: Lang = lang === "de" ? "en" : "de";
-  const link = document.createElement("a");
-  const url = new URL(location.href);
-  url.searchParams.set("lang", other);
-  link.href = url.pathname + url.search + url.hash;
-  link.lang = other;
-  link.hreflang = other;
-  link.textContent = other === "de" ? "Deutsch" : "English";
-  link.addEventListener("click", () => localStorage.setItem(STORE_KEY, other));
-  nav.append(link);
+  for (const other of LANGS) {
+    if (other === lang) continue;
+    const link = document.createElement("a");
+    const url = new URL(location.href);
+    url.searchParams.set("lang", other);
+    link.href = url.pathname + url.search + url.hash;
+    link.lang = other;
+    link.hreflang = other;
+    link.textContent = LABELS[other];
+    link.addEventListener("click", () => localStorage.setItem(STORE_KEY, other));
+    nav.append(link);
+  }
 }
 
 /** Reads the language for this visit and applies it. English pages are left exactly as they are. */
@@ -527,7 +571,7 @@ export function startLanguage(): Lang {
   let stored: string | null = null;
   try { stored = localStorage.getItem(STORE_KEY); } catch { /* storage may be blocked; the browser decides */ }
   const lang = pickLang(location.search, stored, navigator.languages ?? [navigator.language]);
-  if (lang === "de") speakGerman(document.body);
+  if (lang !== "en") speak(document.body, lang);
   const nav = document.querySelector<HTMLElement>("nav.tabs");
   if (nav) addSwitch(nav, lang);
   return lang;
