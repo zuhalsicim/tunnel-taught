@@ -1,0 +1,33 @@
+{
+  "title": "Tunnel-Taught: a wind tunnel as the judge of AI designers, and what the designers found in the judge",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Karadavut, Zuhal",
+      "orcid": "0009-0008-0228-3282"
+    },
+    {
+      "name": "Karadavut, Yücel Numan"
+    }
+  ],
+  "keywords": [
+    "lattice-boltzmann",
+    "cfd",
+    "llm-evaluation",
+    "nvidia-warp",
+    "webgpu"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://zuhalsicimkaradavut.com/tunnel-taught/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://zuhalsicimkaradavut.com/",
+      "relation": "isPartOf",
+      "scheme": "url"
+    }
+  ]
+}
