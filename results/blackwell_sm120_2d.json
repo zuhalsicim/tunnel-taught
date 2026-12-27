@@ -1,0 +1,42 @@
+{
+  "status": "ok",
+  "git_sha": "d48a4fcb67ce61790bfe3d0af05a66c969257bd2",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+  "compute_capability": [
+    12,
+    0
+  ],
+  "vram_gb": 50.87,
+  "bench": {
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+    "arch": 120,
+    "warp": "1.20.1",
+    "batches": {
+      "1": {
+        "nx": 480,
+        "ny": 240,
+        "steps": 64000,
+        "seconds": 0.583,
+        "mlups": 12644.8,
+        "cd0": 135.090104
+      },
+      "16": {
+        "nx": 480,
+        "ny": 240,
+        "steps": 64000,
+        "seconds": 12.459,
+        "mlups": 9468.5,
+        "cd0": 135.090104
+      },
+      "64": {
+        "nx": 480,
+        "ny": 240,
+        "steps": 64000,
+        "seconds": 49.293,
+        "mlups": 9572.6,
+        "cd0": 135.090104
+      }
+    },
+    "warmup_seconds": 1.353
+  }
+}

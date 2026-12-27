@@ -216,6 +216,7 @@ Every number comes from a script in `scripts/` and is stored in `results/`.
 | Speed on a Kaggle graphics card (Tesla T4) | 2,269 million cell updates per second | in batches of 16; second judge (the first: 2,455) |
 | The trial's six official scores, run again on that card | 36 numbers, none differs | drag, spread and four grid positions a shape, at the four decimals on record; the second judge's scores |
 | Speed on a Colab graphics card (NVIDIA L4) | 4,947 million cell updates per second | in batches of 16; second judge |
+| Speed on an NVIDIA RTX PRO 6000 Blackwell (`sm_120`, MIG 2g.48gb) | 12,644.8 million cell updates per second | batch 1 (`9,468.5` at batch 16, `9,572.6` at batch 64; bit-identical `cd0 = 135.090104`, `results/blackwell_sm120_2d.json`) |
 | The second judge's trial scores and grid study, run again on that card | 36 and 156 numbers, none differs | the 156 drags of the study equal the laptop card's in every digit |
 | Six shapes scored five times on one card | the same score every time | with the force summed as float32 instead of integers: never the same twice, by up to 0.00000002 |
 
