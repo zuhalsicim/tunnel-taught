@@ -24,7 +24,12 @@ jobs:
       - run: uv run --with vulture vulture
       - run: uv run --with pylint==3.3.7 pylint --disable=all --enable=duplicate-code --fail-on=R0801 --min-similarity-lines=8 src/tunnel_taught
       # The runner has no GPU. Warp runs the same kernels on the processor.
-      - run: uv run pytest -q
+      - run: uv run --with pytest-cov pytest -q --cov=tunnel_taught --cov-report=xml:coverage.xml
+      - name: Upload coverage report to Codecov
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        with:
+          files: coverage.xml
+          fail_ci_if_error: false
       - run: uv run python examples/quickstart.py
       - name: Check license and Markdown metadata consistency
         run: |
