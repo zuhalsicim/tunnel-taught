@@ -8,6 +8,8 @@
   <a href="https://securityscorecards.dev/viewer/?uri=github.com/zuhalsicim/tunnel-taught"><img src="https://api.securityscorecards.dev/projects/github.com/zuhalsicim/tunnel-taught/badge" alt="OpenSSF Scorecard"></a>
   <a href="https://doi.org/10.5281/zenodo.24893080"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24893080.svg" alt="DOI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-1B6B73.svg" alt="License: Apache-2.0"></a>
+  <a href="https://codecov.io/gh/zuhalsicim/tunnel-taught"><img src="https://codecov.io/gh/zuhalsicim/tunnel-taught/graph/badge.svg" alt="Codecov"></a>
+  <a href="https://codespaces.new/zuhalsicim/tunnel-taught"><img src="https://img.shields.io/badge/Open_in-GitHub_Codespaces-black?logo=github" alt="Open in GitHub Codespaces"></a>
 </p>
 
 **[Play in the browser → zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/)** (no install — beat `1.118`, the uncontaminated 1.7B model median)
