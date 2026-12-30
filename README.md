@@ -27,6 +27,7 @@ shape on a grid twice as fine at four positions. Both judges, the attacks on the
 in this repository.
 
 - **Live WebGPU wind tunnel:** [zuhalsicimkaradavut.com/tunnel-taught](https://zuhalsicimkaradavut.com/tunnel-taught/) (WebGPU with CPU fallback, offline PWA; [auf Deutsch](https://zuhalsicimkaradavut.com/tunnel-taught/?lang=de))
+- **From-scratch Python tutorial:** [Build your own 2D wind tunnel in ~200 lines of Python + NumPy](docs/build-your-own-wind-tunnel.md) ([`examples/lbm_from_scratch.py`](examples/lbm_from_scratch.py))
 - **Paper:** [arXiv:2612.35076](https://arxiv.org/abs/2612.35076) (preprint, 15 pages)
 - **Open leaderboard & official scoring desk:** [Hugging Face Leaderboard](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-board) · [Official Referee Desk](https://huggingface.co/spaces/ZuhalSicim/tunnel-taught-desk) · [Taught LFM3-1.7B Designer](https://huggingface.co/ZuhalSicim/tunnel-taught-lfm3-designer)
 - **Install & run (`Python >= 3.12`):** `pip install git+https://github.com/zuhalsicim/tunnel-taught@v1.0.0` (from checkout: `uv sync && uv run python examples/quickstart.py`)
